@@ -10,7 +10,6 @@ export function TeamsPage() {
   const [category, setCategory] = useState<TeamCategory>('senioren');
 
   const enableYouth = clubConfig?.enableYouthCategory ?? false;
-  const featuredTeamId = clubConfig?.featuredTeamId ?? 'bvm-7';
   const playerNameMode = clubConfig?.privacy.playerNameMode ?? 'full';
 
   const activeCategory: TeamCategory = enableYouth ? category : 'senioren';
@@ -18,12 +17,8 @@ export function TeamsPage() {
   const filteredTeams = useMemo(() => {
     return teams
       .filter((t) => t.category === activeCategory)
-      .sort((a, b) => {
-        if (a.id === featuredTeamId) return -1;
-        if (b.id === featuredTeamId) return 1;
-        return a.number - b.number;
-      });
-  }, [teams, activeCategory, featuredTeamId]);
+      .sort((a, b) => a.number - b.number);
+  }, [teams, activeCategory]);
 
   if (loading) {
     return (
@@ -42,7 +37,7 @@ export function TeamsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+          <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
             Mannschaften
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -69,7 +64,6 @@ export function TeamsPage() {
               team={team}
               record={computeTeamRecord(team.id, ties)}
               venue={venuesById.get(team.defaultVenueId)}
-              isFeatured={team.id === featuredTeamId}
               playerNameMode={playerNameMode}
             />
           ))}

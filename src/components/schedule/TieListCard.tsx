@@ -23,7 +23,7 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
       return {
         text: `${summary.homeMatches} : ${summary.awayMatches}`,
         sub: 'LIVE',
-        cls: 'border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300',
+        cls: 'bg-red-50 text-red-700 ring-1 ring-red-200 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-800',
         stripe: 'border-l-red-500',
       };
     }
@@ -31,7 +31,7 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
       return {
         text: 'Abgesagt',
         sub: '',
-        cls: 'border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400',
+        cls: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
         stripe: 'border-l-slate-300 dark:border-l-slate-700',
       };
     }
@@ -39,7 +39,7 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
       return {
         text: `${summary.homeMatches} : ${summary.awayMatches}`,
         sub: 'Sieg',
-        cls: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300',
+        cls: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/70',
         stripe: 'border-l-emerald-500',
       };
     }
@@ -47,7 +47,7 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
       return {
         text: `${summary.homeMatches} : ${summary.awayMatches}`,
         sub: 'Remis',
-        cls: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300',
+        cls: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/70',
         stripe: 'border-l-amber-500',
       };
     }
@@ -55,14 +55,14 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
       return {
         text: `${summary.homeMatches} : ${summary.awayMatches}`,
         sub: 'Nied.',
-        cls: 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300',
+        cls: 'bg-rose-50 text-rose-800 ring-1 ring-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-800/70',
         stripe: 'border-l-rose-500',
       };
     }
     return {
       text: formatGermanTime(tie.scheduledAt),
       sub: tie.status === 'postponed' ? 'Verlegt' : 'Anstehend',
-      cls: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300',
+      cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300',
       stripe: 'border-l-slate-300 dark:border-l-slate-700',
     };
   })();
@@ -70,10 +70,10 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
   return (
     <Link
       to={`/match/${tie.id}`}
-      className={`group flex items-center justify-between gap-3 rounded-xl border border-slate-200 border-l-4 ${resultBadge.stripe} bg-white p-3.5 transition-all hover:border-slate-300 hover:shadow-sm sm:p-4 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700`}
+      className={`press-scale group flex items-center justify-between gap-3 rounded-xl border border-slate-200 border-l-4 ${resultBadge.stripe} bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 sm:p-4 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60`}
     >
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold">
           <span className="tabular-nums text-slate-500 dark:text-slate-400">
             {formatGermanShortDate(tie.scheduledAt)} · ST {tie.matchday}
           </span>
@@ -93,7 +93,7 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
           </span>
         </div>
 
-        <div className="truncate text-sm font-bold text-slate-900 group-hover:text-red-600 sm:text-base dark:text-white dark:group-hover:text-red-400">
+        <div className="truncate text-sm font-bold text-slate-950 transition-colors group-hover:text-red-600 sm:text-[15px] dark:text-white dark:group-hover:text-red-400">
           {tie.homeTeamName}{' '}
           <span className="font-normal text-slate-400">vs.</span>{' '}
           {tie.awayTeamName}
@@ -103,7 +103,11 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">
             {displayVenue
-              ? `${displayVenue.name}, ${displayVenue.city}`
+              ? `${
+                  displayVenue.name === 'Sporthalle' && displayVenue.street
+                    ? `Sporthalle ${displayVenue.street}`
+                    : displayVenue.name
+                }, ${displayVenue.city}`
               : 'Spielort offen'}
           </span>
         </div>
@@ -111,13 +115,13 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
 
       <div className="flex shrink-0 items-center gap-2">
         <div
-          className={`min-w-[68px] rounded-xl border px-2.5 py-1.5 text-center sm:min-w-[78px] ${resultBadge.cls}`}
+          className={`min-w-[68px] rounded-lg px-2.5 py-1.5 text-center sm:min-w-[78px] ${resultBadge.cls}`}
         >
-          <div className="tabular-nums text-sm font-extrabold leading-tight sm:text-base">
+          <div className="tabular-nums text-sm font-black leading-tight sm:text-base">
             {resultBadge.text}
           </div>
           {resultBadge.sub && (
-            <div className="mt-0.5 flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wide opacity-90">
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider opacity-90">
               {isLive && (
                 <span className="animate-bvm-pulse h-1.5 w-1.5 rounded-full bg-red-500" />
               )}

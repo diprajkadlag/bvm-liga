@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { useSearchParams } from 'react-router-dom';
 import { CalendarX2 } from 'lucide-react';
 import {
@@ -12,14 +13,22 @@ import {
   formatGermanMonthYear,
   getBerlinMonthKey,
 } from '../domain/timezone';
+import type { Tie } from '../types/domain';
+
+type ScheduleRow =
+  | { kind: 'month'; key: string; label: string }
+  | { kind: 'tie'; key: string; tie: Tie };
 
 export function SchedulePage() {
   const { loading, clubConfig, teams, teamsById, venuesById, ties } =
     useLeagueData();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [listRef] = useAutoAnimate<HTMLDivElement>({
+    duration: 200,
+    easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  });
 
-  const defaultTeam = clubConfig?.featuredTeamId ?? 'bvm-7';
-  const selectedTeam = searchParams.get('team') || defaultTeam;
+  const selectedTeam = searchParams.get('team') || 'all';
   const selectedVenue = (searchParams.get('venue') || 'all') as VenueFilter;
   const selectedStatus = (searchParams.get('status') || 'all') as StatusFilter;
 
@@ -65,23 +74,23 @@ export function SchedulePage() {
       );
   }, [ties, clubConfig, selectedTeam, selectedVenue, selectedStatus]);
 
-  const groupedByMonth = useMemo(() => {
-    const groups: { key: string; label: string; items: typeof filteredTies }[] =
-      [];
+  // Flat list of month headers + tie cards so @formkit/auto-animate animates seamlessly
+  const rows = useMemo<ScheduleRow[]>(() => {
+    const out: ScheduleRow[] = [];
+    let lastMonth = '';
     for (const tie of filteredTies) {
       const monthKey = getBerlinMonthKey(tie.scheduledAt);
-      const existing = groups.find((g) => g.key === monthKey);
-      if (existing) {
-        existing.items.push(tie);
-      } else {
-        groups.push({
-          key: monthKey,
+      if (monthKey !== lastMonth) {
+        lastMonth = monthKey;
+        out.push({
+          kind: 'month',
+          key: `month-${monthKey}`,
           label: formatGermanMonthYear(tie.scheduledAt),
-          items: [tie],
         });
       }
+      out.push({ kind: 'tie', key: tie.id, tie });
     }
-    return groups;
+    return out;
   }, [filteredTies]);
 
   if (loading) {
@@ -97,7 +106,7 @@ export function SchedulePage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+        <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
           Spielplan
         </h1>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -108,7 +117,6 @@ export function SchedulePage() {
 
       <ScheduleFilters
         teams={visibleTeams}
-        featuredTeamId={defaultTeam}
         selectedTeam={selectedTeam}
         selectedVenue={selectedVenue}
         selectedStatus={selectedStatus}
@@ -117,7 +125,7 @@ export function SchedulePage() {
         onStatusChange={(val) => updateParam('status', val)}
       />
 
-      {groupedByMonth.length === 0 ? (
+      {rows.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
           <CalendarX2
             className="h-8 w-8 text-slate-300 dark:text-slate-600"
@@ -130,34 +138,34 @@ export function SchedulePage() {
             type="button"
             onClick={() =>
               setSearchParams(
-                { team: defaultTeam, venue: 'all', status: 'all' },
+                { team: 'all', venue: 'all', status: 'all' },
                 { replace: true },
               )
             }
-            className="mt-3 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
+            className="press-scale mt-3 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
           >
             Filter zurücksetzen
           </button>
         </div>
       ) : (
-        <div className="space-y-6">
-          {groupedByMonth.map((group) => (
-            <section key={group.key} className="space-y-2.5">
-              <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {group.label}
+        <div ref={listRef} className="space-y-2.5">
+          {rows.map((row) =>
+            row.kind === 'month' ? (
+              <h2
+                key={row.key}
+                className="px-1 pt-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 first:pt-0 dark:text-slate-400"
+              >
+                {row.label}
               </h2>
-              <div className="space-y-2.5">
-                {group.items.map((tie) => (
-                  <TieListCard
-                    key={tie.id}
-                    tie={tie}
-                    team={teamsById.get(tie.teamId)}
-                    venue={venuesById.get(tie.venueId)}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
+            ) : (
+              <TieListCard
+                key={row.key}
+                tie={row.tie}
+                team={teamsById.get(row.tie.teamId)}
+                venue={venuesById.get(row.tie.venueId)}
+              />
+            ),
+          )}
         </div>
       )}
     </div>

@@ -119,7 +119,7 @@ export const ClubConfigSchema = z.object({
   clubName: z.string().min(1),
   clubFullName: z.string().min(1),
   season: z.string().min(1),
-  featuredTeamId: z.string().min(1),
+  featuredTeamId: z.string().min(1).nullable().optional(),
   enableYouthCategory: z.boolean(),
   privacy: z.object({
     playerNameMode: z.enum(['full', 'firstNameInitial']),

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { motion } from 'motion/react';
 import { AlertCircle, Check, Minus, Plus, Users, X } from 'lucide-react';
 import {
   canIncrementScore,
@@ -15,6 +16,7 @@ import {
   type SetScore,
   type Team,
 } from '../../types/domain';
+import { RollingNumber } from '../ui/RollingNumber';
 
 interface CourtScorerDrawerProps {
   discipline: DisciplineMatch;
@@ -27,6 +29,13 @@ interface CourtScorerDrawerProps {
 }
 
 type ScorerTab = 'live' | 'direct' | 'lineup';
+
+const DRAWER_SPRING = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 38,
+  mass: 0.8,
+};
 
 function ensureThreeSetSlots(sets: SetScore[]): SetScore[] {
   return [
@@ -84,13 +93,6 @@ export function CourtScorerDrawer({
     }
     return Math.min(idx, 2);
   });
-  const [popSide, setPopSide] = useState<'home' | 'away' | null>(null);
-
-  useEffect(() => {
-    if (!popSide) return;
-    const t = window.setTimeout(() => setPopSide(null), 180);
-    return () => window.clearTimeout(t);
-  }, [popSide]);
 
   const paddedSets = ensureThreeSetSlots(draft.sets);
   const currentSet = paddedSets[activeSetIdx] ?? { home: 0, away: 0 };
@@ -146,7 +148,6 @@ export function CourtScorerDrawer({
     if (isSpecialWalkover) return;
     if (delta === 1 && !canIncrementScore(currentSet, side)) return;
     if (delta === -1 && currentSet[side] <= 0) return;
-    setPopSide(side);
     await handleSetPointChange(activeSetIdx, side, currentSet[side] + delta);
   };
 
@@ -220,53 +221,67 @@ export function CourtScorerDrawer({
   );
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="court-scorer-title"
       onClick={onClose}
     >
-      <div
-        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl dark:border-slate-800 dark:bg-[#111827]"
+      <motion.div
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={DRAWER_SPRING}
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl dark:border-slate-800 dark:bg-[#111827]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-900 px-4 py-3 text-white dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-extrabold">
-              {meta.shortLabel}
-            </span>
-            <div>
-              <h2 id="court-scorer-title" className="text-sm font-bold">
-                {meta.fullLabel}
-              </h2>
-              <div className="flex items-center gap-2 text-[11px] text-slate-300">
-                <label htmlFor="court-select">Feld:</label>
-                <select
-                  id="court-select"
-                  value={draft.court ?? ''}
-                  onChange={(e) => void handleCourtChange(e.target.value)}
-                  className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-white"
-                >
-                  <option value="">–</option>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                    <option key={n} value={n}>
-                      Feld {n}
-                    </option>
-                  ))}
-                </select>
+        {/* Header with subtle mobile grab handle */}
+        <div className="bg-slate-950 px-4 pb-3 pt-2 text-white">
+          <div
+            className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-slate-700 sm:hidden"
+            aria-hidden="true"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-extrabold">
+                {meta.shortLabel}
+              </span>
+              <div>
+                <h2 id="court-scorer-title" className="text-sm font-bold">
+                  {meta.fullLabel}
+                </h2>
+                <div className="flex items-center gap-2 text-[11px] text-slate-300">
+                  <label htmlFor="court-select">Feld:</label>
+                  <select
+                    id="court-select"
+                    value={draft.court ?? ''}
+                    onChange={(e) => void handleCourtChange(e.target.value)}
+                    className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-white"
+                  >
+                    <option value="">–</option>
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                      <option key={n} value={n}>
+                        Feld {n}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Schließen"
+              className="touch-manipulation inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Schließen"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
         </div>
 
         {/* Mode Tabs */}
@@ -282,10 +297,10 @@ export function CourtScorerDrawer({
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`rounded-lg py-2 transition-colors ${
+              className={`touch-manipulation min-h-[44px] rounded-lg transition-colors ${
                 tab === key
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-slate-950 shadow-2xs dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               {label}
@@ -293,7 +308,7 @@ export function CourtScorerDrawer({
           ))}
         </div>
 
-        {/* Body */}
+        {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-4">
           {tab === 'live' && (
             <div className="space-y-4">
@@ -309,7 +324,7 @@ export function CourtScorerDrawer({
                       type="button"
                       disabled={locked || isSpecialWalkover}
                       onClick={() => setActiveSetIdx(idx)}
-                      className={`rounded-xl border px-2 py-2 text-center transition-colors ${
+                      className={`touch-manipulation min-h-[54px] rounded-xl border px-2 py-2 text-center transition-colors ${
                         activeSetIdx === idx
                           ? 'border-red-500 bg-red-50 text-red-900 dark:border-red-500 dark:bg-red-950/50 dark:text-red-200'
                           : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
@@ -329,12 +344,12 @@ export function CourtScorerDrawer({
 
               {isSpecialWalkover ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-center text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-                  Sonderwertung aktiv ({draft.outcome}). Unten auf „Normal /
-                  Zurücksetzen“ wechseln, um Sätze zu zählen.
+                  Sonderwertung aktiv ({draft.outcome}). Unten auf „Zurücksetzen
+                  (Offen)“ wechseln, um Sätze zu zählen.
                 </div>
               ) : (
                 <>
-                  {/* Giant One-Handed +1 / -1 Rally Buttons */}
+                  {/* Giant One-Handed +1 / -1 Rally Buttons with RollingNumber */}
                   <div className="grid grid-cols-2 gap-3">
                     {(['home', 'away'] as const).map((side) => {
                       const isHome = side === 'home';
@@ -367,19 +382,15 @@ export function CourtScorerDrawer({
                             {players || 'Aufstellung offen'}
                           </div>
 
-                          <div
-                            className={`tabular-nums my-3 text-5xl font-black text-slate-900 dark:text-white ${
-                              popSide === side ? 'animate-score-pop' : ''
-                            }`}
-                          >
-                            {score}
+                          <div className="my-3 text-5xl font-black text-slate-950 dark:text-white">
+                            <RollingNumber value={score} />
                           </div>
 
                           <button
                             type="button"
                             disabled={!canAdd}
                             onClick={() => void handleLiveStep(side, 1)}
-                            className="flex min-h-[72px] w-full items-center justify-center gap-1 rounded-xl bg-slate-900 text-lg font-extrabold text-white shadow-sm transition-transform active:scale-95 disabled:opacity-35 dark:bg-red-600 dark:hover:bg-red-700"
+                            className="press-scale touch-manipulation flex min-h-[76px] w-full items-center justify-center gap-1 rounded-xl bg-slate-950 text-xl font-black text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-35 dark:bg-red-600 dark:hover:bg-red-700"
                           >
                             <Plus className="h-6 w-6" aria-hidden="true" />
                             <span>1</span>
@@ -389,7 +400,7 @@ export function CourtScorerDrawer({
                             type="button"
                             disabled={score <= 0}
                             onClick={() => void handleLiveStep(side, -1)}
-                            className="mt-2 flex min-h-[42px] w-full items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            className="press-scale touch-manipulation mt-2 flex min-h-[48px] w-full items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                           >
                             <Minus className="h-4 w-4" aria-hidden="true" />
                             <span>-1</span>
@@ -404,7 +415,7 @@ export function CourtScorerDrawer({
                     <button
                       type="button"
                       onClick={() => setActiveSetIdx(activeSetIdx + 1)}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                      className="press-scale touch-manipulation flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
                     >
                       <Check className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -415,7 +426,7 @@ export function CourtScorerDrawer({
                   )}
 
                   {matchWinner && (
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-xs font-bold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-center text-xs font-bold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                       Spiel entschieden für{' '}
                       {matchWinner === 'home' ? homeTeamName : awayTeamName}!
                     </div>
@@ -461,7 +472,7 @@ export function CourtScorerDrawer({
                             Number(e.target.value),
                           )
                         }
-                        className="tabular-nums h-11 w-16 rounded-lg border border-slate-300 bg-white text-center text-lg font-extrabold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                        className="tabular-nums h-12 w-16 rounded-lg border border-slate-300 bg-white text-center text-lg font-extrabold text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                       />
                       <span className="font-bold text-slate-400">:</span>
                       <input
@@ -479,7 +490,7 @@ export function CourtScorerDrawer({
                             Number(e.target.value),
                           )
                         }
-                        className="tabular-nums h-11 w-16 rounded-lg border border-slate-300 bg-white text-center text-lg font-extrabold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                        className="tabular-nums h-12 w-16 rounded-lg border border-slate-300 bg-white text-center text-lg font-extrabold text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                       />
                     </div>
                   </div>
@@ -504,7 +515,7 @@ export function CourtScorerDrawer({
                       void handlePlayerInput('home', idx, e.target.value)
                     }
                     placeholder={`Spieler/in ${idx + 1}`}
-                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   />
                 ))}
                 {dupWarningHome.length > 0 && (
@@ -528,7 +539,7 @@ export function CourtScorerDrawer({
                       void handlePlayerInput('away', idx, e.target.value)
                     }
                     placeholder={`Spieler/in ${idx + 1}`}
-                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   />
                 ))}
                 {dupWarningAway.length > 0 && (
@@ -554,7 +565,7 @@ export function CourtScorerDrawer({
                           key={p.id}
                           type="button"
                           onClick={() => void handleRosterQuickPick(fullName)}
-                          className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                          className={`touch-manipulation min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                             selected
                               ? 'border-red-600 bg-red-600 text-white'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
@@ -597,7 +608,7 @@ export function CourtScorerDrawer({
                 onChange={(e) =>
                   void handleOutcomeSelect(e.target.value as DisciplineOutcome)
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
                 <option value="live">Live / In Arbeit</option>
                 <option value="completed">Regulär beendet</option>
@@ -633,26 +644,26 @@ export function CourtScorerDrawer({
                   })
                 }
                 placeholder="z. B. Aufgabe bei 11:14"
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/70">
+        {/* Sticky Footer with iOS/Android safe-area inset */}
+        <div className="bottom-nav-safe flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/70">
           <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-            Änderungen werden automatisch gespeichert
+            Auto-Save aktiv
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+            className="press-scale touch-manipulation min-h-[44px] rounded-xl bg-slate-950 px-6 py-2 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
           >
             Fertig
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

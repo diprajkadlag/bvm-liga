@@ -6,6 +6,7 @@ import {
   formatGermanTime,
 } from '../../domain/timezone';
 import type { Team, Tie, Venue } from '../../types/domain';
+import { RollingNumber } from '../ui/RollingNumber';
 import { TieStatusBadge } from './OutcomeBadge';
 
 interface TieScoreboardHeroProps {
@@ -45,8 +46,8 @@ export function TieScoreboardHero({
   })();
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 text-white shadow-sm dark:border-slate-800">
-      <div className="h-1 bg-red-600" />
+    <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-sm">
+      <div className="h-[3px] bg-red-600" />
       <div className="p-5 sm:p-7">
         {/* Top Meta Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -66,70 +67,80 @@ export function TieScoreboardHero({
           )}
         </div>
 
-        {/* Center Scoreboard */}
+        {/* Center Scoreboard with @number-flow rolling digits */}
         <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
-          <div className="text-left">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="min-w-0 text-left">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
               Heim
             </span>
-            <h1 className="mt-1 text-lg font-extrabold leading-tight sm:text-2xl lg:text-3xl">
+            <h1 className="mt-1 text-base font-black leading-tight sm:text-2xl lg:text-3xl">
               {tie.homeTeamName}
             </h1>
           </div>
 
-          <div className="rounded-2xl border border-slate-700 bg-slate-950/90 px-4 py-3 text-center sm:px-8 sm:py-4">
-            <div className="tabular-nums text-3xl font-black tracking-tight sm:text-5xl">
-              {summary.homeMatches}
-              <span className="mx-2 text-slate-500">:</span>
-              {summary.awayMatches}
+          <div className="rounded-2xl bg-white/[0.06] px-4 py-3 text-center ring-1 ring-white/10 sm:px-8 sm:py-4">
+            <div className="flex items-center justify-center gap-2 text-3xl font-black tracking-tight sm:text-5xl">
+              <RollingNumber value={summary.homeMatches} />
+              <span className="text-slate-500">:</span>
+              <RollingNumber value={summary.awayMatches} />
             </div>
-            <div className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-              Spiele (max. 8)
+            <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              Spiele
             </div>
           </div>
 
-          <div className="text-right">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="min-w-0 text-right">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
               Gast
             </span>
-            <div className="mt-1 text-lg font-extrabold leading-tight sm:text-2xl lg:text-3xl">
+            <div className="mt-1 text-base font-black leading-tight sm:text-2xl lg:text-3xl">
               {tie.awayTeamName}
             </div>
           </div>
         </div>
 
-        {/* Totals Strip */}
-        <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl bg-white/5 p-3 text-center sm:gap-4 sm:p-4">
+        {/* Flat Hairline Totals Strip */}
+        <div className="mt-6 grid grid-cols-3 divide-x divide-white/10 border-y border-white/10 py-3 text-center sm:py-3.5">
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
               Sätze
             </div>
-            <div className="tabular-nums mt-0.5 text-base font-extrabold sm:text-lg">
-              {summary.homeSets} : {summary.awaySets}
-            </div>
-          </div>
-          <div className="border-x border-white/10">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Bälle
-            </div>
-            <div className="tabular-nums mt-0.5 text-base font-extrabold sm:text-lg">
-              {summary.homePoints} : {summary.awayPoints}
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold sm:text-lg">
+              <RollingNumber value={summary.homeSets} />
+              <span className="text-slate-500">:</span>
+              <RollingNumber value={summary.awaySets} />
             </div>
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              Bälle
+            </div>
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold sm:text-lg">
+              <RollingNumber value={summary.homePoints} />
+              <span className="text-slate-500">:</span>
+              <RollingNumber value={summary.awayPoints} />
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
               Punkte
             </div>
-            <div className="tabular-nums mt-0.5 text-base font-extrabold sm:text-lg">
-              {summary.winner === 'pending'
-                ? '– : –'
-                : `${summary.leaguePoints.home} : ${summary.leaguePoints.away}`}
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold sm:text-lg">
+              {summary.winner === 'pending' ? (
+                <span className="text-slate-400">– : –</span>
+              ) : (
+                <>
+                  <RollingNumber value={summary.leaguePoints.home} />
+                  <span className="text-slate-500">:</span>
+                  <RollingNumber value={summary.leaguePoints.away} />
+                </>
+              )}
             </div>
           </div>
         </div>
 
         {tie.tieWalkover && (
-          <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-center text-xs font-semibold text-amber-200">
+          <div className="mt-4 rounded-lg bg-amber-500/15 px-3.5 py-2 text-center text-xs font-semibold text-amber-200 ring-1 ring-amber-500/40">
             {tie.tieWalkover === 'home_walkover_win'
               ? 'Gesamtbegegnung kampflos für Heim gewertet (8:0 / 16:0 / 336:0).'
               : 'Gesamtbegegnung kampflos für Gast gewertet (0:8 / 0:16 / 0:336).'}
@@ -137,14 +148,14 @@ export function TieScoreboardHero({
         )}
 
         {summary.usesHeadlineFallback && (
-          <div className="mt-4 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 text-center text-xs text-sky-200">
+          <div className="mt-4 rounded-lg bg-sky-500/10 px-3.5 py-2 text-center text-xs text-sky-200 ring-1 ring-sky-500/30">
             Offizielles Endergebnis übernommen – Einzelergebnisse noch nicht
             eingetragen.
           </div>
         )}
 
         {/* Date & Venue Footer */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-slate-300">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
           <div className="tabular-nums font-medium">
             {formatGermanDate(tie.scheduledAt)} ·{' '}
             {formatGermanTime(tie.scheduledAt)}
@@ -162,7 +173,7 @@ export function TieScoreboardHero({
                 href={buildGoogleMapsUrl(displayVenue)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 font-semibold text-white transition-colors hover:bg-white/20"
+                className="press-scale inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 font-semibold text-white transition-colors hover:bg-white/20"
               >
                 <span>Maps</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />

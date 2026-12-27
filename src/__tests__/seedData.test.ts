@@ -22,8 +22,9 @@ describe('Real 2026/27 dbv.turnier.de seed data integrity', () => {
     const teams = TeamArraySchema.parse(readJson('teams.json'));
     const ties = TieArraySchema.parse(readJson('ties.json'));
 
-    expect(config.featuredTeamId).toBe('bvm-7');
+    expect(config.featuredTeamId ?? null).toBeNull();
     expect(teams).toHaveLength(7);
+    expect(teams.some((t) => t.isFeatured)).toBe(false);
     expect(venues.length).toBeGreaterThanOrEqual(10);
     expect(ties.length).toBeGreaterThanOrEqual(60);
 

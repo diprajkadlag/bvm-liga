@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { Pencil } from 'lucide-react';
 import { formatPlayerPair } from '../../domain/privacy';
 import { evaluateDiscipline, getSetWinner } from '../../domain/scoring';
@@ -8,6 +9,7 @@ import {
   type DisciplineMatch,
   type PlayerNameMode,
 } from '../../types/domain';
+import { RollingNumber } from '../ui/RollingNumber';
 import { DisciplineOutcomeBadge } from './OutcomeBadge';
 
 interface ScorecardCardListProps {
@@ -24,8 +26,8 @@ export function ScorecardCardList({
   onEditDiscipline,
 }: ScorecardCardListProps) {
   return (
-    <div className="space-y-3">
-      {DISCIPLINE_ORDER.map((code) => {
+    <div className="space-y-2.5">
+      {DISCIPLINE_ORDER.map((code, cardIdx) => {
         const meta = DISCIPLINE_META[code];
         const match = disciplines.find((d) => d.code === code) ?? {
           code,
@@ -39,8 +41,15 @@ export function ScorecardCardList({
         const awayNames = formatPlayerPair(match.awayPlayers, playerNameMode);
 
         return (
-          <div
+          <motion.div
             key={code}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.16,
+              delay: cardIdx * 0.018,
+              ease: [0.23, 1, 0.32, 1],
+            }}
             onClick={
               editable && onEditDiscipline
                 ? () => onEditDiscipline(code)
@@ -58,16 +67,16 @@ export function ScorecardCardList({
                   }
                 : undefined
             }
-            className={`rounded-2xl border bg-white p-4 shadow-sm transition-colors dark:bg-[#111827] ${
+            className={`rounded-2xl border bg-white p-4 shadow-xs transition-colors dark:bg-[#111827] ${
               match.outcome === 'live'
                 ? 'border-red-300 dark:border-red-900/80'
                 : 'border-slate-200 dark:border-slate-800'
-            } ${editable ? 'cursor-pointer active:scale-[0.99]' : ''}`}
+            } ${editable ? 'press-scale touch-manipulation cursor-pointer' : ''}`}
           >
             {/* Card Header */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold text-white dark:bg-slate-800">
+                <span className="rounded-md bg-slate-950 px-2.5 py-1 text-xs font-extrabold text-white dark:bg-slate-800">
                   {meta.shortLabel}
                 </span>
                 {match.court && (
@@ -96,7 +105,7 @@ export function ScorecardCardList({
                   </span>
                 )}
                 {editable && (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                  <span className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
                     <Pencil className="h-3 w-3" aria-hidden="true" />
                     Zählen
                   </span>
@@ -107,13 +116,13 @@ export function ScorecardCardList({
             {/* Players */}
             <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
               <div className="min-w-0">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Heim
                 </div>
                 <div
                   className={`mt-0.5 leading-snug ${
                     ev.winner === 'home'
-                      ? 'font-bold text-slate-900 dark:text-white'
+                      ? 'font-bold text-slate-950 dark:text-white'
                       : 'text-slate-700 dark:text-slate-300'
                   }`}
                 >
@@ -121,13 +130,13 @@ export function ScorecardCardList({
                 </div>
               </div>
               <div className="min-w-0 text-right">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Gast
                 </div>
                 <div
                   className={`mt-0.5 leading-snug ${
                     ev.winner === 'away'
-                      ? 'font-bold text-slate-900 dark:text-white'
+                      ? 'font-bold text-slate-950 dark:text-white'
                       : 'text-slate-700 dark:text-slate-300'
                   }`}
                 >
@@ -156,7 +165,7 @@ export function ScorecardCardList({
                       return (
                         <span
                           key={idx}
-                          className="tabular-nums rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          className="inline-flex items-center gap-0.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
                         >
                           <span
                             className={
@@ -165,9 +174,9 @@ export function ScorecardCardList({
                                 : ''
                             }
                           >
-                            {s.home}
+                            <RollingNumber value={s.home} />
                           </span>
-                          :
+                          <span className="text-slate-400">:</span>
                           <span
                             className={
                               w === 'away'
@@ -175,7 +184,7 @@ export function ScorecardCardList({
                                 : ''
                             }
                           >
-                            {s.away}
+                            <RollingNumber value={s.away} />
                           </span>
                         </span>
                       );
@@ -189,7 +198,7 @@ export function ScorecardCardList({
                 )}
               </div>
             )}
-          </div>
+          </motion.div>
         );
       })}
     </div>

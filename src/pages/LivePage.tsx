@@ -9,18 +9,16 @@ import { isMatchTodayBerlin } from '../domain/timezone';
 function LiveSkeleton() {
   return (
     <div className="space-y-5" aria-hidden="true">
-      <div className="h-[260px] animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]" />
-      <div className="h-[112px] animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]" />
+      <div className="h-[280px] animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]" />
+      <div className="h-[180px] animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]" />
     </div>
   );
 }
 
 export function LivePage() {
-  const { loading, error, clubConfig, ties, teamsById, venuesById, reload } =
+  const { loading, error, clubConfig, teams, ties, teamsById, venuesById, reload } =
     useLeagueData();
 
-  const featuredTeamId = clubConfig?.featuredTeamId ?? 'bvm-7';
-  const featuredTeam = teamsById.get(featuredTeamId);
   const playerNameMode = clubConfig?.privacy.playerNameMode ?? 'full';
 
   const activeTies = useMemo(() => {
@@ -34,13 +32,15 @@ export function LivePage() {
     return filtered.sort((a, b) => {
       if (a.status === 'live' && b.status !== 'live') return -1;
       if (b.status === 'live' && a.status !== 'live') return 1;
-      if (a.teamId === featuredTeamId && b.teamId !== featuredTeamId) return -1;
-      if (b.teamId === featuredTeamId && a.teamId !== featuredTeamId) return 1;
+      const timeDiff =
+        new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
+      if (timeDiff !== 0) return timeDiff;
       return (
-        new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()
+        (teamsById.get(a.teamId)?.number ?? 99) -
+        (teamsById.get(b.teamId)?.number ?? 99)
       );
     });
-  }, [ties, featuredTeamId]);
+  }, [ties, teamsById]);
 
   if (loading) {
     return <LiveSkeleton />;
@@ -68,16 +68,14 @@ export function LivePage() {
     <div className="space-y-6">
       {activeTies.length > 0 ? (
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
-                Live-Spieltag
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {activeTies.length} aktive{' '}
-                {activeTies.length === 1 ? 'Begegnung' : 'Begegnungen'} heute
-              </p>
-            </div>
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
+              Live-Spieltag
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {activeTies.length} aktive{' '}
+              {activeTies.length === 1 ? 'Begegnung' : 'Begegnungen'} heute
+            </p>
           </div>
 
           <div className="space-y-5">
@@ -94,7 +92,7 @@ export function LivePage() {
         </section>
       ) : (
         <MatchFreeHero
-          featuredTeam={featuredTeam}
+          teams={teams}
           ties={ties}
           teamsById={teamsById}
           venuesById={venuesById}
@@ -104,31 +102,31 @@ export function LivePage() {
       {/* Quick Club Shortcuts */}
       <section className="grid gap-3 sm:grid-cols-2">
         <Link
-          to={`/spielplan?team=${featuredTeamId}`}
-          className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
+          to="/spielplan"
+          className="press-scale group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
         >
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
             <CalendarDays className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <div className="text-sm font-bold text-slate-900 group-hover:text-red-600 dark:text-white dark:group-hover:text-red-400">
+            <div className="text-sm font-bold text-slate-950 group-hover:text-red-600 dark:text-white dark:group-hover:text-red-400">
               Kompletter Spielplan
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              Alle Begegnungen von 1. BV Mülheim 1–7 filtern
+              Alle Spiele von 1. BV Mülheim 1–7 filtern
             </div>
           </div>
         </Link>
 
         <Link
           to="/teams"
-          className="group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
+          className="press-scale group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
         >
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
             <Users className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <div className="text-sm font-bold text-slate-900 group-hover:text-red-600 dark:text-white dark:group-hover:text-red-400">
+            <div className="text-sm font-bold text-slate-950 group-hover:text-red-600 dark:text-white dark:group-hover:text-red-400">
               Mannschaften & Kader
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -267,24 +268,27 @@ export function MatchDetailPage() {
         </div>
       </section>
 
-      {/* One-Handed Captain Live Scorer Drawer */}
-      {editingDiscipline && (
-        <CourtScorerDrawer
-          discipline={editingDiscipline}
-          homeTeamName={tie.homeTeamName}
-          awayTeamName={tie.awayTeamName}
-          isHomeBvm={tie.isHome}
-          bvmTeam={team}
-          onSave={async (nextDiscipline) => {
-            await saveDiscipline(
-              { ...tie, disciplines: normalizedDisciplines },
-              nextDiscipline.code,
-              nextDiscipline,
-            );
-          }}
-          onClose={() => setEditingCode(null)}
-        />
-      )}
+      {/* One-Handed Captain Live Scorer Bottom Sheet */}
+      <AnimatePresence>
+        {editingDiscipline && (
+          <CourtScorerDrawer
+            key={editingDiscipline.code}
+            discipline={editingDiscipline}
+            homeTeamName={tie.homeTeamName}
+            awayTeamName={tie.awayTeamName}
+            isHomeBvm={tie.isHome}
+            bvmTeam={team}
+            onSave={async (nextDiscipline) => {
+              await saveDiscipline(
+                { ...tie, disciplines: normalizedDisciplines },
+                nextDiscipline.code,
+                nextDiscipline,
+              );
+            }}
+            onClose={() => setEditingCode(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

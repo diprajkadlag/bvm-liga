@@ -19,10 +19,13 @@
     "sync:dbv": "node scripts/sync-schedule.mjs --source=dbv-turnier"
   },
   "dependencies": {
+    "@formkit/auto-animate": "^0.11.0",
+    "@number-flow/react": "^0.6.2",
     "firebase": "^11.9.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "lucide-react": "^0.511.0",
+    "motion": "^15.0.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",

@@ -234,7 +234,7 @@ export interface ClubConfig {
   clubName: string;
   clubFullName: string;
   season: string;
-  featuredTeamId: string;
+  featuredTeamId?: string | null;
   enableYouthCategory: boolean;
   privacy: {
     playerNameMode: PlayerNameMode;

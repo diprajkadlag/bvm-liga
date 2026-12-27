@@ -670,7 +670,6 @@ async function syncFromDbvTurnier(tournamentId, clubId) {
       name: meta.name,
       shortName: meta.shortName,
       category: 'senioren',
-      ...(meta.teamNum === 7 ? { isFeatured: true } : {}),
       season: '2026/27',
       division: meta.division,
       ...(meta.staffelCode ? { staffelCode: meta.staffelCode } : {}),

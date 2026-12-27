@@ -4,8 +4,8 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
   MapPin,
-  Star,
   Users,
 } from 'lucide-react';
 import { formatPlayerName } from '../../domain/privacy';
@@ -20,7 +20,6 @@ interface TeamOverviewCardProps {
   team: Team;
   record: TeamRecord;
   venue?: Venue;
-  isFeatured: boolean;
   playerNameMode: PlayerNameMode;
 }
 
@@ -28,77 +27,60 @@ export function TeamOverviewCard({
   team,
   record,
   venue,
-  isFeatured,
   playerNameMode,
 }: TeamOverviewCardProps) {
-  const [expanded, setExpanded] = useState(isFeatured);
+  const [expanded, setExpanded] = useState(false);
 
   const men = team.roster.filter((p) => p.gender === 'm');
   const women = team.roster.filter((p) => p.gender === 'w');
 
   return (
-    <article
-      className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow hover:shadow-md dark:bg-[#111827] ${
-        isFeatured
-          ? 'border-red-300 ring-1 ring-red-200 dark:border-red-800 dark:ring-red-900/60'
-          : 'border-slate-200 dark:border-slate-800'
-      }`}
-    >
-      {isFeatured && <div className="h-1 bg-red-600" />}
-
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700">
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                {team.name}
-              </h2>
-              {isFeatured && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-700 dark:bg-red-950/60 dark:text-red-300">
-                  <Star className="h-3 w-3 fill-current" aria-hidden="true" />
-                  Fokus
-                </span>
-              )}
-            </div>
-            <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="min-w-0">
+            <h2 className="text-lg font-black tracking-tight text-slate-950 dark:text-white">
+              {team.name}
+            </h2>
+            <p className="mt-0.5 truncate text-xs font-medium text-slate-500 dark:text-slate-400">
               {team.division}
               {team.staffelCode ? ` · ${team.staffelCode}` : ''}
             </p>
           </div>
 
-          <div className="rounded-xl bg-slate-100 px-3 py-1.5 text-center dark:bg-slate-800">
-            <div className="tabular-nums text-base font-black text-slate-900 dark:text-white">
+          <div className="shrink-0 rounded-xl bg-slate-100 px-3 py-1.5 text-center dark:bg-slate-800">
+            <div className="tabular-nums text-base font-black text-slate-950 dark:text-white">
               {record.leaguePointsFor}:{record.leaguePointsAgainst}
             </div>
-            <div className="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Punkte
             </div>
           </div>
         </div>
 
-        {/* Record Metrics */}
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-center dark:border-slate-800 dark:bg-slate-900/60">
+        {/* Flat Hairline Metrics Strip */}
+        <div className="mt-4 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-100 py-3 text-center dark:divide-slate-800 dark:border-slate-800">
           <div>
-            <div className="text-[10px] font-semibold uppercase text-slate-400">
-              Bilanz (S-U-N)
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              S-U-N
             </div>
-            <div className="tabular-nums mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
+            <div className="tabular-nums mt-0.5 text-sm font-extrabold text-slate-950 dark:text-white">
               {record.wins}-{record.draws}-{record.losses}
             </div>
           </div>
-          <div className="border-x border-slate-200 dark:border-slate-800">
-            <div className="text-[10px] font-semibold uppercase text-slate-400">
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Spiele
             </div>
-            <div className="tabular-nums mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
+            <div className="tabular-nums mt-0.5 text-sm font-extrabold text-slate-950 dark:text-white">
               {record.matchesFor}:{record.matchesAgainst}
             </div>
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase text-slate-400">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Sätze
             </div>
-            <div className="tabular-nums mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
+            <div className="tabular-nums mt-0.5 text-sm font-extrabold text-slate-950 dark:text-white">
               {record.setsFor}:{record.setsAgainst}
             </div>
           </div>
@@ -107,7 +89,11 @@ export function TeamOverviewCard({
         {venue && (
           <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{venue.name}</span>
+            <span className="truncate">
+              {venue.name === 'Sporthalle' && venue.street
+                ? `Sporthalle ${venue.street}`
+                : venue.name}
+            </span>
           </div>
         )}
 
@@ -116,7 +102,7 @@ export function TeamOverviewCard({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="flex w-full items-center justify-between text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+            className="touch-manipulation flex min-h-[36px] w-full items-center justify-between text-xs font-semibold text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
             aria-expanded={expanded}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -131,7 +117,7 @@ export function TeamOverviewCard({
           </button>
 
           {expanded && (
-            <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+            <div className="mt-2.5 grid grid-cols-2 gap-3 text-xs">
               <div>
                 <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Herren ({men.length})
@@ -166,19 +152,28 @@ export function TeamOverviewCard({
           )}
         </div>
 
-        {/* Footer CTA */}
-        <div className="mt-auto pt-4">
+        {/* Footer CTA (consistent single-row baseline across all cards) */}
+        <div className="mt-auto flex items-center gap-2 pt-4">
           <Link
             to={`/spielplan?team=${team.id}`}
-            className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors ${
-              isFeatured
-                ? 'bg-red-600 text-white hover:bg-red-700'
-                : 'border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
-            }`}
+            className="press-scale touch-manipulation inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
           >
             <span>Zum Spielplan</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
+          {team.externalUrl && (
+            <a
+              href={team.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Offizielle DBV-Seite öffnen"
+              aria-label={`Offizielle DBV-Seite für ${team.name}`}
+              className="press-scale touch-manipulation inline-flex h-[42px] shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <span>DBV</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
     </article>

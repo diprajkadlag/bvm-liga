@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { Pencil } from 'lucide-react';
 import { formatPlayerPair } from '../../domain/privacy';
 import { evaluateDiscipline, getSetWinner } from '../../domain/scoring';
@@ -8,6 +9,7 @@ import {
   type DisciplineMatch,
   type PlayerNameMode,
 } from '../../types/domain';
+import { RollingNumber } from '../ui/RollingNumber';
 import { DisciplineOutcomeBadge } from './OutcomeBadge';
 
 interface ScorecardTableProps {
@@ -24,7 +26,7 @@ export function ScorecardTable({
   onEditDiscipline,
 }: ScorecardTableProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#111827]">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#111827]">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
@@ -39,7 +41,7 @@ export function ScorecardTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-          {DISCIPLINE_ORDER.map((code) => {
+          {DISCIPLINE_ORDER.map((code, rowIdx) => {
             const meta = DISCIPLINE_META[code];
             const match = disciplines.find((d) => d.code === code) ?? {
               code,
@@ -64,33 +66,40 @@ export function ScorecardTable({
               if (!s) return '–';
               const w = getSetWinner(s);
               return (
-                <span className="tabular-nums inline-flex items-center gap-0.5">
+                <span className="inline-flex items-center gap-0.5">
                   <span
                     className={
                       w === 'home'
-                        ? 'font-extrabold text-slate-900 dark:text-white'
+                        ? 'font-extrabold text-slate-950 dark:text-white'
                         : 'text-slate-500 dark:text-slate-400'
                     }
                   >
-                    {s.home}
+                    <RollingNumber value={s.home} />
                   </span>
                   <span className="text-slate-300 dark:text-slate-600">:</span>
                   <span
                     className={
                       w === 'away'
-                        ? 'font-extrabold text-slate-900 dark:text-white'
+                        ? 'font-extrabold text-slate-950 dark:text-white'
                         : 'text-slate-500 dark:text-slate-400'
                     }
                   >
-                    {s.away}
+                    <RollingNumber value={s.away} />
                   </span>
                 </span>
               );
             };
 
             return (
-              <tr
+              <motion.tr
                 key={code}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.16,
+                  delay: rowIdx * 0.018,
+                  ease: [0.23, 1, 0.32, 1],
+                }}
                 onClick={
                   editable && onEditDiscipline
                     ? () => onEditDiscipline(code)
@@ -103,7 +112,7 @@ export function ScorecardTable({
                 } ${editable ? 'cursor-pointer' : ''}`}
               >
                 <td className="px-4 py-3.5 align-middle">
-                  <div className="font-extrabold text-slate-900 dark:text-white">
+                  <div className="font-extrabold text-slate-950 dark:text-white">
                     {meta.shortLabel}
                   </div>
                   {match.court && (
@@ -116,23 +125,23 @@ export function ScorecardTable({
                 <td
                   className={`px-4 py-3.5 align-middle ${
                     ev.winner === 'home'
-                      ? 'font-bold text-slate-900 dark:text-white'
+                      ? 'font-bold text-slate-950 dark:text-white'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   <div>{formatPlayerPair(match.homePlayers, playerNameMode)}</div>
-                  {(match.outcome !== 'pending' &&
-                    match.outcome !== 'completed') && (
-                    <div className="mt-1">
-                      <DisciplineOutcomeBadge outcome={match.outcome} />
-                    </div>
-                  )}
+                  {match.outcome !== 'pending' &&
+                    match.outcome !== 'completed' && (
+                      <div className="mt-1">
+                        <DisciplineOutcomeBadge outcome={match.outcome} />
+                      </div>
+                    )}
                 </td>
 
                 <td
                   className={`px-4 py-3.5 align-middle ${
                     ev.winner === 'away'
-                      ? 'font-bold text-slate-900 dark:text-white'
+                      ? 'font-bold text-slate-950 dark:text-white'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -144,13 +153,13 @@ export function ScorecardTable({
                   )}
                 </td>
 
-                <td className="tabular-nums px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
+                <td className="px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
                   {renderSetCell(0)}
                 </td>
-                <td className="tabular-nums px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
+                <td className="px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
                   {renderSetCell(1)}
                 </td>
-                <td className="tabular-nums px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
+                <td className="px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
                   {renderSetCell(2)}
                 </td>
 
@@ -183,13 +192,13 @@ export function ScorecardTable({
                         onEditDiscipline?.(code);
                       }}
                       aria-label={`${meta.shortLabel} bearbeiten`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-red-300 hover:text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-red-700 dark:hover:text-red-400"
+                      className="press-scale inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-red-300 hover:text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-red-700 dark:hover:text-red-400"
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </td>
                 )}
-              </tr>
+              </motion.tr>
             );
           })}
         </tbody>
