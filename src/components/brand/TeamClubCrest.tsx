@@ -65,10 +65,15 @@ export function TeamClubCrest({
   const spec = getClubCrestSpec(teamName);
 
   if (clubConfig.useOpponentOfficialLogos && spec.localLogoPath && !imgFailed) {
+    const backdropCls =
+      spec.logoBackdrop === 'dark'
+        ? 'bg-slate-900 ring-slate-700/80 dark:bg-slate-800 dark:ring-white/25'
+        : 'bg-white ring-slate-200/90 dark:ring-white/20';
+
     return (
       <span
         title={spec.clubName}
-        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ${PAD_CLS[size]} shadow-2xs ring-1 ring-slate-200/90 dark:ring-white/20 ${SIZE_CLS[size]} ${className}`}
+        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ${PAD_CLS[size]} shadow-2xs ring-1 ${backdropCls} ${SIZE_CLS[size]} ${className}`}
       >
         <img
           src={assetUrl(spec.localLogoPath)}

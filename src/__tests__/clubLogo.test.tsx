@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClubLogo } from '../components/brand/ClubLogo';
+import { TeamClubCrest } from '../components/brand/TeamClubCrest';
 import { clubConfig, getClubLogoUrl, getClubPdfLogoUrl } from '../config/clubConfig';
 import { generateMatchReportPdf } from '../services/pdf/matchReportPdf';
 import type { ClubConfig, Team, Tie, Venue } from '../types/domain';
@@ -215,5 +216,17 @@ describe('Official 1. BV Mülheim club logo & branding', () => {
     expect(filename).toContain('Spielbericht_BVM7_ST1_');
     expect(addImageSpy).not.toHaveBeenCalled();
     expect(savePdfMock).toHaveBeenCalledWith(filename);
+  });
+
+  it('renders newly added opponent club logos eagerly inside TeamClubCrest with SVG fallback on error', () => {
+    const { container } = render(<TeamClubCrest teamName="TV Refrath 1" size="sm" />);
+    const img = screen.getByRole('img', { name: 'Vereinswappen TV Refrath' });
+    expect(img.getAttribute('src')).toContain('logos/tv-refrath.png');
+    expect(img.getAttribute('loading')).toBe('eager');
+    expect(img.parentElement?.className).toContain('bg-white');
+
+    fireEvent.error(img);
+    expect(screen.queryByRole('img', { name: 'Vereinswappen TV Refrath' })).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).toBeInTheDocument();
   });
 });

@@ -9,6 +9,7 @@ export interface ClubCrestSpec {
   readonly textOnPrimary: string;
   readonly pattern: CrestPattern;
   readonly localLogoPath?: string;
+  readonly logoBackdrop?: 'light' | 'dark';
 }
 
 const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName'>> = {
@@ -26,6 +27,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/1-bc-herten.png',
   },
   '1. BC Wipperfeld': {
     monogram: 'BW',
@@ -41,6 +43,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'stripes',
+    localLogoPath: 'logos/1-cfb-koeln.png',
   },
   '1. Essener BC': {
     monogram: 'EB',
@@ -48,6 +51,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#EF4444',
     textOnPrimary: '#FFFFFF',
     pattern: 'sash',
+    localLogoPath: 'logos/1-essener-bc.png',
   },
   'BC 89 Bottrop': {
     monogram: '89',
@@ -63,6 +67,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FDE68A',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/bc-herringen.png',
   },
   'BC Hohenlimburg': {
     monogram: 'HL',
@@ -70,6 +75,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FACC15',
     textOnPrimary: '#FFFFFF',
     pattern: 'chevron',
+    localLogoPath: 'logos/bc-hohenlimburg.png',
   },
   'BC Phönix Hövelhof': {
     monogram: 'PH',
@@ -85,6 +91,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'stripes',
+    localLogoPath: 'logos/bc-rw-borbeck.png',
   },
   'Bottroper BG': {
     monogram: 'BG',
@@ -100,6 +107,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#F8FAFC',
     textOnPrimary: '#FFFFFF',
     pattern: 'sash',
+    localLogoPath: 'logos/bv-rw-wesel.png',
   },
   'DJK Adler Oberhausen': {
     monogram: 'AO',
@@ -155,6 +163,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#F8FAFC',
     textOnPrimary: '#FFFFFF',
     pattern: 'sash',
+    localLogoPath: 'logos/mtv-rheinwacht-dinslaken.png',
   },
   'OSC BG Essen-Werden': {
     monogram: 'OW',
@@ -169,6 +178,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#38BDF8',
     textOnPrimary: '#FFFFFF',
     pattern: 'ring',
+    localLogoPath: 'logos/osc-rheinhausen.svg',
   },
   'PSV Gelsenkirchen-Buer': {
     monogram: 'PB',
@@ -192,6 +202,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FACC15',
     textOnPrimary: '#FFFFFF',
     pattern: 'chevron',
+    localLogoPath: 'logos/sc-union-08-luedinghausen.png',
   },
   'Spvgg Sterkrade-Nord': {
     monogram: 'SN',
@@ -207,6 +218,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#60A5FA',
     textOnPrimary: '#FFFFFF',
     pattern: 'sash',
+    localLogoPath: 'logos/ssv-wbg-bochum.png',
   },
   'SV Rees': {
     monogram: 'SR',
@@ -214,6 +226,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FACC15',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/sv-rees.jpg',
   },
   'Tbd. Osterfeld': {
     monogram: 'TO',
@@ -237,6 +250,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'ring',
+    localLogoPath: 'logos/tus-friedrichsdorf.png',
   },
   'TV Datteln': {
     monogram: 'TD',
@@ -252,6 +266,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#E0F2FE',
     textOnPrimary: '#FFFFFF',
     pattern: 'sash',
+    localLogoPath: 'logos/tv-refrath.png',
   },
   'TV Stoppenberg': {
     monogram: 'TS',

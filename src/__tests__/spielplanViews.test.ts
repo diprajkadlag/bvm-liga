@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { clubConfig } from '../config/clubConfig';
 import {
@@ -103,6 +105,30 @@ describe('Club crest specifications (clubCrests.ts)', () => {
     expect(unknownA.primary).toBe(unknownB.primary);
     expect(unknownA.monogram).toBe('SB');
     expect(getClubCrestSpec('Testclub').monogram).toBe('TE');
+  });
+
+  it('points every configured localLogoPath to a real non-empty file in public/ and renders light/dark badges', () => {
+    const known = getKnownOpponentClubNames();
+    const withLocalLogo = known.filter(
+      (club) => Boolean(getClubCrestSpec(`${club} 1`).localLogoPath),
+    );
+    expect(withLocalLogo.length).toBe(34);
+
+    for (const club of withLocalLogo) {
+      const spec = getClubCrestSpec(`${club} 1`);
+      const filePath = path.resolve(
+        process.cwd(),
+        'public',
+        spec.localLogoPath!,
+      );
+      expect(fs.existsSync(filePath), `Missing logo file for ${club}`).toBe(
+        true,
+      );
+      expect(fs.statSync(filePath).size).toBeGreaterThan(500);
+    }
+
+    // Club without a distinct standalone crest stays on the heraldic SVG fallback
+    expect(getClubCrestSpec('OSC BG Essen-Werden 4').localLogoPath).toBeUndefined();
   });
 });
 
