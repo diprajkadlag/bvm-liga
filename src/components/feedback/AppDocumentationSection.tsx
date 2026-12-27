@@ -31,20 +31,20 @@ const APP_AREAS = [
   {
     title: 'Spielplan',
     icon: CalendarDays,
-    badge: '3 Ansichten',
+    badge: '5 Ansichten',
     accentCls:
       'bg-sky-50 text-sky-700 ring-1 ring-sky-200/80 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-900/70',
     description:
-      'Liste (Team, Heim/Auswärts, Status), Wochenende (Gesamtspielplan & Heimspieltag-Übersicht), Hallen (Google Maps & Adresse kopieren) plus .ics Kalender-Export.',
+      'Karten (Vereinswappen, Sätze/Bälle & Hinweise), Liste, Monats-Kalender, Wochenende & Hallen plus Tabellen-Vorschau links und .ics Kalender-Export.',
   },
   {
     title: 'Teams',
     icon: Users,
-    badge: 'BVM 1–7',
+    badge: 'Startseite',
     accentCls:
       'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-900/70',
     description:
-      'Tabelle (Auf-/Abstiegszonen), Bilanzen (auto-berechnete Spielerstatistik), Meldeliste (DBV VRL-Rang, Spieler-ID, Aktiv-Filter) und Aufstellungs-Planer.',
+      'Startseite mit eigener Farbcodierung für BVM 1–7, Tabelle (Auf-/Abstiegszonen), Bilanzen, DBV-Meldeliste und Aufstellungs-Planer.',
   },
   {
     title: 'Saison & App',

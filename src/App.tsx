@@ -24,15 +24,15 @@ export function App() {
               <CaptainAuthProvider>
                 <AppShell>
                   <Routes>
-                    <Route path="/" element={<LivePage />} />
+                    <Route path="/" element={<TeamsPage />} />
+                    <Route path="/teams" element={<TeamsPage />} />
                     <Route path="/live" element={<LivePage />} />
                     <Route path="/spielplan" element={<SchedulePage />} />
                     <Route path="/match/:tieId" element={<MatchDetailPage />} />
-                    <Route path="/teams" element={<TeamsPage />} />
                     <Route path="/feedback" element={<FeedbackPage />} />
                     <Route path="/impressum" element={<ImpressumPage />} />
                     <Route path="/datenschutz" element={<DatenschutzPage />} />
-                    <Route path="*" element={<Navigate to="/live" replace />} />
+                    <Route path="*" element={<Navigate to="/teams" replace />} />
                   </Routes>
                 </AppShell>
                 <CaptainPinModal />

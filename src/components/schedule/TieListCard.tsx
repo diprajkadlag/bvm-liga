@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, MapPin } from 'lucide-react';
+import { ChevronRight, MapPin, MessageSquareText } from 'lucide-react';
+import { getTeamColor } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import {
@@ -7,6 +8,7 @@ import {
   formatGermanTime,
 } from '../../domain/timezone';
 import type { Team, Tie, Venue } from '../../types/domain';
+import { TeamClubCrest } from '../brand/TeamClubCrest';
 
 interface TieListCardProps {
   tie: Tie;
@@ -17,8 +19,12 @@ interface TieListCardProps {
 export function TieListCard({ tie, team, venue }: TieListCardProps) {
   const { withSeasonParam } = useLeagueData();
   const summary = summarizeTie(tie);
+  const teamColor = getTeamColor(team ?? tie.teamId, tie.category);
   const displayVenue = tie.venueOverride ?? venue;
   const isLive = tie.status === 'live';
+  const noteCount =
+    (tie.tieWalkover ? 1 : 0) +
+    tie.disciplines.filter((d) => Boolean(d.note?.trim())).length;
 
   const resultBadge = (() => {
     if (isLive) {
@@ -72,15 +78,23 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
   return (
     <Link
       to={withSeasonParam(`/match/${tie.id}`)}
-      className={`press-scale group flex items-center justify-between gap-3 rounded-xl border border-slate-200 border-l-4 ${resultBadge.stripe} bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 sm:p-4 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60`}
+      style={{ borderLeftColor: teamColor.accentHex }}
+      className="press-scale group flex items-center justify-between gap-3 rounded-xl border border-slate-200 border-l-4 bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 sm:p-4 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60"
     >
-      <div className="min-w-0 flex-1 space-y-1">
+      <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold">
           <span className="tabular-nums text-slate-500 dark:text-slate-400">
             {formatGermanShortDate(tie.scheduledAt)} · ST {tie.matchday}
           </span>
           {team && (
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${teamColor.pillCls}`}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: teamColor.accentHex }}
+                aria-hidden="true"
+              />
               {team.shortName}
             </span>
           )}
@@ -93,12 +107,23 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
           >
             {tie.isHome ? 'Heim' : 'Auswärts'}
           </span>
+          {noteCount > 0 && (
+            <span
+              className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+              title={`${noteCount} Hinweis(e)`}
+            >
+              <MessageSquareText className="h-3 w-3" aria-hidden="true" />
+              <span className="tabular-nums">{noteCount}</span>
+            </span>
+          )}
         </div>
 
-        <div className="truncate text-sm font-bold text-slate-950 transition-colors group-hover:text-red-600 sm:text-[15px] dark:text-white dark:group-hover:text-red-400">
-          {tie.homeTeamName}{' '}
-          <span className="font-normal text-slate-400">vs.</span>{' '}
-          {tie.awayTeamName}
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-bold text-slate-950 transition-colors group-hover:text-red-600 sm:text-[15px] dark:text-white dark:group-hover:text-red-400">
+          <TeamClubCrest teamName={tie.homeTeamName} size="xs" />
+          <span className="truncate">{tie.homeTeamName}</span>
+          <span className="font-normal text-slate-400">vs.</span>
+          <TeamClubCrest teamName={tie.awayTeamName} size="xs" />
+          <span className="truncate">{tie.awayTeamName}</span>
         </div>
 
         <div className="flex items-center gap-1.5 truncate text-xs text-slate-500 dark:text-slate-400">

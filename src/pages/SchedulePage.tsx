@@ -3,13 +3,16 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { LayoutGroup, motion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
 import { CalendarPlus, CalendarX2 } from 'lucide-react';
+import { CalendarScheduleView } from '../components/schedule/CalendarScheduleView';
 import { HallDirectoryView } from '../components/schedule/HallDirectoryView';
 import {
   ScheduleFilters,
   type StatusFilter,
   type VenueFilter,
 } from '../components/schedule/ScheduleFilters';
+import { ScheduleStandingsSidebar } from '../components/schedule/ScheduleStandingsSidebar';
 import { TieListCard } from '../components/schedule/TieListCard';
+import { TieMatchCard } from '../components/schedule/TieMatchCard';
 import { WeekendScheduleView } from '../components/schedule/WeekendScheduleView';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { sortScheduleTies } from '../domain/scheduleSort';
@@ -24,7 +27,18 @@ type ScheduleRow =
   | { kind: 'month'; key: string; label: string }
   | { kind: 'tie'; key: string; tie: Tie };
 
-type ScheduleViewMode = 'liste' | 'wochenende' | 'hallen';
+type ScheduleMonthGroup = {
+  key: string;
+  label: string;
+  ties: Tie[];
+};
+
+type ScheduleViewMode =
+  | 'karten'
+  | 'liste'
+  | 'kalender'
+  | 'wochenende'
+  | 'hallen';
 
 const TAB_SPRING = {
   type: 'spring' as const,
@@ -34,7 +48,9 @@ const TAB_SPRING = {
 };
 
 const VIEW_TABS: { id: ScheduleViewMode; label: string }[] = [
+  { id: 'karten', label: 'Karten' },
   { id: 'liste', label: 'Liste' },
+  { id: 'kalender', label: 'Kalender' },
   { id: 'wochenende', label: 'Wochenende' },
   { id: 'hallen', label: 'Hallen' },
 ];
@@ -51,6 +67,8 @@ export function SchedulePage() {
     venuesById,
     halls,
     ties,
+    standings,
+    standingsByTeamId,
   } = useLeagueData();
   const [searchParams, setSearchParams] = useSearchParams();
   const [icsNotice, setIcsNotice] = useState<string | null>(null);
@@ -59,9 +77,14 @@ export function SchedulePage() {
     easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
   });
 
-  const rawView = searchParams.get('view') || 'liste';
+  const rawView = searchParams.get('view') || 'karten';
   const viewMode: ScheduleViewMode =
-    rawView === 'wochenende' || rawView === 'hallen' ? rawView : 'liste';
+    rawView === 'liste' ||
+    rawView === 'kalender' ||
+    rawView === 'wochenende' ||
+    rawView === 'hallen'
+      ? rawView
+      : 'karten';
   const selectedTeam = searchParams.get('team') || 'all';
   const selectedVenue = (searchParams.get('venue') || 'all') as VenueFilter;
   const selectedStatus = (searchParams.get('status') || 'all') as StatusFilter;
@@ -77,14 +100,13 @@ export function SchedulePage() {
     return teams.filter((t) => allowYouth || t.category === 'senioren');
   }, [teams, clubConfig]);
 
+  const seniorTies = useMemo(() => {
+    const allowYouth = clubConfig?.enableYouthCategory ?? false;
+    return ties.filter((t) => allowYouth || t.category === 'senioren');
+  }, [ties, clubConfig]);
+
   const filteredTies = useMemo(() => {
-    const filtered = ties.filter((tie) => {
-      if (
-        !(clubConfig?.enableYouthCategory ?? false) &&
-        tie.category !== 'senioren'
-      ) {
-        return false;
-      }
+    const filtered = seniorTies.filter((tie) => {
       if (selectedTeam !== 'all' && tie.teamId !== selectedTeam) return false;
       if (selectedVenue === 'home' && !tie.isHome) return false;
       if (selectedVenue === 'away' && tie.isHome) return false;
@@ -102,14 +124,9 @@ export function SchedulePage() {
       return true;
     });
     return sortScheduleTies(filtered, selectedStatus);
-  }, [ties, clubConfig, selectedTeam, selectedVenue, selectedStatus]);
+  }, [seniorTies, selectedTeam, selectedVenue, selectedStatus]);
 
-  const seniorTies = useMemo(() => {
-    const allowYouth = clubConfig?.enableYouthCategory ?? false;
-    return ties.filter((t) => allowYouth || t.category === 'senioren');
-  }, [ties, clubConfig]);
-
-  // Flat list of month headers + tie cards so @formkit/auto-animate animates seamlessly
+  // Flat list for Liste mode (@formkit/auto-animate)
   const rows = useMemo<ScheduleRow[]>(() => {
     const out: ScheduleRow[] = [];
     let lastMonth = '';
@@ -128,6 +145,25 @@ export function SchedulePage() {
     return out;
   }, [filteredTies]);
 
+  // Grouped months for Karten mode (preserves exact <h2> month order)
+  const monthGroups = useMemo<ScheduleMonthGroup[]>(() => {
+    const groups: ScheduleMonthGroup[] = [];
+    for (const tie of filteredTies) {
+      const monthKey = getBerlinMonthKey(tie.scheduledAt);
+      const last = groups[groups.length - 1];
+      if (!last || last.key !== monthKey) {
+        groups.push({
+          key: monthKey,
+          label: formatGermanMonthYear(tie.scheduledAt),
+          ties: [tie],
+        });
+      } else {
+        last.ties.push(tie);
+      }
+    }
+    return groups;
+  }, [filteredTies]);
+
   const handleExportIcs = () => {
     const teamLabel =
       selectedTeam === 'all'
@@ -144,9 +180,24 @@ export function SchedulePage() {
     const fileSlug = selectedTeam === 'all' ? 'alle-teams' : selectedTeam;
     const filename = `bvm-liga-${seasonId}-${fileSlug}.ics`;
     downloadIcsFile(filename, ics);
-    setIcsNotice(`Kalender exportiert: ${filename} (${filteredTies.length} Termine)`);
+    setIcsNotice(
+      `Kalender exportiert: ${filename} (${filteredTies.length} Termine)`,
+    );
     window.setTimeout(() => setIcsNotice(null), 4000);
   };
+
+  const resetFilters = () => {
+    const next = new URLSearchParams();
+    next.set('view', viewMode);
+    next.set('team', 'all');
+    next.set('venue', 'all');
+    next.set('status', 'all');
+    if (isArchivedSeason) next.set('season', currentSeason.id);
+    setSearchParams(next, { replace: true });
+  };
+
+  const showSidebarLayout =
+    viewMode === 'karten' || viewMode === 'liste' || viewMode === 'kalender';
 
   if (loading) {
     return (
@@ -182,17 +233,20 @@ export function SchedulePage() {
           onClick={handleExportIcs}
           className="press-scale touch-manipulation inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
-          <CalendarPlus className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent" aria-hidden="true" />
+          <CalendarPlus
+            className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent"
+            aria-hidden="true"
+          />
           <span>Spielplan als .ics exportieren</span>
         </button>
       </div>
 
-      {/* Segmented Sub-View Switch: Liste | Wochenende | Hallen */}
+      {/* Segmented Sub-View Switch: Karten | Liste | Kalender | Wochenende | Hallen */}
       <LayoutGroup id="schedule-subtabs">
         <div
           role="tablist"
           aria-label="Spielplan-Ansicht"
-          className="no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/90 bg-slate-100/90 p-1 dark:border-slate-800 dark:bg-slate-900/90"
+          className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
         >
           {VIEW_TABS.map((tab) => {
             const active = viewMode === tab.id;
@@ -203,7 +257,7 @@ export function SchedulePage() {
                 type="button"
                 aria-selected={active}
                 onClick={() => updateParam('view', tab.id)}
-                className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-xs font-bold transition-colors ${
+                className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:px-3.5 ${
                   active
                     ? 'text-white dark:text-slate-950'
                     : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -249,64 +303,118 @@ export function SchedulePage() {
         />
       )}
 
-      {viewMode === 'liste' && (
-        <>
-          <ScheduleFilters
+      {showSidebarLayout && (
+        <div className="space-y-4 lg:grid lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
+          <ScheduleStandingsSidebar
             teams={visibleTeams}
+            ties={seniorTies}
+            standings={standings}
+            standingsByTeamId={standingsByTeamId}
             selectedTeam={selectedTeam}
-            selectedVenue={selectedVenue}
-            selectedStatus={selectedStatus}
-            onTeamChange={(val) => updateParam('team', val)}
-            onVenueChange={(val) => updateParam('venue', val)}
-            onStatusChange={(val) => updateParam('status', val)}
+            onSelectTeam={(val) => updateParam('team', val)}
           />
 
-          {rows.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
-              <CalendarX2
-                className="h-8 w-8 text-slate-300 dark:text-slate-600"
-                aria-hidden="true"
+          <div className="min-w-0 space-y-4">
+            <ScheduleFilters
+              teams={visibleTeams}
+              selectedTeam={selectedTeam}
+              selectedVenue={selectedVenue}
+              selectedStatus={selectedStatus}
+              onTeamChange={(val) => updateParam('team', val)}
+              onVenueChange={(val) => updateParam('venue', val)}
+              onStatusChange={(val) => updateParam('status', val)}
+            />
+
+            {viewMode === 'kalender' && (
+              <CalendarScheduleView
+                ties={filteredTies}
+                teamsById={teamsById}
+                venuesById={venuesById}
+                seasonId={seasonId}
               />
-              <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Keine Spiele für diese Filterauswahl
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = new URLSearchParams();
-                  next.set('team', 'all');
-                  next.set('venue', 'all');
-                  next.set('status', 'all');
-                  if (isArchivedSeason) next.set('season', currentSeason.id);
-                  setSearchParams(next, { replace: true });
-                }}
-                className="press-scale mt-3 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
-              >
-                Filter zurücksetzen
-              </button>
-            </div>
-          ) : (
-            <div ref={listRef} className="space-y-2.5">
-              {rows.map((row) =>
-                row.kind === 'month' ? (
-                  <h2
-                    key={row.key}
-                    className="px-1 pt-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 first:pt-0 dark:text-slate-400"
-                  >
-                    {row.label}
-                  </h2>
-                ) : (
-                  <TieListCard
-                    key={row.key}
-                    tie={row.tie}
-                    team={teamsById.get(row.tie.teamId)}
-                    venue={venuesById.get(row.tie.venueId)}
+            )}
+
+            {viewMode === 'karten' &&
+              (monthGroups.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
+                  <CalendarX2
+                    className="h-8 w-8 text-slate-300 dark:text-slate-600"
+                    aria-hidden="true"
                   />
-                ),
-              )}
-            </div>
-          )}
-        </>
+                  <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    Keine Spiele für diese Filterauswahl
+                  </p>
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="press-scale mt-3 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
+                  >
+                    Filter zurücksetzen
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {monthGroups.map((group) => (
+                    <section key={group.key} className="space-y-3">
+                      <h2 className="px-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                        {group.label}
+                      </h2>
+                      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+                        {group.ties.map((tie) => (
+                          <TieMatchCard
+                            key={tie.id}
+                            tie={tie}
+                            team={teamsById.get(tie.teamId)}
+                            venue={venuesById.get(tie.venueId)}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              ))}
+
+            {viewMode === 'liste' &&
+              (rows.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
+                  <CalendarX2
+                    className="h-8 w-8 text-slate-300 dark:text-slate-600"
+                    aria-hidden="true"
+                  />
+                  <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    Keine Spiele für diese Filterauswahl
+                  </p>
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="press-scale mt-3 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
+                  >
+                    Filter zurücksetzen
+                  </button>
+                </div>
+              ) : (
+                <div ref={listRef} className="space-y-2.5">
+                  {rows.map((row) =>
+                    row.kind === 'month' ? (
+                      <h2
+                        key={row.key}
+                        className="px-1 pt-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 first:pt-0 dark:text-slate-400"
+                      >
+                        {row.label}
+                      </h2>
+                    ) : (
+                      <TieListCard
+                        key={row.key}
+                        tie={row.tie}
+                        team={teamsById.get(row.tie.teamId)}
+                        venue={venuesById.get(row.tie.venueId)}
+                      />
+                    ),
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
       )}
     </div>
   );

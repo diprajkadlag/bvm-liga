@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest';
+import {
+  extractClubName,
+  getClubCrestSpec,
+  getKnownOpponentClubNames,
+  isBvmClub,
+} from '../config/clubCrests';
+import {
+  JUGEND_TEAM_COLORS,
+  SENIOR_TEAM_COLORS,
+  getTeamColor,
+} from '../config/teamColors';
+import {
+  buildMonthGrid,
+  formatGermanMonthLabel,
+  getBerlinDateKey,
+  getBerlinYearMonth,
+  groupTiesByBerlinDate,
+  pickInitialCalendarMonth,
+  shiftYearMonth,
+} from '../domain/calendarGrid';
+import type { Tie } from '../types/domain';
+
+function makeTie(id: string, scheduledAt: string, status: Tie['status'] = 'scheduled'): Tie {
+  return {
+    id,
+    season: '2026/27',
+    teamId: 'bvm-7',
+    category: 'senioren',
+    matchday: 1,
+    scheduledAt,
+    isHome: true,
+    homeTeamName: '1. BV Mülheim 7',
+    awayTeamName: 'Tbd. Osterfeld 2',
+    opponentName: 'Tbd. Osterfeld 2',
+    venueId: 'ludwig-wolker',
+    status,
+    tieWalkover: null,
+    disciplines: [],
+    revision: 1,
+    updatedAt: scheduledAt,
+  };
+}
+
+describe('Unique team color palette (teamColors.ts)', () => {
+  it('assigns 7 distinct Senior colors and 6 distinct Phase-2 Jugend colors', () => {
+    const seniorHexes = new Set(SENIOR_TEAM_COLORS.map((c) => c.accentHex));
+    const jugendHexes = new Set(JUGEND_TEAM_COLORS.map((c) => c.accentHex));
+    expect(seniorHexes.size).toBe(7);
+    expect(jugendHexes.size).toBe(6);
+
+    // Every senior team 1–7 maps deterministically by ID or team object
+    for (let n = 1; n <= 7; n++) {
+      expect(getTeamColor(`bvm-${n}`).id).toBe(`bvm-${n}`);
+      expect(
+        getTeamColor({ id: `bvm-${n}`, category: 'senioren', number: n }).accentHex,
+      ).toBe(SENIOR_TEAM_COLORS[n - 1]!.accentHex);
+    }
+
+    // Youth teams receive the separate Jugend palette (wrapping cleanly past 6)
+    expect(getTeamColor('jugend-u15-1', 'jugend', 1).id).toBe('jugend-1');
+    expect(getTeamColor('jugend-u19-7', 'jugend', 7).id).toBe('jugend-1');
+    expect(getTeamColor('bvm-j2').id).toBe('jugend-2');
+    expect(getTeamColor(undefined).id).toBe('bvm-1');
+  });
+});
+
+describe('Club crest specifications (clubCrests.ts)', () => {
+  it('extracts club names, detects BVM teams, and provides unique specs for all 35 NRW clubs', () => {
+    expect(extractClubName('1. BV Mülheim 7')).toBe('1. BV Mülheim');
+    expect(extractClubName('Tbd. Osterfeld 2')).toBe('Tbd. Osterfeld');
+    expect(extractClubName('DJK Adler Oberhausen II')).toBe(
+      'DJK Adler Oberhausen',
+    );
+    expect(isBvmClub('1. BV Mülheim 3')).toBe(true);
+    expect(isBvmClub('VfB GW Mülheim 6')).toBe(false);
+
+    const bvm = getClubCrestSpec('1. BV Mülheim 7');
+    expect(bvm.localLogoPath).toBe('club-logo.png');
+    expect(bvm.slug).toBe('1-bv-muelheim');
+
+    const known = getKnownOpponentClubNames();
+    expect(known.length).toBeGreaterThanOrEqual(35);
+    for (const club of known) {
+      const spec = getClubCrestSpec(`${club} 2`);
+      expect(spec.monogram.length).toBeGreaterThanOrEqual(2);
+      expect(spec.primary).toMatch(/^#[0-9A-F]{6}$/i);
+      expect(spec.clubName).toBe(club);
+    }
+
+    // Case-insensitive match
+    expect(getClubCrestSpec('tbd. osterfeld 3').monogram).toBe('TO');
+
+    // Deterministic fallback for future unknown clubs
+    const unknownA = getClubCrestSpec('SC Beispielstadt 1');
+    const unknownB = getClubCrestSpec('SC Beispielstadt 2');
+    expect(unknownA.primary).toBe(unknownB.primary);
+    expect(unknownA.monogram).toBe('SB');
+    expect(getClubCrestSpec('Testclub').monogram).toBe('TE');
+  });
+});
+
+describe('Calendar grid helpers (calendarGrid.ts)', () => {
+  it('builds Monday-first German month grids and shifts months cleanly', () => {
+    // January 2027 starts on Friday (index 4 in Mon-first grid) -> 4 + 31 = 35 cells
+    const jan27 = buildMonthGrid(2027, 1);
+    expect(jan27).toHaveLength(35);
+    expect(jan27[0]?.dateKey).toBe('2026-12-28');
+    expect(jan27[0]?.inCurrentMonth).toBe(false);
+    expect(jan27[4]?.dateKey).toBe('2027-01-01');
+    expect(jan27[4]?.inCurrentMonth).toBe(true);
+    expect(jan27[5]?.isWeekend).toBe(true);
+    expect(jan27[6]?.isWeekend).toBe(true);
+
+    // October 2026 starts on Thursday (index 3) -> 3 + 31 = 34 (35 cells)
+    // May 2026 starts on Friday (index 4) -> 35 cells; August 2026 starts on Saturday (index 5) -> 5 + 31 = 36 -> 42 cells
+    const aug26 = buildMonthGrid(2026, 8);
+    expect(aug26).toHaveLength(42);
+
+    expect(shiftYearMonth(2026, 12, 1)).toEqual({ year: 2027, month: 1 });
+    expect(shiftYearMonth(2027, 1, -1)).toEqual({ year: 2026, month: 12 });
+    expect(formatGermanMonthLabel(2027, 1)).toBe('Januar 2027');
+  });
+
+  it('groups ties by Europe/Berlin date and picks the right initial month', () => {
+    const t1 = makeTie('late', '2027-01-16T18:00:00+01:00', 'scheduled');
+    const t2 = makeTie('early', '2027-01-16T15:00:00+01:00', 'scheduled');
+    const tPast = makeTie('past', '2026-12-19T17:00:00+01:00', 'completed');
+
+    expect(getBerlinDateKey('2027-01-16T23:30:00Z')).toBe('2027-01-17');
+    expect(getBerlinYearMonth('2026-12-19T17:00:00+01:00')).toEqual({
+      year: 2026,
+      month: 12,
+    });
+
+    const grouped = groupTiesByBerlinDate([t1, t2, tPast]);
+    expect(grouped.get('2027-01-16')?.map((t) => t.id)).toEqual([
+      'early',
+      'late',
+    ]);
+
+    expect(
+      pickInitialCalendarMonth([tPast, t1, t2], '2026-12-27T19:00:00Z'),
+    ).toEqual({ year: 2027, month: 1 });
+    expect(
+      pickInitialCalendarMonth([tPast], '2026-12-27T19:00:00Z'),
+    ).toEqual({ year: 2026, month: 12 });
+    expect(pickInitialCalendarMonth([], '2027-03-10T10:00:00Z')).toEqual({
+      year: 2027,
+      month: 3,
+    });
+  });
+});

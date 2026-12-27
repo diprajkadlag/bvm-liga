@@ -7,6 +7,7 @@ import {
   formatGermanTime,
 } from '../../domain/timezone';
 import type { Hall, Team, Tie } from '../../types/domain';
+import { TeamClubCrest } from '../brand/TeamClubCrest';
 import { RollingNumber } from '../ui/RollingNumber';
 import { TieStatusBadge } from './OutcomeBadge';
 
@@ -88,15 +89,23 @@ export function TieScoreboardHero({
           )}
         </div>
 
-        {/* Center Scoreboard with @number-flow rolling digits */}
+        {/* Center Scoreboard with @number-flow rolling digits & dual club crests */}
         <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
-          <div className="min-w-0 text-left">
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-              Heim
-            </span>
-            <h1 className="mt-1 text-base font-black leading-tight sm:text-2xl lg:text-3xl">
-              {tie.homeTeamName}
-            </h1>
+          <div className="flex min-w-0 items-center gap-2.5 text-left sm:gap-3.5">
+            <TeamClubCrest
+              teamName={tie.homeTeamName}
+              size="lg"
+              surface="dark"
+              className="hidden sm:inline-flex"
+            />
+            <div className="min-w-0">
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Heim
+              </span>
+              <h1 className="mt-1 text-base font-black leading-tight sm:text-2xl lg:text-3xl">
+                {tie.homeTeamName}
+              </h1>
+            </div>
           </div>
 
           <div className="rounded-2xl bg-white/[0.06] px-4 py-3 text-center ring-1 ring-white/10 sm:px-8 sm:py-4">
@@ -110,13 +119,21 @@ export function TieScoreboardHero({
             </div>
           </div>
 
-          <div className="min-w-0 text-right">
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-              Gast
-            </span>
-            <div className="mt-1 text-base font-black leading-tight sm:text-2xl lg:text-3xl">
-              {tie.awayTeamName}
+          <div className="flex min-w-0 items-center justify-end gap-2.5 text-right sm:gap-3.5">
+            <div className="min-w-0">
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Gast
+              </span>
+              <div className="mt-1 text-base font-black leading-tight sm:text-2xl lg:text-3xl">
+                {tie.awayTeamName}
+              </div>
             </div>
+            <TeamClubCrest
+              teamName={tie.awayTeamName}
+              size="lg"
+              surface="dark"
+              className="hidden sm:inline-flex"
+            />
           </div>
         </div>
 

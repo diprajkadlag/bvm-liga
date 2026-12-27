@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Users,
 } from 'lucide-react';
+import { getTeamColor } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { formatPlayerName } from '../../domain/privacy';
 import type {
@@ -32,16 +33,27 @@ export function TeamOverviewCard({
 }: TeamOverviewCardProps) {
   const { withSeasonParam } = useLeagueData();
   const [expanded, setExpanded] = useState(false);
+  const teamColor = getTeamColor(team);
 
   const men = team.roster.filter((p) => p.gender === 'm');
   const women = team.roster.filter((p) => p.gender === 'w');
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700">
+      <div
+        className="h-[3.5px] w-full shrink-0"
+        style={{ backgroundColor: teamColor.accentHex }}
+        aria-hidden="true"
+      />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: teamColor.accentHex }}
+                aria-hidden="true"
+              />
               <h2 className="text-lg font-black tracking-tight text-slate-950 dark:text-white">
                 {team.name}
               </h2>

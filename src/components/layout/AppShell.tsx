@@ -48,16 +48,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [ties],
   );
 
-  const activeTab: 'live' | 'spielplan' | 'teams' | 'feedback' | null = useMemo(() => {
+  const activeTab: 'teams' | 'live' | 'spielplan' | 'feedback' | null = useMemo(() => {
     const p = location.pathname;
-    if (p === '/' || p.startsWith('/live')) return 'live';
+    if (p === '/' || p.startsWith('/teams')) return 'teams';
+    if (p.startsWith('/live')) return 'live';
     if (p.startsWith('/spielplan') || p.startsWith('/match')) return 'spielplan';
-    if (p.startsWith('/teams')) return 'teams';
     if (p.startsWith('/feedback')) return 'feedback';
     return null;
   }, [location.pathname]);
 
   const navItems = [
+    { id: 'teams' as const, to: '/teams', label: 'Teams', icon: Users },
     { id: 'live' as const, to: '/live', label: 'Live', icon: Radio },
     {
       id: 'spielplan' as const,
@@ -65,7 +66,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       label: 'Spielplan',
       icon: CalendarDays,
     },
-    { id: 'teams' as const, to: '/teams', label: 'Teams', icon: Users },
     {
       id: 'feedback' as const,
       to: '/feedback',
@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 lg:px-6">
           <Link
-            to={withSeasonParam('/live')}
+            to={withSeasonParam('/teams')}
             className="press-scale flex shrink-0 items-center gap-2 focus-visible:rounded-lg sm:gap-2.5"
           >
             <ClubLogo
@@ -270,7 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-safe-nav sm:px-6 sm:pt-7 md:pb-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-safe-nav sm:px-6 sm:pt-7 md:pb-8">
         <InstallAppBanner />
         {children}
       </main>

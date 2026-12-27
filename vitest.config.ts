@@ -14,6 +14,8 @@ export default defineConfig({
       reporter: ['text', 'json-summary'],
       include: [
         'src/domain/**/*.ts',
+        'src/config/teamColors.ts',
+        'src/config/clubCrests.ts',
         'src/utils/assetUrl.ts',
         'src/utils/icsExport.ts',
         'src/utils/lineupRules.ts',

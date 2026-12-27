@@ -1,3 +1,4 @@
+import { getTeamColor } from '../../config/teamColors';
 import type { Team } from '../../types/domain';
 
 export type VenueFilter = 'all' | 'home' | 'away';
@@ -24,12 +25,10 @@ export function ScheduleFilters({
 }: ScheduleFiltersProps) {
   const orderedTeams = [...teams].sort((a, b) => a.number - b.number);
 
-  const chipClass = (active: boolean) =>
-    `press-scale touch-manipulation inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
-      active
-        ? 'border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950'
-        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
-    }`;
+  const chipBase =
+    'press-scale touch-manipulation inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors';
+  const inactiveChip =
+    'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800';
 
   const segmentedClass = (active: boolean) =>
     `touch-manipulation min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
@@ -40,7 +39,7 @@ export function ScheduleFilters({
 
   return (
     <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4 dark:border-slate-800 dark:bg-[#111827]">
-      {/* Equal Club-Wide Team Chips (Alle Teams, M1–M7) */}
+      {/* Equal Club-Wide Team Chips with Unique Color Dots (Alle Teams, M1–M7) */}
       <div
         className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
         role="group"
@@ -49,20 +48,37 @@ export function ScheduleFilters({
         <button
           type="button"
           onClick={() => onTeamChange('all')}
-          className={chipClass(selectedTeam === 'all')}
+          className={`${chipBase} ${
+            selectedTeam === 'all'
+              ? 'border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950'
+              : inactiveChip
+          }`}
         >
           Alle Teams
         </button>
-        {orderedTeams.map((team) => (
-          <button
-            key={team.id}
-            type="button"
-            onClick={() => onTeamChange(team.id)}
-            className={chipClass(selectedTeam === team.id)}
-          >
-            M{team.number}
-          </button>
-        ))}
+        {orderedTeams.map((team) => {
+          const active = selectedTeam === team.id;
+          const color = getTeamColor(team);
+          return (
+            <button
+              key={team.id}
+              type="button"
+              onClick={() => onTeamChange(team.id)}
+              className={`${chipBase} ${
+                active ? `${color.activeChipCls} shadow-2xs` : inactiveChip
+              }`}
+            >
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{
+                  backgroundColor: active ? '#FFFFFF' : color.accentHex,
+                }}
+                aria-hidden="true"
+              />
+              <span>M{team.number}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Venue & Status Filters */}

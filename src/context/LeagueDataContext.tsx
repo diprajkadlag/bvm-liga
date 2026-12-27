@@ -306,7 +306,7 @@ export function LeagueDataProvider({
         const qs = params.toString();
         const nextPath = bridge.pathname.startsWith('/match')
           ? '/spielplan'
-          : bridge.pathname || '/live';
+          : bridge.pathname || '/teams';
         bridge.navigate(qs ? `${nextPath}?${qs}` : nextPath, { replace: true });
       }
     },

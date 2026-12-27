@@ -21,6 +21,18 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
     name: isMobile ? 'Mobile Navigation' : 'Hauptnavigation',
   });
 
+  // Default root route `/` lands directly on Teams (Mannschaften)
+  await page.goto('#/');
+  await expect(page.getByRole('heading', { name: 'Mannschaften' })).toBeVisible();
+
+  // Verify exact navigation tab order: Teams -> Live -> Spielplan -> Feedback & More
+  const navLabels = await nav
+    .getByRole('link')
+    .evaluateAll((els) =>
+      els.map((el) => el.getAttribute('aria-label') || el.textContent?.trim() || ''),
+    );
+  expect(navLabels).toEqual(['Teams', 'Live', 'Spielplan', 'Feedback & More']);
+
   await page.goto('#/live');
   await expect(page.getByText('Nächstes Spiel im Blick')).toBeVisible();
 

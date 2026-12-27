@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, Home, Sparkles } from 'lucide-react';
+import { getTeamColor } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import { formatGermanDate, formatGermanTime } from '../../domain/timezone';
 import { groupTiesByWeekend } from '../../domain/weekendGrouping';
 import type { Hall, Team, Tie } from '../../types/domain';
+import { TeamClubCrest } from '../brand/TeamClubCrest';
 
 interface WeekendScheduleViewProps {
   ties: Tie[];
@@ -101,6 +103,7 @@ export function WeekendScheduleView({
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {weekend.ties.map((tie) => {
               const tMeta = teamsById.get(tie.teamId);
+              const teamColor = getTeamColor(tMeta ?? tie.teamId, tie.category);
               const venue = tie.venueOverride ?? venuesById.get(tie.venueId);
               const summary = summarizeTie(tie);
               const hasScore =
@@ -109,26 +112,14 @@ export function WeekendScheduleView({
                 summary.decidedDisciplines > 0 ||
                 summary.usesHeadlineFallback;
 
-              const stripeCls =
-                tie.status === 'live'
-                  ? 'border-l-red-500'
-                  : summary.bvmOutcome === 'win'
-                    ? 'border-l-emerald-500'
-                    : summary.bvmOutcome === 'draw'
-                      ? 'border-l-amber-500'
-                      : summary.bvmOutcome === 'loss'
-                        ? 'border-l-rose-500'
-                        : tie.isHome
-                          ? 'border-l-slate-900 dark:border-l-slate-400'
-                          : 'border-l-slate-300 dark:border-l-slate-700';
-
               return (
                 <Link
                   key={tie.id}
                   to={withSeasonParam(`/match/${tie.id}`)}
-                  className={`flex items-center justify-between gap-3 border-l-4 ${stripeCls} px-4 py-3 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40`}
+                  style={{ borderLeftColor: teamColor.accentHex }}
+                  className="flex items-center justify-between gap-3 border-l-4 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40"
                 >
-                  <div className="min-w-0 space-y-0.5">
+                  <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                       <span className="tabular-nums text-slate-700 dark:text-slate-200">
                         {formatGermanDate(tie.scheduledAt)} ·{' '}
@@ -144,7 +135,14 @@ export function WeekendScheduleView({
                         {tie.isHome ? 'Heim' : 'Auswärts'}
                       </span>
                       {tMeta && (
-                        <span className="font-bold text-bvm-crimson dark:text-bvm-crimson-accent">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${teamColor.pillCls}`}
+                        >
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: teamColor.accentHex }}
+                            aria-hidden="true"
+                          />
                           {tMeta.shortName}
                         </span>
                       )}
@@ -154,10 +152,12 @@ export function WeekendScheduleView({
                         </span>
                       )}
                     </div>
-                    <div className="truncate text-sm font-bold text-slate-950 dark:text-white">
-                      {tie.homeTeamName}{' '}
-                      <span className="font-normal text-slate-400">vs.</span>{' '}
-                      {tie.awayTeamName}
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-bold text-slate-950 dark:text-white">
+                      <TeamClubCrest teamName={tie.homeTeamName} size="xs" />
+                      <span className="truncate">{tie.homeTeamName}</span>
+                      <span className="font-normal text-slate-400">vs.</span>
+                      <TeamClubCrest teamName={tie.awayTeamName} size="xs" />
+                      <span className="truncate">{tie.awayTeamName}</span>
                     </div>
                   </div>
 

@@ -1,0 +1,372 @@
+export type CrestPattern = 'split' | 'sash' | 'stripes' | 'chevron' | 'ring';
+
+export interface ClubCrestSpec {
+  readonly slug: string;
+  readonly clubName: string;
+  readonly monogram: string;
+  readonly primary: string;
+  readonly secondary: string;
+  readonly textOnPrimary: string;
+  readonly pattern: CrestPattern;
+  readonly localLogoPath?: string;
+}
+
+const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName'>> = {
+  '1. BC Beuel': {
+    monogram: 'BB',
+    primary: '#0F2A4A',
+    secondary: '#F59E0B',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'sash',
+  },
+  '1. BC Herten': {
+    monogram: 'BH',
+    primary: '#1E3A8A',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+  '1. BC Wipperfeld': {
+    monogram: 'BW',
+    primary: '#15803D',
+    secondary: '#FDE047',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'chevron',
+  },
+  '1. CfB Köln': {
+    monogram: 'CK',
+    primary: '#B91C1C',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'stripes',
+  },
+  '1. Essener BC': {
+    monogram: 'EB',
+    primary: '#1E293B',
+    secondary: '#EF4444',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'sash',
+  },
+  'BC 89 Bottrop': {
+    monogram: '89',
+    primary: '#0369A1',
+    secondary: '#F8FAFC',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'ring',
+  },
+  'BC Herringen': {
+    monogram: 'BH',
+    primary: '#0F766E',
+    secondary: '#FDE68A',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+  'BC Hohenlimburg': {
+    monogram: 'HL',
+    primary: '#1D4ED8',
+    secondary: '#FACC15',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'chevron',
+  },
+  'BC Phönix Hövelhof': {
+    monogram: 'PH',
+    primary: '#C2410C',
+    secondary: '#1E293B',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'sash',
+  },
+  'BC RW Borbeck': {
+    monogram: 'RB',
+    primary: '#DC2626',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'stripes',
+  },
+  'Bottroper BG': {
+    monogram: 'BG',
+    primary: '#0F4C81',
+    secondary: '#38BDF8',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+  'BV RW Wesel': {
+    monogram: 'RW',
+    primary: '#B91C1C',
+    secondary: '#F8FAFC',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'sash',
+  },
+  'DJK Adler Oberhausen': {
+    monogram: 'AO',
+    primary: '#111827',
+    secondary: '#E11D48',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'chevron',
+  },
+  'DJK BV Essen-Werden': {
+    monogram: 'EW',
+    primary: '#166534',
+    secondary: '#F8FAFC',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'ring',
+  },
+  'DSC Kaiserberg': {
+    monogram: 'DK',
+    primary: '#1E40AF',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+  'Eintracht Emmerich': {
+    monogram: 'EE',
+    primary: '#7C2D12',
+    secondary: '#FDBA74',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'stripes',
+  },
+  'Gladbecker FC': {
+    monogram: 'GF',
+    primary: '#991B1B',
+    secondary: '#F59E0B',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'chevron',
+  },
+  'Homberger TV': {
+    monogram: 'HT',
+    primary: '#047857',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+  'MTV Rheinwacht Dinslaken': {
+    monogram: 'RD',
+    primary: '#0E7490',
+    secondary: '#F8FAFC',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'sash',
+  },
+  'OSC BG Essen-Werden': {
+    monogram: 'OW',
+    primary: '#14532D',
+    secondary: '#BBF7D0',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'stripes',
+  },
+  'OSC Rheinhausen': {
+    monogram: 'OR',
+    primary: '#1E3A5F',
+    secondary: '#38BDF8',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'ring',
+  },
+  'PSV Gelsenkirchen-Buer': {
+    monogram: 'PB',
+    primary: '#15803D',
+    secondary: '#1E293B',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+  'SC Münster 08': {
+    monogram: '08',
+    primary: '#065F46',
+    secondary: '#F8FAFC',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'ring',
+  },
+  'SC Union 08 Lüdinghausen': {
+    monogram: 'UL',
+    primary: '#0C4A6E',
+    secondary: '#FACC15',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'chevron',
+  },
+  'Spvgg Sterkrade-Nord': {
+    monogram: 'SN',
+    primary: '#1D4ED8',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'stripes',
+  },
+  'SSV WBG Bochum': {
+    monogram: 'WB',
+    primary: '#003C71',
+    secondary: '#60A5FA',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'sash',
+  },
+  'SV Rees': {
+    monogram: 'SR',
+    primary: '#334155',
+    secondary: '#FACC15',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+  'Tbd. Osterfeld': {
+    monogram: 'TO',
+    primary: '#1F2937',
+    secondary: '#F59E0B',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'chevron',
+  },
+  'TSV Heimaterde MH': {
+    monogram: 'TH',
+    primary: '#065F46',
+    secondary: '#FDE047',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'sash',
+  },
+  'TuS Friedrichsdorf': {
+    monogram: 'TF',
+    primary: '#7E22CE',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'ring',
+  },
+  'TV Datteln': {
+    monogram: 'TD',
+    primary: '#B45309',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+  'TV Refrath': {
+    monogram: 'TR',
+    primary: '#1D4ED8',
+    secondary: '#E0F2FE',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'sash',
+  },
+  'TV Stoppenberg': {
+    monogram: 'TS',
+    primary: '#3730A3',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'stripes',
+  },
+  'VfB GW Mülheim': {
+    monogram: 'GW',
+    primary: '#15803D',
+    secondary: '#FFFFFF',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'stripes',
+  },
+  'VfL Gladbeck 1921': {
+    monogram: 'VG',
+    primary: '#B91C1C',
+    secondary: '#111827',
+    textOnPrimary: '#FFFFFF',
+    pattern: 'split',
+  },
+};
+
+const FALLBACK_PALETTES: readonly { primary: string; secondary: string }[] = [
+  { primary: '#334155', secondary: '#94A3B8' },
+  { primary: '#1E3A8A', secondary: '#93C5FD' },
+  { primary: '#065F46', secondary: '#6EE7B7' },
+  { primary: '#7C2D12', secondary: '#FDBA74' },
+  { primary: '#5B21B6', secondary: '#C4B5FD' },
+  { primary: '#0E7490', secondary: '#67E8F9' },
+];
+
+const PATTERNS: readonly CrestPattern[] = [
+  'split',
+  'sash',
+  'stripes',
+  'chevron',
+  'ring',
+];
+
+function slugifyClub(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function hashString(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+/**
+ * Strips trailing team numbers (e.g. `"1. BV Mülheim 7"` -> `"1. BV Mülheim"`).
+ */
+export function extractClubName(teamName: string): string {
+  return teamName
+    .trim()
+    .replace(/\s+\d+$/, '')
+    .replace(/\s+(I|II|III|IV|V|VI|VII)$/, '')
+    .trim();
+}
+
+export function isBvmClub(teamName: string): boolean {
+  return /^1\.\s*BV\s*Mülheim\b/i.test(teamName.trim());
+}
+
+function buildFallbackMonogram(clubName: string): string {
+  const tokens = clubName
+    .replace(/[^A-Za-zÄÖÜäöüß0-9\s-]/g, '')
+    .split(/[\s-]+/)
+    .filter((t) => t.length > 0 && !/^\d+$/.test(t));
+  if (tokens.length >= 2) {
+    return `${tokens[0]![0]!}${tokens[1]![0]!}`.toUpperCase();
+  }
+  return clubName.slice(0, 2).toUpperCase() || 'BC';
+}
+
+export function getKnownOpponentClubNames(): string[] {
+  return Object.keys(RAW_OPPONENT_CRESTS);
+}
+
+export function getClubCrestSpec(teamName: string): ClubCrestSpec {
+  const clubName = extractClubName(teamName);
+  if (isBvmClub(clubName)) {
+    return {
+      slug: '1-bv-muelheim',
+      clubName: '1. BV Mülheim',
+      monogram: 'BM',
+      primary: '#930404',
+      secondary: '#FFFFFF',
+      textOnPrimary: '#FFFFFF',
+      pattern: 'ring',
+      localLogoPath: 'club-logo.png',
+    };
+  }
+
+  const exact = RAW_OPPONENT_CRESTS[clubName];
+  if (exact) {
+    return {
+      slug: slugifyClub(clubName),
+      clubName,
+      ...exact,
+    };
+  }
+
+  // Case-insensitive match fallback
+  const lower = clubName.toLowerCase();
+  for (const [key, spec] of Object.entries(RAW_OPPONENT_CRESTS)) {
+    if (key.toLowerCase() === lower) {
+      return { slug: slugifyClub(key), clubName: key, ...spec };
+    }
+  }
+
+  const hash = hashString(clubName);
+  const palette = FALLBACK_PALETTES[hash % FALLBACK_PALETTES.length]!;
+  return {
+    slug: slugifyClub(clubName) || 'club',
+    clubName,
+    monogram: buildFallbackMonogram(clubName),
+    primary: palette.primary,
+    secondary: palette.secondary,
+    textOnPrimary: '#FFFFFF',
+    pattern: PATTERNS[hash % PATTERNS.length]!,
+  };
+}
