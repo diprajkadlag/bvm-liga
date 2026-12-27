@@ -377,7 +377,7 @@ export function FeedbackPage() {
                 onChange={(e) => setAuthorName(e.target.value)}
                 placeholder="z. B. Lukas oder Max (M7)"
                 required
-                className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-950 transition-colors focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-red-500"
+                className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-950 caret-red-600 transition-colors placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:caret-red-400 dark:placeholder:text-slate-500 dark:focus:border-red-500 dark:focus:bg-slate-950"
               />
             </div>
 
@@ -392,7 +392,7 @@ export function FeedbackPage() {
                 id="feedback-area"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-950 transition-colors focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-red-500"
+                className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-medium text-slate-950 caret-red-600 transition-colors placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:caret-red-400 dark:placeholder:text-slate-500 dark:focus:border-red-500 dark:focus:bg-slate-950"
               >
                 {areaOptions.map((opt) => (
                   <option key={opt} value={opt}>
@@ -423,7 +423,7 @@ export function FeedbackPage() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Beschreibe kurz den Fehler, die Idee oder was dir aufgefallen ist…"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-950 transition-colors focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-red-500"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-950 caret-red-600 transition-colors placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:caret-red-400 dark:placeholder:text-slate-500 dark:focus:border-red-500 dark:focus:bg-slate-950"
             />
           </div>
 

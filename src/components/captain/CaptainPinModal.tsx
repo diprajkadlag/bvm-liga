@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Lock, ShieldAlert, X } from 'lucide-react';
+import { Eye, EyeOff, Lock, ShieldAlert, X } from 'lucide-react';
 import { useCaptainAuth } from '../../context/CaptainAuthContext';
 
 const SHEET_SPRING = {
@@ -13,6 +13,7 @@ const SHEET_SPRING = {
 export function CaptainPinModal() {
   const { isPinModalOpen, closePinModal, unlockWithPin } = useCaptainAuth();
   const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -20,6 +21,7 @@ export function CaptainPinModal() {
   useEffect(() => {
     if (isPinModalOpen) {
       setPin('');
+      setShowPin(false);
       setError(null);
       window.setTimeout(() => inputRef.current?.focus(), 80);
     }
@@ -107,17 +109,31 @@ export function CaptainPinModal() {
                 >
                   Team-PIN
                 </label>
-                <input
-                  ref={inputRef}
-                  id="captain-pin-input"
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value)}
-                  placeholder="••••"
-                  className="tabular-nums h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-center text-2xl font-bold tracking-[0.4em] text-slate-950 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-red-500"
-                />
+                <div className="relative">
+                  <input
+                    ref={inputRef}
+                    id="captain-pin-input"
+                    type={showPin ? 'text' : 'password'}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value)}
+                    placeholder="••••"
+                    className="tabular-nums h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-12 text-center text-2xl font-bold tracking-[0.4em] text-slate-950 caret-red-600 placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:caret-red-400 dark:placeholder:text-slate-500 dark:focus:border-red-500 dark:focus:bg-slate-950"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPin((prev) => !prev)}
+                    aria-label={showPin ? 'PIN verbergen' : 'PIN anzeigen'}
+                    className="touch-manipulation absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  >
+                    {showPin ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </div>
 
               {error && (
