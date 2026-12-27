@@ -1,8 +1,9 @@
 import { TieSchema } from '../../domain/schemas';
-import type {
-  DisciplineCode,
-  DisciplineMatch,
-  Tie,
+import {
+  DISCIPLINE_ORDER,
+  type DisciplineCode,
+  type DisciplineMatch,
+  type Tie,
 } from '../../types/domain';
 import type {
   DataAdapter,
@@ -17,9 +18,10 @@ import {
   writeLocalOverrides,
 } from './localAdapter';
 import {
-  clearPendingQueue,
+  dequeuePendingMutation,
   enqueuePendingMutation,
   getPendingQueueCount,
+  readPendingQueue,
 } from './offlineQueue';
 
 interface FirebaseConfigEnv {
@@ -50,10 +52,58 @@ export function getFirebaseEnvConfig(): FirebaseConfigEnv | null {
 }
 
 /**
+ * Merges a partial discipline map/array returned from Firestore onto the
+ * matching baseline seed tie so editing e.g. `disciplines.1HD` never drops
+ * the other 7 disciplines.
+ */
+function mergeCloudDisciplinesOntoSeed(
+  cloudDisciplines: unknown,
+  seedTie?: Tie,
+): DisciplineMatch[] {
+  const baseByCode = new Map<DisciplineCode, DisciplineMatch>();
+  if (seedTie) {
+    for (const d of seedTie.disciplines) {
+      baseByCode.set(d.code, d);
+    }
+  }
+
+  const incomingList: unknown[] = Array.isArray(cloudDisciplines)
+    ? cloudDisciplines
+    : cloudDisciplines && typeof cloudDisciplines === 'object'
+      ? Object.values(cloudDisciplines as Record<string, unknown>)
+      : [];
+
+  for (const raw of incomingList) {
+    if (raw && typeof raw === 'object' && 'code' in raw) {
+      const code = (raw as { code: DisciplineCode }).code;
+      const existing = baseByCode.get(code);
+      if (existing) {
+        const incTime =
+          'updatedAt' in raw && typeof raw.updatedAt === 'string'
+            ? new Date(raw.updatedAt).getTime()
+            : Infinity;
+        const baseTime = existing.updatedAt
+          ? new Date(existing.updatedAt).getTime()
+          : 0;
+        if (incTime >= baseTime) {
+          baseByCode.set(code, raw as DisciplineMatch);
+        }
+      } else {
+        baseByCode.set(code, raw as DisciplineMatch);
+      }
+    }
+  }
+
+  return DISCIPLINE_ORDER.map((code) => baseByCode.get(code)).filter(
+    (d): d is DisciplineMatch => Boolean(d),
+  );
+}
+
+/**
  * Lazy-loaded Firestore Spark Free Tier adapter.
  *
- * Notice how `firebase/app` and `firebase/firestore` are dynamically imported
- * so Zero-Backend Local Mode pays 0 KB of Firebase SDK bundle weight.
+ * `firebase/app` and `firebase/firestore` are dynamically imported so
+ * Zero-Backend Local Mode pays 0 KB of Firebase SDK bundle weight.
  */
 export class FirebaseFirestoreAdapter implements DataAdapter {
   readonly mode = 'firebase' as const;
@@ -62,6 +112,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
   private dbPromise: Promise<unknown> | null = null;
   private firestoreModPromise: Promise<typeof import('firebase/firestore')> | null =
     null;
+  private flushing = false;
 
   constructor(config: FirebaseConfigEnv) {
     this.firebaseConfig = config;
@@ -97,6 +148,72 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     return { db, fs: firestoreMod };
   }
 
+  private async flushPendingQueue(): Promise<boolean> {
+    if (this.flushing) return false;
+    const queue = readPendingQueue();
+    if (queue.length === 0) return true;
+
+    this.flushing = true;
+    try {
+      const { db, fs } = await this.getFirestoreClient();
+      for (const item of queue) {
+        const docRef = fs.doc(db, 'ties', item.tieId);
+        if (item.disciplineCode) {
+          const disc = item.tieSnapshot.disciplines.find(
+            (d) => d.code === item.disciplineCode,
+          );
+          if (disc) {
+            await fs.setDoc(
+              docRef,
+              {
+                id: item.tieSnapshot.id,
+                season: item.tieSnapshot.season,
+                teamId: item.tieSnapshot.teamId,
+                category: item.tieSnapshot.category,
+                matchday: item.tieSnapshot.matchday,
+                scheduledAt: item.tieSnapshot.scheduledAt,
+                isHome: item.tieSnapshot.isHome,
+                homeTeamName: item.tieSnapshot.homeTeamName,
+                awayTeamName: item.tieSnapshot.awayTeamName,
+                opponentName: item.tieSnapshot.opponentName,
+                venueId: item.tieSnapshot.venueId,
+                status: item.tieSnapshot.status,
+                revision: item.tieSnapshot.revision,
+                updatedAt: item.tieSnapshot.updatedAt,
+                lockedByCaptain: true,
+              },
+              { merge: true },
+            );
+            await fs.updateDoc(docRef, {
+              [`disciplines.${item.disciplineCode}`]: disc,
+              revision: item.tieSnapshot.revision,
+              updatedAt: item.tieSnapshot.updatedAt,
+            });
+          }
+        } else {
+          const disciplineMap: Record<string, DisciplineMatch> = {};
+          for (const d of item.tieSnapshot.disciplines) {
+            disciplineMap[d.code] = d;
+          }
+          await fs.setDoc(
+            docRef,
+            {
+              ...item.tieSnapshot,
+              disciplines: disciplineMap,
+            },
+            { merge: true },
+          );
+        }
+        dequeuePendingMutation(item.id);
+      }
+      return getPendingQueueCount() === 0;
+    } catch {
+      return false;
+    } finally {
+      this.flushing = false;
+    }
+  }
+
   async loadDataset(): Promise<LeagueDataset> {
     return this.fallbackLocal.loadDataset();
   }
@@ -108,6 +225,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
   ): () => void {
     let active = true;
     let unsubscribeSnapshot: (() => void) | null = null;
+    const seedById = new Map(seedTies.map((t) => [t.id, t]));
 
     // Emit baseline + local overrides immediately for zero-delay paint
     onUpdate(
@@ -115,9 +233,30 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       getPendingQueueCount() > 0 ? 'offline_queued' : 'idle',
     );
 
+    const handleOnline = () => {
+      if (!active) return;
+      void this.flushPendingQueue().then((allFlushed) => {
+        if (active && allFlushed) {
+          onUpdate(
+            mergeTiesWithOverrides(seedTies, readLocalOverrides()),
+            'synced_live',
+          );
+        }
+      });
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', handleOnline);
+    }
+
     void this.getFirestoreClient()
       .then(({ db, fs }) => {
         if (!active) return;
+        // Flush any queued offline edits immediately on connect
+        if (getPendingQueueCount() > 0 && navigator.onLine) {
+          void this.flushPendingQueue();
+        }
+
         const tiesCol = fs.collection(db, 'ties');
         unsubscribeSnapshot = fs.onSnapshot(
           tiesCol,
@@ -126,22 +265,16 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             const cloudOverrides: Record<string, Tie> = {};
             snapshot.forEach((docSnap) => {
               const raw = docSnap.data();
-              // Support disciplines stored either as array or as atomic map
-              const normalizedRaw =
-                raw &&
-                typeof raw === 'object' &&
-                raw.disciplines &&
-                !Array.isArray(raw.disciplines)
-                  ? {
-                      ...raw,
-                      disciplines: Object.values(
-                        raw.disciplines as Record<string, unknown>,
-                      ),
-                    }
-                  : raw;
+              const seedTie = seedById.get(docSnap.id);
+              const mergedDisciplines = mergeCloudDisciplinesOntoSeed(
+                raw?.disciplines,
+                seedTie,
+              );
               const parsed = TieSchema.safeParse({
-                ...normalizedRaw,
+                ...(seedTie ?? {}),
+                ...raw,
                 id: docSnap.id,
+                disciplines: mergedDisciplines,
               });
               if (parsed.success) {
                 cloudOverrides[parsed.data.id] = {
@@ -165,7 +298,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
               }
             }
 
-            if (snapshot.metadata.fromCache && getPendingQueueCount() > 0) {
+            if (snapshot.metadata.fromCache || getPendingQueueCount() > 0) {
               onUpdate(
                 mergeTiesWithOverrides(seedTies, combined),
                 'offline_queued',
@@ -173,7 +306,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             } else {
               onUpdate(
                 mergeTiesWithOverrides(seedTies, combined),
-                snapshot.metadata.fromCache ? 'offline_queued' : 'synced_live',
+                'synced_live',
               );
             }
           },
@@ -198,6 +331,9 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
 
     return () => {
       active = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', handleOnline);
+      }
       unsubscribeSnapshot?.();
     };
   }
@@ -211,7 +347,6 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       syncSource: 'firebase',
     };
 
-    // Always write optimistic local backup first for gym-WiFi safety
     const overrides = readLocalOverrides();
     overrides[nextTie.id] = nextTie;
     writeLocalOverrides(overrides);
@@ -264,7 +399,6 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       syncSource: 'firebase',
     };
 
-    // Optimistic local backup
     const overrides = readLocalOverrides();
     overrides[nextTie.id] = nextTie;
     writeLocalOverrides(overrides);
@@ -272,8 +406,6 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     try {
       const { db, fs } = await this.getFirestoreClient();
       const docRef = fs.doc(db, 'ties', nextTie.id);
-      // Use atomic dotted field write (`disciplines.1HD`) so two captains
-      // scoring different courts simultaneously never overwrite each other.
       await fs.setDoc(
         docRef,
         {
@@ -320,7 +452,6 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       existingTies,
     );
     if (imported.result.ok) {
-      // Push imported ties in background best-effort
       for (const t of imported.ties) {
         if (t.lockedByCaptain) {
           void this.saveTie(t);
@@ -331,7 +462,6 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
   }
 
   async resetLocalOverrides(): Promise<void> {
-    clearPendingQueue();
     await this.fallbackLocal.resetLocalOverrides();
   }
 

@@ -16,12 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -29,18 +29,20 @@ jobs:
 
       - name: Run non-destructive schedule sync
         env:
-          SYNC_SOURCE_TYPE: ${{ vars.SYNC_SOURCE_TYPE || 'json' }}
+          SYNC_SOURCE_TYPE: ${{ vars.SYNC_SOURCE_TYPE || 'dbv-turnier' }}
+          SYNC_TOURNAMENT_ID: ${{ vars.SYNC_TOURNAMENT_ID || 'D6F7A756-39F3-4CB4-8F27-0E30E0421F4A' }}
+          SYNC_CLUB_ID: ${{ vars.SYNC_CLUB_ID || '30' }}
           SYNC_SOURCE_URL: ${{ vars.SYNC_SOURCE_URL || '' }}
         run: node scripts/sync-schedule.mjs
 
-      - name: Commit & push only if ties.json changed
+      - name: Commit & push only if data files changed
         run: |
-          if git diff --quiet public/data/ties.json; then
+          if git diff --quiet public/data/venues.json public/data/teams.json public/data/ties.json; then
             echo "Keine neuen Spielplan- oder Ergebnisänderungen."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/ties.json
-          git commit -m "chore(data): sync schedule and official results"
+          git add public/data/venues.json public/data/teams.json public/data/ties.json
+          git commit -m "chore(data): sync real 1. BV Mülheim schedule and results"
           git push

@@ -46,7 +46,7 @@ export const TeamSchema = z.object({
   scoringFormat: ScoringFormatSchema,
   defaultVenueId: z.string().min(1),
   roster: z.array(RosterPlayerSchema),
-  externalUrl: z.string().url().optional(),
+  externalUrl: z.url().optional(),
 });
 
 export const SetScoreSchema = z.object({

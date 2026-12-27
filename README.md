@@ -87,13 +87,11 @@ Ohne weitere Konfiguration läuft die App sofort im **Lokal-Modus**:
 1. Im [Firebase Console](https://console.firebase.google.com/) ein kostenloses **Spark**-Projekt anlegen.
 2. Eine **Web-App** registrieren und die `firebaseConfig`-Werte kopieren.
 3. **Cloud Firestore** im Produktionsmodus erstellen (Region `eur3` / Frankfurt empfohlen) und die Regeln aus `firestore.rules` veröffentlichen.
-4. Lokal in `.env.local` (siehe `.env.example`) oder in GitHub unter **Settings → Secrets and variables → Actions** folgende Secrets setzen:
-   - `VITE_FIREBASE_API_KEY`
-   - `VITE_FIREBASE_AUTH_DOMAIN`
-   - `VITE_FIREBASE_PROJECT_ID`
-   - `VITE_FIREBASE_STORAGE_BUCKET`
-   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
-   - `VITE_FIREBASE_APP_ID`
+4. Lokal in `.env.local` (siehe `.env.example`) oder **mit einem Befehl** per Skript konfigurieren (schreibt `.env.local`, setzt alle 6 GitHub Secrets via `gh` und startet das Deployment automatisch):
+   ```bash
+   npm run setup-firebase -- --apiKey=AIza... --authDomain=... --projectId=... --storageBucket=... --messagingSenderId=... --appId=...
+   ```
+   (Alternativ mit JSON-Datei: `npm run setup-firebase -- --file=firebase-config.json`.)
 5. Sobald `VITE_FIREBASE_API_KEY` und `VITE_FIREBASE_PROJECT_ID` beim Build vorhanden sind, schaltet BVM Liga automatisch auf Echtzeit-Synchronisation (`onSnapshot` + IndexedDB-Offline-Puffer + atomare Disziplin-Updates) um.
 6. *Empfehlung für Produktivbetrieb:* Firebase Auth (E-Mail/Passwort für Kapitäne) aktivieren und in `firestore.rules` `return request.auth != null;` einkommentieren.
 
@@ -104,7 +102,9 @@ Ohne weitere Konfiguration läuft die App sofort im **Lokal-Modus**:
 1. Repository auf GitHub erstellen und pushen (`main`-Branch).
 2. In GitHub unter **Settings → Pages → Source** auf **GitHub Actions** umstellen.
 3. Der Workflow `.github/workflows/deploy.yml` führt bei jedem Push auf `main` automatisch `typecheck`, `lint`, `test`, `build` und das Deployment aus.
-4. Der Sync-Workflow `.github/workflows/sync-data.yml` läuft automatisch am Wochenende und Montagmorgen (sowie manuell via `workflow_dispatch`). Konfiguriere optional unter **Settings → Secrets and variables → Actions → Variables**:
-   - `SYNC_SOURCE_TYPE`: `json` | `csv` (veröffentlichtes Google Sheet) | `turnier` (opt-in, fail-soft)
-   - `SYNC_SOURCE_URL`: Quell-URL
-   Der Merge überschreibt **niemals** vom Kapitän eingetragene Spielstände oder `lockedByCaptain: true`.
+4. Der Sync-Workflow `.github/workflows/sync-data.yml` läuft automatisch am Wochenende und Montagmorgen (sowie manuell via `workflow_dispatch`) und holt standardmäßig die offiziellen 2026/27 Daten von `dbv.turnier.de` (`SYNC_SOURCE_TYPE=dbv-turnier`, `id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A`, `club=30`). Lokal ausführbar mit:
+   ```bash
+   npm run sync:dbv
+   ```
+   Alternativ können `SYNC_SOURCE_TYPE` (`json` | `csv` | `turnier`) und `SYNC_SOURCE_URL` als Repository Variables gesetzt werden.
+   Der Merge überschreibt **niemals** `lockedByCaptain: true`.

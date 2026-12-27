@@ -6,20 +6,12 @@
     "shortName": "BVM 1",
     "category": "senioren",
     "season": "2026/27",
-    "division": "Regionalliga West",
-    "staffelCode": "RL-W",
+    "division": "1. Bundesliga",
+    "staffelCode": "O19-GW-B1",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "westenergie",
-    "roster": [
-      { "id": "p101", "firstName": "Niklas", "lastName": "Bauer", "gender": "m", "rank": 1 },
-      { "id": "p102", "firstName": "Florian", "lastName": "Krämer", "gender": "m", "rank": 2 },
-      { "id": "p103", "firstName": "Tim", "lastName": "Hartmann", "gender": "m", "rank": 3 },
-      { "id": "p104", "firstName": "Jonas", "lastName": "Berger", "gender": "m", "rank": 4 },
-      { "id": "p105", "firstName": "Marvin", "lastName": "Vogel", "gender": "m", "rank": 5 },
-      { "id": "p106", "firstName": "Hannah", "lastName": "Krüger", "gender": "w", "rank": 1 },
-      { "id": "p107", "firstName": "Lena", "lastName": "Hoffmann", "gender": "w", "rank": 2 },
-      { "id": "p108", "firstName": "Sophie", "lastName": "Richter", "gender": "w", "rank": 3 }
-    ]
+    "roster": [],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=10"
   },
   {
     "id": "bvm-2",
@@ -28,19 +20,12 @@
     "shortName": "BVM 2",
     "category": "senioren",
     "season": "2026/27",
-    "division": "Oberliga Nord",
-    "staffelCode": "OL-N",
+    "division": "2. Bundesliga Nord",
+    "staffelCode": "O19-GW-B2",
     "scoringFormat": "nrw-8-21",
-    "defaultVenueId": "westenergie",
-    "roster": [
-      { "id": "p201", "firstName": "Philipp", "lastName": "Schäfer", "gender": "m", "rank": 1 },
-      { "id": "p202", "firstName": "Marcel", "lastName": "Schmitz", "gender": "m", "rank": 2 },
-      { "id": "p203", "firstName": "Tobias", "lastName": "Koch", "gender": "m", "rank": 3 },
-      { "id": "p204", "firstName": "Daniel", "lastName": "Neumann", "gender": "m", "rank": 4 },
-      { "id": "p205", "firstName": "Moritz", "lastName": "Wolf", "gender": "m", "rank": 5 },
-      { "id": "p206", "firstName": "Clara", "lastName": "Zimmermann", "gender": "w", "rank": 1 },
-      { "id": "p207", "firstName": "Marie", "lastName": "Braun", "gender": "w", "rank": 2 }
-    ]
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=8"
   },
   {
     "id": "bvm-3",
@@ -49,18 +34,90 @@
     "shortName": "BVM 3",
     "category": "senioren",
     "season": "2026/27",
-    "division": "Verbandsliga Nord 1",
-    "staffelCode": "VL-N1",
+    "division": "NRW-Oberliga Nord",
+    "staffelCode": "GW (002)",
     "scoringFormat": "nrw-8-21",
-    "defaultVenueId": "von-bock",
+    "defaultVenueId": "ludwig-wolker",
     "roster": [
-      { "id": "p301", "firstName": "Hendrik", "lastName": "Peters", "gender": "m", "rank": 1 },
-      { "id": "p302", "firstName": "Sven", "lastName": "Möller", "gender": "m", "rank": 2 },
-      { "id": "p303", "firstName": "Kevin", "lastName": "Jansen", "gender": "m", "rank": 3 },
-      { "id": "p304", "firstName": "Fabian", "lastName": "Schwarz", "gender": "m", "rank": 4 },
-      { "id": "p305", "firstName": "Lea", "lastName": "Frank", "gender": "w", "rank": 1 },
-      { "id": "p306", "firstName": "Nina", "lastName": "Lorenz", "gender": "w", "rank": 2 }
-    ]
+      {
+        "id": "bvm-3-m-1",
+        "firstName": "Sebastian Yilong",
+        "lastName": "Baumann",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-3-m-2",
+        "firstName": "Lars",
+        "lastName": "Dubrau",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-3-m-3",
+        "firstName": "Nils",
+        "lastName": "Dubrau",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-3-m-4",
+        "firstName": "Marius",
+        "lastName": "Heinrich",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-3-m-5",
+        "firstName": "Jonathan",
+        "lastName": "Rathke",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-3-m-6",
+        "firstName": "Timo",
+        "lastName": "Reichel",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-3-m-7",
+        "firstName": "Ole",
+        "lastName": "Sonnenberger",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-3-m-8",
+        "firstName": "Johann",
+        "lastName": "Sufryd",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-3-m-9",
+        "firstName": "Paul",
+        "lastName": "Sufryd",
+        "gender": "m",
+        "rank": 9
+      },
+      {
+        "id": "bvm-3-w-1",
+        "firstName": "Lea",
+        "lastName": "Timpeltey",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-3-w-2",
+        "firstName": "Annika",
+        "lastName": "Weis",
+        "gender": "w",
+        "rank": 2
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=28"
   },
   {
     "id": "bvm-4",
@@ -69,18 +126,76 @@
     "shortName": "BVM 4",
     "category": "senioren",
     "season": "2026/27",
-    "division": "Landesliga Nord 1",
-    "staffelCode": "LL-N1",
+    "division": "Bezirksliga Nord 1",
+    "staffelCode": "N1 (016)",
     "scoringFormat": "nrw-8-21",
-    "defaultVenueId": "von-bock",
+    "defaultVenueId": "ludwig-wolker",
     "roster": [
-      { "id": "p401", "firstName": "Christian", "lastName": "Winter", "gender": "m", "rank": 1 },
-      { "id": "p402", "firstName": "Stefan", "lastName": "Scholz", "gender": "m", "rank": 2 },
-      { "id": "p403", "firstName": "Patrick", "lastName": "Kuhn", "gender": "m", "rank": 3 },
-      { "id": "p404", "firstName": "Dennis", "lastName": "Fuchs", "gender": "m", "rank": 4 },
-      { "id": "p405", "firstName": "Sarah", "lastName": "Weiß", "gender": "w", "rank": 1 },
-      { "id": "p406", "firstName": "Annika", "lastName": "Roth", "gender": "w", "rank": 2 }
-    ]
+      {
+        "id": "bvm-4-m-1",
+        "firstName": "Benedikt",
+        "lastName": "Angst",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-4-m-2",
+        "firstName": "Sebastian Yilong",
+        "lastName": "Baumann",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-4-m-3",
+        "firstName": "Ivan",
+        "lastName": "Dzhus",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-4-m-4",
+        "firstName": "Hannes",
+        "lastName": "Figge",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-4-m-5",
+        "firstName": "Marius",
+        "lastName": "Heinrich",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-4-m-6",
+        "firstName": "Ole",
+        "lastName": "Sonnenberger",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-4-w-1",
+        "firstName": "Susann",
+        "lastName": "Adamek",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-4-w-2",
+        "firstName": "Lorena",
+        "lastName": "Eckertz",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-4-w-3",
+        "firstName": "Lea Meike",
+        "lastName": "Strünkmann",
+        "gender": "w",
+        "rank": 3
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=643"
   },
   {
     "id": "bvm-5",
@@ -89,18 +204,118 @@
     "shortName": "BVM 5",
     "category": "senioren",
     "season": "2026/27",
-    "division": "Bezirksliga Nord 1",
-    "staffelCode": "BL-N1",
+    "division": "Bezirksklasse Nord 1",
+    "staffelCode": "N1 (033)",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
-      { "id": "p501", "firstName": "Sebastian", "lastName": "Krause", "gender": "m", "rank": 1 },
-      { "id": "p502", "firstName": "Alexander", "lastName": "Beck", "gender": "m", "rank": 2 },
-      { "id": "p503", "firstName": "Julian", "lastName": "Sommer", "gender": "m", "rank": 3 },
-      { "id": "p504", "firstName": "Felix", "lastName": "Lange", "gender": "m", "rank": 4 },
-      { "id": "p505", "firstName": "Julia", "lastName": "Seidel", "gender": "w", "rank": 1 },
-      { "id": "p506", "firstName": "Katrin", "lastName": "Horn", "gender": "w", "rank": 2 }
-    ]
+      {
+        "id": "bvm-5-m-1",
+        "firstName": "Lars",
+        "lastName": "Erwin",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-5-m-2",
+        "firstName": "Hüseyin",
+        "lastName": "Kocak",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-5-m-3",
+        "firstName": "Sharath",
+        "lastName": "Nattoji",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-5-m-4",
+        "firstName": "Leon",
+        "lastName": "Ney",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-5-m-5",
+        "firstName": "Aaron",
+        "lastName": "Pühler",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-5-m-6",
+        "firstName": "Edin",
+        "lastName": "Sodilo",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-5-m-7",
+        "firstName": "Armand",
+        "lastName": "Tarjono",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-5-m-8",
+        "firstName": "Sascha",
+        "lastName": "Vogel",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-5-m-9",
+        "firstName": "Kitti",
+        "lastName": "Yoosenat",
+        "gender": "m",
+        "rank": 9
+      },
+      {
+        "id": "bvm-5-w-1",
+        "firstName": "Nicole",
+        "lastName": "Angerstein",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-5-w-2",
+        "firstName": "Jule",
+        "lastName": "Friedemann",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-5-w-3",
+        "firstName": "Claudia",
+        "lastName": "Lubenau",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-5-w-4",
+        "firstName": "Ann-Sophie",
+        "lastName": "Möhrke",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-5-w-5",
+        "firstName": "Zoe",
+        "lastName": "Müller",
+        "gender": "w",
+        "rank": 5
+      },
+      {
+        "id": "bvm-5-w-6",
+        "firstName": "Preethi",
+        "lastName": "Sankar",
+        "gender": "w",
+        "rank": 6
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=678"
   },
   {
     "id": "bvm-6",
@@ -110,17 +325,103 @@
     "category": "senioren",
     "season": "2026/27",
     "division": "Bezirksklasse Nord 1",
-    "staffelCode": "BK-N1",
+    "staffelCode": "N1 (034)",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
-      { "id": "p601", "firstName": "Jan-Niklas", "lastName": "Meyer", "gender": "m", "rank": 1 },
-      { "id": "p602", "firstName": "Dominik", "lastName": "Vogt", "gender": "m", "rank": 2 },
-      { "id": "p603", "firstName": "Robin", "lastName": "Sauer", "gender": "m", "rank": 3 },
-      { "id": "p604", "firstName": "Bastian", "lastName": "Franke", "gender": "m", "rank": 4 },
-      { "id": "p605", "firstName": "Carina", "lastName": "Busch", "gender": "w", "rank": 1 },
-      { "id": "p606", "firstName": "Miriam", "lastName": "Otto", "gender": "w", "rank": 2 }
-    ]
+      {
+        "id": "bvm-6-m-1",
+        "firstName": "Mika Morrison",
+        "lastName": "Hofrath",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-6-m-2",
+        "firstName": "Henry",
+        "lastName": "Lümmer",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-6-m-3",
+        "firstName": "Tim",
+        "lastName": "Pfannenmüller",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-6-m-4",
+        "firstName": "Andreas",
+        "lastName": "Prowlozki",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-6-m-5",
+        "firstName": "Aaron",
+        "lastName": "Pühler",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-6-m-6",
+        "firstName": "Florian",
+        "lastName": "Schmidt",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-6-m-7",
+        "firstName": "Sascha",
+        "lastName": "Vogel",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-6-m-8",
+        "firstName": "Maxim",
+        "lastName": "Vutov",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-6-w-1",
+        "firstName": "Diana",
+        "lastName": "Artjuch",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-6-w-2",
+        "firstName": "Lilly",
+        "lastName": "Friedemann",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-6-w-3",
+        "firstName": "Sagana",
+        "lastName": "Jeyarajan",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-6-w-4",
+        "firstName": "Hanna",
+        "lastName": "Kalo",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-6-w-5",
+        "firstName": "Michelle",
+        "lastName": "Mayzenshteyn",
+        "gender": "w",
+        "rank": 5
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=684"
   },
   {
     "id": "bvm-7",
@@ -131,19 +432,123 @@
     "isFeatured": true,
     "season": "2026/27",
     "division": "Kreisliga Nord 1",
-    "staffelCode": "KL-N1",
+    "staffelCode": "N1 (065)",
     "scoringFormat": "nrw-8-21",
-    "defaultVenueId": "westenergie",
+    "defaultVenueId": "ludwig-wolker",
     "roster": [
-      { "id": "p701", "firstName": "Lukas", "lastName": "Weber", "gender": "m", "rank": 1 },
-      { "id": "p702", "firstName": "Maximilian", "lastName": "Richter", "gender": "m", "rank": 2 },
-      { "id": "p703", "firstName": "David", "lastName": "Schmidt", "gender": "m", "rank": 3 },
-      { "id": "p704", "firstName": "Jürgen", "lastName": "Klein", "gender": "m", "rank": 4 },
-      { "id": "p705", "firstName": "Simon", "lastName": "Wagner", "gender": "m", "rank": 5 },
-      { "id": "p706", "firstName": "Marco", "lastName": "Becker", "gender": "m", "rank": 6 },
-      { "id": "p707", "firstName": "Laura", "lastName": "Schulz", "gender": "w", "rank": 1 },
-      { "id": "p708", "firstName": "Vanessa", "lastName": "König", "gender": "w", "rank": 2 },
-      { "id": "p709", "firstName": "Kathi", "lastName": "Huber", "gender": "w", "rank": 3 }
-    ]
+      {
+        "id": "bvm-7-m-1",
+        "firstName": "Kadlag",
+        "lastName": "Dipraj",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-7-m-2",
+        "firstName": "Ralf",
+        "lastName": "Humbeck",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-7-m-3",
+        "firstName": "Henrik",
+        "lastName": "Köhler",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-7-m-4",
+        "firstName": "Peter",
+        "lastName": "McNeice",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-7-m-5",
+        "firstName": "Thomas",
+        "lastName": "Ponczek",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-7-m-6",
+        "firstName": "Heiko",
+        "lastName": "Riedel",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-7-m-7",
+        "firstName": "Helge",
+        "lastName": "Stempniak",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-7-m-8",
+        "firstName": "Niklas",
+        "lastName": "Windhuis",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-7-m-9",
+        "firstName": "Kitti",
+        "lastName": "Yoosenat",
+        "gender": "m",
+        "rank": 9
+      },
+      {
+        "id": "bvm-7-w-1",
+        "firstName": "Eva",
+        "lastName": "Adamek",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-7-w-2",
+        "firstName": "Ida",
+        "lastName": "Heßberg",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-7-w-3",
+        "firstName": "Pauline",
+        "lastName": "Holla",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-7-w-4",
+        "firstName": "Birgit",
+        "lastName": "Humbeck",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-7-w-5",
+        "firstName": "Mona",
+        "lastName": "Steinbeck",
+        "gender": "w",
+        "rank": 5
+      },
+      {
+        "id": "bvm-7-w-6",
+        "firstName": "Irene",
+        "lastName": "Stempniak",
+        "gender": "w",
+        "rank": 6
+      },
+      {
+        "id": "bvm-7-w-7",
+        "firstName": "Anna",
+        "lastName": "Zeidler",
+        "gender": "w",
+        "rank": 7
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=729"
   }
 ]
