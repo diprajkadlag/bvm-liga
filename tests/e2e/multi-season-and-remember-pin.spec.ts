@@ -25,8 +25,19 @@ test('switches seasons, locks archived season read-only with PDF export, and per
   ).toBeVisible();
   await expect(page.getByText('Heute spielfrei')).toHaveCount(0);
 
+  // Confirm all 7 teams (M1–M7) are available in the archived Saisonrückblick
+  const archiveTeamGroup = page.getByRole('group', {
+    name: 'Mannschaft im Archiv wählen',
+  });
+  await expect(archiveTeamGroup).toBeVisible();
+  for (let n = 1; n <= 7; n++) {
+    await expect(
+      archiveTeamGroup.getByRole('button', { name: `M${n}`, exact: true }),
+    ).toBeVisible();
+  }
+
   // Open an archived match and reload the exact `?season=2025-26` deep link
-  await page.locator('a[href*="/match/2025-26-bvm-7-md05"]').first().click();
+  await page.locator('a[href*="/match/2025-26-"]').first().click();
   await expect(page).toHaveURL(/season=2025-26/);
   await expect(page.getByText('Spielbericht · 8 Disziplinen')).toBeVisible();
   await page.reload();

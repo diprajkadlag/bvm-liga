@@ -1,25 +1,736 @@
 [
   {
+    "id": "bvm-1",
+    "number": 1,
+    "name": "1. BV Mülheim 1",
+    "shortName": "BVM 1",
+    "category": "senioren",
+    "season": "2025/26",
+    "division": "1. Bundesliga",
+    "staffelCode": "O19-GW-B1",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "westenergie",
+    "roster": [],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&team=161"
+  },
+  {
+    "id": "bvm-2",
+    "number": 2,
+    "name": "1. BV Mülheim 2",
+    "shortName": "BVM 2",
+    "category": "senioren",
+    "season": "2025/26",
+    "division": "Regionalliga West",
+    "staffelCode": "GW (001)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-2-m-1",
+        "firstName": "Christian",
+        "lastName": "Böhmer",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-2-m-2",
+        "firstName": "Mykola",
+        "lastName": "Dmytryshyn",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-2-m-3",
+        "firstName": "Lars",
+        "lastName": "Dubrau",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-2-m-4",
+        "firstName": "Shinan",
+        "lastName": "Han",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-2-m-5",
+        "firstName": "Marc",
+        "lastName": "Hoffschulz",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-2-m-6",
+        "firstName": "Christopher",
+        "lastName": "Skrzeba",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-2-m-7",
+        "firstName": "Julian",
+        "lastName": "Strack",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-2-m-8",
+        "firstName": "Johann",
+        "lastName": "Sufryd",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-2-w-1",
+        "firstName": "Katharina",
+        "lastName": "Altenbeck",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-2-w-2",
+        "firstName": "Lorena",
+        "lastName": "Eckertz",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-2-w-3",
+        "firstName": "Yuliia",
+        "lastName": "Fomina",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-2-w-4",
+        "firstName": "Janina",
+        "lastName": "Kreuzburg",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-2-w-5",
+        "firstName": "Lea",
+        "lastName": "Timpeltey",
+        "gender": "w",
+        "rank": 5
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&team=162"
+  },
+  {
+    "id": "bvm-3",
+    "number": 3,
+    "name": "1. BV Mülheim 3",
+    "shortName": "BVM 3",
+    "category": "senioren",
+    "season": "2025/26",
+    "division": "Verbandsliga Nord 1",
+    "staffelCode": "N1 (004)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-3-m-1",
+        "firstName": "Lars",
+        "lastName": "Dubrau",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-3-m-2",
+        "firstName": "Nils",
+        "lastName": "Dubrau",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-3-m-3",
+        "firstName": "Mika Morrison",
+        "lastName": "Hofrath",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-3-m-4",
+        "firstName": "Henry",
+        "lastName": "Lümmer",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-3-m-5",
+        "firstName": "Jonathan",
+        "lastName": "Rathke",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-3-m-6",
+        "firstName": "Ole",
+        "lastName": "Sonnenberger",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-3-m-7",
+        "firstName": "Johann",
+        "lastName": "Sufryd",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-3-m-8",
+        "firstName": "Paul",
+        "lastName": "Sufryd",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-3-w-1",
+        "firstName": "Katharina",
+        "lastName": "Altenbeck",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-3-w-2",
+        "firstName": "Lorena",
+        "lastName": "Eckertz",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-3-w-3",
+        "firstName": "Claudia",
+        "lastName": "Lubenau",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-3-w-4",
+        "firstName": "Zoe",
+        "lastName": "Müller",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-3-w-5",
+        "firstName": "Irene",
+        "lastName": "Stempniak",
+        "gender": "w",
+        "rank": 5
+      },
+      {
+        "id": "bvm-3-w-6",
+        "firstName": "Marlene",
+        "lastName": "Sufryd",
+        "gender": "w",
+        "rank": 6
+      },
+      {
+        "id": "bvm-3-w-7",
+        "firstName": "Lea",
+        "lastName": "Timpeltey",
+        "gender": "w",
+        "rank": 7
+      },
+      {
+        "id": "bvm-3-w-8",
+        "firstName": "Annika",
+        "lastName": "Weis",
+        "gender": "w",
+        "rank": 8
+      },
+      {
+        "id": "bvm-3-w-9",
+        "firstName": "Paulina",
+        "lastName": "Yoosenat",
+        "gender": "w",
+        "rank": 9
+      },
+      {
+        "id": "bvm-3-w-10",
+        "firstName": "Anna",
+        "lastName": "Zeidler",
+        "gender": "w",
+        "rank": 10
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&team=163"
+  },
+  {
+    "id": "bvm-4",
+    "number": 4,
+    "name": "1. BV Mülheim 4",
+    "shortName": "BVM 4",
+    "category": "senioren",
+    "season": "2025/26",
+    "division": "Bezirksliga Nord 1",
+    "staffelCode": "N1 (017)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-4-m-1",
+        "firstName": "Daniel",
+        "lastName": "Adamek",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-4-m-2",
+        "firstName": "Benedikt",
+        "lastName": "Angst",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-4-m-3",
+        "firstName": "Alexander",
+        "lastName": "Collenburg",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-4-m-4",
+        "firstName": "Ivan",
+        "lastName": "Dzhus",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-4-m-5",
+        "firstName": "Hannes",
+        "lastName": "Figge",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-4-m-6",
+        "firstName": "Marius",
+        "lastName": "Heinrich",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-4-m-7",
+        "firstName": "Mika Morrison",
+        "lastName": "Hofrath",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-4-m-8",
+        "firstName": "Henry",
+        "lastName": "Lümmer",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-4-m-9",
+        "firstName": "Ole",
+        "lastName": "Sonnenberger",
+        "gender": "m",
+        "rank": 9
+      },
+      {
+        "id": "bvm-4-m-10",
+        "firstName": "Hamza",
+        "lastName": "Tamir",
+        "gender": "m",
+        "rank": 10
+      },
+      {
+        "id": "bvm-4-w-1",
+        "firstName": "Diana",
+        "lastName": "Artjuch",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-4-w-2",
+        "firstName": "Lorena",
+        "lastName": "Eckertz",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-4-w-3",
+        "firstName": "Michelle",
+        "lastName": "Mayzenshteyn",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-4-w-4",
+        "firstName": "Lea Meike",
+        "lastName": "Strünkmann",
+        "gender": "w",
+        "rank": 4
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&team=164"
+  },
+  {
+    "id": "bvm-5",
+    "number": 5,
+    "name": "1. BV Mülheim 5",
+    "shortName": "BVM 5",
+    "category": "senioren",
+    "season": "2025/26",
+    "division": "Bezirksklasse Nord 1",
+    "staffelCode": "N1 (033)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-5-m-1",
+        "firstName": "Lars",
+        "lastName": "Erwin",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-5-m-2",
+        "firstName": "Henk",
+        "lastName": "Kaspers",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-5-m-3",
+        "firstName": "Jeongjoo",
+        "lastName": "Lee",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-5-m-4",
+        "firstName": "Henry",
+        "lastName": "Lümmer",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-5-m-5",
+        "firstName": "Sharath",
+        "lastName": "Nattoji",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-5-m-6",
+        "firstName": "Leon",
+        "lastName": "Ney",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-5-m-7",
+        "firstName": "Aaron",
+        "lastName": "Pühler",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-5-m-8",
+        "firstName": "Edin",
+        "lastName": "Sodilo",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-5-m-9",
+        "firstName": "Helge",
+        "lastName": "Stempniak",
+        "gender": "m",
+        "rank": 9
+      },
+      {
+        "id": "bvm-5-m-10",
+        "firstName": "Armand",
+        "lastName": "Tarjono",
+        "gender": "m",
+        "rank": 10
+      },
+      {
+        "id": "bvm-5-m-11",
+        "firstName": "Marcel",
+        "lastName": "Zöllner",
+        "gender": "m",
+        "rank": 11
+      },
+      {
+        "id": "bvm-5-w-1",
+        "firstName": "Nicole",
+        "lastName": "Angerstein",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-5-w-2",
+        "firstName": "Jule",
+        "lastName": "Friedemann",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-5-w-3",
+        "firstName": "Lilly",
+        "lastName": "Friedemann",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-5-w-4",
+        "firstName": "Claudia",
+        "lastName": "Lubenau",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-5-w-5",
+        "firstName": "Zoe",
+        "lastName": "Müller",
+        "gender": "w",
+        "rank": 5
+      },
+      {
+        "id": "bvm-5-w-6",
+        "firstName": "Irene",
+        "lastName": "Stempniak",
+        "gender": "w",
+        "rank": 6
+      },
+      {
+        "id": "bvm-5-w-7",
+        "firstName": "Marlene",
+        "lastName": "Sufryd",
+        "gender": "w",
+        "rank": 7
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&team=165"
+  },
+  {
+    "id": "bvm-6",
+    "number": 6,
+    "name": "1. BV Mülheim 6",
+    "shortName": "BVM 6",
+    "category": "senioren",
+    "season": "2025/26",
+    "division": "Kreisliga Nord 1",
+    "staffelCode": "N1 (065)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-6-m-1",
+        "firstName": "Sharath",
+        "lastName": "Nattoji",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-6-m-2",
+        "firstName": "Tim",
+        "lastName": "Pfannenmüller",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-6-m-3",
+        "firstName": "Andreas",
+        "lastName": "Prowlozki",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-6-m-4",
+        "firstName": "Aaron",
+        "lastName": "Pühler",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-6-m-5",
+        "firstName": "Florian",
+        "lastName": "Schmidt",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-6-m-6",
+        "firstName": "Edin",
+        "lastName": "Sodilo",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-6-m-7",
+        "firstName": "Sascha",
+        "lastName": "Vogel",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-6-m-8",
+        "firstName": "Maxim",
+        "lastName": "Vutov",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-6-w-1",
+        "firstName": "Sarah",
+        "lastName": "Erdmann",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-6-w-2",
+        "firstName": "Lilly",
+        "lastName": "Friedemann",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-6-w-3",
+        "firstName": "Sagana",
+        "lastName": "Jeyarajan",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-6-w-4",
+        "firstName": "Hanna",
+        "lastName": "Kalo",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-6-w-5",
+        "firstName": "Ann-Sophie",
+        "lastName": "Möhrke",
+        "gender": "w",
+        "rank": 5
+      },
+      {
+        "id": "bvm-6-w-6",
+        "firstName": "Preethi",
+        "lastName": "Sankar",
+        "gender": "w",
+        "rank": 6
+      },
+      {
+        "id": "bvm-6-w-7",
+        "firstName": "Irene",
+        "lastName": "Stempniak",
+        "gender": "w",
+        "rank": 7
+      },
+      {
+        "id": "bvm-6-w-8",
+        "firstName": "Marlene",
+        "lastName": "Sufryd",
+        "gender": "w",
+        "rank": 8
+      },
+      {
+        "id": "bvm-6-w-9",
+        "firstName": "Paulina",
+        "lastName": "Yoosenat",
+        "gender": "w",
+        "rank": 9
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&team=166"
+  },
+  {
     "id": "bvm-7",
     "number": 7,
     "name": "1. BV Mülheim 7",
     "shortName": "BVM 7",
     "category": "senioren",
     "season": "2025/26",
-    "division": "Kreisliga Nord 1",
-    "staffelCode": "N1 (Archiv)",
+    "division": "Kreisklasse Nord 1",
+    "staffelCode": "N1 (129)",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
-      { "id": "bvm25-7-m-1", "firstName": "Lukas", "lastName": "Weber", "gender": "m", "rank": 1 },
-      { "id": "bvm25-7-m-2", "firstName": "Ralf", "lastName": "Humbeck", "gender": "m", "rank": 2 },
-      { "id": "bvm25-7-m-3", "firstName": "Heiko", "lastName": "Riedel", "gender": "m", "rank": 3 },
-      { "id": "bvm25-7-m-4", "firstName": "Helge", "lastName": "Stempniak", "gender": "m", "rank": 4 },
-      { "id": "bvm25-7-m-5", "firstName": "Henrik", "lastName": "Köhler", "gender": "m", "rank": 5 },
-      { "id": "bvm25-7-m-6", "firstName": "Thomas", "lastName": "Ponczek", "gender": "m", "rank": 6 },
-      { "id": "bvm25-7-w-1", "firstName": "Anna", "lastName": "Zeidler", "gender": "w", "rank": 1 },
-      { "id": "bvm25-7-w-2", "firstName": "Mona", "lastName": "Steinbeck", "gender": "w", "rank": 2 },
-      { "id": "bvm25-7-w-3", "firstName": "Birgit", "lastName": "Humbeck", "gender": "w", "rank": 3 }
-    ]
+      {
+        "id": "bvm-7-m-1",
+        "firstName": "Ralf",
+        "lastName": "Humbeck",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-7-m-2",
+        "firstName": "Henrik",
+        "lastName": "Köhler",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-7-m-3",
+        "firstName": "Peter",
+        "lastName": "McNeice",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-7-m-4",
+        "firstName": "Thomas",
+        "lastName": "Ponczek",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-7-m-5",
+        "firstName": "Heiko",
+        "lastName": "Riedel",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-7-m-6",
+        "firstName": "Helge",
+        "lastName": "Stempniak",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-7-w-1",
+        "firstName": "Eva",
+        "lastName": "Adamek",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-7-w-2",
+        "firstName": "Birgit",
+        "lastName": "Humbeck",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-7-w-3",
+        "firstName": "Mona",
+        "lastName": "Steinbeck",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-7-w-4",
+        "firstName": "Irene",
+        "lastName": "Stempniak",
+        "gender": "w",
+        "rank": 4
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&team=167"
   }
 ]

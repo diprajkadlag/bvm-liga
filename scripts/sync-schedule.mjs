@@ -51,6 +51,27 @@ export function loadActiveSeason(seasonsPath = SEASONS_PATH) {
   };
 }
 
+export function loadSeasonById(seasonId, seasonsPath = SEASONS_PATH) {
+  if (!fs.existsSync(seasonsPath)) {
+    throw new Error(`seasons.json nicht gefunden unter ${seasonsPath}`);
+  }
+  const parsed = JSON.parse(fs.readFileSync(seasonsPath, 'utf8'));
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error('seasons.json muss ein nicht-leeres Array sein.');
+  }
+  const season = parsed.find((s) => s && s.id === seasonId);
+  if (!season) {
+    throw new Error(`Saison "${seasonId}" wurde in seasons.json nicht gefunden.`);
+  }
+  if (!season.id || !/^[a-zA-Z0-9-]+$/.test(season.id)) {
+    throw new Error(`Ungültige Saison-ID: "${season.id}"`);
+  }
+  return {
+    season,
+    dataDir: path.join(path.dirname(seasonsPath), season.id),
+  };
+}
+
 /**
  * Pre-write validation guard: ensures fetched payloads are non-empty and match
  * core schema expectations before any JSON file is overwritten.
@@ -162,7 +183,11 @@ function hasCaptainDisciplineData(tie) {
 /**
  * Pure non-destructive merge helper (exported for unit tests).
  */
-export function mergeSyncedTies(existingTies, incomingFixtures) {
+export function mergeSyncedTies(
+  existingTies,
+  incomingFixtures,
+  defaultSeasonLabel = '2026/27',
+) {
   const byId = new Map(existingTies.map((t) => [t.id, structuredClone(t)]));
   let addedCount = 0;
   let updatedCount = 0;
@@ -180,7 +205,7 @@ export function mergeSyncedTies(existingTies, incomingFixtures) {
       const opponent = incoming.opponentName || 'Gegner';
       const newTie = {
         id: incoming.id,
-        season: incoming.season || '2026/27',
+        season: incoming.season || defaultSeasonLabel,
         teamId: incoming.teamId || 'bvm-7',
         category: incoming.category || 'senioren',
         matchday: Number(incoming.matchday) || 1,
@@ -629,13 +654,17 @@ function summarizeParsedDisciplines(disciplines) {
  * Full official sync from dbv.turnier.de (Senior teams 1–7, rosters, venues,
  * schedules & complete 8-discipline scorecards).
  */
-async function syncFromDbvTurnier(tournamentId, clubId) {
+async function syncFromDbvTurnier(
+  tournamentId,
+  clubId,
+  seasonMeta = { id: '2026-27', shortLabel: '2026/27' },
+) {
   const { load } = await import('cheerio');
   const baseUrl = 'https://dbv.turnier.de';
   const ua = 'BVM-Liga-Club-Sync/1.0 (+https://github.com/diprajkadlag/bvm-liga)';
 
   console.log(
-    `[sync:dbv] Verbinde mit dbv.turnier.de (id=${tournamentId}, club=${clubId})…`,
+    `[sync:dbv] Verbinde mit dbv.turnier.de (saison=${seasonMeta.id}, id=${tournamentId}, club=${clubId})…`,
   );
 
   // 1. GDPR Basic Functionality Cookie Handshake (no tracking cookies requested)
@@ -767,7 +796,7 @@ async function syncFromDbvTurnier(tournamentId, clubId) {
       name: meta.name,
       shortName: meta.shortName,
       category: 'senioren',
-      season: '2026/27',
+      season: seasonMeta.shortLabel,
       division: meta.division,
       ...(meta.staffelCode ? { staffelCode: meta.staffelCode } : {}),
       scoringFormat: 'nrw-8-21',
@@ -819,10 +848,10 @@ async function syncFromDbvTurnier(tournamentId, clubId) {
         : undefined;
 
       const fixture = {
-        id: `2026-27-${meta.id}-m${matchId}`,
+        id: `${seasonMeta.id}-${meta.id}-m${matchId}`,
         extMatchId: matchId,
         extHref: href,
-        season: '2026/27',
+        season: seasonMeta.shortLabel,
         teamId: meta.id,
         category: 'senioren',
         matchday,
@@ -1063,13 +1092,28 @@ async function fetchIncomingFixtures(sourceType, sourceUrl) {
 
 async function runCli() {
   const dryRun = process.argv.includes('--dry-run');
-  const { season: activeSeason, dataDir: activeDataDir } = loadActiveSeason();
+  const allowArchived = process.argv.includes('--allow-archived');
+  const seasonArg = process.argv.find((a) => a.startsWith('--season='));
+  const requestedSeasonId = seasonArg ? seasonArg.slice('--season='.length) : '';
+
+  const { season: activeSeason, dataDir: activeDataDir } = requestedSeasonId
+    ? loadSeasonById(requestedSeasonId)
+    : loadActiveSeason();
+
+  if (activeSeason.status === 'archived' && !allowArchived) {
+    throw new Error(
+      `Saison ${activeSeason.id} ist archiviert und schreibgeschützt. Für manuellen Archiv-Backfill --allow-archived angeben.`,
+    );
+  }
+
   const tiesPath = path.join(activeDataDir, 'ties.json');
   const teamsPath = path.join(activeDataDir, 'teams.json');
   const venuesPath = path.join(activeDataDir, 'venues.json');
 
   console.log(
-    `[sync] Aktive Saison aus seasons.json: ${activeSeason.id} (${activeSeason.label}) — archivierte Ordner bleiben unberührt.`,
+    requestedSeasonId
+      ? `[sync] Manuelle Ziel-Saison aus seasons.json: ${activeSeason.id} (${activeSeason.label}, status=${activeSeason.status}).`
+      : `[sync] Aktive Saison aus seasons.json: ${activeSeason.id} (${activeSeason.label}) — archivierte Ordner bleiben unberührt.`,
   );
 
   const sourceArg = process.argv.find((a) => a.startsWith('--source='));
@@ -1105,6 +1149,10 @@ async function runCli() {
     const { venues, teams, ties: incomingTies } = await syncFromDbvTurnier(
       tournamentId,
       clubId,
+      {
+        id: activeSeason.id,
+        shortLabel: activeSeason.shortLabel || activeSeason.id.replace('-', '/'),
+      },
     );
 
     const validation = validateSyncPayload({
@@ -1125,7 +1173,11 @@ async function runCli() {
         incomingTies.some((inc) => inc.id === t.id),
     );
     const { ties, addedCount, updatedCount, skippedLockedCount } =
-      mergeSyncedTies(existingSameSource, incomingTies);
+      mergeSyncedTies(
+        existingSameSource,
+        incomingTies,
+        activeSeason.shortLabel || activeSeason.id.replace('-', '/'),
+      );
 
     const postValidation = validateSyncPayload({ venues, teams, ties });
     if (!postValidation.valid) {

@@ -17,26 +17,42 @@ function readJson(relPath: string): unknown {
 }
 
 describe('Multi-season manifest & seed data integrity', () => {
-  it('validates seasons.json with exactly one active season and valid archived 2025-26 data', () => {
+  it('validates seasons.json with exactly one active season and official 7-team archived 2025-26 data', () => {
     const seasons = SeasonManifestArraySchema.parse(readJson('seasons.json'));
     const active = seasons.filter((s) => s.status === 'active');
     const archived = seasons.filter((s) => s.status === 'archived');
     expect(active).toHaveLength(1);
     expect(active[0]?.id).toBe('2026-27');
-    expect(archived.some((s) => s.id === '2025-26')).toBe(true);
+    const s25 = archived.find((s) => s.id === '2025-26');
+    expect(s25).toBeDefined();
+    expect(s25?.turnierDeConfig?.tournamentId).toBe(
+      '925D6245-1FA1-496D-9810-1439487E5801',
+    );
+    expect(s25?.turnierDeConfig?.clubId).toBe('36');
 
     const venues25 = VenueArraySchema.parse(readJson('2025-26/venues.json'));
     const teams25 = TeamArraySchema.parse(readJson('2025-26/teams.json'));
     const ties25 = TieArraySchema.parse(readJson('2025-26/ties.json'));
 
-    expect(teams25.some((t) => t.id === 'bvm-7')).toBe(true);
-    expect(ties25.length).toBeGreaterThanOrEqual(5);
-    const vIds25 = new Set(venues25.map((v) => v.id));
-    for (const tie of ties25) {
-      expect(tie.status).toBe('completed');
-      expect(vIds25.has(tie.venueId)).toBe(true);
-      expect(summarizeTie(tie).usesHeadlineFallback).toBe(false);
+    expect(teams25).toHaveLength(7);
+    for (let n = 1; n <= 7; n++) {
+      expect(
+        teams25.some((t) => t.id === `bvm-${n}` && t.season === '2025/26'),
+      ).toBe(true);
     }
+    expect(ties25.length).toBeGreaterThanOrEqual(40);
+    const vIds25 = new Set(venues25.map((v) => v.id));
+    const tIds25 = new Set(teams25.map((t) => t.id));
+    for (const tie of ties25) {
+      expect(tie.season).toBe('2025/26');
+      expect(vIds25.has(tie.venueId)).toBe(true);
+      expect(tIds25.has(tie.teamId)).toBe(true);
+    }
+    const fullScorecards = ties25.filter(
+      (t) =>
+        t.status === 'completed' && !summarizeTie(t).usesHeadlineFallback,
+    );
+    expect(fullScorecards.length).toBeGreaterThanOrEqual(30);
   });
 
   it('validates active 2026/27 club-config, venues, teams, and ties against Zod v4 schemas', () => {
