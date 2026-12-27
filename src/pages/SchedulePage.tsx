@@ -68,10 +68,12 @@ export function SchedulePage() {
         }
         return true;
       })
-      .sort(
-        (a, b) =>
-          new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
-      );
+      .sort((a, b) => {
+        const diff =
+          new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime();
+        if (diff !== 0) return diff;
+        return a.teamId.localeCompare(b.teamId);
+      });
   }, [ties, clubConfig, selectedTeam, selectedVenue, selectedStatus]);
 
   // Flat list of month headers + tie cards so @formkit/auto-animate animates seamlessly
