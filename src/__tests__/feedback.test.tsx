@@ -217,6 +217,11 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
       await screen.findByRole('heading', { name: 'Dokumentation' }),
     ).toBeInTheDocument();
     expect(
+      screen.getByRole('heading', {
+        name: 'Aufstellungs-Planer & BLV-NRW Regelcheck',
+      }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole('heading', { name: 'Kapitän-Modus entsperren' }),
     ).toBeInTheDocument();
     expect(
@@ -225,7 +230,9 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Spielbericht als PDF & Teilen' }),
+      screen.getByRole('heading', {
+        name: 'Spielbericht als PDF, .ics & Teilen',
+      }),
     ).toBeInTheDocument();
 
     const user = userEvent.setup();

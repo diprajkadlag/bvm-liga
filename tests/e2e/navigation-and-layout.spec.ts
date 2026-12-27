@@ -107,7 +107,12 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
     page.getByRole('heading', { name: 'Dokumentation' }),
   ).toBeVisible();
   await expect(page.getByText('Kapitän-Modus entsperren')).toBeVisible();
-  await expect(page.getByText('Spielbericht als PDF & Teilen')).toBeVisible();
+  await expect(
+    page.getByText('Aufstellungs-Planer & BLV-NRW Regelcheck'),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Spielbericht als PDF, .ics & Teilen'),
+  ).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
   const footer = page.getByRole('navigation', { name: 'Rechtliche Hinweise' });

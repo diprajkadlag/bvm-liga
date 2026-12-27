@@ -2,9 +2,11 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useState,
 } from 'react';
 import {
+  hasStoredCaptainPinToken,
   isCaptainSessionUnlocked,
   setCaptainSessionUnlocked,
   verifyCaptainPinWithToken,
@@ -27,7 +29,7 @@ export function CaptainAuthProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { clubConfig, isArchivedSeason } = useLeagueData();
+  const { adapterMode, clubConfig, isArchivedSeason } = useLeagueData();
   const [rawUnlocked, setRawUnlocked] = useState<boolean>(() =>
     isCaptainSessionUnlocked(),
   );
@@ -35,6 +37,18 @@ export function CaptainAuthProvider({
   const [targetTeamId, setTargetTeamId] = useState<string | undefined>(
     undefined,
   );
+
+  // Force one-time re-PIN if a legacy `'unlocked'` session lacks a SHA-256 `pinToken` in cloud mode
+  useEffect(() => {
+    if (
+      adapterMode === 'firebase' &&
+      rawUnlocked &&
+      !hasStoredCaptainPinToken()
+    ) {
+      setCaptainSessionUnlocked(false);
+      setRawUnlocked(false);
+    }
+  }, [adapterMode, rawUnlocked]);
 
   // Archived seasons are strictly read-only without wiping the remembered active-season unlock
   const isUnlocked = !isArchivedSeason && rawUnlocked;

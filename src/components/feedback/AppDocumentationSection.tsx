@@ -1,13 +1,17 @@
 import {
   Archive,
   BookOpen,
+  Calculator,
   CalendarDays,
+  CalendarPlus,
   CheckCircle2,
+  ClipboardCopy,
   Download,
   FileDown,
   KeyRound,
   Lock,
   Radio,
+  Scale,
   Share2,
   Smartphone,
   Users,
@@ -22,16 +26,16 @@ const APP_AREAS = [
     accentCls:
       'bg-red-50 text-bvm-crimson ring-1 ring-red-200/80 dark:bg-red-950/60 dark:text-bvm-crimson-accent dark:ring-red-900/70',
     description:
-      'Laufende Spieltage in Echtzeit; an spielfreien Tagen Countdown zum nächsten Spiel & letzter Rückblick.',
+      'Laufende Spieltage in Echtzeit mit Team-Filter (Alle, M1–M7), Countdown & Live-Link teilen für Zuschauer.',
   },
   {
     title: 'Spielplan',
     icon: CalendarDays,
-    badge: 'Filterbar',
+    badge: '3 Ansichten',
     accentCls:
       'bg-sky-50 text-sky-700 ring-1 ring-sky-200/80 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-900/70',
     description:
-      'Alle Partien filterbar nach Team (BVM 1–7), Heim/Auswärts und Anstehend/Beendet.',
+      'Liste (Team, Heim/Auswärts, Status), Wochenende (Gesamtspielplan & Heimspieltag-Übersicht), Hallen (Google Maps & Adresse kopieren) plus .ics Kalender-Export.',
   },
   {
     title: 'Teams',
@@ -40,7 +44,7 @@ const APP_AREAS = [
     accentCls:
       'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-900/70',
     description:
-      'Übersicht aller 7 Senioren-Teams mit Bilanz (S-U-N), Punkten und Direktlink zum Team-Spielplan.',
+      'Tabelle (Auf-/Abstiegszonen), Bilanzen (auto-berechnete Spielerstatistik), Meldeliste (DBV VRL-Rang, Spieler-ID, Aktiv-Filter) und Aufstellungs-Planer.',
   },
   {
     title: 'Saison & App',
@@ -49,7 +53,31 @@ const APP_AREAS = [
     accentCls:
       'bg-amber-50 text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-900/70',
     description:
-      'Oben rechts zwischen aktiver Saison (2026/27) & Archiv (2025/26) wechseln, Hell/Dunkel umschalten oder als Handy-App installieren.',
+      'Saison-Wechsler zwischen aktiver Saison (2026/27) & Archiv (2025/26), Hell/Dunkel-Modus und Installation als Handy-App.',
+  },
+];
+
+const PLANNER_HIGHLIGHTS = [
+  {
+    title: 'HD-Platzziffernsumme',
+    icon: Scale,
+    badge: '1. HD < 2. HD',
+    detail:
+      'Prüft automatisch die echte Vereinsrangliste (z. B. 55+56=111 vor 53+60=113; gleiche Summe frei wählbar) — mit 1-Klick „Auto-Sortieren“.',
+  },
+  {
+    title: 'Einzel & Einsatzlimit',
+    icon: Calculator,
+    badge: 'Max. 2 Spiele',
+    detail:
+      'Kontrolliert 1. HE < 2. HE < 3. HE, Geschlecht, Doppelnennungen, Inaktive (Warnung), höhere Teams (Sperre) & Ersatz aus tieferen Teams.',
+  },
+  {
+    title: 'WhatsApp & Spielbericht',
+    icon: ClipboardCopy,
+    badge: '1-Klick',
+    detail:
+      'Fertige Aufstellung sauber für WhatsApp kopieren oder mit Kapitän-PIN direkt in den Spielbericht der Begegnung übernehmen.',
   },
 ];
 
@@ -64,7 +92,8 @@ const CAPTAIN_UNLOCK_STEPS = [
     step: '2',
     icon: KeyRound,
     title: 'Team-PIN eingeben',
-    detail: 'Einfach die aktuelle Saison-PIN nutzen — kein Account & kein Passwort nötig.',
+    detail:
+      'Einfach die aktuelle Saison-PIN nutzen — kein Account & kein Passwort nötig.',
   },
   {
     step: '3',
@@ -78,31 +107,31 @@ const CAPTAIN_UNLOCK_STEPS = [
 const SCORING_STEPS = [
   {
     step: '1',
-    chip: '1. HD – GD',
-    title: 'Spiel & Disziplin öffnen',
+    chip: 'Assistent · 8 Spiele',
+    title: 'Aufstellung per Klick',
     detail:
-      'Begegnung im Spielplan öffnen und eine der 8 Disziplinen (1. HD bis GD) antippen.',
+      'Über „Aufstellung (alle 8 Spiele)“ Namen aus der Meldeliste antippen — inkl. Live-BLV-NRW-Regelcheck & Auto-Sortieren.',
   },
   {
     step: '2',
-    chip: 'Alle 8 Spiele',
-    title: 'Aufstellung per Klick',
+    chip: 'Nur Namen',
+    title: 'Gegner-Link senden',
     detail:
-      'Über „Aufstellung (alle 8 Spiele)“ Schritt für Schritt aus der Meldeliste antippen — oder per „Gegner-Link (nur Aufstellung)“ vom Gegner eintragen lassen.',
+      'Per „Gegner-Link (nur Aufstellung)“ trägt der Gegner selbst seine Namen ein — ohne Zugriff auf Ergebnisse, jederzeit sperrbar.',
   },
   {
     step: '3',
     chip: '+1 Punkt · 21:18',
     title: 'Live zählen oder direkt tippen',
     detail:
-      'Am Feld mit großen Tasten (+1 Punkt / -1 Korrektur) oder fertige Sätze per Direkteingabe erfassen — automatische Regelprüfung (21 mit 2 Punkten Vorsprung, max. 30:29, inkl. kampflos & Aufgabe).',
+      'Große Spielfeldrand-Tasten (+1 Punkt / -1 Korrektur) oder Direkteingabe — automatische Regelprüfung (21, 2 Vorsprung, max. 30:29, kampflos & Aufgabe).',
   },
   {
     step: '4',
     chip: 'Geplant → Live → Beendet',
-    title: 'Status & Live-Sync',
+    title: 'Auf „Live“ schalten',
     detail:
-      'Status umschalten; Spiele, Sätze & Bälle aktualisieren sich sofort für alle.',
+      'Status auf „Live“ setzen, damit die Partie im Live-Tab erscheint — Spiele, Sätze & Bälle synchronisieren sofort für alle.',
   },
 ];
 
@@ -132,7 +161,7 @@ export function AppDocumentationSection() {
                 Dokumentation
               </h2>
               <p className="mt-1 text-xs text-slate-300">
-                Alles Wichtige zu BVM Liga auf einen Blick — für Spieler,
+                Alle Funktionen von BVM Liga auf einen Blick — für Spieler,
                 Zuschauer &amp; Kapitäne.
               </p>
             </div>
@@ -142,10 +171,13 @@ export function AppDocumentationSection() {
                 App-Überblick
               </span>
               <span className="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200">
-                Kapitän &amp; Live-Scoring
+                Aufstellungs-Planer
               </span>
               <span className="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200">
-                PDF &amp; Offline
+                Kapitän &amp; Live
+              </span>
+              <span className="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200">
+                PDF &amp; Kalender
               </span>
             </div>
           </div>
@@ -158,40 +190,78 @@ export function AppDocumentationSection() {
             Die wichtigsten Bereiche
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {APP_AREAS.map(({ title, icon: Icon, badge, accentCls, description }) => (
-              <div
-                key={title}
-                className="flex flex-col rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${accentCls}`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 ring-1 ring-slate-200/80 dark:bg-slate-950 dark:text-slate-300 dark:ring-slate-800">
-                    {badge}
-                  </span>
-                </div>
-                <div className="mt-3 flex items-center gap-1.5 text-sm font-black text-slate-950 dark:text-white">
-                  {title === 'Live' && (
+            {APP_AREAS.map(
+              ({ title, icon: Icon, badge, accentCls, description }) => (
+                <div
+                  key={title}
+                  className="flex flex-col rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60"
+                >
+                  <div className="flex items-center justify-between gap-2">
                     <span
-                      className="h-2 w-2 rounded-full bg-red-500"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{title}</span>
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${accentCls}`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 ring-1 ring-slate-200/80 dark:bg-slate-950 dark:text-slate-300 dark:ring-slate-800">
+                      {badge}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center gap-1.5 text-sm font-black text-slate-950 dark:text-white">
+                    {title === 'Live' && (
+                      <span
+                        className="h-2 w-2 rounded-full bg-red-500"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{title}</span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    {description}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  {description}
-                </p>
-              </div>
-            ))}
+              ),
+            )}
           </div>
         </div>
       </div>
 
-      {/* Module 2: Captain Unlock Strip */}
+      {/* Module 2: Aufstellungs-Planer & BLV-NRW Regelcheck */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
+            Aufstellungs-Planer &amp; BLV-NRW Regelcheck
+          </h3>
+          <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-800 ring-1 ring-sky-200/80 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-900/70">
+            Teams → Aufstellungs-Planer
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {PLANNER_HIGHLIGHTS.map(({ title, icon: Icon, badge, detail }) => (
+            <div
+              key={title}
+              className="flex flex-col rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 text-white dark:bg-white dark:text-slate-950">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="tabular-nums rounded-md bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 ring-1 ring-slate-200/90 dark:bg-slate-950 dark:text-slate-200 dark:ring-slate-800">
+                  {badge}
+                </span>
+              </div>
+              <div className="mt-3 text-sm font-bold text-slate-950 dark:text-white">
+                {title}
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                {detail}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Module 3: Captain Unlock Strip */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
@@ -228,7 +298,7 @@ export function AppDocumentationSection() {
         </ol>
       </div>
 
-      {/* Module 3: Live Scoring Flow */}
+      {/* Module 4: Live Scoring Flow */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
@@ -264,21 +334,30 @@ export function AppDocumentationSection() {
         </ol>
       </div>
 
-      {/* Modules 4 & 5: PDF & Share + Gym Tips */}
+      {/* Modules 5 & 6: PDF, .ics & Share + Gym Tips */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
-              Spielbericht als PDF &amp; Teilen
+              Spielbericht als PDF, .ics &amp; Teilen
             </h3>
             <span className="tabular-nums rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              A4 · ~22 KB · Offline
+              A4 · ~23 KB · Offline
             </span>
           </div>
 
-          <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-bvm-crimson px-3 py-1.5 text-xs font-bold text-white shadow-xs dark:bg-bvm-crimson-dark">
-            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Spielbericht als PDF</span>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-bvm-crimson px-3 py-1.5 text-xs font-bold text-white shadow-xs dark:bg-bvm-crimson-dark">
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Spielbericht als PDF</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+              <CalendarPlus
+                className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent"
+                aria-hidden="true"
+              />
+              <span>In Kalender (.ics)</span>
+            </span>
           </div>
 
           <ul className="mt-4 space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
@@ -292,17 +371,25 @@ export function AppDocumentationSection() {
                 <strong className="text-slate-900 dark:text-white">
                   Spielbericht als PDF
                 </strong>{' '}
-                tippen.
+                tippen — druckfertiges A4-PDF mit 1. BVM-Logo, allen 8
+                Disziplinen, Summen &amp; Unterschriftszeilen.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <CheckCircle2
+              <CalendarPlus
                 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
                 aria-hidden="true"
               />
               <span>
-                Erstellt sofort lokal ein druckfertiges A4-PDF mit 1. BVM-Logo,
-                allen 8 Disziplinen, Summen &amp; Unterschriftszeilen.
+                Über{' '}
+                <strong className="text-slate-900 dark:text-white">
+                  In Kalender speichern (.ics)
+                </strong>{' '}
+                oder{' '}
+                <strong className="text-slate-900 dark:text-white">
+                  Spielplan als .ics exportieren
+                </strong>{' '}
+                Termine direkt in Google, Apple oder Outlook übernehmen.
               </span>
             </li>
             <li className="flex items-start gap-2.5">

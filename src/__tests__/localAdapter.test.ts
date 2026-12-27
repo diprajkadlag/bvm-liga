@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  hasStoredCaptainPinToken,
   hashPin,
   isCaptainSessionUnlocked,
   setCaptainSessionUnlocked,
@@ -165,8 +166,16 @@ describe('LocalStorageAdapter & override resilience', () => {
     expect(isCaptainSessionUnlocked()).toBe(false);
     setCaptainSessionUnlocked(true);
     expect(isCaptainSessionUnlocked()).toBe(true);
+    // Legacy `'unlocked'` marker without SHA-256 token must report false
+    expect(hasStoredCaptainPinToken()).toBe(false);
+    setCaptainSessionUnlocked(true, {
+      rememberDevice: true,
+      pinToken: defaultPinHash,
+    });
+    expect(hasStoredCaptainPinToken()).toBe(true);
     setCaptainSessionUnlocked(false);
     expect(isCaptainSessionUnlocked()).toBe(false);
+    expect(hasStoredCaptainPinToken()).toBe(false);
   });
 
   it('merges newer localStorage overrides over seed data', () => {

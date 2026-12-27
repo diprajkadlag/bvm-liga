@@ -320,6 +320,8 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     this.activeSeasonId = seasonId;
     let active = true;
     let unsubscribeSnapshot: (() => void) | null = null;
+    let legacyFallbackMap: Record<string, Tie> = {};
+    let legacyChecked = seasonId !== DEFAULT_SEASON_ID;
     const seedById = new Map(seedTies.map((t) => [t.id, t]));
     const isArchived = seasonStatus === 'archived';
 
@@ -374,58 +376,134 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
         }
 
         const tiesCol = fs.collection(db, 'seasons', seasonId, 'ties');
+        const applyCloudSnapshot = (
+          snapshot: import('firebase/firestore').QuerySnapshot<
+            import('firebase/firestore').DocumentData
+          >,
+        ) => {
+          if (!active) return;
+          const cloudOverrides: Record<string, Tie> = { ...legacyFallbackMap };
+          snapshot.forEach((docSnap) => {
+            const raw = docSnap.data() as Record<string, unknown>;
+            const { pinToken: _ignoredToken, ...publicRaw } = raw;
+            const seedTie = seedById.get(docSnap.id);
+            const mergedDisciplines = mergeCloudDisciplinesOntoSeed(
+              publicRaw.disciplines,
+              seedTie,
+            );
+            const parsed = TieSchema.safeParse({
+              ...(seedTie ?? {}),
+              ...publicRaw,
+              id: docSnap.id,
+              disciplines: mergedDisciplines,
+            });
+            if (parsed.success) {
+              cloudOverrides[parsed.data.id] = {
+                ...parsed.data,
+                syncSource: 'firebase',
+              };
+            } else {
+              console.warn(
+                '[firebase] Ungültiges Cloud-Dokument übersprungen:',
+                docSnap.id,
+                parsed.error.issues,
+              );
+            }
+          });
+
+          const localOverrides = isArchived ? {} : readLocalOverrides(seasonId);
+          const combined: Record<string, Tie> = { ...localOverrides };
+          let localNeedsPersist = false;
+          for (const [id, cloudTie] of Object.entries(cloudOverrides)) {
+            const localTie = combined[id];
+            const cloudTime = new Date(cloudTie.updatedAt).getTime();
+            const localTime = localTie
+              ? new Date(localTie.updatedAt).getTime()
+              : -Infinity;
+            if (
+              !localTie ||
+              cloudTie.revision > localTie.revision ||
+              (cloudTie.revision === localTie.revision && cloudTime >= localTime)
+            ) {
+              const strictlyNewer =
+                !localTie ||
+                cloudTie.revision > localTie.revision ||
+                (cloudTie.revision === localTie.revision &&
+                  cloudTime > localTime);
+              combined[id] = cloudTie;
+              if (strictlyNewer && !isArchived) {
+                localNeedsPersist = true;
+              }
+            }
+          }
+
+          if (localNeedsPersist && Object.keys(cloudOverrides).length > 0) {
+            writeLocalOverrides(combined, seasonId);
+          }
+
+          const isOnline =
+            typeof navigator === 'undefined' ? true : navigator.onLine;
+          const nextStatus: SyncStatus =
+            (!isArchived && getPendingQueueCount(seasonId) > 0) || !isOnline
+              ? 'offline_queued'
+              : snapshot.metadata.fromCache
+                ? 'idle'
+                : 'synced_live';
+
+          onUpdate(mergeTiesWithOverrides(seedTies, combined), nextStatus);
+        };
+
+        let lastSnapshot: import('firebase/firestore').QuerySnapshot<
+          import('firebase/firestore').DocumentData
+        > | null = null;
+
+        // One-time read-only backward-compatibility check for legacy root `/ties` docs
+        if (!legacyChecked) {
+          legacyChecked = true;
+          void fs
+            .getDocs(fs.collection(db, 'ties'))
+            .then((legacySnap) => {
+              if (!active || legacySnap.empty) return;
+              const nextLegacy: Record<string, Tie> = {};
+              legacySnap.forEach((docSnap) => {
+                const raw = docSnap.data() as Record<string, unknown>;
+                const { pinToken: _ignoredToken, ...publicRaw } = raw;
+                const seedTie = seedById.get(docSnap.id);
+                const mergedDisciplines = mergeCloudDisciplinesOntoSeed(
+                  publicRaw.disciplines,
+                  seedTie,
+                );
+                const parsed = TieSchema.safeParse({
+                  ...(seedTie ?? {}),
+                  ...publicRaw,
+                  id: docSnap.id,
+                  disciplines: mergedDisciplines,
+                });
+                if (parsed.success) {
+                  nextLegacy[parsed.data.id] = {
+                    ...parsed.data,
+                    syncSource: 'firebase',
+                  };
+                }
+              });
+              if (Object.keys(nextLegacy).length > 0) {
+                legacyFallbackMap = nextLegacy;
+                if (lastSnapshot) {
+                  applyCloudSnapshot(lastSnapshot);
+                }
+              }
+            })
+            .catch(() => {
+              // Fail-soft: legacy collection is optional
+            });
+        }
+
         unsubscribeSnapshot = fs.onSnapshot(
           tiesCol,
           { includeMetadataChanges: true },
           (snapshot) => {
-            if (!active) return;
-            const cloudOverrides: Record<string, Tie> = {};
-            snapshot.forEach((docSnap) => {
-              const raw = docSnap.data() as Record<string, unknown>;
-              const { pinToken: _ignoredToken, ...publicRaw } = raw;
-              const seedTie = seedById.get(docSnap.id);
-              const mergedDisciplines = mergeCloudDisciplinesOntoSeed(
-                publicRaw.disciplines,
-                seedTie,
-              );
-              const parsed = TieSchema.safeParse({
-                ...(seedTie ?? {}),
-                ...publicRaw,
-                id: docSnap.id,
-                disciplines: mergedDisciplines,
-              });
-              if (parsed.success) {
-                cloudOverrides[parsed.data.id] = {
-                  ...parsed.data,
-                  syncSource: 'firebase',
-                };
-              }
-            });
-
-            const localOverrides = isArchived ? {} : readLocalOverrides(seasonId);
-            const combined: Record<string, Tie> = { ...localOverrides };
-            for (const [id, cloudTie] of Object.entries(cloudOverrides)) {
-              const localTie = combined[id];
-              if (
-                !localTie ||
-                cloudTie.revision >= localTie.revision ||
-                new Date(cloudTie.updatedAt).getTime() >=
-                  new Date(localTie.updatedAt).getTime()
-              ) {
-                combined[id] = cloudTie;
-              }
-            }
-
-            const isOnline =
-              typeof navigator === 'undefined' ? true : navigator.onLine;
-            const nextStatus: SyncStatus =
-              (!isArchived && getPendingQueueCount(seasonId) > 0) || !isOnline
-                ? 'offline_queued'
-                : snapshot.metadata.fromCache
-                  ? 'idle'
-                  : 'synced_live';
-
-            onUpdate(mergeTiesWithOverrides(seedTies, combined), nextStatus);
+            lastSnapshot = snapshot;
+            applyCloudSnapshot(snapshot);
           },
           (err) => {
             if (!active) return;
@@ -509,7 +587,14 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
         FIRESTORE_WRITE_TIMEOUT_MS,
       );
       return { tie: nextTie, status: 'synced_live' };
-    } catch {
+    } catch (err) {
+      if (isPermanentFirestoreError(err)) {
+        console.warn(
+          '[firebase] Schreibzugriff abgelehnt (PIN-Token oder Firestore-Regeln prüfen):',
+          err,
+        );
+        return { tie: nextTie, status: 'sync_error' };
+      }
       enqueuePendingMutation(nextTie, undefined, seasonId);
       return { tie: nextTie, status: 'offline_queued' };
     }
@@ -598,7 +683,14 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
         FIRESTORE_WRITE_TIMEOUT_MS,
       );
       return { tie: nextTie, status: 'synced_live' };
-    } catch {
+    } catch (err) {
+      if (isPermanentFirestoreError(err)) {
+        console.warn(
+          '[firebase] Schreibzugriff abgelehnt (PIN-Token oder Firestore-Regeln prüfen):',
+          err,
+        );
+        return { tie: nextTie, status: 'sync_error' };
+      }
       enqueuePendingMutation(nextTie, disciplineCode, seasonId);
       return { tie: nextTie, status: 'offline_queued' };
     }

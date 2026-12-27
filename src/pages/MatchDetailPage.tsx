@@ -54,6 +54,7 @@ export function MatchDetailPage() {
     seasonId,
     isArchivedSeason,
     withSeasonParam,
+    syncStatus,
     ties,
     teams,
     teamsById,
@@ -133,6 +134,16 @@ export function MatchDetailPage() {
       rostersByTeamId,
     );
   }, [tie, team, mergedDisciplines, rostersByTeamId]);
+
+  const hasEnteredDisciplineActivity = useMemo(
+    () =>
+      mergedDisciplines.some(
+        (d) =>
+          (d.sets && d.sets.length > 0) ||
+          (d.outcome && d.outcome !== 'pending'),
+      ),
+    [mergedDisciplines],
+  );
 
   if (loading) {
     return (
@@ -398,6 +409,70 @@ export function MatchDetailPage() {
           onResetLocal={resetLocalOverrides}
         />
       )}
+
+      {/* Permanent Cloud Sync Error Banner (missing PIN token or Firestore rules) */}
+      {canEditScores && syncStatus === 'sync_error' && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+        >
+          <div className="flex min-w-0 flex-1 items-start gap-2">
+            <AlertTriangle
+              className="mt-0.5 h-4 w-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>
+              <strong>Cloud-Sync abgelehnt:</strong> Bitte Team-PIN erneut
+              eingeben oder die Firestore-Regeln in der Firebase Console prüfen.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              lock();
+              openPinModal(tie.teamId);
+            }}
+            className="press-scale touch-manipulation inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-rose-700 px-3 text-xs font-bold text-white hover:bg-rose-800"
+          >
+            <span>PIN neu eingeben</span>
+          </button>
+        </div>
+      )}
+
+      {/* Non-blocking "Still Geplant" Reminder so scored ties appear in Live tab */}
+      {canEditScores &&
+        tie.status === 'scheduled' &&
+        hasEnteredDisciplineActivity && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-2">
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
+                aria-hidden="true"
+              />
+              <span>
+                Ergebnisse eingetragen, aber Status ist noch{' '}
+                <strong>„Geplant“</strong> — auf <strong>„Live“</strong>{' '}
+                schalten, damit die Begegnung im Live-Tab erscheint.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                void saveTie({
+                  ...tie,
+                  disciplines: mergedDisciplines,
+                  status: 'live',
+                })
+              }
+              className="press-scale touch-manipulation inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-red-600 px-3 text-xs font-bold text-white hover:bg-red-700"
+            >
+              <span>Auf Live schalten</span>
+            </button>
+          </div>
+        )}
 
       {/* Non-blocking BLV-NRW Lineup Compliance Warning (Captain only) */}
       {canEditScores &&

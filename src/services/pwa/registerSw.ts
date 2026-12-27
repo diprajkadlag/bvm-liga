@@ -13,6 +13,15 @@ export function registerServiceWorker(): void {
     const swUrl = resolveFetchUrl('sw.js');
     navigator.serviceWorker
       .register(swUrl)
+      .then((reg) => {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            void reg.update().catch(() => {
+              // Ignore offline update check errors
+            });
+          }
+        });
+      })
       .catch(() => {
         // Fail silently in private/restricted browsers where SW registration is blocked
       });

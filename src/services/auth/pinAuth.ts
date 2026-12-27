@@ -182,6 +182,10 @@ export function getStoredCaptainPinToken(): string | null {
   }
 }
 
+export function hasStoredCaptainPinToken(): boolean {
+  return Boolean(getStoredCaptainPinToken());
+}
+
 export function isCaptainSessionUnlocked(): boolean {
   try {
     const sessVal =
