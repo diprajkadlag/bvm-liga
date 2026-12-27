@@ -66,7 +66,10 @@ export function ScorecardTable({
               if (!s) return '–';
               const w = getSetWinner(s);
               return (
-                <span className="inline-flex items-center gap-0.5">
+                <span
+                  aria-label={`${s.home}:${s.away}`}
+                  className="inline-flex items-center gap-0.5"
+                >
                   <span
                     className={
                       w === 'home'

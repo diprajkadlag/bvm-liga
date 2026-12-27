@@ -16,6 +16,8 @@ export function CaptainPinModal() {
   const [showPin, setShowPin] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState<number>(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -27,8 +29,25 @@ export function CaptainPinModal() {
     }
   }, [isPinModalOpen]);
 
+  useEffect(() => {
+    if (!isPinModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closePinModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPinModalOpen, closePinModal]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const now = Date.now();
+    if (lockedUntil > now) {
+      const waitSec = Math.ceil((lockedUntil - now) / 1000);
+      setError(`Zu viele Fehlversuche. Bitte ${waitSec} Sekunden warten.`);
+      return;
+    }
     if (pin.trim().length < 4) {
       setError('Bitte mindestens 4 Ziffern eingeben.');
       return;
@@ -38,9 +57,19 @@ export function CaptainPinModal() {
     const ok = await unlockWithPin(pin);
     setSubmitting(false);
     if (!ok) {
-      setError('PIN nicht korrekt. Bitte erneut versuchen.');
+      const nextAttempts = failedAttempts + 1;
+      setFailedAttempts(nextAttempts);
+      if (nextAttempts >= 5) {
+        setLockedUntil(Date.now() + 15_000);
+        setError('Zu viele Fehlversuche. Bitte 15 Sekunden warten.');
+      } else {
+        setError('PIN nicht korrekt. Bitte erneut versuchen.');
+      }
       setPin('');
       inputRef.current?.focus();
+    } else {
+      setFailedAttempts(0);
+      setLockedUntil(0);
     }
   };
 

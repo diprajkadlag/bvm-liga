@@ -3,6 +3,7 @@ export interface ClubBrandingConfig {
   readonly clubFullName: string;
   readonly useOfficialLogo: boolean;
   readonly logoPath: string;
+  readonly pdfLogoPath: string;
   readonly isPrototypeMode: boolean;
   readonly prototypeNoticeText: string;
   readonly colors: {
@@ -18,6 +19,7 @@ export const clubConfig: ClubBrandingConfig = {
   clubFullName: '1. Badminton-Verein Mülheim an der Ruhr e. V.',
   useOfficialLogo: true,
   logoPath: 'club-logo.png',
+  pdfLogoPath: 'club-logo-pdf.png',
   isPrototypeMode: true,
   prototypeNoticeText: 'Inoffizielle Testversion · Prototyp',
   colors: {
@@ -28,13 +30,27 @@ export const clubConfig: ClubBrandingConfig = {
   },
 };
 
+function resolveAssetUrl(assetPath: string, baseUrl: string): string {
+  const rawBase = baseUrl || './';
+  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const normalizedPath = assetPath.replace(/^\/+/, '');
+  return `${normalizedBase}${normalizedPath}`;
+}
+
 /**
  * Resolves the local club logo asset path against Vite's `BASE_URL` so both
  * relative (`./`) and subpath (`/bvm-liga/`) GitHub Pages deployments work.
  */
 export function getClubLogoUrl(baseUrl: string = import.meta.env.BASE_URL): string {
-  const rawBase = baseUrl || './';
-  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
-  const normalizedPath = clubConfig.logoPath.replace(/^\/+/, '');
-  return `${normalizedBase}${normalizedPath}`;
+  return resolveAssetUrl(clubConfig.logoPath, baseUrl);
+}
+
+/**
+ * Resolves the compact, opaque white-flattened PNG crest used inside exported
+ * A4 PDF reports (avoids jsPDF expanding a 512px RGBA SMask to ~1 MB).
+ */
+export function getClubPdfLogoUrl(
+  baseUrl: string = import.meta.env.BASE_URL,
+): string {
+  return resolveAssetUrl(clubConfig.pdfLogoPath || clubConfig.logoPath, baseUrl);
 }

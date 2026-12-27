@@ -1,4 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  hashPin,
+  isCaptainSessionUnlocked,
+  setCaptainSessionUnlocked,
+  verifyCaptainPin,
+} from '../services/auth/pinAuth';
+import { createDataAdapter } from '../services/data/dataAdapter';
 import { stripUndefined } from '../services/data/firebaseAdapter';
 import {
   LocalStorageAdapter,
@@ -6,7 +13,14 @@ import {
   mergeTiesWithOverrides,
   readLocalOverrides,
 } from '../services/data/localAdapter';
-import type { Tie } from '../types/domain';
+import {
+  clearPendingQueue,
+  dequeuePendingMutation,
+  enqueuePendingMutation,
+  getPendingQueueCount,
+  readPendingQueue,
+} from '../services/data/offlineQueue';
+import type { ClubConfig, Tie } from '../types/domain';
 
 const seedTie: Tie = {
   id: '2026-27-bvm-7-md05',
@@ -37,6 +51,124 @@ const seedTie: Tie = {
 };
 
 describe('LocalStorageAdapter & override resilience', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('falls back to LocalStorageAdapter when Firebase env vars are missing', () => {
+    vi.stubEnv('VITE_FIREBASE_API_KEY', '');
+    vi.stubEnv('VITE_FIREBASE_PROJECT_ID', '');
+    const adapter = createDataAdapter();
+    expect(adapter.mode).toBe('local');
+  });
+
+  it('preserves 100% of completed, scheduled (empty), and walkover ties across Export -> Import round-trip', async () => {
+    const completedTie: Tie = {
+      ...seedTie,
+      id: 'roundtrip-completed',
+      status: 'completed',
+      disciplines: [
+        {
+          code: '1HD',
+          homePlayers: ['Max Mustermann', 'Lukas Weber'],
+          awayPlayers: ['Tom Schneider', 'Jan Klein'],
+          sets: [
+            { home: 21, away: 18 },
+            { home: 19, away: 21 },
+            { home: 21, away: 17 },
+          ],
+          outcome: 'completed',
+        },
+      ],
+    };
+    const scheduledEmptyTie: Tie = {
+      ...seedTie,
+      id: 'roundtrip-scheduled',
+      status: 'scheduled',
+      disciplines: [],
+    };
+    const walkoverTie: Tie = {
+      ...seedTie,
+      id: 'roundtrip-walkover',
+      status: 'completed',
+      tieWalkover: 'home_walkover_win',
+      disciplines: [],
+    };
+    const input = [completedTie, scheduledEmptyTie, walkoverTie];
+
+    const adapter = new LocalStorageAdapter();
+    const exported = adapter.exportTiesJson(input);
+    const { result, ties } = await adapter.importTiesJson(exported, input);
+
+    expect(result.ok).toBe(true);
+    expect(result.importedCount).toBe(3);
+    expect(result.skippedCount).toBe(0);
+    expect(ties).toHaveLength(3);
+    expect(ties.find((t) => t.id === 'roundtrip-completed')?.disciplines[0]?.sets).toEqual([
+      { home: 21, away: 18 },
+      { home: 19, away: 21 },
+      { home: 21, away: 17 },
+    ]);
+    expect(ties.find((t) => t.id === 'roundtrip-scheduled')?.status).toBe('scheduled');
+    expect(ties.find((t) => t.id === 'roundtrip-walkover')?.tieWalkover).toBe(
+      'home_walkover_win',
+    );
+  });
+
+  it('persists, dequeues, clears, and recovers offlineQueue safely', () => {
+    clearPendingQueue();
+    expect(getPendingQueueCount()).toBe(0);
+
+    enqueuePendingMutation(seedTie, '1HD');
+    const q1 = enqueuePendingMutation({ ...seedTie, revision: 2 }, '1HD');
+    expect(getPendingQueueCount()).toBe(1); // deduped by tieId + disciplineCode
+    expect(q1[0]?.tieSnapshot.revision).toBe(2);
+
+    const q2 = enqueuePendingMutation({ ...seedTie, id: 'tie-2' });
+    expect(getPendingQueueCount()).toBe(2);
+
+    dequeuePendingMutation(q1[0]!.id);
+    expect(getPendingQueueCount()).toBe(1);
+    expect(readPendingQueue()[0]?.id).toBe(q2[1]?.id);
+
+    clearPendingQueue();
+    expect(getPendingQueueCount()).toBe(0);
+
+    localStorage.setItem('bvm_liga_v1_pending_queue', '{bad-json');
+    expect(readPendingQueue()).toEqual([]);
+  });
+
+  it('hashes and verifies Captain PINs including per-team override hashes and session state', async () => {
+    const salt = 'bvm-test-salt';
+    const defaultPinHash = await hashPin('2026', salt);
+    const team7Hash = await hashPin('7777', salt);
+    const cfg: ClubConfig = {
+      clubName: '1. BV Mülheim',
+      clubFullName: '1. BV Mülheim e. V.',
+      season: '2026/27',
+      enableYouthCategory: false,
+      privacy: { playerNameMode: 'full' },
+      pinAuth: {
+        algorithm: 'sha256',
+        salt,
+        defaultPinHash,
+        teamPinHashes: { 'bvm-7': team7Hash },
+      },
+    };
+
+    expect(await verifyCaptainPin('2026', cfg)).toBe(true);
+    expect(await verifyCaptainPin('9999', cfg)).toBe(false);
+    expect(await verifyCaptainPin('   ', cfg)).toBe(false);
+    expect(await verifyCaptainPin('7777', cfg, 'bvm-7')).toBe(true);
+    expect(await verifyCaptainPin('7777', cfg, 'bvm-6')).toBe(false);
+
+    expect(isCaptainSessionUnlocked()).toBe(false);
+    setCaptainSessionUnlocked(true);
+    expect(isCaptainSessionUnlocked()).toBe(true);
+    setCaptainSessionUnlocked(false);
+    expect(isCaptainSessionUnlocked()).toBe(false);
+  });
+
   it('merges newer localStorage overrides over seed data', () => {
     const override: Tie = {
       ...seedTie,

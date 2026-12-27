@@ -4,6 +4,8 @@ dist
 .env.local
 .env.*.local
 coverage
+playwright-report
+test-results
 *.tsbuildinfo
 .DS_Store
 Thumbs.db

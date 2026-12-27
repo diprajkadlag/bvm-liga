@@ -59,7 +59,13 @@ export function LeagueDataProvider({
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [pendingCount, setPendingCount] = useState(0);
   const seedTiesRef = useRef<Tie[]>([]);
+  const tiesRef = useRef<Tie[]>([]);
   const unsubscribeRef = useRef<(() => void) | null>(null);
+
+  const commitTies = useCallback((next: Tie[]) => {
+    tiesRef.current = next;
+    setTies(next);
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -72,13 +78,13 @@ export function LeagueDataProvider({
       setClubConfig(dataset.clubConfig);
       setVenues(dataset.venues);
       setTeams(dataset.teams);
-      setTies(dataset.ties);
+      commitTies(dataset.ties);
       seedTiesRef.current = dataset.ties;
 
       unsubscribeRef.current = adapterRef.current.subscribeTies(
         dataset.ties,
         (nextTies, status) => {
-          setTies(nextTies);
+          commitTies(nextTies);
           setSyncStatus(status);
           setPendingCount(adapterRef.current.getPendingCount());
         },
@@ -97,7 +103,7 @@ export function LeagueDataProvider({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [commitTies]);
 
   useEffect(() => {
     void load();
@@ -105,6 +111,30 @@ export function LeagueDataProvider({
       unsubscribeRef.current?.();
     };
   }, [load]);
+
+  useEffect(() => {
+    const handleOffline = () => {
+      setSyncStatus((prev) =>
+        adapterRef.current.mode === 'firebase' ? 'offline_queued' : prev,
+      );
+    };
+    const handleOnline = () => {
+      setSyncStatus((prev) => {
+        if (prev !== 'offline_queued') return prev;
+        return adapterRef.current.getPendingCount() > 0
+          ? 'offline_queued'
+          : adapterRef.current.mode === 'firebase'
+            ? 'synced_live'
+            : 'saved_local';
+      });
+    };
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, []);
 
   const venuesById = useMemo(
     () => new Map(venues.map((v) => [v.id, v])),
@@ -116,64 +146,74 @@ export function LeagueDataProvider({
     [teams],
   );
 
-  const saveTie = useCallback(async (tie: Tie) => {
-    // Optimistic UI update before persistence finishes
-    setTies((prev) => prev.map((t) => (t.id === tie.id ? tie : t)));
-    const result = await adapterRef.current.saveTie(tie);
-    setTies((prev) =>
-      prev.map((t) => (t.id === result.tie.id ? result.tie : t)),
-    );
-    setSyncStatus(result.status);
-    setPendingCount(adapterRef.current.getPendingCount());
-    return result;
-  }, []);
-
-  const saveDiscipline = useCallback(
-    async (tie: Tie, code: DisciplineCode, discipline: DisciplineMatch) => {
-      // Optimistic local state update for zero-latency court-side feel
-      setTies((prev) =>
-        prev.map((t) => {
-          if (t.id !== tie.id) return t;
-          const has = t.disciplines.some((d) => d.code === code);
-          const nextDisciplines = has
-            ? t.disciplines.map((d) => (d.code === code ? discipline : d))
-            : [...t.disciplines, discipline];
-          return { ...t, disciplines: nextDisciplines };
-        }),
-      );
-      const result = await adapterRef.current.saveDiscipline(
-        tie,
-        code,
-        discipline,
-      );
-      setTies((prev) =>
-        prev.map((t) => (t.id === result.tie.id ? result.tie : t)),
+  const saveTie = useCallback(
+    async (tie: Tie) => {
+      const latestBase = tiesRef.current.find((t) => t.id === tie.id);
+      const merged: Tie = latestBase
+        ? { ...tie, revision: Math.max(tie.revision, latestBase.revision) }
+        : tie;
+      // Optimistic UI update before persistence finishes
+      commitTies(tiesRef.current.map((t) => (t.id === merged.id ? merged : t)));
+      const result = await adapterRef.current.saveTie(merged);
+      commitTies(
+        tiesRef.current.map((t) =>
+          t.id === result.tie.id ? result.tie : t,
+        ),
       );
       setSyncStatus(result.status);
       setPendingCount(adapterRef.current.getPendingCount());
       return result;
     },
-    [],
+    [commitTies],
+  );
+
+  const saveDiscipline = useCallback(
+    async (tie: Tie, code: DisciplineCode, discipline: DisciplineMatch) => {
+      // Always merge onto the latest tie snapshot to avoid stale-closure drops on rapid taps
+      const latestTie = tiesRef.current.find((t) => t.id === tie.id) ?? tie;
+      const has = latestTie.disciplines.some((d) => d.code === code);
+      const nextDisciplines = has
+        ? latestTie.disciplines.map((d) => (d.code === code ? discipline : d))
+        : [...latestTie.disciplines, discipline];
+      const optimisticTie: Tie = { ...latestTie, disciplines: nextDisciplines };
+      commitTies(
+        tiesRef.current.map((t) => (t.id === latestTie.id ? optimisticTie : t)),
+      );
+      const result = await adapterRef.current.saveDiscipline(
+        latestTie,
+        code,
+        discipline,
+      );
+      commitTies(
+        tiesRef.current.map((t) =>
+          t.id === result.tie.id ? result.tie : t,
+        ),
+      );
+      setSyncStatus(result.status);
+      setPendingCount(adapterRef.current.getPendingCount());
+      return result;
+    },
+    [commitTies],
   );
 
   const exportTiesJson = useCallback(
-    () => adapterRef.current.exportTiesJson(ties),
-    [ties],
+    () => adapterRef.current.exportTiesJson(tiesRef.current),
+    [],
   );
 
   const importTiesJson = useCallback(
     async (rawJson: string): Promise<ImportResult> => {
       const { result, ties: nextTies } = await adapterRef.current.importTiesJson(
         rawJson,
-        ties,
+        tiesRef.current,
       );
       if (result.ok) {
-        setTies(nextTies);
+        commitTies(nextTies);
         setSyncStatus('saved_local');
       }
       return result;
     },
-    [ties],
+    [commitTies],
   );
 
   const resetLocalOverrides = useCallback(async () => {

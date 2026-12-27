@@ -129,7 +129,75 @@ describe('Tie aggregation & team standings', () => {
     expect(s.leaguePoints).toEqual({ home: 2, away: 0 });
   });
 
-  it('handles whole-tie 8:0 walkover (16:0 sets, 336:0 points)', () => {
+  it('rolls up 8:0, 5:3, 4:4 draw, and 0:8 exact Spiele/Sätze/Bälle totals', () => {
+    const allHome = summarizeTie(
+      makeTie({
+        disciplines: makeDisciplines({
+          '1HD': 'home',
+          '2HD': 'home',
+          DD: 'home',
+          '1HE': 'home',
+          '2HE': 'home',
+          '3HE': 'home',
+          DE: 'home',
+          GD: 'home',
+        }),
+      }),
+    );
+    expect(allHome.homeMatches).toBe(8);
+    expect(allHome.awayMatches).toBe(0);
+    expect(allHome.homeSets).toBe(16);
+    expect(allHome.awaySets).toBe(0);
+    expect(allHome.homePoints).toBe(336);
+    expect(allHome.awayPoints).toBe(240);
+    expect(allHome.leaguePoints).toEqual({ home: 2, away: 0 });
+
+    const fiveThree = summarizeTie(
+      makeTie({
+        disciplines: makeDisciplines({
+          '1HD': 'home',
+          '2HD': 'home',
+          DD: 'home',
+          '1HE': 'home',
+          '2HE': 'home',
+          '3HE': 'away',
+          DE: 'away',
+          GD: 'away',
+        }),
+      }),
+    );
+    expect(fiveThree.homeMatches).toBe(5);
+    expect(fiveThree.awayMatches).toBe(3);
+    expect(fiveThree.homeSets).toBe(10);
+    expect(fiveThree.awaySets).toBe(6);
+    expect(fiveThree.homePoints).toBe(5 * 42 + 3 * 30);
+    expect(fiveThree.awayPoints).toBe(5 * 30 + 3 * 42);
+
+    const allAway = summarizeTie(
+      makeTie({
+        disciplines: makeDisciplines({
+          '1HD': 'away',
+          '2HD': 'away',
+          DD: 'away',
+          '1HE': 'away',
+          '2HE': 'away',
+          '3HE': 'away',
+          DE: 'away',
+          GD: 'away',
+        }),
+      }),
+    );
+    expect(allAway.homeMatches).toBe(0);
+    expect(allAway.awayMatches).toBe(8);
+    expect(allAway.homeSets).toBe(0);
+    expect(allAway.awaySets).toBe(16);
+    expect(allAway.homePoints).toBe(240);
+    expect(allAway.awayPoints).toBe(336);
+    expect(allAway.bvmOutcome).toBe('loss');
+    expect(allAway.leaguePoints).toEqual({ home: 0, away: 2 });
+  });
+
+  it('handles whole-tie 8:0 and 0:8 walkovers (16:0 / 0:16 sets, 336:0 / 0:336 points)', () => {
     const s = summarizeTie(
       makeTie({ tieWalkover: 'home_walkover_win', isHome: true }),
     );
@@ -139,6 +207,16 @@ describe('Tie aggregation & team standings', () => {
     expect(s.homePoints).toBe(336);
     expect(s.bvmOutcome).toBe('win');
     expect(s.leaguePoints).toEqual({ home: 2, away: 0 });
+
+    const awayWo = summarizeTie(
+      makeTie({ tieWalkover: 'away_walkover_win', isHome: false }),
+    );
+    expect(awayWo.homeMatches).toBe(0);
+    expect(awayWo.awayMatches).toBe(8);
+    expect(awayWo.awaySets).toBe(16);
+    expect(awayWo.awayPoints).toBe(336);
+    expect(awayWo.bvmOutcome).toBe('win');
+    expect(awayWo.leaguePoints).toEqual({ home: 0, away: 2 });
   });
 
   it('uses officialHeadlineScore fallback before sets are entered', () => {

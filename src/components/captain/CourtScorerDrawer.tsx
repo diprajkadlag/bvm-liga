@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertCircle, Check, Minus, Plus, Users, X } from 'lucide-react';
 import {
@@ -80,6 +80,7 @@ export function CourtScorerDrawer({
     ),
     sets: discipline.sets.map((s) => ({ ...s })),
   }));
+  const draftRef = useRef<DisciplineMatch>(draft);
   const [activeSetIdx, setActiveSetIdx] = useState<number>(() => {
     if (discipline.sets.length === 0) return 0;
     const idx = discipline.sets.length - 1;
@@ -93,6 +94,16 @@ export function CourtScorerDrawer({
     }
     return Math.min(idx, 2);
   });
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const paddedSets = ensureThreeSetSlots(draft.sets);
   const currentSet = paddedSets[activeSetIdx] ?? { home: 0, away: 0 };
@@ -111,6 +122,7 @@ export function CourtScorerDrawer({
   const dupWarningAway = findDuplicatePlayers(draft.awayPlayers);
 
   const persist = async (next: DisciplineMatch) => {
+    draftRef.current = next;
     setDraft(next);
     await onSave(next);
   };
@@ -120,17 +132,23 @@ export function CourtScorerDrawer({
     side: 'home' | 'away',
     nextVal: number,
   ) => {
+    const latest = draftRef.current;
     const bounded = Math.max(0, Math.min(30, Math.trunc(nextVal || 0)));
-    const nextSets = ensureThreeSetSlots(draft.sets);
+    const nextSets = ensureThreeSetSlots(latest.sets);
     nextSets[setIndex] = {
       ...nextSets[setIndex]!,
       [side]: bounded,
     };
+    // Auto-clear Set 3 when Sets 1 & 2 produce a 2:0 decision to prevent stale validation traps
+    if (getWinnerFromSets(nextSets.slice(0, 2)) !== null) {
+      nextSets[2] = { home: 0, away: 0 };
+      setActiveSetIdx((prev) => Math.min(prev, 1));
+    }
     const trimmed = trimEmptyTrailingSets(nextSets);
     const derivedWinner = getWinnerFromSets(trimmed);
     const nextOutcome: DisciplineOutcome =
-      draft.outcome === 'home_retired' || draft.outcome === 'away_retired'
-        ? draft.outcome
+      latest.outcome === 'home_retired' || latest.outcome === 'away_retired'
+        ? latest.outcome
         : derivedWinner !== null
           ? 'completed'
           : trimmed.length > 0
@@ -138,23 +156,33 @@ export function CourtScorerDrawer({
             : 'pending';
 
     await persist({
-      ...draft,
+      ...latest,
       sets: trimmed,
       outcome: nextOutcome,
     });
   };
 
   const handleLiveStep = async (side: 'home' | 'away', delta: 1 | -1) => {
-    if (isSpecialWalkover) return;
-    if (delta === 1 && !canIncrementScore(currentSet, side)) return;
-    if (delta === -1 && currentSet[side] <= 0) return;
-    await handleSetPointChange(activeSetIdx, side, currentSet[side] + delta);
+    const latest = draftRef.current;
+    const latestSpecialWalkover =
+      latest.outcome === 'home_walkover_win' ||
+      latest.outcome === 'away_walkover_win' ||
+      latest.outcome === 'double_walkover';
+    if (latestSpecialWalkover) return;
+    const latestSet = ensureThreeSetSlots(latest.sets)[activeSetIdx] ?? {
+      home: 0,
+      away: 0,
+    };
+    if (delta === 1 && !canIncrementScore(latestSet, side)) return;
+    if (delta === -1 && latestSet[side] <= 0) return;
+    await handleSetPointChange(activeSetIdx, side, latestSet[side] + delta);
   };
 
   const handleOutcomeSelect = async (nextOutcome: DisciplineOutcome) => {
+    const latest = draftRef.current;
     if (nextOutcome === 'pending') {
       await persist({
-        ...draft,
+        ...latest,
         sets: [],
         outcome: 'pending',
         note: undefined,
@@ -168,14 +196,14 @@ export function CourtScorerDrawer({
       nextOutcome === 'double_walkover'
     ) {
       await persist({
-        ...draft,
+        ...latest,
         sets: [],
         outcome: nextOutcome,
       });
       return;
     }
     await persist({
-      ...draft,
+      ...latest,
       outcome: nextOutcome,
     });
   };
@@ -185,15 +213,17 @@ export function CourtScorerDrawer({
     slotIdx: number,
     value: string,
   ) => {
+    const latest = draftRef.current;
     const key = side === 'home' ? 'homePlayers' : 'awayPlayers';
-    const nextPlayers = [...draft[key]];
+    const nextPlayers = [...latest[key]];
     nextPlayers[slotIdx] = value;
-    await persist({ ...draft, [key]: nextPlayers });
+    await persist({ ...latest, [key]: nextPlayers });
   };
 
   const handleRosterQuickPick = async (playerFullName: string) => {
+    const latest = draftRef.current;
     const key = isHomeBvm ? 'homePlayers' : 'awayPlayers';
-    const nextPlayers = [...draft[key]];
+    const nextPlayers = [...latest[key]];
     const existingIdx = nextPlayers.indexOf(playerFullName);
     if (existingIdx !== -1) {
       nextPlayers[existingIdx] = '';
@@ -205,13 +235,14 @@ export function CourtScorerDrawer({
         nextPlayers[nextPlayers.length - 1] = playerFullName;
       }
     }
-    await persist({ ...draft, [key]: nextPlayers });
+    await persist({ ...latest, [key]: nextPlayers });
   };
 
   const handleCourtChange = async (courtRaw: string) => {
+    const latest = draftRef.current;
     const num = courtRaw ? Number(courtRaw) : undefined;
     await persist({
-      ...draft,
+      ...latest,
       court: num && num >= 1 && num <= 16 ? num : undefined,
     });
   };
@@ -248,7 +279,7 @@ export function CourtScorerDrawer({
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-extrabold">
+              <span className="rounded-lg bg-bvm-crimson px-2.5 py-1 text-xs font-extrabold dark:bg-bvm-crimson-dark">
                 {meta.shortLabel}
               </span>
               <div>
@@ -382,15 +413,19 @@ export function CourtScorerDrawer({
                             {players || 'Aufstellung offen'}
                           </div>
 
-                          <div className="my-3 text-5xl font-black text-slate-950 dark:text-white">
+                          <div
+                            className="my-3 text-5xl font-black text-slate-950 dark:text-white"
+                            aria-label={`${isHome ? 'Heim' : 'Gast'} Punkte`}
+                          >
                             <RollingNumber value={score} />
                           </div>
 
                           <button
                             type="button"
                             disabled={!canAdd}
+                            aria-label={`${isHome ? 'Heim' : 'Gast'} +1`}
                             onClick={() => void handleLiveStep(side, 1)}
-                            className="press-scale touch-manipulation flex min-h-[76px] w-full items-center justify-center gap-1 rounded-xl bg-slate-950 text-xl font-black text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-35 dark:bg-red-600 dark:hover:bg-red-700"
+                            className="press-scale touch-manipulation flex min-h-[76px] w-full items-center justify-center gap-1 rounded-xl bg-slate-950 text-xl font-black text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-35 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
                           >
                             <Plus className="h-6 w-6" aria-hidden="true" />
                             <span>1</span>
@@ -399,6 +434,7 @@ export function CourtScorerDrawer({
                           <button
                             type="button"
                             disabled={score <= 0}
+                            aria-label={`${isHome ? 'Heim' : 'Gast'} -1`}
                             onClick={() => void handleLiveStep(side, -1)}
                             className="press-scale touch-manipulation mt-2 flex min-h-[48px] w-full items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                           >
@@ -510,6 +546,7 @@ export function CourtScorerDrawer({
                   <input
                     key={`h-${idx}`}
                     type="text"
+                    aria-label={`Heim Spieler ${idx + 1}`}
                     value={val}
                     onChange={(e) =>
                       void handlePlayerInput('home', idx, e.target.value)
@@ -534,6 +571,7 @@ export function CourtScorerDrawer({
                   <input
                     key={`a-${idx}`}
                     type="text"
+                    aria-label={`Gast Spieler ${idx + 1}`}
                     value={val}
                     onChange={(e) =>
                       void handlePlayerInput('away', idx, e.target.value)
@@ -567,7 +605,7 @@ export function CourtScorerDrawer({
                           onClick={() => void handleRosterQuickPick(fullName)}
                           className={`touch-manipulation min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                             selected
-                              ? 'border-red-600 bg-red-600 text-white'
+                              ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                           }`}
                         >
@@ -639,7 +677,7 @@ export function CourtScorerDrawer({
                 value={draft.note ?? ''}
                 onChange={(e) =>
                   void persist({
-                    ...draft,
+                    ...draftRef.current,
                     note: e.target.value || undefined,
                   })
                 }

@@ -45,6 +45,27 @@ export function stripUndefined<T>(value: T): T {
   return value;
 }
 
+const FIRESTORE_WRITE_TIMEOUT_MS = 4500;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = globalThis.setTimeout(
+      () => reject(new Error(`Firestore timeout after ${ms}ms`)),
+      ms,
+    );
+    promise.then(
+      (val) => {
+        globalThis.clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        globalThis.clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 function isPermanentFirestoreError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const code = 'code' in err ? String(err.code) : '';
@@ -290,8 +311,17 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       });
     };
 
+    const handleOffline = () => {
+      if (!active) return;
+      onUpdate(
+        mergeTiesWithOverrides(seedTies, readLocalOverrides()),
+        'offline_queued',
+      );
+    };
+
     if (typeof window !== 'undefined') {
       window.addEventListener('online', handleOnline);
+      window.addEventListener('offline', handleOffline);
     }
 
     void this.getFirestoreClient()
@@ -378,6 +408,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       active = false;
       if (typeof window !== 'undefined') {
         window.removeEventListener('online', handleOnline);
+        window.removeEventListener('offline', handleOffline);
       }
       unsubscribeSnapshot?.();
     };
@@ -396,6 +427,11 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     overrides[nextTie.id] = nextTie;
     writeLocalOverrides(overrides);
 
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      enqueuePendingMutation(nextTie);
+      return { tie: nextTie, status: 'offline_queued' };
+    }
+
     try {
       const { db, fs } = await this.getFirestoreClient();
       const docRef = fs.doc(db, 'ties', nextTie.id);
@@ -403,13 +439,16 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       for (const d of nextTie.disciplines) {
         disciplineMap[d.code] = d;
       }
-      await fs.setDoc(
-        docRef,
-        stripUndefined({
-          ...nextTie,
-          disciplines: disciplineMap,
-        }),
-        { merge: true },
+      await withTimeout(
+        fs.setDoc(
+          docRef,
+          stripUndefined({
+            ...nextTie,
+            disciplines: disciplineMap,
+          }),
+          { merge: true },
+        ),
+        FIRESTORE_WRITE_TIMEOUT_MS,
       );
       return { tie: nextTie, status: 'synced_live' };
     } catch {
@@ -448,37 +487,48 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     overrides[nextTie.id] = nextTie;
     writeLocalOverrides(overrides);
 
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      enqueuePendingMutation(nextTie, disciplineCode);
+      return { tie: nextTie, status: 'offline_queued' };
+    }
+
     try {
       const { db, fs } = await this.getFirestoreClient();
       const docRef = fs.doc(db, 'ties', nextTie.id);
-      await fs.setDoc(
-        docRef,
-        stripUndefined({
-          id: nextTie.id,
-          season: nextTie.season,
-          teamId: nextTie.teamId,
-          category: nextTie.category,
-          matchday: nextTie.matchday,
-          scheduledAt: nextTie.scheduledAt,
-          isHome: nextTie.isHome,
-          homeTeamName: nextTie.homeTeamName,
-          awayTeamName: nextTie.awayTeamName,
-          opponentName: nextTie.opponentName,
-          venueId: nextTie.venueId,
-          status: nextTie.status,
-          revision: nextTie.revision,
-          updatedAt: nowIso,
-          lockedByCaptain: true,
-        }),
-        { merge: true },
+      await withTimeout(
+        fs.setDoc(
+          docRef,
+          stripUndefined({
+            id: nextTie.id,
+            season: nextTie.season,
+            teamId: nextTie.teamId,
+            category: nextTie.category,
+            matchday: nextTie.matchday,
+            scheduledAt: nextTie.scheduledAt,
+            isHome: nextTie.isHome,
+            homeTeamName: nextTie.homeTeamName,
+            awayTeamName: nextTie.awayTeamName,
+            opponentName: nextTie.opponentName,
+            venueId: nextTie.venueId,
+            status: nextTie.status,
+            revision: nextTie.revision,
+            updatedAt: nowIso,
+            lockedByCaptain: true,
+          }),
+          { merge: true },
+        ),
+        FIRESTORE_WRITE_TIMEOUT_MS,
       );
-      await fs.updateDoc(
-        docRef,
-        stripUndefined({
-          [`disciplines.${disciplineCode}`]: stampedDiscipline,
-          revision: nextTie.revision,
-          updatedAt: nowIso,
-        }),
+      await withTimeout(
+        fs.updateDoc(
+          docRef,
+          stripUndefined({
+            [`disciplines.${disciplineCode}`]: stampedDiscipline,
+            revision: nextTie.revision,
+            updatedAt: nowIso,
+          }),
+        ),
+        FIRESTORE_WRITE_TIMEOUT_MS,
       );
       return { tie: nextTie, status: 'synced_live' };
     } catch {

@@ -244,13 +244,10 @@ export class LocalStorageAdapter implements DataAdapter {
 
     const overrides = readLocalOverrides();
     let importedCount = 0;
-    let skippedCount = 0;
+    const skippedCount = 0;
 
     for (const incoming of validation.data) {
-      if (incoming.disciplines.length === 0 && !incoming.officialHeadlineScore) {
-        skippedCount++;
-        continue;
-      }
+      // Preserve 100% of validated ties (including scheduled and walkover ties)
       overrides[incoming.id] = {
         ...incoming,
         lockedByCaptain: true,
@@ -260,7 +257,9 @@ export class LocalStorageAdapter implements DataAdapter {
     }
 
     writeLocalOverrides(overrides);
-    const merged = mergeTiesWithOverrides(this.latestSeedTies, overrides);
+    const baseline =
+      this.latestSeedTies.length > 0 ? this.latestSeedTies : existingTies;
+    const merged = mergeTiesWithOverrides(baseline, overrides);
     this.emit('saved_local');
     return {
       result: { ok: true, importedCount, skippedCount },

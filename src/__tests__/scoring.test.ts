@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   canIncrementScore,
+  createEmptyDisciplines,
   evaluateDiscipline,
   findDuplicatePlayers,
   getSetWinner,
+  getWinnerFromSets,
   isThirdSetAllowed,
   validateDisciplineSets,
   validateSetScore,
@@ -34,6 +36,7 @@ describe('Badminton set scoring rules (21pt, 2-pt lead, 30-pt cap)', () => {
   it('rejects unfinished or impossible scores in final mode', () => {
     expect(validateSetScore({ home: 21, away: 20 }, 'final').valid).toBe(false);
     expect(validateSetScore({ home: 20, away: 20 }, 'final').valid).toBe(false);
+    expect(validateSetScore({ home: 15, away: 10 }, 'final').valid).toBe(false);
     expect(validateSetScore({ home: 22, away: 19 }, 'final').valid).toBe(false);
     expect(validateSetScore({ home: 30, away: 27 }, 'final').valid).toBe(false);
     expect(validateSetScore({ home: 31, away: 29 }, 'final').valid).toBe(false);
@@ -41,6 +44,75 @@ describe('Badminton set scoring rules (21pt, 2-pt lead, 30-pt cap)', () => {
     expect(validateSetScore({ home: 21.5, away: 18 }, 'final').valid).toBe(
       false,
     );
+
+    const finishedTooShort = validateDisciplineSets(
+      [
+        { home: 15, away: 10 },
+        { home: 21, away: 18 },
+      ],
+      'completed',
+    );
+    expect(finishedTooShort.valid).toBe(false);
+
+    const tooManySets = validateDisciplineSets(
+      [
+        { home: 21, away: 18 },
+        { home: 18, away: 21 },
+        { home: 21, away: 17 },
+        { home: 21, away: 15 },
+      ],
+      'completed',
+    );
+    expect(tooManySets.valid).toBe(false);
+
+    const oneSetCompleted = validateDisciplineSets(
+      [{ home: 21, away: 10 }],
+      'completed',
+    );
+    expect(oneSetCompleted.valid).toBe(false);
+
+    const splitSetsIncomplete = validateDisciplineSets(
+      [
+        { home: 21, away: 18 },
+        { home: 18, away: 21 },
+      ],
+      'completed',
+    );
+    expect(splitSetsIncomplete.valid).toBe(false);
+  });
+
+  it('evaluates full 3-set matches accurately and ignores illegal Set 3 after 2:0', () => {
+    const threeSet: DisciplineMatch = {
+      code: '1HD',
+      homePlayers: ['H1', 'H2'],
+      awayPlayers: ['A1', 'A2'],
+      sets: [
+        { home: 21, away: 18 },
+        { home: 19, away: 21 },
+        { home: 21, away: 17 },
+      ],
+      outcome: 'completed',
+    };
+    expect(validateDisciplineSets(threeSet.sets, 'completed').valid).toBe(true);
+    expect(getWinnerFromSets(threeSet.sets)).toBe('home');
+    const ev3 = evaluateDiscipline(threeSet);
+    expect(ev3.matchPoints).toEqual([1, 0]);
+    expect(ev3.setsWon).toEqual([2, 1]);
+    expect(ev3.points).toEqual([61, 56]);
+    expect(ev3.displaySets).toEqual(['21:18', '19:21', '21:17']);
+
+    const twoSetWithGarbage: DisciplineMatch = {
+      ...threeSet,
+      sets: [
+        { home: 21, away: 12 },
+        { home: 21, away: 14 },
+        { home: 10, away: 21 },
+      ],
+    };
+    const ev2 = evaluateDiscipline(twoSetWithGarbage);
+    expect(ev2.setsWon).toEqual([2, 0]);
+    expect(ev2.points).toEqual([42, 26]);
+    expect(ev2.displaySets).toEqual(['21:12', '21:14']);
   });
 
   it('allows valid in-progress scores in live mode', () => {
@@ -119,7 +191,7 @@ describe('Special outcomes (walkover, double walkover, retirement)', () => {
     expect(ev.winner).toBeNull();
   });
 
-  it('preserves partial sets and completes winner sets on home_retired', () => {
+  it('preserves partial sets and completes winner sets on home_retired and away_retired', () => {
     const ev = evaluateDiscipline({
       ...base,
       outcome: 'home_retired',
@@ -134,6 +206,35 @@ describe('Special outcomes (walkover, double walkover, retirement)', () => {
     expect(ev.points).toEqual([32, 61]);
     expect(ev.displaySets).toEqual(['21:19', '11:14 Aufg.']);
     expect(ev.isDecided).toBe(true);
+
+    const awayRet = evaluateDiscipline({
+      ...base,
+      outcome: 'away_retired',
+      sets: [{ home: 10, away: 8 }],
+    });
+    expect(awayRet.matchPoints).toEqual([1, 0]);
+    expect(awayRet.setsWon).toEqual([2, 0]);
+    // Set 1 completed to 21:8, Set 2 unplayed 21:0 -> 42:8
+    expect(awayRet.points).toEqual([42, 8]);
+    expect(awayRet.displaySets).toEqual(['10:8 Aufg.']);
+    expect(awayRet.officialCompletionNote).toBe('Aufgabe Gast');
+  });
+
+  it('creates 8 canonical empty disciplines with correct singles/doubles slots', () => {
+    const list = createEmptyDisciplines();
+    expect(list.map((d) => d.code)).toEqual([
+      '1HD',
+      '2HD',
+      'DD',
+      '1HE',
+      '2HE',
+      '3HE',
+      'DE',
+      'GD',
+    ]);
+    expect(list.find((d) => d.code === '1HD')?.homePlayers).toHaveLength(2);
+    expect(list.find((d) => d.code === '1HE')?.homePlayers).toHaveLength(1);
+    expect(list.every((d) => d.outcome === 'pending')).toBe(true);
   });
 
   it('detects duplicate player names case-insensitively', () => {
