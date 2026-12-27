@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BVM Liga — Weiterleitung…</title>
+    <script>
+      (function () {
+        try {
+          var loc = window.location;
+          if (loc.hash && loc.hash.indexOf('#/') === 0) {
+            return;
+          }
+          // Known project subpath handling on GitHub Pages (e.g. /bvm-liga/match/xyz -> /bvm-liga/#/match/xyz)
+          var segments = loc.pathname.split('/').filter(Boolean);
+          var routeKeywords = ['live', 'spielplan', 'match', 'teams', 'impressum', 'datenschutz'];
+          var routeIndex = -1;
+          for (var i = 0; i < segments.length; i++) {
+            if (routeKeywords.indexOf(segments[i]) !== -1) {
+              routeIndex = i;
+              break;
+            }
+          }
+          if (routeIndex >= 0) {
+            var baseSegments = segments.slice(0, routeIndex);
+            var routeSegments = segments.slice(routeIndex);
+            var basePath = baseSegments.length > 0 ? '/' + baseSegments.join('/') + '/' : '/';
+            var target = basePath + '#/' + routeSegments.join('/') + (loc.search || '');
+            loc.replace(target);
+          } else {
+            var fallbackBase = segments.length > 0 ? '/' + segments[0] + '/' : '/';
+            if (loc.pathname !== fallbackBase) {
+              loc.replace(fallbackBase + '#/');
+            }
+          }
+        } catch (_err) {
+          /* Fail gracefully */
+        }
+      })();
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
+    <p>Weiterleitung zum <strong>BVM Liga</strong> Matchcenter…</p>
+    <p><a href="./">Zur Startseite</a></p>
+  </body>
+</html>

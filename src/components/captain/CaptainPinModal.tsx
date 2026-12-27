@@ -1,0 +1,126 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Lock, ShieldAlert, X } from 'lucide-react';
+import { useCaptainAuth } from '../../context/CaptainAuthContext';
+
+export function CaptainPinModal() {
+  const { isPinModalOpen, closePinModal, unlockWithPin } = useCaptainAuth();
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isPinModalOpen) {
+      setPin('');
+      setError(null);
+      window.setTimeout(() => inputRef.current?.focus(), 60);
+    }
+  }, [isPinModalOpen]);
+
+  if (!isPinModalOpen) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pin.trim().length < 4) {
+      setError('Bitte mindestens 4 Ziffern eingeben.');
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    const ok = await unlockWithPin(pin);
+    setSubmitting(false);
+    if (!ok) {
+      setError('PIN nicht korrekt. Bitte erneut versuchen.');
+      setPin('');
+      inputRef.current?.focus();
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="captain-pin-title"
+      onClick={closePinModal}
+    >
+      <div
+        className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#111827]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-red-600">
+              <Lock className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2
+                id="captain-pin-title"
+                className="text-base font-extrabold text-slate-900 dark:text-white"
+              >
+                Kapitän / Live-Eingabe
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Geschützter Bereich für Mannschaftsführer
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={closePinModal}
+            aria-label="Dialog schließen"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div>
+            <label
+              htmlFor="captain-pin-input"
+              className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
+              Team-PIN
+            </label>
+            <input
+              ref={inputRef}
+              id="captain-pin-input"
+              type="password"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              placeholder="••••"
+              className="tabular-nums h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-center text-2xl font-bold tracking-[0.4em] text-slate-900 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-red-500"
+            />
+          </div>
+
+          {error && (
+            <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+              <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-red-600 text-sm font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+          >
+            {submitting ? 'Prüfe PIN…' : 'Entsperren'}
+          </button>
+
+          <p className="text-center text-[11px] leading-relaxed text-slate-400">
+            Hinweis: Diese PIN schützt vor versehentlichen Änderungen im
+            Browser. Für die Saison 2026/27 kann sie jederzeit per{' '}
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-[10px] dark:bg-slate-800">
+              npm run hash-pin
+            </code>{' '}
+            rotiert werden.
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+}

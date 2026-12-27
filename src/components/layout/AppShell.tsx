@@ -1,0 +1,231 @@
+import React, { useMemo } from 'react';
+import { NavLink, Link } from 'react-router-dom';
+import {
+  CalendarDays,
+  Lock,
+  Moon,
+  Radio,
+  ShieldCheck,
+  Sun,
+  Users,
+} from 'lucide-react';
+import { useCaptainAuth } from '../../context/CaptainAuthContext';
+import { useLeagueData } from '../../context/LeagueDataContext';
+import { useTheme } from '../../context/ThemeContext';
+import { BvmCrest } from '../brand/BvmCrest';
+import { InstallAppBanner } from '../pwa/InstallAppBanner';
+import { LegalFooter } from './LegalFooter';
+import { SyncStatusBadge } from './SyncStatusBadge';
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { theme, toggleTheme } = useTheme();
+  const { ties, adapterMode, syncStatus, pendingCount } = useLeagueData();
+  const { isUnlocked, openPinModal, lock } = useCaptainAuth();
+
+  const liveCount = useMemo(
+    () => ties.filter((t) => t.status === 'live').length,
+    [ties],
+  );
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+      isActive
+        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
+        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+    }`;
+
+  const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
+    `flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+      isActive
+        ? 'text-red-600 dark:text-red-400'
+        : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+    }`;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-[#090D16] dark:text-slate-50">
+      {/* Desktop & Mobile Top Header */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#090D16]/90">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
+          <Link
+            to="/live"
+            className="flex shrink-0 items-center gap-2.5 focus-visible:rounded-lg"
+          >
+            <BvmCrest className="h-8 w-8 sm:h-9 sm:w-9" />
+            <div className="leading-tight">
+              <div className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base dark:text-white">
+                BVM <span className="text-red-600 dark:text-red-500">Liga</span>
+              </div>
+              <div className="hidden text-[11px] font-medium text-slate-500 sm:block dark:text-slate-400">
+                1. BV Mülheim Matchcenter
+              </div>
+            </div>
+          </Link>
+
+          {/* Desktop Nav */}
+          <nav
+            aria-label="Hauptnavigation"
+            className="hidden items-center gap-1.5 md:flex"
+          >
+            <NavLink to="/live" className={navLinkClass}>
+              <span className="relative inline-flex items-center">
+                <Radio className="h-4 w-4" aria-hidden="true" />
+                {liveCount > 0 && (
+                  <span
+                    className="animate-bvm-pulse absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-950"
+                    aria-label={`${liveCount} Live-Begegnungen`}
+                  />
+                )}
+              </span>
+              <span>Live</span>
+            </NavLink>
+            <NavLink to="/spielplan" className={navLinkClass}>
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              <span>Spielplan</span>
+            </NavLink>
+            <NavLink to="/teams" className={navLinkClass}>
+              <Users className="h-4 w-4" aria-hidden="true" />
+              <span>Teams</span>
+            </NavLink>
+          </nav>
+
+          {/* Header Controls */}
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:block">
+              <SyncStatusBadge
+                status={syncStatus}
+                adapterMode={adapterMode}
+                pendingCount={pendingCount}
+              />
+            </div>
+            <div className="sm:hidden">
+              <SyncStatusBadge
+                status={syncStatus}
+                adapterMode={adapterMode}
+                pendingCount={pendingCount}
+                compact
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === 'dark'
+                  ? 'Helles Design aktivieren'
+                  : 'Dunkles Design aktivieren'
+              }
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => (isUnlocked ? lock() : openPinModal())}
+              className={`hidden h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors md:inline-flex ${
+                isUnlocked
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+              }`}
+              title={
+                isUnlocked
+                  ? 'Kapitän-Modus aktiv — klicken zum Sperren'
+                  : 'Kapitän / Live-Eingabe entsperren'
+              }
+            >
+              {isUnlocked ? (
+                <>
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  <span>Kapitän aktiv</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Kapitän</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Active Captain Mode Strip */}
+        {isUnlocked && (
+          <div className="border-t border-emerald-200 bg-emerald-50/95 px-4 py-1.5 text-xs font-medium text-emerald-900 dark:border-emerald-900/70 dark:bg-emerald-950/80 dark:text-emerald-200">
+            <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:px-2">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Kapitän-Modus entsperrt · Tipp auf eine Disziplin im
+                  Spielbericht öffnet den Live-Zähler.
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={lock}
+                className="shrink-0 rounded px-2 py-0.5 font-semibold underline hover:no-underline"
+              >
+                Sperren
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-safe-nav sm:px-6 sm:pt-7 md:pb-8">
+        <InstallAppBanner />
+        {children}
+      </main>
+
+      <div className="pb-16 md:pb-0">
+        <LegalFooter />
+      </div>
+
+      {/* Mobile Fixed Bottom Navigation */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-[#090D16]/95"
+      >
+        <div className="mx-auto flex max-w-lg items-center justify-around px-2 py-1">
+          <NavLink to="/live" className={mobileNavClass}>
+            <span className="relative">
+              <Radio className="h-5 w-5" aria-hidden="true" />
+              {liveCount > 0 && (
+                <span className="animate-bvm-pulse absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#090D16]" />
+              )}
+            </span>
+            <span>Live</span>
+          </NavLink>
+          <NavLink to="/spielplan" className={mobileNavClass}>
+            <CalendarDays className="h-5 w-5" aria-hidden="true" />
+            <span>Spielplan</span>
+          </NavLink>
+          <NavLink to="/teams" className={mobileNavClass}>
+            <Users className="h-5 w-5" aria-hidden="true" />
+            <span>Teams</span>
+          </NavLink>
+          <button
+            type="button"
+            onClick={() => (isUnlocked ? lock() : openPinModal())}
+            className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+              isUnlocked
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+            }`}
+          >
+            {isUnlocked ? (
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Lock className="h-5 w-5" aria-hidden="true" />
+            )}
+            <span>{isUnlocked ? 'Aktiv' : 'Kapitän'}</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  );
+}

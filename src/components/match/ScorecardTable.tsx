@@ -1,0 +1,199 @@
+import { Pencil } from 'lucide-react';
+import { formatPlayerPair } from '../../domain/privacy';
+import { evaluateDiscipline, getSetWinner } from '../../domain/scoring';
+import {
+  DISCIPLINE_META,
+  DISCIPLINE_ORDER,
+  type DisciplineCode,
+  type DisciplineMatch,
+  type PlayerNameMode,
+} from '../../types/domain';
+import { DisciplineOutcomeBadge } from './OutcomeBadge';
+
+interface ScorecardTableProps {
+  disciplines: DisciplineMatch[];
+  playerNameMode: PlayerNameMode;
+  editable: boolean;
+  onEditDiscipline?: (code: DisciplineCode) => void;
+}
+
+export function ScorecardTable({
+  disciplines,
+  playerNameMode,
+  editable,
+  onEditDiscipline,
+}: ScorecardTableProps) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#111827]">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
+            <th className="w-20 px-4 py-3">Disz.</th>
+            <th className="px-4 py-3">Heim</th>
+            <th className="px-4 py-3">Gast</th>
+            <th className="w-20 px-2 py-3 text-center">Satz 1</th>
+            <th className="w-20 px-2 py-3 text-center">Satz 2</th>
+            <th className="w-20 px-2 py-3 text-center">Satz 3</th>
+            <th className="w-20 px-3 py-3 text-center">Pkt.</th>
+            {editable && <th className="w-16 px-3 py-3 text-right">Edit</th>}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          {DISCIPLINE_ORDER.map((code) => {
+            const meta = DISCIPLINE_META[code];
+            const match = disciplines.find((d) => d.code === code) ?? {
+              code,
+              homePlayers: [],
+              awayPlayers: [],
+              sets: [],
+              outcome: 'pending' as const,
+            };
+            const ev = evaluateDiscipline(match);
+
+            const renderSetCell = (idx: number) => {
+              if (
+                match.outcome === 'home_walkover_win' ||
+                match.outcome === 'away_walkover_win'
+              ) {
+                return ev.displaySets[idx] ?? '–';
+              }
+              if (match.outcome === 'double_walkover') {
+                return '–';
+              }
+              const s = match.sets[idx];
+              if (!s) return '–';
+              const w = getSetWinner(s);
+              return (
+                <span className="tabular-nums inline-flex items-center gap-0.5">
+                  <span
+                    className={
+                      w === 'home'
+                        ? 'font-extrabold text-slate-900 dark:text-white'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }
+                  >
+                    {s.home}
+                  </span>
+                  <span className="text-slate-300 dark:text-slate-600">:</span>
+                  <span
+                    className={
+                      w === 'away'
+                        ? 'font-extrabold text-slate-900 dark:text-white'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }
+                  >
+                    {s.away}
+                  </span>
+                </span>
+              );
+            };
+
+            return (
+              <tr
+                key={code}
+                onClick={
+                  editable && onEditDiscipline
+                    ? () => onEditDiscipline(code)
+                    : undefined
+                }
+                className={`transition-colors ${
+                  match.outcome === 'live'
+                    ? 'bg-red-50/40 dark:bg-red-950/15'
+                    : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
+                } ${editable ? 'cursor-pointer' : ''}`}
+              >
+                <td className="px-4 py-3.5 align-middle">
+                  <div className="font-extrabold text-slate-900 dark:text-white">
+                    {meta.shortLabel}
+                  </div>
+                  {match.court && (
+                    <div className="text-[10px] font-medium text-slate-400">
+                      Feld {match.court}
+                    </div>
+                  )}
+                </td>
+
+                <td
+                  className={`px-4 py-3.5 align-middle ${
+                    ev.winner === 'home'
+                      ? 'font-bold text-slate-900 dark:text-white'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  <div>{formatPlayerPair(match.homePlayers, playerNameMode)}</div>
+                  {(match.outcome !== 'pending' &&
+                    match.outcome !== 'completed') && (
+                    <div className="mt-1">
+                      <DisciplineOutcomeBadge outcome={match.outcome} />
+                    </div>
+                  )}
+                </td>
+
+                <td
+                  className={`px-4 py-3.5 align-middle ${
+                    ev.winner === 'away'
+                      ? 'font-bold text-slate-900 dark:text-white'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  <div>{formatPlayerPair(match.awayPlayers, playerNameMode)}</div>
+                  {match.note && (
+                    <div className="mt-0.5 text-[11px] font-normal text-slate-400">
+                      {match.note}
+                    </div>
+                  )}
+                </td>
+
+                <td className="tabular-nums px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
+                  {renderSetCell(0)}
+                </td>
+                <td className="tabular-nums px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
+                  {renderSetCell(1)}
+                </td>
+                <td className="tabular-nums px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
+                  {renderSetCell(2)}
+                </td>
+
+                <td className="px-3 py-3.5 text-center align-middle">
+                  {ev.isDecided ? (
+                    <span
+                      className={`tabular-nums inline-flex min-w-[44px] justify-center rounded-md px-2 py-1 text-xs font-extrabold ${
+                        ev.winner === 'home'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          : ev.winner === 'away'
+                            ? 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200'
+                            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                      }`}
+                    >
+                      {ev.matchPoints[0]}:{ev.matchPoints[1]}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-slate-300 dark:text-slate-600">
+                      –
+                    </span>
+                  )}
+                </td>
+
+                {editable && (
+                  <td className="px-3 py-3.5 text-right align-middle">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEditDiscipline?.(code);
+                      }}
+                      aria-label={`${meta.shortLabel} bearbeiten`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-red-300 hover:text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-red-700 dark:hover:text-red-400"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Hardened Firestore Spark Free Tier rules for BVM Liga.
+//
+// SECURITY NOTE:
+// - Public read access lets teammates, opponents, and spectators follow live matches.
+// - By default below, writes validate schema shape strictly.
+// - For adversarial protection against unauthorized public writes, enable Firebase
+//   Authentication (Email/Password captain accounts) and uncomment the `request.auth != null`
+//   check inside `isCaptainAuthorized()`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isCaptainAuthorized() {
+      // Recommended production setting once Firebase Auth is configured:
+      // return request.auth != null;
+      return true;
+    }
+
+    function isValidTieStatus(status) {
+      return status in ['scheduled', 'live', 'completed', 'postponed', 'cancelled'];
+    }
+
+    match /ties/{tieId} {
+      allow read: if true;
+
+      allow create, update: if isCaptainAuthorized()
+        && request.resource.data.id == tieId
+        && request.resource.data.season is string
+        && request.resource.data.teamId is string
+        && request.resource.data.category in ['senioren', 'jugend']
+        && isValidTieStatus(request.resource.data.status)
+        && request.resource.data.revision is int
+        && request.resource.data.revision >= 0
+        && request.resource.data.updatedAt is string
+        && request.resource.data.homeTeamName is string
+        && request.resource.data.homeTeamName.size() <= 120
+        && request.resource.data.awayTeamName is string
+        && request.resource.data.awayTeamName.size() <= 120;
+
+      // Never allow accidental deletion of match records from the client
+      allow delete: if false;
+    }
+
+    // Deny access to all other collections by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

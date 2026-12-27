@@ -1,0 +1,4460 @@
+[
+  {
+    "id": "2026-27-bvm-7-md01",
+    "season": "2026/27",
+    "teamId": "bvm-7",
+    "category": "senioren",
+    "matchday": 1,
+    "scheduledAt": "2026-09-12T18:00:00+02:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 7",
+    "awayTeamName": "BC Oberhausen 3",
+    "opponentName": "BC Oberhausen 3",
+    "venueId": "westenergie",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Lukas Weber",
+          "Maximilian Richter"
+        ],
+        "awayPlayers": [
+          "Michael Klein",
+          "Andreas Schröder"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 30,
+            "away": 29
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00",
+        "note": "Sudden-Death im 3. Satz (30:29)"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "David Schmidt",
+          "Jürgen Klein"
+        ],
+        "awayPlayers": [
+          "Dennis Neumann",
+          "Christian Lang"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Laura Schulz",
+          "Vanessa König"
+        ],
+        "awayPlayers": [
+          "Katja Lorenz",
+          "Sandra Winter"
+        ],
+        "sets": [],
+        "outcome": "home_walkover_win",
+        "updatedAt": "2026-12-12T21:15:00+01:00",
+        "note": "Gast ohne 2. Dame angetreten"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Lukas Weber"
+        ],
+        "awayPlayers": [
+          "Michael Klein"
+        ],
+        "sets": [
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 19,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "David Schmidt"
+        ],
+        "awayPlayers": [
+          "Dennis Neumann"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 15
+          },
+          {
+            "home": 22,
+            "away": 20
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Simon Wagner"
+        ],
+        "awayPlayers": [
+          "Sebastian Brandt"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 17,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Laura Schulz"
+        ],
+        "awayPlayers": [
+          "Katja Lorenz"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 13
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Maximilian Richter",
+          "Vanessa König"
+        ],
+        "awayPlayers": [
+          "Andreas Schröder",
+          "Sandra Winter"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-09-12T18:00:00+02:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-1-md01",
+    "season": "2026/27",
+    "teamId": "bvm-1",
+    "category": "senioren",
+    "matchday": 1,
+    "scheduledAt": "2026-09-19T18:00:00+02:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 1",
+    "awayTeamName": "VfB Grün-Weiß Bochum",
+    "opponentName": "VfB Grün-Weiß Bochum",
+    "venueId": "westenergie",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Niklas Bauer",
+          "Florian Krämer"
+        ],
+        "awayPlayers": [
+          "Bastian Vogt",
+          "Florian Haas"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Tim Hartmann",
+          "Jonas Berger"
+        ],
+        "awayPlayers": [
+          "Stephan Engel",
+          "Nils Albrecht"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Hannah Krüger",
+          "Lena Hoffmann"
+        ],
+        "awayPlayers": [
+          "Julia Schäfer",
+          "Sabine Peters"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Niklas Bauer"
+        ],
+        "awayPlayers": [
+          "Bastian Vogt"
+        ],
+        "sets": [
+          {
+            "home": 17,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Tim Hartmann"
+        ],
+        "awayPlayers": [
+          "Stephan Engel"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Marvin Vogel"
+        ],
+        "awayPlayers": [
+          "Alexander Roth"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Hannah Krüger"
+        ],
+        "awayPlayers": [
+          "Julia Schäfer"
+        ],
+        "sets": [
+          {
+            "home": 17,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Florian Krämer",
+          "Lena Hoffmann"
+        ],
+        "awayPlayers": [
+          "Florian Haas",
+          "Sabine Peters"
+        ],
+        "sets": [
+          {
+            "home": 22,
+            "away": 20
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-09-19T18:00:00+02:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-3-md01",
+    "season": "2026/27",
+    "teamId": "bvm-3",
+    "category": "senioren",
+    "matchday": 1,
+    "scheduledAt": "2026-09-20T11:00:00+02:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 3",
+    "awayTeamName": "Duisburger BC 1",
+    "opponentName": "Duisburger BC 1",
+    "venueId": "von-bock",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Hendrik Peters",
+          "Sven Möller"
+        ],
+        "awayPlayers": [
+          "Sebastian Brandt",
+          "Tobias Groß"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Kevin Jansen",
+          "Fabian Schwarz"
+        ],
+        "awayPlayers": [
+          "Oliver Hahn",
+          "Patrick Seibert"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Lea Frank",
+          "Nina Lorenz"
+        ],
+        "awayPlayers": [
+          "Tanja Busch",
+          "Vanessa Schuster"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 19,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Hendrik Peters"
+        ],
+        "awayPlayers": [
+          "Sebastian Brandt"
+        ],
+        "sets": [
+          {
+            "home": 22,
+            "away": 20
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Kevin Jansen"
+        ],
+        "awayPlayers": [
+          "Oliver Hahn"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Fabian Schwarz"
+        ],
+        "awayPlayers": [
+          "Jan Krüger"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Lea Frank"
+        ],
+        "awayPlayers": [
+          "Tanja Busch"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Sven Möller",
+          "Nina Lorenz"
+        ],
+        "awayPlayers": [
+          "Tobias Groß",
+          "Vanessa Schuster"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-09-20T11:00:00+02:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-2-md01",
+    "season": "2026/27",
+    "teamId": "bvm-2",
+    "category": "senioren",
+    "matchday": 1,
+    "scheduledAt": "2026-09-26T18:00:00+02:00",
+    "isHome": false,
+    "homeTeamName": "BC Oberhausen 1",
+    "awayTeamName": "1. BV Mülheim 2",
+    "opponentName": "BC Oberhausen 1",
+    "venueId": "oberhausen-willy-juerissen",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Thomas Braun",
+          "Markus Hoffmann"
+        ],
+        "awayPlayers": [
+          "Philipp Schäfer",
+          "Marcel Schmitz"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 17,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Michael Klein",
+          "Andreas Schröder"
+        ],
+        "awayPlayers": [
+          "Tobias Koch",
+          "Daniel Neumann"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Melanie Horn",
+          "Laura Krämer"
+        ],
+        "awayPlayers": [
+          "Clara Zimmermann",
+          "Marie Braun"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Thomas Braun"
+        ],
+        "awayPlayers": [
+          "Philipp Schäfer"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Michael Klein"
+        ],
+        "awayPlayers": [
+          "Tobias Koch"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 17,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Dennis Neumann"
+        ],
+        "awayPlayers": [
+          "Moritz Wolf"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Melanie Horn"
+        ],
+        "awayPlayers": [
+          "Clara Zimmermann"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Markus Hoffmann",
+          "Laura Krämer"
+        ],
+        "awayPlayers": [
+          "Marcel Schmitz",
+          "Marie Braun"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-09-26T18:00:00+02:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-5-md01",
+    "season": "2026/27",
+    "teamId": "bvm-5",
+    "category": "senioren",
+    "matchday": 1,
+    "scheduledAt": "2026-09-27T11:00:00+02:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 5",
+    "awayTeamName": "Bottroper BG 2",
+    "opponentName": "Bottroper BG 2",
+    "venueId": "ludwig-wolker",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Sebastian Krause",
+          "Alexander Beck"
+        ],
+        "awayPlayers": [
+          "Alexander Roth",
+          "Stefan Becker"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Julian Sommer",
+          "Felix Lange"
+        ],
+        "awayPlayers": [
+          "Thomas Braun",
+          "Markus Hoffmann"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Julia Seidel",
+          "Katrin Horn"
+        ],
+        "awayPlayers": [
+          "Anna Friedrich",
+          "Nicole Jung"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Sebastian Krause"
+        ],
+        "awayPlayers": [
+          "Alexander Roth"
+        ],
+        "sets": [
+          {
+            "home": 22,
+            "away": 20
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Julian Sommer"
+        ],
+        "awayPlayers": [
+          "Thomas Braun"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Felix Lange"
+        ],
+        "awayPlayers": [
+          "Michael Klein"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Julia Seidel"
+        ],
+        "awayPlayers": [
+          "Anna Friedrich"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Alexander Beck",
+          "Katrin Horn"
+        ],
+        "awayPlayers": [
+          "Stefan Becker",
+          "Nicole Jung"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-09-27T11:00:00+02:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-7-md02",
+    "season": "2026/27",
+    "teamId": "bvm-7",
+    "category": "senioren",
+    "matchday": 2,
+    "scheduledAt": "2026-10-03T17:30:00+02:00",
+    "isHome": false,
+    "homeTeamName": "ETV Essen 2",
+    "awayTeamName": "1. BV Mülheim 7",
+    "opponentName": "ETV Essen 2",
+    "venueId": "essen-haedenkamp",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Christian Lang",
+          "Sebastian Brandt"
+        ],
+        "awayPlayers": [
+          "Lukas Weber",
+          "Maximilian Richter"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 16,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Tobias Groß",
+          "Oliver Hahn"
+        ],
+        "awayPlayers": [
+          "David Schmidt",
+          "Jürgen Klein"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Melanie Horn",
+          "Laura Krämer"
+        ],
+        "awayPlayers": [
+          "Laura Schulz",
+          "Vanessa König"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 14,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Christian Lang"
+        ],
+        "awayPlayers": [
+          "Lukas Weber"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 15
+          },
+          {
+            "home": 21,
+            "away": 14
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Tobias Groß"
+        ],
+        "awayPlayers": [
+          "David Schmidt"
+        ],
+        "sets": [
+          {
+            "home": 17,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 23
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Patrick Seibert"
+        ],
+        "awayPlayers": [
+          "Simon Wagner"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Melanie Horn"
+        ],
+        "awayPlayers": [
+          "Laura Schulz"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Sebastian Brandt",
+          "Laura Krämer"
+        ],
+        "awayPlayers": [
+          "Maximilian Richter",
+          "Vanessa König"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-10-03T17:30:00+02:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-4-md01",
+    "season": "2026/27",
+    "teamId": "bvm-4",
+    "category": "senioren",
+    "matchday": 1,
+    "scheduledAt": "2026-10-10T18:00:00+02:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 4",
+    "awayTeamName": "TuS Hattingen 1",
+    "opponentName": "TuS Hattingen 1",
+    "venueId": "von-bock",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Christian Winter",
+          "Stefan Scholz"
+        ],
+        "awayPlayers": [
+          "Frank Richter",
+          "Philipp Werner"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Patrick Kuhn",
+          "Dennis Fuchs"
+        ],
+        "awayPlayers": [
+          "Bastian Vogt",
+          "Florian Haas"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Sarah Weiß",
+          "Annika Roth"
+        ],
+        "awayPlayers": [
+          "Katja Lorenz",
+          "Sandra Winter"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 19,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Christian Winter"
+        ],
+        "awayPlayers": [
+          "Frank Richter"
+        ],
+        "sets": [
+          {
+            "home": 17,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Patrick Kuhn"
+        ],
+        "awayPlayers": [
+          "Bastian Vogt"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Dennis Fuchs"
+        ],
+        "awayPlayers": [
+          "Stephan Engel"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 19,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Sarah Weiß"
+        ],
+        "awayPlayers": [
+          "Katja Lorenz"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Stefan Scholz",
+          "Annika Roth"
+        ],
+        "awayPlayers": [
+          "Philipp Werner",
+          "Sandra Winter"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-10-10T18:00:00+02:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-6-md01",
+    "season": "2026/27",
+    "teamId": "bvm-6",
+    "category": "senioren",
+    "matchday": 1,
+    "scheduledAt": "2026-10-11T11:00:00+02:00",
+    "isHome": false,
+    "homeTeamName": "Düsseldorf-Rath 2",
+    "awayTeamName": "1. BV Mülheim 6",
+    "opponentName": "Düsseldorf-Rath 2",
+    "venueId": "duesseldorf-rath",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Dennis Neumann",
+          "Christian Lang"
+        ],
+        "awayPlayers": [
+          "Jan-Niklas Meyer",
+          "Dominik Vogt"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Sebastian Brandt",
+          "Tobias Groß"
+        ],
+        "awayPlayers": [
+          "Robin Sauer",
+          "Bastian Franke"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Julia Schäfer",
+          "Sabine Peters"
+        ],
+        "awayPlayers": [
+          "Carina Busch",
+          "Miriam Otto"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 19
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Dennis Neumann"
+        ],
+        "awayPlayers": [
+          "Jan-Niklas Meyer"
+        ],
+        "sets": [
+          {
+            "home": 20,
+            "away": 22
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Sebastian Brandt"
+        ],
+        "awayPlayers": [
+          "Robin Sauer"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Oliver Hahn"
+        ],
+        "awayPlayers": [
+          "Bastian Franke"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Julia Schäfer"
+        ],
+        "awayPlayers": [
+          "Carina Busch"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Christian Lang",
+          "Sabine Peters"
+        ],
+        "awayPlayers": [
+          "Dominik Vogt",
+          "Miriam Otto"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-10-11T11:00:00+02:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-7-md03",
+    "season": "2026/27",
+    "teamId": "bvm-7",
+    "category": "senioren",
+    "matchday": 3,
+    "scheduledAt": "2026-11-07T18:00:00+01:00",
+    "isHome": false,
+    "homeTeamName": "DJK Duisburg-Wanheimerort 2",
+    "awayTeamName": "1. BV Mülheim 7",
+    "opponentName": "DJK Duisburg-Wanheimerort 2",
+    "venueId": "duisburg-buchenberg",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Oliver Hahn",
+          "Patrick Seibert"
+        ],
+        "awayPlayers": [
+          "Lukas Weber",
+          "Maximilian Richter"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Jan Krüger",
+          "Martin Schulze"
+        ],
+        "awayPlayers": [
+          "David Schmidt",
+          "Jürgen Klein"
+        ],
+        "sets": [
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Anna Friedrich",
+          "Nicole Jung"
+        ],
+        "awayPlayers": [
+          "Laura Schulz",
+          "Vanessa König"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Oliver Hahn"
+        ],
+        "awayPlayers": [
+          "Lukas Weber"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 14,
+            "away": 11
+          }
+        ],
+        "outcome": "away_retired",
+        "updatedAt": "2026-12-12T21:15:00+01:00",
+        "note": "Aufgabe BVM wegen Zerrung im 2. Satz"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Jan Krüger"
+        ],
+        "awayPlayers": [
+          "David Schmidt"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 17,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Frank Richter"
+        ],
+        "awayPlayers": [
+          "Simon Wagner"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 15
+          },
+          {
+            "home": 21,
+            "away": 19
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Anna Friedrich"
+        ],
+        "awayPlayers": [
+          "Laura Schulz"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 20,
+            "away": 22
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Patrick Seibert",
+          "Nicole Jung"
+        ],
+        "awayPlayers": [
+          "Maximilian Richter",
+          "Vanessa König"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 22,
+            "away": 20
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-11-07T18:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-1-md02",
+    "season": "2026/27",
+    "teamId": "bvm-1",
+    "category": "senioren",
+    "matchday": 2,
+    "scheduledAt": "2026-11-14T18:00:00+01:00",
+    "isHome": false,
+    "homeTeamName": "STC Blau-Weiß Düsseldorf",
+    "awayTeamName": "1. BV Mülheim 1",
+    "opponentName": "STC Blau-Weiß Düsseldorf",
+    "venueId": "duesseldorf-rath",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Nils Albrecht",
+          "Alexander Roth"
+        ],
+        "awayPlayers": [
+          "Niklas Bauer",
+          "Florian Krämer"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 17,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Stefan Becker",
+          "Thomas Braun"
+        ],
+        "awayPlayers": [
+          "Tim Hartmann",
+          "Jonas Berger"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Katja Lorenz",
+          "Sandra Winter"
+        ],
+        "awayPlayers": [
+          "Hannah Krüger",
+          "Lena Hoffmann"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Nils Albrecht"
+        ],
+        "awayPlayers": [
+          "Niklas Bauer"
+        ],
+        "sets": [
+          {
+            "home": 20,
+            "away": 22
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Stefan Becker"
+        ],
+        "awayPlayers": [
+          "Tim Hartmann"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Markus Hoffmann"
+        ],
+        "awayPlayers": [
+          "Marvin Vogel"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Katja Lorenz"
+        ],
+        "awayPlayers": [
+          "Hannah Krüger"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Alexander Roth",
+          "Sandra Winter"
+        ],
+        "awayPlayers": [
+          "Florian Krämer",
+          "Lena Hoffmann"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-11-14T18:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-4-md02",
+    "season": "2026/27",
+    "teamId": "bvm-4",
+    "category": "senioren",
+    "matchday": 2,
+    "scheduledAt": "2026-11-21T18:00:00+01:00",
+    "isHome": false,
+    "homeTeamName": "BC Oberhausen 2",
+    "awayTeamName": "1. BV Mülheim 4",
+    "opponentName": "BC Oberhausen 2",
+    "venueId": "oberhausen-willy-juerissen",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Florian Haas",
+          "Stephan Engel"
+        ],
+        "awayPlayers": [
+          "Christian Winter",
+          "Stefan Scholz"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Nils Albrecht",
+          "Alexander Roth"
+        ],
+        "awayPlayers": [
+          "Patrick Kuhn",
+          "Dennis Fuchs"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Melanie Horn",
+          "Laura Krämer"
+        ],
+        "awayPlayers": [
+          "Sarah Weiß",
+          "Annika Roth"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 19
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Florian Haas"
+        ],
+        "awayPlayers": [
+          "Christian Winter"
+        ],
+        "sets": [
+          {
+            "home": 20,
+            "away": 22
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Nils Albrecht"
+        ],
+        "awayPlayers": [
+          "Patrick Kuhn"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 17,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Stefan Becker"
+        ],
+        "awayPlayers": [
+          "Dennis Fuchs"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 19
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Melanie Horn"
+        ],
+        "awayPlayers": [
+          "Sarah Weiß"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Stephan Engel",
+          "Laura Krämer"
+        ],
+        "awayPlayers": [
+          "Stefan Scholz",
+          "Annika Roth"
+        ],
+        "sets": [
+          {
+            "home": 20,
+            "away": 22
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-11-21T18:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-2-md02",
+    "season": "2026/27",
+    "teamId": "bvm-2",
+    "category": "senioren",
+    "matchday": 2,
+    "scheduledAt": "2026-11-28T18:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 2",
+    "awayTeamName": "Bottroper BG 1",
+    "opponentName": "Bottroper BG 1",
+    "venueId": "westenergie",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Philipp Schäfer",
+          "Marcel Schmitz"
+        ],
+        "awayPlayers": [
+          "Andreas Schröder",
+          "Dennis Neumann"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Tobias Koch",
+          "Daniel Neumann"
+        ],
+        "awayPlayers": [
+          "Christian Lang",
+          "Sebastian Brandt"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Clara Zimmermann",
+          "Marie Braun"
+        ],
+        "awayPlayers": [
+          "Anna Friedrich",
+          "Nicole Jung"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Philipp Schäfer"
+        ],
+        "awayPlayers": [
+          "Andreas Schröder"
+        ],
+        "sets": [
+          {
+            "home": 17,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Tobias Koch"
+        ],
+        "awayPlayers": [
+          "Christian Lang"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Moritz Wolf"
+        ],
+        "awayPlayers": [
+          "Tobias Groß"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Clara Zimmermann"
+        ],
+        "awayPlayers": [
+          "Anna Friedrich"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Marcel Schmitz",
+          "Marie Braun"
+        ],
+        "awayPlayers": [
+          "Dennis Neumann",
+          "Nicole Jung"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-11-28T18:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-5-md02",
+    "season": "2026/27",
+    "teamId": "bvm-5",
+    "category": "senioren",
+    "matchday": 2,
+    "scheduledAt": "2026-11-29T11:00:00+01:00",
+    "isHome": false,
+    "homeTeamName": "TuS Bochum-Werne",
+    "awayTeamName": "1. BV Mülheim 5",
+    "opponentName": "TuS Bochum-Werne",
+    "venueId": "bochum-rundsporthalle",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Markus Hoffmann",
+          "Michael Klein"
+        ],
+        "awayPlayers": [
+          "Sebastian Krause",
+          "Alexander Beck"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Andreas Schröder",
+          "Dennis Neumann"
+        ],
+        "awayPlayers": [
+          "Julian Sommer",
+          "Felix Lange"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Tanja Busch",
+          "Vanessa Schuster"
+        ],
+        "awayPlayers": [
+          "Julia Seidel",
+          "Katrin Horn"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Markus Hoffmann"
+        ],
+        "awayPlayers": [
+          "Sebastian Krause"
+        ],
+        "sets": [
+          {
+            "home": 20,
+            "away": 22
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Andreas Schröder"
+        ],
+        "awayPlayers": [
+          "Julian Sommer"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Christian Lang"
+        ],
+        "awayPlayers": [
+          "Felix Lange"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 19
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Tanja Busch"
+        ],
+        "awayPlayers": [
+          "Julia Seidel"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Michael Klein",
+          "Vanessa Schuster"
+        ],
+        "awayPlayers": [
+          "Alexander Beck",
+          "Katrin Horn"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-11-29T11:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-3-md02",
+    "season": "2026/27",
+    "teamId": "bvm-3",
+    "category": "senioren",
+    "matchday": 2,
+    "scheduledAt": "2026-12-05T18:00:00+01:00",
+    "isHome": false,
+    "homeTeamName": "Gladbecker FC 1",
+    "awayTeamName": "1. BV Mülheim 3",
+    "opponentName": "Gladbecker FC 1",
+    "venueId": "gladbeck-artur-schirrmacher",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Patrick Seibert",
+          "Jan Krüger"
+        ],
+        "awayPlayers": [
+          "Hendrik Peters",
+          "Sven Möller"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Martin Schulze",
+          "Frank Richter"
+        ],
+        "awayPlayers": [
+          "Kevin Jansen",
+          "Fabian Schwarz"
+        ],
+        "sets": [
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Julia Schäfer",
+          "Sabine Peters"
+        ],
+        "awayPlayers": [
+          "Lea Frank",
+          "Nina Lorenz"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Patrick Seibert"
+        ],
+        "awayPlayers": [
+          "Hendrik Peters"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Martin Schulze"
+        ],
+        "awayPlayers": [
+          "Kevin Jansen"
+        ],
+        "sets": [
+          {
+            "home": 14,
+            "away": 21
+          },
+          {
+            "home": 17,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Philipp Werner"
+        ],
+        "awayPlayers": [
+          "Fabian Schwarz"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 19
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Julia Schäfer"
+        ],
+        "awayPlayers": [
+          "Lea Frank"
+        ],
+        "sets": [
+          {
+            "home": 12,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Jan Krüger",
+          "Sabine Peters"
+        ],
+        "awayPlayers": [
+          "Sven Möller",
+          "Nina Lorenz"
+        ],
+        "sets": [
+          {
+            "home": 20,
+            "away": 22
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-12-05T18:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-6-md02",
+    "season": "2026/27",
+    "teamId": "bvm-6",
+    "category": "senioren",
+    "matchday": 2,
+    "scheduledAt": "2026-12-06T11:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 6",
+    "awayTeamName": "TV Werden 1",
+    "opponentName": "TV Werden 1",
+    "venueId": "ludwig-wolker",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Jan-Niklas Meyer",
+          "Dominik Vogt"
+        ],
+        "awayPlayers": [
+          "Tobias Groß",
+          "Oliver Hahn"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "Robin Sauer",
+          "Bastian Franke"
+        ],
+        "awayPlayers": [
+          "Patrick Seibert",
+          "Jan Krüger"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Carina Busch",
+          "Miriam Otto"
+        ],
+        "awayPlayers": [
+          "Katja Lorenz",
+          "Sandra Winter"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Jan-Niklas Meyer"
+        ],
+        "awayPlayers": [
+          "Tobias Groß"
+        ],
+        "sets": [
+          {
+            "home": 17,
+            "away": 21
+          },
+          {
+            "home": 15,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "Robin Sauer"
+        ],
+        "awayPlayers": [
+          "Patrick Seibert"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Bastian Franke"
+        ],
+        "awayPlayers": [
+          "Martin Schulze"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 18,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Carina Busch"
+        ],
+        "awayPlayers": [
+          "Katja Lorenz"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Dominik Vogt",
+          "Miriam Otto"
+        ],
+        "awayPlayers": [
+          "Oliver Hahn",
+          "Sandra Winter"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-12-06T11:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-7-md04",
+    "season": "2026/27",
+    "teamId": "bvm-7",
+    "category": "senioren",
+    "matchday": 4,
+    "scheduledAt": "2026-12-12T18:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 7",
+    "awayTeamName": "Bottroper BG 3",
+    "opponentName": "Bottroper BG 3",
+    "venueId": "westenergie",
+    "status": "completed",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "Lukas Weber",
+          "Maximilian Richter"
+        ],
+        "awayPlayers": [
+          "Martin Schulze",
+          "Frank Richter"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "David Schmidt",
+          "Jürgen Klein"
+        ],
+        "awayPlayers": [
+          "Philipp Werner",
+          "Bastian Vogt"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 17,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "Laura Schulz",
+          "Vanessa König"
+        ],
+        "awayPlayers": [
+          "Tanja Busch",
+          "Vanessa Schuster"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 11
+          },
+          {
+            "home": 21,
+            "away": 13
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          "Lukas Weber"
+        ],
+        "awayPlayers": [
+          "Martin Schulze"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          "David Schmidt"
+        ],
+        "awayPlayers": [
+          "Philipp Werner"
+        ],
+        "sets": [
+          {
+            "home": 16,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          "Simon Wagner"
+        ],
+        "awayPlayers": [
+          "Florian Haas"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 14
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          "Laura Schulz"
+        ],
+        "awayPlayers": [
+          "Tanja Busch"
+        ],
+        "sets": [
+          {
+            "home": 21,
+            "away": 17
+          },
+          {
+            "home": 21,
+            "away": 19
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "Maximilian Richter",
+          "Vanessa König"
+        ],
+        "awayPlayers": [
+          "Frank Richter",
+          "Vanessa Schuster"
+        ],
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 21,
+            "away": 18
+          },
+          {
+            "home": 17,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-12-12T21:15:00+01:00"
+      }
+    ],
+    "revision": 2,
+    "updatedAt": "2026-12-12T18:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-7-md05",
+    "season": "2026/27",
+    "teamId": "bvm-7",
+    "category": "senioren",
+    "matchday": 5,
+    "scheduledAt": "2027-01-09T18:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 7",
+    "awayTeamName": "Gladbecker FC 2",
+    "opponentName": "Gladbecker FC 2",
+    "venueId": "westenergie",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-5-md03",
+    "season": "2026/27",
+    "teamId": "bvm-5",
+    "category": "senioren",
+    "matchday": 3,
+    "scheduledAt": "2027-01-10T11:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 5",
+    "awayTeamName": "VfB Grün-Weiß Bochum 3",
+    "opponentName": "VfB Grün-Weiß Bochum 3",
+    "venueId": "ludwig-wolker",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-2-md03",
+    "season": "2026/27",
+    "teamId": "bvm-2",
+    "category": "senioren",
+    "matchday": 3,
+    "scheduledAt": "2027-01-16T15:00:00+01:00",
+    "isHome": false,
+    "homeTeamName": "VfB Grün-Weiß Bochum 2",
+    "awayTeamName": "1. BV Mülheim 2",
+    "opponentName": "VfB Grün-Weiß Bochum 2",
+    "venueId": "bochum-rundsporthalle",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-1-md03",
+    "season": "2026/27",
+    "teamId": "bvm-1",
+    "category": "senioren",
+    "matchday": 3,
+    "scheduledAt": "2027-01-16T18:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 1",
+    "awayTeamName": "TV Refrath 2",
+    "opponentName": "TV Refrath 2",
+    "venueId": "westenergie",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-3-md03",
+    "season": "2026/27",
+    "teamId": "bvm-3",
+    "category": "senioren",
+    "matchday": 3,
+    "scheduledAt": "2027-01-17T11:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 3",
+    "awayTeamName": "ETV Essen 1",
+    "opponentName": "ETV Essen 1",
+    "venueId": "von-bock",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-7-md06",
+    "season": "2026/27",
+    "teamId": "bvm-7",
+    "category": "senioren",
+    "matchday": 6,
+    "scheduledAt": "2027-01-23T18:00:00+01:00",
+    "isHome": false,
+    "homeTeamName": "BC Oberhausen 3",
+    "awayTeamName": "1. BV Mülheim 7",
+    "opponentName": "BC Oberhausen 3",
+    "venueId": "oberhausen-willy-juerissen",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-4-md03",
+    "season": "2026/27",
+    "teamId": "bvm-4",
+    "category": "senioren",
+    "matchday": 3,
+    "scheduledAt": "2027-01-24T11:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 4",
+    "awayTeamName": "DJK Duisburg-Wanheimerort 1",
+    "opponentName": "DJK Duisburg-Wanheimerort 1",
+    "venueId": "von-bock",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-6-md03",
+    "season": "2026/27",
+    "teamId": "bvm-6",
+    "category": "senioren",
+    "matchday": 3,
+    "scheduledAt": "2027-01-30T18:00:00+01:00",
+    "isHome": false,
+    "homeTeamName": "Gladbecker FC 2",
+    "awayTeamName": "1. BV Mülheim 6",
+    "opponentName": "Gladbecker FC 2",
+    "venueId": "gladbeck-artur-schirrmacher",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-7-md07",
+    "season": "2026/27",
+    "teamId": "bvm-7",
+    "category": "senioren",
+    "matchday": 7,
+    "scheduledAt": "2027-02-06T18:00:00+01:00",
+    "isHome": true,
+    "homeTeamName": "1. BV Mülheim 7",
+    "awayTeamName": "ETV Essen 2",
+    "opponentName": "ETV Essen 2",
+    "venueId": "westenergie",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  },
+  {
+    "id": "2026-27-bvm-7-md08",
+    "season": "2026/27",
+    "teamId": "bvm-7",
+    "category": "senioren",
+    "matchday": 8,
+    "scheduledAt": "2027-02-27T17:30:00+01:00",
+    "isHome": false,
+    "homeTeamName": "Bottroper BG 3",
+    "awayTeamName": "1. BV Mülheim 7",
+    "opponentName": "Bottroper BG 3",
+    "venueId": "bottrop-dieter-renz",
+    "status": "scheduled",
+    "tieWalkover": null,
+    "disciplines": [
+      {
+        "code": "1HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "1HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "2HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "3HE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "DE",
+        "homePlayers": [
+          ""
+        ],
+        "awayPlayers": [
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      },
+      {
+        "code": "GD",
+        "homePlayers": [
+          "",
+          ""
+        ],
+        "awayPlayers": [
+          "",
+          ""
+        ],
+        "sets": [],
+        "outcome": "pending"
+      }
+    ],
+    "revision": 1,
+    "updatedAt": "2026-12-15T12:00:00+01:00",
+    "syncSource": "seed"
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "westenergie",
+    "name": "Westenergie Sporthalle",
+    "street": "An den Sportstätten 6",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr",
+    "courtCount": 8,
+    "notes": "Hauptspielstätte · Eingang Süd · Kostenlose Parkplätze vor der Halle"
+  },
+  {
+    "id": "von-bock",
+    "name": "Sporthalle Von-Bock-Straße",
+    "street": "Von-Bock-Straße 81",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr",
+    "courtCount": 6,
+    "notes": "Otto-Pankok-Schule · Hallenschuhe mit heller Sohle erforderlich"
+  },
+  {
+    "id": "ludwig-wolker",
+    "name": "Sporthalle Ludwig-Wolker-Straße",
+    "street": "Ludwig-Wolker-Straße 20",
+    "postalCode": "45478",
+    "city": "Mülheim an der Ruhr",
+    "courtCount": 6,
+    "notes": "Zufahrt über das Schulgelände · Parkplätze rechts neben dem Tor"
+  },
+  {
+    "id": "oberhausen-willy-juerissen",
+    "name": "Willy-Jürissen-Halle",
+    "street": "Lothringer Straße 75",
+    "postalCode": "46045",
+    "city": "Oberhausen",
+    "courtCount": 8,
+    "notes": "Auswärtsspielstätte"
+  },
+  {
+    "id": "essen-haedenkamp",
+    "name": "Sporthalle Haedenkampstraße",
+    "street": "Haedenkampstraße 81",
+    "postalCode": "45143",
+    "city": "Essen",
+    "courtCount": 6
+  },
+  {
+    "id": "duisburg-buchenberg",
+    "name": "Sporthalle Buchenberg",
+    "street": "Buchenberg 25",
+    "postalCode": "47057",
+    "city": "Duisburg",
+    "courtCount": 6
+  },
+  {
+    "id": "bottrop-dieter-renz",
+    "name": "Dieter-Renz-Halle",
+    "street": "Hans-Böckler-Straße 60",
+    "postalCode": "46236",
+    "city": "Bottrop",
+    "courtCount": 9
+  },
+  {
+    "id": "bochum-rundsporthalle",
+    "name": "Rundsporthalle Bochum",
+    "street": "Castroper Straße 175",
+    "postalCode": "44791",
+    "city": "Bochum",
+    "courtCount": 8
+  },
+  {
+    "id": "duesseldorf-rath",
+    "name": "Sporthalle Rather Waldstadion",
+    "street": "Wilhelm-Unger-Straße 5",
+    "postalCode": "40472",
+    "city": "Düsseldorf",
+    "courtCount": 6
+  },
+  {
+    "id": "gladbeck-artur-schirrmacher",
+    "name": "Artur-Schirrmacher-Halle",
+    "street": "Schützenstraße 120",
+    "postalCode": "45964",
+    "city": "Gladbeck",
+    "courtCount": 6
+  }
+]

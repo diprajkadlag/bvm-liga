@@ -1,0 +1,136 @@
+/* Service Worker for BVM Liga PWA (GitHub Pages relative-scope safe) */
+
+const SHELL_CACHE = 'bvm-liga-shell-v1';
+const DATA_CACHE = 'bvm-liga-data-v1';
+
+const PRECACHE_PATHS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './favicon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './data/club-config.json',
+  './data/venues.json',
+  './data/teams.json',
+  './data/ties.json',
+];
+
+function resolveScopedUrl(relPath) {
+  return new URL(relPath, self.registration.scope).toString();
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(SHELL_CACHE)
+      .then((cache) =>
+        Promise.allSettled(
+          PRECACHE_PATHS.map((p) => {
+            const url = resolveScopedUrl(p);
+            return cache.add(new Request(url, { cache: 'reload' }));
+          }),
+        ),
+      )
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  const validCaches = new Set([SHELL_CACHE, DATA_CACHE]);
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => !validCaches.has(key))
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    void self.skipWaiting();
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  // Only cache same-origin requests; bypass external APIs (Firebase, Google Maps, etc.)
+  if (url.origin !== self.location.origin) return;
+
+  // Matchday JSON data: Network-First with Cache Fallback (fresh online, works offline in gym)
+  if (url.pathname.includes('/data/') && url.pathname.endsWith('.json')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            void caches.open(DATA_CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => {
+          const dataMatch = await caches.match(request, { ignoreSearch: true });
+          if (dataMatch) return dataMatch;
+          const shellMatch = await caches.match(request);
+          return (
+            shellMatch ||
+            new Response('Offline — keine zwischengespeicherten Daten.', {
+              status: 503,
+              statusText: 'Service Unavailable',
+            })
+          );
+        }),
+    );
+    return;
+  }
+
+  // SPA navigation requests: Network-First with cached index.html fallback
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            void caches
+              .open(SHELL_CACHE)
+              .then((cache) => cache.put(resolveScopedUrl('./index.html'), copy));
+          }
+          return response;
+        })
+        .catch(
+          async () =>
+            (await caches.match(resolveScopedUrl('./index.html'))) ||
+            (await caches.match(resolveScopedUrl('./'))),
+        ),
+    );
+    return;
+  }
+
+  // Static JS/CSS assets, icons & manifest: Stale-While-Revalidate
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const networkFetch = fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            void caches
+              .open(SHELL_CACHE)
+              .then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => cached);
+
+      return cached || networkFetch;
+    }),
+  );
+});

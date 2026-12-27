@@ -1,0 +1,139 @@
+import { z } from 'zod';
+
+export const TeamCategorySchema = z.enum(['senioren', 'jugend']);
+
+export const ScoringFormatSchema = z.enum(['nrw-8-21']);
+
+export const DisciplineCodeSchema = z.enum([
+  '1HD',
+  '2HD',
+  'DD',
+  '1HE',
+  '2HE',
+  '3HE',
+  'DE',
+  'GD',
+]);
+
+export const VenueSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  street: z.string(),
+  postalCode: z.string(),
+  city: z.string().min(1),
+  courtCount: z.number().int().positive().optional(),
+  notes: z.string().optional(),
+});
+
+export const RosterPlayerSchema = z.object({
+  id: z.string().min(1),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  gender: z.enum(['m', 'w']),
+  rank: z.number().int().positive().optional(),
+});
+
+export const TeamSchema = z.object({
+  id: z.string().min(1),
+  number: z.number().int().positive(),
+  name: z.string().min(1),
+  shortName: z.string().min(1),
+  category: TeamCategorySchema,
+  isFeatured: z.boolean().optional(),
+  season: z.string().min(1),
+  division: z.string().min(1),
+  staffelCode: z.string().optional(),
+  scoringFormat: ScoringFormatSchema,
+  defaultVenueId: z.string().min(1),
+  roster: z.array(RosterPlayerSchema),
+  externalUrl: z.string().url().optional(),
+});
+
+export const SetScoreSchema = z.object({
+  home: z.number().int().min(0).max(30),
+  away: z.number().int().min(0).max(30),
+});
+
+export const DisciplineOutcomeSchema = z.enum([
+  'pending',
+  'live',
+  'completed',
+  'home_walkover_win',
+  'away_walkover_win',
+  'double_walkover',
+  'home_retired',
+  'away_retired',
+]);
+
+export const DisciplineMatchSchema = z.object({
+  code: DisciplineCodeSchema,
+  court: z.number().int().min(1).max(16).optional(),
+  homePlayers: z.array(z.string()).max(2),
+  awayPlayers: z.array(z.string()).max(2),
+  sets: z.array(SetScoreSchema).max(3),
+  outcome: DisciplineOutcomeSchema,
+  note: z.string().max(300).optional(),
+  updatedAt: z.string().optional(),
+});
+
+export const TieStatusSchema = z.enum([
+  'scheduled',
+  'live',
+  'completed',
+  'postponed',
+  'cancelled',
+]);
+
+export const TieSchema = z.object({
+  id: z.string().min(1),
+  season: z.string().min(1),
+  teamId: z.string().min(1),
+  category: TeamCategorySchema,
+  matchday: z.number().int().positive(),
+  scheduledAt: z.string().min(1),
+  isHome: z.boolean(),
+  homeTeamName: z.string().min(1),
+  awayTeamName: z.string().min(1),
+  opponentName: z.string().min(1),
+  venueId: z.string().min(1),
+  venueOverride: VenueSchema.optional(),
+  status: TieStatusSchema,
+  tieWalkover: z
+    .enum(['home_walkover_win', 'away_walkover_win'])
+    .nullable()
+    .optional(),
+  disciplines: z.array(DisciplineMatchSchema).max(8),
+  officialHeadlineScore: z
+    .object({
+      home: z.number().int().min(0).max(8),
+      away: z.number().int().min(0).max(8),
+    })
+    .optional(),
+  revision: z.number().int().min(0),
+  updatedAt: z.string().min(1),
+  lockedByCaptain: z.boolean().optional(),
+  syncSource: z.enum(['seed', 'local', 'firebase', 'github-sync']).optional(),
+});
+
+export const ClubConfigSchema = z.object({
+  clubName: z.string().min(1),
+  clubFullName: z.string().min(1),
+  season: z.string().min(1),
+  featuredTeamId: z.string().min(1),
+  enableYouthCategory: z.boolean(),
+  privacy: z.object({
+    playerNameMode: z.enum(['full', 'firstNameInitial']),
+  }),
+  pinAuth: z.object({
+    algorithm: z.literal('sha256'),
+    salt: z.string().min(1),
+    defaultPinHash: z.string().regex(/^[a-f0-9]{64}$/i),
+    teamPinHashes: z
+      .record(z.string(), z.string().regex(/^[a-f0-9]{64}$/i))
+      .optional(),
+  }),
+});
+
+export const VenueArraySchema = z.array(VenueSchema);
+export const TeamArraySchema = z.array(TeamSchema);
+export const TieArraySchema = z.array(TieSchema);

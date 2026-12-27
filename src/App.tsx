@@ -1,0 +1,43 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { CaptainPinModal } from './components/captain/CaptainPinModal';
+import { AppShell } from './components/layout/AppShell';
+import { CaptainAuthProvider } from './context/CaptainAuthContext';
+import { LeagueDataProvider } from './context/LeagueDataContext';
+import { PwaInstallProvider } from './context/PwaInstallContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { DatenschutzPage } from './pages/DatenschutzPage';
+import { ImpressumPage } from './pages/ImpressumPage';
+import { LivePage } from './pages/LivePage';
+import { MatchDetailPage } from './pages/MatchDetailPage';
+import { SchedulePage } from './pages/SchedulePage';
+import { TeamsPage } from './pages/TeamsPage';
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <PwaInstallProvider>
+        <LeagueDataProvider>
+          <CaptainAuthProvider>
+            <HashRouter>
+              <AppShell>
+                <Routes>
+                  <Route path="/" element={<LivePage />} />
+                  <Route path="/live" element={<LivePage />} />
+                  <Route path="/spielplan" element={<SchedulePage />} />
+                  <Route path="/match/:tieId" element={<MatchDetailPage />} />
+                  <Route path="/teams" element={<TeamsPage />} />
+                  <Route path="/impressum" element={<ImpressumPage />} />
+                  <Route path="/datenschutz" element={<DatenschutzPage />} />
+                  <Route path="*" element={<Navigate to="/live" replace />} />
+                </Routes>
+              </AppShell>
+              <CaptainPinModal />
+            </HashRouter>
+          </CaptainAuthProvider>
+        </LeagueDataProvider>
+      </PwaInstallProvider>
+    </ThemeProvider>
+  );
+}
+
+export default App;

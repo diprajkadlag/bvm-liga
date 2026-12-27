@@ -1,0 +1,46 @@
+name: Sync Schedule & Official Results
+
+on:
+  schedule:
+    # Samstags 22:30 MEZ (21:30 UTC), Sonntags 20:30 MEZ (19:30 UTC), Montags 07:00 MEZ (06:00 UTC)
+    - cron: '30 21 * * 6'
+    - cron: '30 19 * * 0'
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run non-destructive schedule sync
+        env:
+          SYNC_SOURCE_TYPE: ${{ vars.SYNC_SOURCE_TYPE || 'json' }}
+          SYNC_SOURCE_URL: ${{ vars.SYNC_SOURCE_URL || '' }}
+        run: node scripts/sync-schedule.mjs
+
+      - name: Commit & push only if ties.json changed
+        run: |
+          if git diff --quiet public/data/ties.json; then
+            echo "Keine neuen Spielplan- oder Ergebnisänderungen."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/ties.json
+          git commit -m "chore(data): sync schedule and official results"
+          git push
