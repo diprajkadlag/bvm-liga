@@ -1,8 +1,7 @@
 import {
   clubConfig as brandConfig,
-  getClubLogoUrl,
-  getClubPdfLogoUrl,
 } from '../../config/clubConfig';
+import { resolveFetchUrl } from '../../utils/assetUrl';
 import { summarizeTie } from '../../domain/aggregation';
 import { formatPlayerPair } from '../../domain/privacy';
 import { evaluateDiscipline } from '../../domain/scoring';
@@ -87,19 +86,14 @@ async function loadLocalClubLogoForPdf(): Promise<EmbeddedClubLogo | null> {
     return null;
   }
 
-  const baseHref =
-    typeof document !== 'undefined' && document.baseURI
-      ? document.baseURI
-      : typeof window !== 'undefined' && window.location?.href
-        ? window.location.href
-        : '';
-  if (!baseHref) return null;
-
-  const candidatePaths = [getClubPdfLogoUrl(), getClubLogoUrl()];
+  const candidatePaths = [
+    brandConfig.pdfLogoPath || brandConfig.logoPath,
+    brandConfig.logoPath,
+  ];
 
   for (const relPath of candidatePaths) {
     try {
-      const logoUrl = new URL(relPath, baseHref).toString();
+      const logoUrl = resolveFetchUrl(relPath);
       const response = await fetch(logoUrl);
       if (!response.ok) continue;
 

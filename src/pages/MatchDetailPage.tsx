@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  Archive,
   ArrowLeft,
   Check,
   FileDown,
@@ -26,6 +27,9 @@ export function MatchDetailPage() {
   const {
     loading,
     clubConfig,
+    seasonId,
+    isArchivedSeason,
+    withSeasonParam,
     ties,
     teamsById,
     venuesById,
@@ -80,7 +84,7 @@ export function MatchDetailPage() {
           Der Link ist ungültig oder diese Begegnung existiert nicht mehr.
         </p>
         <Link
-          to="/spielplan"
+          to={withSeasonParam('/spielplan')}
           className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -90,8 +94,17 @@ export function MatchDetailPage() {
     );
   }
 
+  const buildShareUrl = () => {
+    const url = new URL(window.location.href);
+    const [hashPath, hashQuery = ''] = (url.hash || `#/match/${tie.id}`).split('?');
+    const params = new URLSearchParams(hashQuery);
+    params.set('season', seasonId);
+    url.hash = `${hashPath}?${params.toString()}`;
+    return url.toString();
+  };
+
   const handleShare = async () => {
-    const shareUrl = window.location.href;
+    const shareUrl = buildShareUrl();
     if (navigator.share) {
       try {
         await navigator.share({
@@ -145,7 +158,7 @@ export function MatchDetailPage() {
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <Link
-          to={`/spielplan?team=${tie.teamId}`}
+          to={withSeasonParam(`/spielplan?team=${tie.teamId}`)}
           className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -185,27 +198,37 @@ export function MatchDetailPage() {
             <span>Spielbericht als PDF</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => (isUnlocked ? lock() : openPinModal(tie.teamId))}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
-              isUnlocked
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
-            }`}
-          >
-            {isUnlocked ? (
-              <>
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sperren</span>
-              </>
-            ) : (
-              <>
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Live-Eingabe</span>
-              </>
-            )}
-          </button>
+          {isArchivedSeason ? (
+            <span
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+              aria-label="Archivierte Saison — schreibgeschützt"
+            >
+              <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Archiv · Schreibgeschützt</span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => (isUnlocked ? lock() : openPinModal(tie.teamId))}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                isUnlocked
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+              }`}
+            >
+              {isUnlocked ? (
+                <>
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Sperren</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Live-Eingabe</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
 
@@ -221,8 +244,8 @@ export function MatchDetailPage() {
       {/* Broadcast Scoreboard Hero */}
       <TieScoreboardHero tie={tie} team={team} venue={venue} />
 
-      {/* Captain Toolbar (when unlocked) */}
-      {isUnlocked && (
+      {/* Captain Toolbar (when unlocked on active season) */}
+      {isUnlocked && !isArchivedSeason && (
         <CaptainToolbar
           tie={{ ...tie, disciplines: normalizedDisciplines }}
           onUpdateTie={async (next) => {
@@ -270,7 +293,7 @@ export function MatchDetailPage() {
 
       {/* One-Handed Captain Live Scorer Bottom Sheet */}
       <AnimatePresence>
-        {editingDiscipline && (
+        {editingDiscipline && !isArchivedSeason && (
           <CourtScorerDrawer
             key={editingDiscipline.code}
             discipline={editingDiscipline}

@@ -14,6 +14,7 @@ export default defineConfig({
       reporter: ['text', 'json-summary'],
       include: [
         'src/domain/**/*.ts',
+        'src/utils/assetUrl.ts',
         'src/services/data/localAdapter.ts',
         'src/services/data/offlineQueue.ts',
         'src/services/auth/pinAuth.ts',

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, MapPin } from 'lucide-react';
+import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import {
   formatGermanShortDate,
@@ -14,6 +15,7 @@ interface TieListCardProps {
 }
 
 export function TieListCard({ tie, team, venue }: TieListCardProps) {
+  const { withSeasonParam } = useLeagueData();
   const summary = summarizeTie(tie);
   const displayVenue = tie.venueOverride ?? venue;
   const isLive = tie.status === 'live';
@@ -69,7 +71,7 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
 
   return (
     <Link
-      to={`/match/${tie.id}`}
+      to={withSeasonParam(`/match/${tie.id}`)}
       className={`press-scale group flex items-center justify-between gap-3 rounded-xl border border-slate-200 border-l-4 ${resultBadge.stripe} bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 sm:p-4 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60`}
     >
       <div className="min-w-0 flex-1 space-y-1">

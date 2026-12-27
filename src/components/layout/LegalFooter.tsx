@@ -5,10 +5,10 @@ import { useLeagueData } from '../../context/LeagueDataContext';
 import { usePwaInstall } from '../../context/PwaInstallContext';
 
 export function LegalFooter() {
-  const { adapterMode, clubConfig } = useLeagueData();
+  const { adapterMode, clubConfig, currentSeason } = useLeagueData();
   const { canPromptInstall, isIosSafari, isInstalled, promptInstall, openIosHelp } =
     usePwaInstall();
-  const season = clubConfig?.season ?? '2026/27';
+  const seasonLabel = currentSeason.label;
   const clubName = clubConfig?.clubName ?? brandConfig.clubName;
   const showInstallLink = !isInstalled && (canPromptInstall || isIosSafari);
 
@@ -21,7 +21,7 @@ export function LegalFooter() {
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            {clubName} · Saison {season}
+            {clubName} · {seasonLabel}
           </span>
           <span aria-hidden="true">·</span>
           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">

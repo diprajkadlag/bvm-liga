@@ -1,5 +1,6 @@
 import {
   ClubConfigSchema,
+  SeasonManifestArraySchema,
   TeamArraySchema,
   TieArraySchema,
   VenueArraySchema,
@@ -7,6 +8,8 @@ import {
 import type {
   DisciplineCode,
   DisciplineMatch,
+  SeasonManifestEntry,
+  SeasonStatus,
   Tie,
 } from '../../types/domain';
 import type {
@@ -15,45 +18,88 @@ import type {
   LeagueDataset,
   SyncStatus,
 } from '../../types/sync';
+import { resolveFetchUrl } from '../../utils/assetUrl';
 
-export const TIE_OVERRIDES_STORAGE_KEY = 'bvm_liga_v1_tie_overrides';
+export const DEFAULT_SEASON_ID = '2026-27';
+const LEGACY_OVERRIDES_STORAGE_KEY = 'bvm_liga_v1_tie_overrides';
 
-function resolveDataUrl(filename: string): string {
-  const base =
-    typeof document !== 'undefined' && document.baseURI
-      ? document.baseURI
-      : 'http://localhost/';
-  return new URL(`data/${filename}`, base).toString();
+export function getSeasonStorageKey(
+  seasonId: string = DEFAULT_SEASON_ID,
+): string {
+  return `bvm_liga_data_${seasonId}`;
 }
 
+export const TIE_OVERRIDES_STORAGE_KEY = getSeasonStorageKey(DEFAULT_SEASON_ID);
+
+export const DEFAULT_SEASON_MANIFEST: SeasonManifestEntry[] = [
+  {
+    id: DEFAULT_SEASON_ID,
+    label: 'Saison 2026/27',
+    shortLabel: '2026/27',
+    status: 'active',
+  },
+];
+
 async function fetchJsonValidated<T>(
-  filename: string,
+  relativePath: string,
   parser: { parse: (input: unknown) => T },
 ): Promise<T> {
-  const response = await fetch(resolveDataUrl(filename), {
+  const response = await fetch(resolveFetchUrl(relativePath), {
     cache: 'no-cache',
   });
   if (!response.ok) {
-    throw new Error(`Konnte ${filename} nicht laden (HTTP ${response.status}).`);
+    throw new Error(
+      `Konnte ${relativePath} nicht laden (HTTP ${response.status}).`,
+    );
   }
   const json: unknown = await response.json();
   return parser.parse(json);
 }
 
-export function readLocalOverrides(): Record<string, Tie> {
+async function fetchOptionalJsonValidated<T>(
+  relativePath: string,
+  parser: { parse: (input: unknown) => T },
+): Promise<T | null> {
   try {
-    const raw = localStorage.getItem(TIE_OVERRIDES_STORAGE_KEY);
+    const response = await fetch(resolveFetchUrl(relativePath), {
+      cache: 'no-cache',
+    });
+    if (!response.ok) return null;
+    const json: unknown = await response.json();
+    return parser.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+export function readLocalOverrides(
+  seasonId: string = DEFAULT_SEASON_ID,
+): Record<string, Tie> {
+  try {
+    const key = getSeasonStorageKey(seasonId);
+    let raw = localStorage.getItem(key);
+
+    // One-time transparent migration from legacy un-namespaced key into 2026-27
+    if (!raw && seasonId === DEFAULT_SEASON_ID) {
+      const legacyRaw = localStorage.getItem(LEGACY_OVERRIDES_STORAGE_KEY);
+      if (legacyRaw) {
+        raw = legacyRaw;
+        localStorage.setItem(key, legacyRaw);
+        localStorage.removeItem(LEGACY_OVERRIDES_STORAGE_KEY);
+      }
+    }
+
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      localStorage.removeItem(TIE_OVERRIDES_STORAGE_KEY);
+      localStorage.removeItem(key);
       return {};
     }
     const entries = Object.values(parsed as Record<string, unknown>);
     const validTies = TieArraySchema.safeParse(entries);
     if (!validTies.success) {
       // Recover gracefully from corrupted overrides without crashing
-      localStorage.removeItem(TIE_OVERRIDES_STORAGE_KEY);
+      localStorage.removeItem(key);
       return {};
     }
     const map: Record<string, Tie> = {};
@@ -63,7 +109,7 @@ export function readLocalOverrides(): Record<string, Tie> {
     return map;
   } catch {
     try {
-      localStorage.removeItem(TIE_OVERRIDES_STORAGE_KEY);
+      localStorage.removeItem(getSeasonStorageKey(seasonId));
     } catch {
       // Ignore storage access failure
     }
@@ -71,15 +117,16 @@ export function readLocalOverrides(): Record<string, Tie> {
   }
 }
 
-export function writeLocalOverrides(overrides: Record<string, Tie>): void {
+export function writeLocalOverrides(
+  overrides: Record<string, Tie>,
+  seasonId: string = DEFAULT_SEASON_ID,
+): void {
   try {
+    const key = getSeasonStorageKey(seasonId);
     if (Object.keys(overrides).length === 0) {
-      localStorage.removeItem(TIE_OVERRIDES_STORAGE_KEY);
+      localStorage.removeItem(key);
     } else {
-      localStorage.setItem(
-        TIE_OVERRIDES_STORAGE_KEY,
-        JSON.stringify(overrides),
-      );
+      localStorage.setItem(key, JSON.stringify(overrides));
     }
   } catch {
     // Ignore storage quota / private mode failures
@@ -127,31 +174,85 @@ export function mergeTiesWithOverrides(
   );
 }
 
+function assertEditableSeason(seasonStatus: SeasonStatus): void {
+  if (seasonStatus === 'archived') {
+    throw new Error('Archivierte Saisons sind schreibgeschützt.');
+  }
+}
+
 export class LocalStorageAdapter implements DataAdapter {
   readonly mode = 'local' as const;
   private listeners = new Set<(ties: Tie[], status: SyncStatus) => void>();
-  private latestSeedTies: Tie[] = [];
+  private latestSeedBySeason = new Map<string, Tie[]>();
+  private activeSeasonId: string = DEFAULT_SEASON_ID;
+  private cachedSeasons: SeasonManifestEntry[] | null = null;
 
-  async loadDataset(): Promise<LeagueDataset> {
-    const [clubConfig, venues, teams, seedTies] = await Promise.all([
-      fetchJsonValidated('club-config.json', ClubConfigSchema),
-      fetchJsonValidated('venues.json', VenueArraySchema),
-      fetchJsonValidated('teams.json', TeamArraySchema),
-      fetchJsonValidated('ties.json', TieArraySchema),
+  async loadSeasons(): Promise<SeasonManifestEntry[]> {
+    const loaded = await fetchOptionalJsonValidated(
+      'data/seasons.json',
+      SeasonManifestArraySchema,
+    );
+    const seasons = loaded ?? DEFAULT_SEASON_MANIFEST;
+    this.cachedSeasons = seasons;
+    return seasons;
+  }
+
+  private resolveSeasonEntry(
+    seasons: SeasonManifestEntry[],
+    requestedId?: string,
+  ): SeasonManifestEntry {
+    if (requestedId) {
+      const found = seasons.find((s) => s.id === requestedId);
+      if (found) return found;
+    }
+    return seasons.find((s) => s.status === 'active') ?? seasons[0]!;
+  }
+
+  async loadDataset(seasonId?: string): Promise<LeagueDataset> {
+    const seasons = this.cachedSeasons ?? (await this.loadSeasons());
+    const season = this.resolveSeasonEntry(seasons, seasonId);
+    const targetId = season.id;
+
+    const clubConfig = await fetchJsonValidated(
+      'data/club-config.json',
+      ClubConfigSchema,
+    );
+
+    const [venues, teams, seedTies] = await Promise.all([
+      fetchJsonValidated(`data/${targetId}/venues.json`, VenueArraySchema),
+      fetchJsonValidated(`data/${targetId}/teams.json`, TeamArraySchema),
+      fetchJsonValidated(`data/${targetId}/ties.json`, TieArraySchema),
     ]);
-    this.latestSeedTies = seedTies;
-    const overrides = readLocalOverrides();
+
+    this.activeSeasonId = targetId;
+    this.latestSeedBySeason.set(targetId, seedTies);
+
+    const overrides =
+      season.status === 'archived' ? {} : readLocalOverrides(targetId);
     const ties = mergeTiesWithOverrides(seedTies, overrides);
-    return { clubConfig, venues, teams, ties };
+    return {
+      clubConfig,
+      seasons,
+      season,
+      seasonId: targetId,
+      venues,
+      teams,
+      ties,
+    };
   }
 
   subscribeTies(
     seedTies: Tie[],
     onUpdate: (ties: Tie[], status: SyncStatus) => void,
+    _onError?: (err: Error) => void,
+    seasonId: string = this.activeSeasonId,
+    seasonStatus: SeasonStatus = 'active',
   ): () => void {
-    this.latestSeedTies = seedTies;
+    this.activeSeasonId = seasonId;
+    this.latestSeedBySeason.set(seasonId, seedTies);
     this.listeners.add(onUpdate);
-    const overrides = readLocalOverrides();
+    const overrides =
+      seasonStatus === 'archived' ? {} : readLocalOverrides(seasonId);
     const hasOverrides = Object.keys(overrides).length > 0;
     onUpdate(
       mergeTiesWithOverrides(seedTies, overrides),
@@ -162,15 +263,21 @@ export class LocalStorageAdapter implements DataAdapter {
     };
   }
 
-  private emit(status: SyncStatus): void {
-    const overrides = readLocalOverrides();
-    const merged = mergeTiesWithOverrides(this.latestSeedTies, overrides);
+  private emit(status: SyncStatus, seasonId: string): void {
+    const seed = this.latestSeedBySeason.get(seasonId) ?? [];
+    const overrides = readLocalOverrides(seasonId);
+    const merged = mergeTiesWithOverrides(seed, overrides);
     for (const listener of this.listeners) {
       listener(merged, status);
     }
   }
 
-  async saveTie(tie: Tie): Promise<{ tie: Tie; status: SyncStatus }> {
+  async saveTie(
+    tie: Tie,
+    seasonId: string = this.activeSeasonId,
+    seasonStatus: SeasonStatus = 'active',
+  ): Promise<{ tie: Tie; status: SyncStatus }> {
+    assertEditableSeason(seasonStatus);
     const nextTie: Tie = {
       ...tie,
       revision: tie.revision + 1,
@@ -178,10 +285,10 @@ export class LocalStorageAdapter implements DataAdapter {
       lockedByCaptain: true,
       syncSource: 'local',
     };
-    const overrides = readLocalOverrides();
+    const overrides = readLocalOverrides(seasonId);
     overrides[nextTie.id] = nextTie;
-    writeLocalOverrides(overrides);
-    this.emit('saved_local');
+    writeLocalOverrides(overrides, seasonId);
+    this.emit('saved_local', seasonId);
     return { tie: nextTie, status: 'saved_local' };
   }
 
@@ -189,7 +296,10 @@ export class LocalStorageAdapter implements DataAdapter {
     tie: Tie,
     disciplineCode: DisciplineCode,
     discipline: DisciplineMatch,
+    seasonId: string = this.activeSeasonId,
+    seasonStatus: SeasonStatus = 'active',
   ): Promise<{ tie: Tie; status: SyncStatus }> {
+    assertEditableSeason(seasonStatus);
     const nowIso = new Date().toISOString();
     const updatedDisciplines = tie.disciplines.map((d) =>
       d.code === disciplineCode ? { ...discipline, updatedAt: nowIso } : d,
@@ -198,10 +308,14 @@ export class LocalStorageAdapter implements DataAdapter {
     if (!exists) {
       updatedDisciplines.push({ ...discipline, updatedAt: nowIso });
     }
-    return this.saveTie({
-      ...tie,
-      disciplines: updatedDisciplines,
-    });
+    return this.saveTie(
+      {
+        ...tie,
+        disciplines: updatedDisciplines,
+      },
+      seasonId,
+      seasonStatus,
+    );
   }
 
   exportTiesJson(ties: Tie[]): string {
@@ -211,7 +325,21 @@ export class LocalStorageAdapter implements DataAdapter {
   async importTiesJson(
     rawJson: string,
     existingTies: Tie[],
+    seasonId: string = this.activeSeasonId,
+    seasonStatus: SeasonStatus = 'active',
   ): Promise<{ result: ImportResult; ties: Tie[] }> {
+    if (seasonStatus === 'archived') {
+      return {
+        result: {
+          ok: false,
+          importedCount: 0,
+          skippedCount: 0,
+          error: 'Archivierte Saisons sind schreibgeschützt.',
+        },
+        ties: existingTies,
+      };
+    }
+
     let parsed: unknown;
     try {
       parsed = JSON.parse(rawJson);
@@ -242,7 +370,7 @@ export class LocalStorageAdapter implements DataAdapter {
       };
     }
 
-    const overrides = readLocalOverrides();
+    const overrides = readLocalOverrides(seasonId);
     let importedCount = 0;
     const skippedCount = 0;
 
@@ -256,20 +384,22 @@ export class LocalStorageAdapter implements DataAdapter {
       importedCount++;
     }
 
-    writeLocalOverrides(overrides);
-    const baseline =
-      this.latestSeedTies.length > 0 ? this.latestSeedTies : existingTies;
+    writeLocalOverrides(overrides, seasonId);
+    const seed = this.latestSeedBySeason.get(seasonId) ?? [];
+    const baseline = seed.length > 0 ? seed : existingTies;
     const merged = mergeTiesWithOverrides(baseline, overrides);
-    this.emit('saved_local');
+    this.emit('saved_local', seasonId);
     return {
       result: { ok: true, importedCount, skippedCount },
       ties: merged,
     };
   }
 
-  async resetLocalOverrides(): Promise<void> {
-    writeLocalOverrides({});
-    this.emit('idle');
+  async resetLocalOverrides(
+    seasonId: string = this.activeSeasonId,
+  ): Promise<void> {
+    writeLocalOverrides({}, seasonId);
+    this.emit('idle', seasonId);
   }
 
   getPendingCount(): number {

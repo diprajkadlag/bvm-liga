@@ -3,6 +3,8 @@ import {
   DISCIPLINE_ORDER,
   type DisciplineCode,
   type DisciplineMatch,
+  type SeasonManifestEntry,
+  type SeasonStatus,
   type Tie,
 } from '../../types/domain';
 import type {
@@ -11,7 +13,9 @@ import type {
   LeagueDataset,
   SyncStatus,
 } from '../../types/sync';
+import { getStoredCaptainPinToken } from '../auth/pinAuth';
 import {
+  DEFAULT_SEASON_ID,
   LocalStorageAdapter,
   mergeTiesWithOverrides,
   readLocalOverrides,
@@ -150,7 +154,8 @@ function mergeCloudDisciplinesOntoSeed(
 }
 
 /**
- * Lazy-loaded Firestore Spark Free Tier adapter.
+ * Lazy-loaded Firestore Spark Free Tier adapter namespaced per season:
+ *   `seasons/{seasonId}/ties/{tieId}`
  *
  * `firebase/app` and `firebase/firestore` are dynamically imported so
  * Zero-Backend Local Mode pays 0 KB of Firebase SDK bundle weight.
@@ -163,6 +168,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
   private firestoreModPromise: Promise<typeof import('firebase/firestore')> | null =
     null;
   private flushing = false;
+  private activeSeasonId: string = DEFAULT_SEASON_ID;
 
   constructor(config: FirebaseConfigEnv) {
     this.firebaseConfig = config;
@@ -198,50 +204,60 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     return { db, fs: firestoreMod };
   }
 
-  private async flushPendingQueue(): Promise<boolean> {
+  private async flushPendingQueue(seasonId: string): Promise<boolean> {
     if (this.flushing) return false;
-    const queue = readPendingQueue();
+    const queue = readPendingQueue(seasonId);
     if (queue.length === 0) return true;
 
     this.flushing = true;
     try {
       const { db, fs } = await this.getFirestoreClient();
+      const pinToken = getStoredCaptainPinToken() ?? undefined;
+
       for (const item of queue) {
-        const docRef = fs.doc(db, 'ties', item.tieId);
+        const docRef = fs.doc(db, 'seasons', seasonId, 'ties', item.tieId);
         try {
           if (item.disciplineCode) {
             const disc = item.tieSnapshot.disciplines.find(
               (d) => d.code === item.disciplineCode,
             );
             if (disc) {
-              await fs.setDoc(
-                docRef,
-                stripUndefined({
-                  id: item.tieSnapshot.id,
-                  season: item.tieSnapshot.season,
-                  teamId: item.tieSnapshot.teamId,
-                  category: item.tieSnapshot.category,
-                  matchday: item.tieSnapshot.matchday,
-                  scheduledAt: item.tieSnapshot.scheduledAt,
-                  isHome: item.tieSnapshot.isHome,
-                  homeTeamName: item.tieSnapshot.homeTeamName,
-                  awayTeamName: item.tieSnapshot.awayTeamName,
-                  opponentName: item.tieSnapshot.opponentName,
-                  venueId: item.tieSnapshot.venueId,
-                  status: item.tieSnapshot.status,
-                  revision: item.tieSnapshot.revision,
-                  updatedAt: item.tieSnapshot.updatedAt,
-                  lockedByCaptain: true,
-                }),
-                { merge: true },
+              await withTimeout(
+                fs.setDoc(
+                  docRef,
+                  stripUndefined({
+                    id: item.tieSnapshot.id,
+                    season: item.tieSnapshot.season,
+                    teamId: item.tieSnapshot.teamId,
+                    category: item.tieSnapshot.category,
+                    matchday: item.tieSnapshot.matchday,
+                    scheduledAt: item.tieSnapshot.scheduledAt,
+                    isHome: item.tieSnapshot.isHome,
+                    homeTeamName: item.tieSnapshot.homeTeamName,
+                    awayTeamName: item.tieSnapshot.awayTeamName,
+                    opponentName: item.tieSnapshot.opponentName,
+                    venueId: item.tieSnapshot.venueId,
+                    status: item.tieSnapshot.status,
+                    revision: item.tieSnapshot.revision,
+                    updatedAt: item.tieSnapshot.updatedAt,
+                    lockedByCaptain: true,
+                    pinToken,
+                  }),
+                  { merge: true },
+                ),
+                FIRESTORE_WRITE_TIMEOUT_MS,
               );
-              await fs.updateDoc(
-                docRef,
-                stripUndefined({
-                  [`disciplines.${item.disciplineCode}`]: disc,
-                  revision: item.tieSnapshot.revision,
-                  updatedAt: item.tieSnapshot.updatedAt,
-                }),
+              await withTimeout(
+                fs.updateDoc(
+                  docRef,
+                  stripUndefined({
+                    [`disciplines.${item.disciplineCode}`]: disc,
+                    revision: item.tieSnapshot.revision,
+                    updatedAt: item.tieSnapshot.updatedAt,
+                    pinToken,
+                  }),
+                ),
+                FIRESTORE_WRITE_TIMEOUT_MS,
               );
             }
           } else {
@@ -249,16 +265,20 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             for (const d of item.tieSnapshot.disciplines) {
               disciplineMap[d.code] = d;
             }
-            await fs.setDoc(
-              docRef,
-              stripUndefined({
-                ...item.tieSnapshot,
-                disciplines: disciplineMap,
-              }),
-              { merge: true },
+            await withTimeout(
+              fs.setDoc(
+                docRef,
+                stripUndefined({
+                  ...item.tieSnapshot,
+                  disciplines: disciplineMap,
+                  pinToken,
+                }),
+                { merge: true },
+              ),
+              FIRESTORE_WRITE_TIMEOUT_MS,
             );
           }
-          dequeuePendingMutation(item.id);
+          dequeuePendingMutation(item.id, seasonId);
         } catch (itemErr) {
           if (isPermanentFirestoreError(itemErr)) {
             console.warn(
@@ -266,13 +286,13 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
               item.id,
               itemErr,
             );
-            dequeuePendingMutation(item.id);
+            dequeuePendingMutation(item.id, seasonId);
           } else {
             throw itemErr;
           }
         }
       }
-      return getPendingQueueCount() === 0;
+      return getPendingQueueCount(seasonId) === 0;
     } catch {
       return false;
     } finally {
@@ -280,31 +300,46 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     }
   }
 
-  async loadDataset(): Promise<LeagueDataset> {
-    return this.fallbackLocal.loadDataset();
+  async loadSeasons(): Promise<SeasonManifestEntry[]> {
+    return this.fallbackLocal.loadSeasons();
+  }
+
+  async loadDataset(seasonId?: string): Promise<LeagueDataset> {
+    const dataset = await this.fallbackLocal.loadDataset(seasonId);
+    this.activeSeasonId = dataset.seasonId;
+    return dataset;
   }
 
   subscribeTies(
     seedTies: Tie[],
     onUpdate: (ties: Tie[], status: SyncStatus) => void,
     onError?: (err: Error) => void,
+    seasonId: string = this.activeSeasonId,
+    seasonStatus: SeasonStatus = 'active',
   ): () => void {
+    this.activeSeasonId = seasonId;
     let active = true;
     let unsubscribeSnapshot: (() => void) | null = null;
     const seedById = new Map(seedTies.map((t) => [t.id, t]));
+    const isArchived = seasonStatus === 'archived';
 
     // Emit baseline + local overrides immediately for zero-delay paint
     onUpdate(
-      mergeTiesWithOverrides(seedTies, readLocalOverrides()),
-      getPendingQueueCount() > 0 ? 'offline_queued' : 'idle',
+      mergeTiesWithOverrides(
+        seedTies,
+        isArchived ? {} : readLocalOverrides(seasonId),
+      ),
+      !isArchived && getPendingQueueCount(seasonId) > 0
+        ? 'offline_queued'
+        : 'idle',
     );
 
     const handleOnline = () => {
-      if (!active) return;
-      void this.flushPendingQueue().then((allFlushed) => {
+      if (!active || isArchived) return;
+      void this.flushPendingQueue(seasonId).then((allFlushed) => {
         if (active && allFlushed) {
           onUpdate(
-            mergeTiesWithOverrides(seedTies, readLocalOverrides()),
+            mergeTiesWithOverrides(seedTies, readLocalOverrides(seasonId)),
             'synced_live',
           );
         }
@@ -314,7 +349,10 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     const handleOffline = () => {
       if (!active) return;
       onUpdate(
-        mergeTiesWithOverrides(seedTies, readLocalOverrides()),
+        mergeTiesWithOverrides(
+          seedTies,
+          isArchived ? {} : readLocalOverrides(seasonId),
+        ),
         'offline_queued',
       );
     };
@@ -327,12 +365,15 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     void this.getFirestoreClient()
       .then(({ db, fs }) => {
         if (!active) return;
-        // Flush any queued offline edits immediately on connect
-        if (getPendingQueueCount() > 0 && navigator.onLine) {
-          void this.flushPendingQueue();
+        if (
+          !isArchived &&
+          getPendingQueueCount(seasonId) > 0 &&
+          navigator.onLine
+        ) {
+          void this.flushPendingQueue(seasonId);
         }
 
-        const tiesCol = fs.collection(db, 'ties');
+        const tiesCol = fs.collection(db, 'seasons', seasonId, 'ties');
         unsubscribeSnapshot = fs.onSnapshot(
           tiesCol,
           { includeMetadataChanges: true },
@@ -340,15 +381,16 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             if (!active) return;
             const cloudOverrides: Record<string, Tie> = {};
             snapshot.forEach((docSnap) => {
-              const raw = docSnap.data();
+              const raw = docSnap.data() as Record<string, unknown>;
+              const { pinToken: _ignoredToken, ...publicRaw } = raw;
               const seedTie = seedById.get(docSnap.id);
               const mergedDisciplines = mergeCloudDisciplinesOntoSeed(
-                raw?.disciplines,
+                publicRaw.disciplines,
                 seedTie,
               );
               const parsed = TieSchema.safeParse({
                 ...(seedTie ?? {}),
-                ...raw,
+                ...publicRaw,
                 id: docSnap.id,
                 disciplines: mergedDisciplines,
               });
@@ -360,7 +402,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
               }
             });
 
-            const localOverrides = readLocalOverrides();
+            const localOverrides = isArchived ? {} : readLocalOverrides(seasonId);
             const combined: Record<string, Tie> = { ...localOverrides };
             for (const [id, cloudTie] of Object.entries(cloudOverrides)) {
               const localTie = combined[id];
@@ -377,7 +419,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             const isOnline =
               typeof navigator === 'undefined' ? true : navigator.onLine;
             const nextStatus: SyncStatus =
-              getPendingQueueCount() > 0 || !isOnline
+              (!isArchived && getPendingQueueCount(seasonId) > 0) || !isOnline
                 ? 'offline_queued'
                 : snapshot.metadata.fromCache
                   ? 'idle'
@@ -389,7 +431,10 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             if (!active) return;
             onError?.(err);
             onUpdate(
-              mergeTiesWithOverrides(seedTies, readLocalOverrides()),
+              mergeTiesWithOverrides(
+                seedTies,
+                isArchived ? {} : readLocalOverrides(seasonId),
+              ),
               'offline_queued',
             );
           },
@@ -399,7 +444,10 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
         if (!active) return;
         onError?.(err instanceof Error ? err : new Error(String(err)));
         onUpdate(
-          mergeTiesWithOverrides(seedTies, readLocalOverrides()),
+          mergeTiesWithOverrides(
+            seedTies,
+            isArchived ? {} : readLocalOverrides(seasonId),
+          ),
           'offline_queued',
         );
       });
@@ -414,7 +462,15 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     };
   }
 
-  async saveTie(tie: Tie): Promise<{ tie: Tie; status: SyncStatus }> {
+  async saveTie(
+    tie: Tie,
+    seasonId: string = this.activeSeasonId,
+    seasonStatus: SeasonStatus = 'active',
+  ): Promise<{ tie: Tie; status: SyncStatus }> {
+    if (seasonStatus === 'archived') {
+      throw new Error('Archivierte Saisons sind schreibgeschützt.');
+    }
+
     const nextTie: Tie = {
       ...tie,
       revision: tie.revision + 1,
@@ -423,28 +479,30 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       syncSource: 'firebase',
     };
 
-    const overrides = readLocalOverrides();
+    const overrides = readLocalOverrides(seasonId);
     overrides[nextTie.id] = nextTie;
-    writeLocalOverrides(overrides);
+    writeLocalOverrides(overrides, seasonId);
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      enqueuePendingMutation(nextTie);
+      enqueuePendingMutation(nextTie, undefined, seasonId);
       return { tie: nextTie, status: 'offline_queued' };
     }
 
     try {
       const { db, fs } = await this.getFirestoreClient();
-      const docRef = fs.doc(db, 'ties', nextTie.id);
+      const docRef = fs.doc(db, 'seasons', seasonId, 'ties', nextTie.id);
       const disciplineMap: Record<string, DisciplineMatch> = {};
       for (const d of nextTie.disciplines) {
         disciplineMap[d.code] = d;
       }
+      const pinToken = getStoredCaptainPinToken() ?? undefined;
       await withTimeout(
         fs.setDoc(
           docRef,
           stripUndefined({
             ...nextTie,
             disciplines: disciplineMap,
+            pinToken,
           }),
           { merge: true },
         ),
@@ -452,7 +510,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       );
       return { tie: nextTie, status: 'synced_live' };
     } catch {
-      enqueuePendingMutation(nextTie);
+      enqueuePendingMutation(nextTie, undefined, seasonId);
       return { tie: nextTie, status: 'offline_queued' };
     }
   }
@@ -461,7 +519,13 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     tie: Tie,
     disciplineCode: DisciplineCode,
     discipline: DisciplineMatch,
+    seasonId: string = this.activeSeasonId,
+    seasonStatus: SeasonStatus = 'active',
   ): Promise<{ tie: Tie; status: SyncStatus }> {
+    if (seasonStatus === 'archived') {
+      throw new Error('Archivierte Saisons sind schreibgeschützt.');
+    }
+
     const nowIso = new Date().toISOString();
     const stampedDiscipline: DisciplineMatch = {
       ...discipline,
@@ -483,18 +547,19 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       syncSource: 'firebase',
     };
 
-    const overrides = readLocalOverrides();
+    const overrides = readLocalOverrides(seasonId);
     overrides[nextTie.id] = nextTie;
-    writeLocalOverrides(overrides);
+    writeLocalOverrides(overrides, seasonId);
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      enqueuePendingMutation(nextTie, disciplineCode);
+      enqueuePendingMutation(nextTie, disciplineCode, seasonId);
       return { tie: nextTie, status: 'offline_queued' };
     }
 
     try {
       const { db, fs } = await this.getFirestoreClient();
-      const docRef = fs.doc(db, 'ties', nextTie.id);
+      const docRef = fs.doc(db, 'seasons', seasonId, 'ties', nextTie.id);
+      const pinToken = getStoredCaptainPinToken() ?? undefined;
       await withTimeout(
         fs.setDoc(
           docRef,
@@ -514,6 +579,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             revision: nextTie.revision,
             updatedAt: nowIso,
             lockedByCaptain: true,
+            pinToken,
           }),
           { merge: true },
         ),
@@ -526,13 +592,14 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             [`disciplines.${disciplineCode}`]: stampedDiscipline,
             revision: nextTie.revision,
             updatedAt: nowIso,
+            pinToken,
           }),
         ),
         FIRESTORE_WRITE_TIMEOUT_MS,
       );
       return { tie: nextTie, status: 'synced_live' };
     } catch {
-      enqueuePendingMutation(nextTie, disciplineCode);
+      enqueuePendingMutation(nextTie, disciplineCode, seasonId);
       return { tie: nextTie, status: 'offline_queued' };
     }
   }
@@ -544,27 +611,33 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
   async importTiesJson(
     rawJson: string,
     existingTies: Tie[],
+    seasonId: string = this.activeSeasonId,
+    seasonStatus: SeasonStatus = 'active',
   ): Promise<{ result: ImportResult; ties: Tie[] }> {
     const imported = await this.fallbackLocal.importTiesJson(
       rawJson,
       existingTies,
+      seasonId,
+      seasonStatus,
     );
     if (imported.result.ok) {
       for (const t of imported.ties) {
         if (t.lockedByCaptain) {
-          void this.saveTie(t);
+          void this.saveTie(t, seasonId, seasonStatus);
         }
       }
     }
     return imported;
   }
 
-  async resetLocalOverrides(): Promise<void> {
-    clearPendingQueue();
-    await this.fallbackLocal.resetLocalOverrides();
+  async resetLocalOverrides(
+    seasonId: string = this.activeSeasonId,
+  ): Promise<void> {
+    clearPendingQueue(seasonId);
+    await this.fallbackLocal.resetLocalOverrides(seasonId);
   }
 
-  getPendingCount(): number {
-    return getPendingQueueCount();
+  getPendingCount(seasonId: string = this.activeSeasonId): number {
+    return getPendingQueueCount(seasonId);
   }
 }

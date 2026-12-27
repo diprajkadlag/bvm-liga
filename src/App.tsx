@@ -19,9 +19,9 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <PwaInstallProvider>
-          <LeagueDataProvider>
-            <CaptainAuthProvider>
-              <HashRouter>
+          <HashRouter>
+            <LeagueDataProvider>
+              <CaptainAuthProvider>
                 <AppShell>
                   <Routes>
                     <Route path="/" element={<LivePage />} />
@@ -36,9 +36,9 @@ export function App() {
                   </Routes>
                 </AppShell>
                 <CaptainPinModal />
-              </HashRouter>
-            </CaptainAuthProvider>
-          </LeagueDataProvider>
+              </CaptainAuthProvider>
+            </LeagueDataProvider>
+          </HashRouter>
         </PwaInstallProvider>
       </ThemeProvider>
     </MotionConfig>

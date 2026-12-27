@@ -1,0 +1,25 @@
+[
+  {
+    "id": "bvm-7",
+    "number": 7,
+    "name": "1. BV Mülheim 7",
+    "shortName": "BVM 7",
+    "category": "senioren",
+    "season": "2025/26",
+    "division": "Kreisliga Nord 1",
+    "staffelCode": "N1 (Archiv)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      { "id": "bvm25-7-m-1", "firstName": "Lukas", "lastName": "Weber", "gender": "m", "rank": 1 },
+      { "id": "bvm25-7-m-2", "firstName": "Ralf", "lastName": "Humbeck", "gender": "m", "rank": 2 },
+      { "id": "bvm25-7-m-3", "firstName": "Heiko", "lastName": "Riedel", "gender": "m", "rank": 3 },
+      { "id": "bvm25-7-m-4", "firstName": "Helge", "lastName": "Stempniak", "gender": "m", "rank": 4 },
+      { "id": "bvm25-7-m-5", "firstName": "Henrik", "lastName": "Köhler", "gender": "m", "rank": 5 },
+      { "id": "bvm25-7-m-6", "firstName": "Thomas", "lastName": "Ponczek", "gender": "m", "rank": 6 },
+      { "id": "bvm25-7-w-1", "firstName": "Anna", "lastName": "Zeidler", "gender": "w", "rank": 1 },
+      { "id": "bvm25-7-w-2", "firstName": "Mona", "lastName": "Steinbeck", "gender": "w", "rank": 2 },
+      { "id": "bvm25-7-w-3", "firstName": "Birgit", "lastName": "Humbeck", "gender": "w", "rank": 3 }
+    ]
+  }
+]

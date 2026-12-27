@@ -7,7 +7,7 @@ import React, {
 import {
   isCaptainSessionUnlocked,
   setCaptainSessionUnlocked,
-  verifyCaptainPin,
+  verifyCaptainPinWithToken,
 } from '../services/auth/pinAuth';
 import { useLeagueData } from './LeagueDataContext';
 
@@ -16,7 +16,7 @@ interface CaptainAuthContextValue {
   isPinModalOpen: boolean;
   openPinModal: (teamId?: string) => void;
   closePinModal: () => void;
-  unlockWithPin: (pin: string) => Promise<boolean>;
+  unlockWithPin: (pin: string, rememberDevice?: boolean) => Promise<boolean>;
   lock: () => void;
 }
 
@@ -27,8 +27,8 @@ export function CaptainAuthProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { clubConfig } = useLeagueData();
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() =>
+  const { clubConfig, isArchivedSeason } = useLeagueData();
+  const [rawUnlocked, setRawUnlocked] = useState<boolean>(() =>
     isCaptainSessionUnlocked(),
   );
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
@@ -36,39 +36,51 @@ export function CaptainAuthProvider({
     undefined,
   );
 
-  const openPinModal = useCallback((teamId?: string) => {
-    setTargetTeamId(teamId);
-    setIsPinModalOpen(true);
-  }, []);
+  // Archived seasons are strictly read-only without wiping the remembered active-season unlock
+  const isUnlocked = !isArchivedSeason && rawUnlocked;
+
+  const openPinModal = useCallback(
+    (teamId?: string) => {
+      if (isArchivedSeason) return;
+      setTargetTeamId(teamId);
+      setIsPinModalOpen(true);
+    },
+    [isArchivedSeason],
+  );
 
   const closePinModal = useCallback(() => {
     setIsPinModalOpen(false);
   }, []);
 
   const unlockWithPin = useCallback(
-    async (pin: string): Promise<boolean> => {
-      if (!clubConfig) return false;
-      const valid = await verifyCaptainPin(pin, clubConfig, targetTeamId);
-      if (valid) {
-        setCaptainSessionUnlocked(true);
-        setIsUnlocked(true);
+    async (pin: string, rememberDevice = false): Promise<boolean> => {
+      if (!clubConfig || isArchivedSeason) return false;
+      const pinToken = await verifyCaptainPinWithToken(
+        pin,
+        clubConfig,
+        targetTeamId,
+      );
+      if (pinToken) {
+        setCaptainSessionUnlocked(true, { rememberDevice, pinToken });
+        setRawUnlocked(true);
         setIsPinModalOpen(false);
+        return true;
       }
-      return valid;
+      return false;
     },
-    [clubConfig, targetTeamId],
+    [clubConfig, isArchivedSeason, targetTeamId],
   );
 
   const lock = useCallback(() => {
     setCaptainSessionUnlocked(false);
-    setIsUnlocked(false);
+    setRawUnlocked(false);
   }, []);
 
   return (
     <CaptainAuthContext.Provider
       value={{
         isUnlocked,
-        isPinModalOpen,
+        isPinModalOpen: !isArchivedSeason && isPinModalOpen,
         openPinModal,
         closePinModal,
         unlockWithPin,

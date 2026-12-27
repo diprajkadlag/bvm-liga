@@ -1,9 +1,51 @@
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error ESM Node script without .d.ts declaration
-import { mergeSyncedTies } from '../../scripts/sync-schedule.mjs';
+import {
+  loadActiveSeason,
+  mergeSyncedTies,
+  validateSyncPayload,
+  // @ts-expect-error ESM Node script without .d.ts declaration
+} from '../../scripts/sync-schedule.mjs';
 
-describe('Non-destructive GitHub Actions sync merge', () => {
-  it('updates schedule metadata and adds new fixtures without losing captain data', () => {
+describe('Non-destructive GitHub Actions sync merge & safety guards', () => {
+  it('loads strictly the active season from public/data/seasons.json', () => {
+    const { season, dataDir } = loadActiveSeason(
+      path.resolve(process.cwd(), 'public/data/seasons.json'),
+    );
+    expect(season.id).toBe('2026-27');
+    expect(season.status).toBe('active');
+    expect(dataDir.endsWith(path.join('data', '2026-27'))).toBe(true);
+  });
+
+  it('rejects empty or corrupt payloads before overwriting JSON files', () => {
+    expect(validateSyncPayload({ venues: [], teams: [], ties: [] }).valid).toBe(
+      false,
+    );
+    expect(
+      validateSyncPayload({
+        venues: [{ id: 'v1', name: 'Halle', city: 'Mülheim' }],
+        teams: [{ id: 't1', name: 'BVM 7', division: 'Kreisliga' }],
+        ties: [{ id: '', scheduledAt: 'invalid', homeTeamName: '', awayTeamName: '', status: 'bad' }],
+      }).valid,
+    ).toBe(false);
+    expect(
+      validateSyncPayload({
+        venues: [{ id: 'v1', name: 'Halle', city: 'Mülheim' }],
+        teams: [{ id: 't1', name: 'BVM 7', division: 'Kreisliga' }],
+        ties: [
+          {
+            id: 'tie-1',
+            scheduledAt: '2027-01-16T18:00:00+01:00',
+            homeTeamName: '1. BV Mülheim 7',
+            awayTeamName: 'TV Test',
+            status: 'scheduled',
+          },
+        ],
+      }).valid,
+    ).toBe(true);
+  });
+
+  it('updates schedule metadata and preserves richer player/set data even when unlocked', () => {
     const existing = [
       {
         id: 't-scheduled',
@@ -21,6 +63,31 @@ describe('Non-destructive GitHub Actions sync merge', () => {
         disciplines: [],
         revision: 1,
         updatedAt: '2026-12-15T12:00:00+01:00',
+      },
+      {
+        id: 't-rich-unlocked',
+        season: '2026/27',
+        teamId: 'bvm-7',
+        category: 'senioren',
+        matchday: 6,
+        scheduledAt: '2026-12-05T18:00:00+01:00',
+        isHome: true,
+        homeTeamName: '1. BV Mülheim 7',
+        awayTeamName: 'Tbd. Osterfeld 2',
+        opponentName: 'Tbd. Osterfeld 2',
+        venueId: 'westenergie',
+        status: 'completed',
+        disciplines: [
+          {
+            code: '1HD',
+            homePlayers: ['Anna Zeidler', 'Mona Steinbeck'],
+            awayPlayers: ['P1', 'P2'],
+            sets: [{ home: 21, away: 12 }, { home: 21, away: 11 }],
+            outcome: 'completed',
+          },
+        ],
+        revision: 2,
+        updatedAt: '2026-12-05T21:00:00+01:00',
       },
       {
         id: 't-locked',
@@ -57,6 +124,11 @@ describe('Non-destructive GitHub Actions sync merge', () => {
         officialHeadlineScore: { home: 5, away: 3 },
       },
       {
+        id: 't-rich-unlocked',
+        scheduledAt: '2026-12-05T18:30:00+01:00',
+        officialHeadlineScore: { home: 6, away: 2 },
+      },
+      {
         id: 't-locked',
         scheduledAt: '2026-12-12T19:00:00+01:00',
         officialHeadlineScore: { home: 4, away: 4 },
@@ -74,7 +146,7 @@ describe('Non-destructive GitHub Actions sync merge', () => {
 
     const res = mergeSyncedTies(existing, incoming);
     expect(res.addedCount).toBe(1);
-    expect(res.updatedCount).toBe(1);
+    expect(res.updatedCount).toBe(2);
     expect(res.skippedLockedCount).toBe(1);
 
     const updatedScheduled = res.ties.find(
@@ -86,6 +158,16 @@ describe('Non-destructive GitHub Actions sync merge', () => {
       away: 3,
     });
     expect(updatedScheduled.status).toBe('completed');
+
+    const richTie = res.ties.find(
+      (t: { id: string }) => t.id === 't-rich-unlocked',
+    );
+    expect(richTie.scheduledAt).toBe('2026-12-05T18:30:00+01:00');
+    expect(richTie.officialHeadlineScore).toEqual({ home: 6, away: 2 });
+    expect(richTie.disciplines[0].homePlayers).toEqual([
+      'Anna Zeidler',
+      'Mona Steinbeck',
+    ]);
 
     const lockedTie = res.ties.find((t: { id: string }) => t.id === 't-locked');
     expect(lockedTie.disciplines[0].sets[0]).toEqual({ home: 21, away: 14 });

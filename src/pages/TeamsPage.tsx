@@ -6,7 +6,8 @@ import { computeTeamRecord } from '../domain/aggregation';
 import type { TeamCategory } from '../types/domain';
 
 export function TeamsPage() {
-  const { loading, clubConfig, teams, ties } = useLeagueData();
+  const { loading, clubConfig, currentSeason, isArchivedSeason, teams, ties } =
+    useLeagueData();
   const [category, setCategory] = useState<TeamCategory>('senioren');
 
   const enableYouth = clubConfig?.enableYouthCategory ?? false;
@@ -41,8 +42,8 @@ export function TeamsPage() {
             Mannschaften
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            {clubConfig?.clubName ?? '1. BV Mülheim'} · Saison{' '}
-            {clubConfig?.season ?? '2026/27'} · {filteredTeams.length} Teams
+            {clubConfig?.clubName ?? '1. BV Mülheim'} · {currentSeason.label}
+            {isArchivedSeason ? ' (Archiv)' : ''} · {filteredTeams.length} Teams
           </p>
         </div>
 

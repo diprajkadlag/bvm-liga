@@ -21,8 +21,16 @@ type ScheduleRow =
   | { kind: 'tie'; key: string; tie: Tie };
 
 export function SchedulePage() {
-  const { loading, clubConfig, teams, teamsById, venuesById, ties } =
-    useLeagueData();
+  const {
+    loading,
+    clubConfig,
+    currentSeason,
+    isArchivedSeason,
+    teams,
+    teamsById,
+    venuesById,
+    ties,
+  } = useLeagueData();
   const [searchParams, setSearchParams] = useSearchParams();
   const [listRef] = useAutoAnimate<HTMLDivElement>({
     duration: 200,
@@ -107,7 +115,8 @@ export function SchedulePage() {
           Spielplan
         </h1>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          Saison {clubConfig?.season ?? '2026/27'} · {filteredTies.length}{' '}
+          {currentSeason.label}
+          {isArchivedSeason ? ' (Archiv)' : ''} · {filteredTies.length}{' '}
           {filteredTies.length === 1 ? 'Begegnung' : 'Begegnungen'} angezeigt
         </p>
       </div>
@@ -133,12 +142,14 @@ export function SchedulePage() {
           </p>
           <button
             type="button"
-            onClick={() =>
-              setSearchParams(
-                { team: 'all', venue: 'all', status: 'all' },
-                { replace: true },
-              )
-            }
+            onClick={() => {
+              const next = new URLSearchParams();
+              next.set('team', 'all');
+              next.set('venue', 'all');
+              next.set('status', 'all');
+              if (isArchivedSeason) next.set('season', currentSeason.id);
+              setSearchParams(next, { replace: true });
+            }}
             className="press-scale mt-3 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
           >
             Filter zurücksetzen

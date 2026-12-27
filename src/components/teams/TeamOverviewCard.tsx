@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Users,
 } from 'lucide-react';
+import { useLeagueData } from '../../context/LeagueDataContext';
 import { formatPlayerName } from '../../domain/privacy';
 import type {
   PlayerNameMode,
@@ -25,6 +26,7 @@ export function TeamOverviewCard({
   record,
   playerNameMode,
 }: TeamOverviewCardProps) {
+  const { withSeasonParam } = useLeagueData();
   const [expanded, setExpanded] = useState(false);
 
   const men = team.roster.filter((p) => p.gender === 'm');
@@ -140,7 +142,7 @@ export function TeamOverviewCard({
         {/* Footer CTA (consistent single-row baseline across all cards) */}
         <div className="mt-auto flex items-center gap-2 pt-4">
           <Link
-            to={`/spielplan?team=${team.id}`}
+            to={withSeasonParam(`/spielplan?team=${team.id}`)}
             className="press-scale touch-manipulation inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
           >
             <span>Zum Spielplan</span>

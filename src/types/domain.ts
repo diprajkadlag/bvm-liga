@@ -230,6 +230,23 @@ export interface TeamRecord {
 
 export type PlayerNameMode = 'full' | 'firstNameInitial';
 
+export type SeasonStatus = 'active' | 'archived';
+
+export interface TurnierDeConfig {
+  sourceType: 'dbv-turnier' | 'json' | 'csv' | 'turnier';
+  tournamentId?: string;
+  clubId?: string;
+  sourceUrl?: string;
+}
+
+export interface SeasonManifestEntry {
+  id: string;
+  label: string;
+  shortLabel: string;
+  status: SeasonStatus;
+  turnierDeConfig?: TurnierDeConfig;
+}
+
 export interface ClubConfig {
   clubName: string;
   clubFullName: string;

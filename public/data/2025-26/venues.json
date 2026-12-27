@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ludwig-wolker",
+    "name": "Sporthalle",
+    "street": "Ludwig-Wolker-Str. 35",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
+    "id": "westenergie",
+    "name": "Westenergie Sporthalle",
+    "street": "An den Sportstätten 6",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
+    "id": "th-friesenhuegel",
+    "name": "TH Friesenhügel",
+    "street": "Kapellenstr. 84",
+    "postalCode": "46119",
+    "city": "Oberhausen-Osterfeld"
+  },
+  {
+    "id": "sph-brauck",
+    "name": "SpH Brauck",
+    "street": "Kortenkamp 19",
+    "postalCode": "45968",
+    "city": "Gladbeck-Brauck"
+  },
+  {
+    "id": "sph-a-d-berufsschule",
+    "name": "SpH a.d.Berufsschule",
+    "street": "Gladbecker Str. 81",
+    "postalCode": "46236",
+    "city": "Bottrop"
+  }
+]

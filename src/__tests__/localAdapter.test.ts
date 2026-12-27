@@ -134,7 +134,7 @@ describe('LocalStorageAdapter & override resilience', () => {
     clearPendingQueue();
     expect(getPendingQueueCount()).toBe(0);
 
-    localStorage.setItem('bvm_liga_v1_pending_queue', '{bad-json');
+    localStorage.setItem('bvm_liga_pending_queue_2026-27', '{bad-json');
     expect(readPendingQueue()).toEqual([]);
   });
 

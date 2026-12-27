@@ -14,6 +14,7 @@ export function CaptainPinModal() {
   const { isPinModalOpen, closePinModal, unlockWithPin } = useCaptainAuth();
   const [pin, setPin] = useState('');
   const [showPin, setShowPin] = useState(false);
+  const [rememberDevice, setRememberDevice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -24,6 +25,7 @@ export function CaptainPinModal() {
     if (isPinModalOpen) {
       setPin('');
       setShowPin(false);
+      setRememberDevice(false);
       setError(null);
       window.setTimeout(() => inputRef.current?.focus(), 80);
     }
@@ -54,7 +56,7 @@ export function CaptainPinModal() {
     }
     setSubmitting(true);
     setError(null);
-    const ok = await unlockWithPin(pin);
+    const ok = await unlockWithPin(pin, rememberDevice);
     setSubmitting(false);
     if (!ok) {
       const nextAttempts = failedAttempts + 1;
@@ -164,6 +166,20 @@ export function CaptainPinModal() {
                   </button>
                 </div>
               </div>
+
+              <label
+                htmlFor="captain-remember-device"
+                className="touch-manipulation flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1 text-xs font-medium text-slate-700 select-none dark:text-slate-300"
+              >
+                <input
+                  id="captain-remember-device"
+                  type="checkbox"
+                  checked={rememberDevice}
+                  onChange={(e) => setRememberDevice(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 accent-[#930404] dark:border-slate-600"
+                />
+                <span>Auf diesem Gerät merken</span>
+              </label>
 
               {error && (
                 <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">

@@ -35,14 +35,14 @@ jobs:
           SYNC_SOURCE_URL: ${{ vars.SYNC_SOURCE_URL || '' }}
         run: node scripts/sync-schedule.mjs
 
-      - name: Commit & push only if data files changed
+      - name: Commit & push only if active season data files changed
         run: |
-          if git diff --quiet public/data/venues.json public/data/teams.json public/data/ties.json; then
+          if git diff --quiet public/data/; then
             echo "Keine neuen Spielplan- oder Ergebnisänderungen."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/venues.json public/data/teams.json public/data/ties.json
-          git commit -m "chore(data): sync real 1. BV Mülheim schedule and results"
+          git add public/data/
+          git commit -m "chore(data): sync active season 1. BV Mülheim schedule and results"
           git push

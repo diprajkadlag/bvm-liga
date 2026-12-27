@@ -20,9 +20,97 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '../public/data');
-const DEFAULT_TIES_PATH = path.join(DATA_DIR, 'ties.json');
-const DEFAULT_TEAMS_PATH = path.join(DATA_DIR, 'teams.json');
-const DEFAULT_VENUES_PATH = path.join(DATA_DIR, 'venues.json');
+const SEASONS_PATH = path.join(DATA_DIR, 'seasons.json');
+
+/**
+ * Reads `public/data/seasons.json` and returns the single season marked
+ * `status: "active"`. Throws if missing or ambiguous so archived folders are
+ * never touched accidentally.
+ */
+export function loadActiveSeason(seasonsPath = SEASONS_PATH) {
+  if (!fs.existsSync(seasonsPath)) {
+    throw new Error(`seasons.json nicht gefunden unter ${seasonsPath}`);
+  }
+  const parsed = JSON.parse(fs.readFileSync(seasonsPath, 'utf8'));
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error('seasons.json muss ein nicht-leeres Array sein.');
+  }
+  const active = parsed.filter((s) => s && s.status === 'active');
+  if (active.length !== 1) {
+    throw new Error(
+      `Genau eine aktive Saison erwartet (status: "active"), gefunden: ${active.length}.`,
+    );
+  }
+  const season = active[0];
+  if (!season.id || !/^[a-zA-Z0-9-]+$/.test(season.id)) {
+    throw new Error(`Ungültige aktive Saison-ID: "${season.id}"`);
+  }
+  return {
+    season,
+    dataDir: path.join(path.dirname(seasonsPath), season.id),
+  };
+}
+
+/**
+ * Pre-write validation guard: ensures fetched payloads are non-empty and match
+ * core schema expectations before any JSON file is overwritten.
+ */
+export function validateSyncPayload({ venues, teams, ties }) {
+  const errors = [];
+  if (!Array.isArray(ties) || ties.length === 0) {
+    errors.push('Keine Begegnungen (ties) im Sync-Payload vorhanden.');
+  } else {
+    const validStatuses = new Set([
+      'scheduled',
+      'live',
+      'completed',
+      'postponed',
+      'cancelled',
+    ]);
+    for (const t of ties) {
+      if (!t || typeof t.id !== 'string' || !t.id.trim()) {
+        errors.push('Begegnung ohne gültige ID erkannt.');
+        break;
+      }
+      if (!t.scheduledAt || Number.isNaN(new Date(t.scheduledAt).getTime())) {
+        errors.push(`Begegnung ${t.id} hat kein gültiges Datum (${t.scheduledAt}).`);
+        break;
+      }
+      if (!t.homeTeamName || !t.awayTeamName) {
+        errors.push(`Begegnung ${t.id} hat fehlende Teamnamen.`);
+        break;
+      }
+      if (!validStatuses.has(t.status)) {
+        errors.push(`Begegnung ${t.id} hat ungültigen Status (${t.status}).`);
+        break;
+      }
+    }
+  }
+
+  if (venues !== undefined) {
+    if (!Array.isArray(venues) || venues.length === 0) {
+      errors.push('Keine Hallen (venues) im Sync-Payload vorhanden.');
+    } else if (venues.some((v) => !v?.id || !v?.name || !v?.city)) {
+      errors.push('Mindestens eine Halle hat fehlende Pflichtfelder (id/name/city).');
+    }
+  }
+
+  if (teams !== undefined) {
+    if (!Array.isArray(teams) || teams.length === 0) {
+      errors.push('Keine Mannschaften (teams) im Sync-Payload vorhanden.');
+    } else if (teams.some((tm) => !tm?.id || !tm?.name || !tm?.division)) {
+      errors.push('Mindestens eine Mannschaft hat fehlende Pflichtfelder (id/name/division).');
+    }
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
+function writeJsonAtomic(filePath, data) {
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  fs.renameSync(tmpPath, filePath);
+}
 
 const DISCIPLINE_ORDER = ['1HD', '2HD', 'DD', '1HE', '2HE', '3HE', 'DE', 'GD'];
 
@@ -154,7 +242,7 @@ export function mergeSyncedTies(existingTies, incomingFixtures) {
       }
     }
 
-    // Replace disciplines when official full scorecard is incoming (and not captain-locked)
+    // Replace disciplines only when official scorecard is richer or existing has no player/set data
     if (Array.isArray(incoming.disciplines) && hasCaptainDisciplineData(incoming)) {
       const prevJson = JSON.stringify(existing.disciplines);
       const nextJson = JSON.stringify(incoming.disciplines);
@@ -174,6 +262,15 @@ export function mergeSyncedTies(existingTies, incomingFixtures) {
       }
       if (existing.status === 'scheduled') {
         next.status = 'completed';
+        changed = true;
+      }
+    } else if (incoming.officialHeadlineScore && hasCaptainDisciplineData(existing)) {
+      // Preserve richer existing player names and set scores while refreshing headline if missing
+      if (!existing.officialHeadlineScore) {
+        next.officialHeadlineScore = {
+          home: incoming.officialHeadlineScore.home,
+          away: incoming.officialHeadlineScore.away,
+        };
         changed = true;
       }
     }
@@ -966,23 +1063,60 @@ async function fetchIncomingFixtures(sourceType, sourceUrl) {
 
 async function runCli() {
   const dryRun = process.argv.includes('--dry-run');
+  const { season: activeSeason, dataDir: activeDataDir } = loadActiveSeason();
+  const tiesPath = path.join(activeDataDir, 'ties.json');
+  const teamsPath = path.join(activeDataDir, 'teams.json');
+  const venuesPath = path.join(activeDataDir, 'venues.json');
+
+  console.log(
+    `[sync] Aktive Saison aus seasons.json: ${activeSeason.id} (${activeSeason.label}) — archivierte Ordner bleiben unberührt.`,
+  );
+
   const sourceArg = process.argv.find((a) => a.startsWith('--source='));
   const sourceType = (
     (sourceArg ? sourceArg.slice('--source='.length) : process.env.SYNC_SOURCE_TYPE) ||
+    activeSeason.turnierDeConfig?.sourceType ||
     'json'
   ).toLowerCase();
-  const sourceUrl = process.env.SYNC_SOURCE_URL || '';
+  const sourceUrl =
+    process.env.SYNC_SOURCE_URL ||
+    activeSeason.turnierDeConfig?.sourceUrl ||
+    '';
   const tournamentId =
-    process.env.SYNC_TOURNAMENT_ID || 'D6F7A756-39F3-4CB4-8F27-0E30E0421F4A';
-  const clubId = process.env.SYNC_CLUB_ID || '30';
+    process.env.SYNC_TOURNAMENT_ID ||
+    activeSeason.turnierDeConfig?.tournamentId ||
+    '';
+  const clubId =
+    process.env.SYNC_CLUB_ID ||
+    activeSeason.turnierDeConfig?.clubId ||
+    '30';
 
-  const existingTies = JSON.parse(fs.readFileSync(DEFAULT_TIES_PATH, 'utf8'));
+  const existingTies = fs.existsSync(tiesPath)
+    ? JSON.parse(fs.readFileSync(tiesPath, 'utf8'))
+    : [];
 
   if (sourceType === 'dbv-turnier') {
+    if (!tournamentId) {
+      throw new Error(
+        `Keine turnierDeConfig.tournamentId für aktive Saison ${activeSeason.id} hinterlegt.`,
+      );
+    }
+
     const { venues, teams, ties: incomingTies } = await syncFromDbvTurnier(
       tournamentId,
       clubId,
     );
+
+    const validation = validateSyncPayload({
+      venues,
+      teams,
+      ties: incomingTies,
+    });
+    if (!validation.valid) {
+      throw new Error(
+        `Sync-Payload-Validierung fehlgeschlagen (keine Dateien überschrieben): ${validation.errors.join(' | ')}`,
+      );
+    }
 
     // Keep any captain-locked existing ties from being overwritten
     const existingSameSource = existingTies.filter(
@@ -993,8 +1127,15 @@ async function runCli() {
     const { ties, addedCount, updatedCount, skippedLockedCount } =
       mergeSyncedTies(existingSameSource, incomingTies);
 
+    const postValidation = validateSyncPayload({ venues, teams, ties });
+    if (!postValidation.valid) {
+      throw new Error(
+        `Merge-Validierung fehlgeschlagen (keine Dateien überschrieben): ${postValidation.errors.join(' | ')}`,
+      );
+    }
+
     console.log(
-      `[sync:dbv] Ergebnis: ${venues.length} Hallen, ${teams.length} Teams, ${ties.length} Begegnungen (+${addedCount} neu, ${updatedCount} aktualisiert, ${skippedLockedCount} durch Kapitän geschützt).`,
+      `[sync:dbv] Ergebnis (${activeSeason.id}): ${venues.length} Hallen, ${teams.length} Teams, ${ties.length} Begegnungen (+${addedCount} neu, ${updatedCount} aktualisiert, ${skippedLockedCount} durch Kapitän geschützt).`,
     );
 
     if (dryRun) {
@@ -1002,40 +1143,43 @@ async function runCli() {
       return;
     }
 
-    fs.writeFileSync(
-      DEFAULT_VENUES_PATH,
-      JSON.stringify(venues, null, 2) + '\n',
-      'utf8',
-    );
-    fs.writeFileSync(
-      DEFAULT_TEAMS_PATH,
-      JSON.stringify(teams, null, 2) + '\n',
-      'utf8',
-    );
-    fs.writeFileSync(
-      DEFAULT_TIES_PATH,
-      JSON.stringify(ties, null, 2) + '\n',
-      'utf8',
-    );
+    fs.mkdirSync(activeDataDir, { recursive: true });
+    writeJsonAtomic(venuesPath, venues);
+    writeJsonAtomic(teamsPath, teams);
+    writeJsonAtomic(tiesPath, ties);
     console.log(
-      `[sync:dbv] Gespeichert: venues.json, teams.json, ties.json.`,
+      `[sync:dbv] Atomar gespeichert in public/data/${activeSeason.id}/ (venues, teams, ties).`,
     );
     return;
   }
 
   if (!sourceUrl) {
     console.log(
-      `[sync] Keine SYNC_SOURCE_URL gesetzt — prüfe lokale Integrität (${existingTies.length} Begegnungen OK)${dryRun ? ' [dry-run]' : ''}.`,
+      `[sync] Keine SYNC_SOURCE_URL gesetzt — prüfe lokale Integrität (${activeSeason.id}: ${existingTies.length} Begegnungen OK)${dryRun ? ' [dry-run]' : ''}.`,
     );
     return;
   }
 
   const incoming = await fetchIncomingFixtures(sourceType, sourceUrl);
+  if (!Array.isArray(incoming) || incoming.length === 0) {
+    console.warn(
+      `[sync] Leeres Ergebnis von Quelle (${sourceType}) — breche ohne Überschreiben ab.`,
+    );
+    return;
+  }
+
   const { ties, addedCount, updatedCount, skippedLockedCount } =
     mergeSyncedTies(existingTies, incoming);
 
+  const validation = validateSyncPayload({ ties });
+  if (!validation.valid) {
+    throw new Error(
+      `Validierung fehlgeschlagen (keine Dateien überschrieben): ${validation.errors.join(' | ')}`,
+    );
+  }
+
   console.log(
-    `[sync] Ergebnis: +${addedCount} neu, ${updatedCount} aktualisiert, ${skippedLockedCount} durch Kapitän geschützt.`,
+    `[sync] Ergebnis (${activeSeason.id}): +${addedCount} neu, ${updatedCount} aktualisiert, ${skippedLockedCount} durch Kapitän geschützt.`,
   );
 
   if (dryRun || (addedCount === 0 && updatedCount === 0)) {
@@ -1047,12 +1191,9 @@ async function runCli() {
     return;
   }
 
-  fs.writeFileSync(
-    DEFAULT_TIES_PATH,
-    JSON.stringify(ties, null, 2) + '\n',
-    'utf8',
-  );
-  console.log(`[sync] ${DEFAULT_TIES_PATH} erfolgreich aktualisiert.`);
+  fs.mkdirSync(activeDataDir, { recursive: true });
+  writeJsonAtomic(tiesPath, ties);
+  console.log(`[sync] ${tiesPath} atomar aktualisiert.`);
 }
 
 const isDirectRun =

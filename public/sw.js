@@ -1,7 +1,7 @@
 /* Service Worker for BVM Liga PWA (GitHub Pages relative-scope safe) */
 
-const SHELL_CACHE = 'bvm-liga-shell-v4';
-const DATA_CACHE = 'bvm-liga-data-v1';
+const SHELL_CACHE = 'bvm-liga-shell-v5';
+const DATA_CACHE = 'bvm-liga-data-v2';
 
 const PRECACHE_PATHS = [
   './',
@@ -13,9 +13,13 @@ const PRECACHE_PATHS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './data/club-config.json',
-  './data/venues.json',
-  './data/teams.json',
-  './data/ties.json',
+  './data/seasons.json',
+  './data/2026-27/venues.json',
+  './data/2026-27/teams.json',
+  './data/2026-27/ties.json',
+  './data/2025-26/venues.json',
+  './data/2025-26/teams.json',
+  './data/2025-26/ties.json',
 ];
 
 function resolveScopedUrl(relPath) {

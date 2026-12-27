@@ -1,3 +1,5 @@
+import { assetUrl } from '../utils/assetUrl';
+
 export interface ClubBrandingConfig {
   readonly clubName: string;
   readonly clubFullName: string;
@@ -30,19 +32,12 @@ export const clubConfig: ClubBrandingConfig = {
   },
 };
 
-function resolveAssetUrl(assetPath: string, baseUrl: string): string {
-  const rawBase = baseUrl || './';
-  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
-  const normalizedPath = assetPath.replace(/^\/+/, '');
-  return `${normalizedBase}${normalizedPath}`;
-}
-
 /**
  * Resolves the local club logo asset path against Vite's `BASE_URL` so both
  * relative (`./`) and subpath (`/bvm-liga/`) GitHub Pages deployments work.
  */
 export function getClubLogoUrl(baseUrl: string = import.meta.env.BASE_URL): string {
-  return resolveAssetUrl(clubConfig.logoPath, baseUrl);
+  return assetUrl(clubConfig.logoPath, baseUrl);
 }
 
 /**
@@ -52,5 +47,5 @@ export function getClubLogoUrl(baseUrl: string = import.meta.env.BASE_URL): stri
 export function getClubPdfLogoUrl(
   baseUrl: string = import.meta.env.BASE_URL,
 ): string {
-  return resolveAssetUrl(clubConfig.pdfLogoPath || clubConfig.logoPath, baseUrl);
+  return assetUrl(clubConfig.pdfLogoPath || clubConfig.logoPath, baseUrl);
 }

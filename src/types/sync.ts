@@ -2,6 +2,8 @@ import type {
   ClubConfig,
   DisciplineCode,
   DisciplineMatch,
+  SeasonManifestEntry,
+  SeasonStatus,
   Team,
   Tie,
   Venue,
@@ -18,6 +20,9 @@ export type SyncStatus =
 
 export interface LeagueDataset {
   clubConfig: ClubConfig;
+  seasons: SeasonManifestEntry[];
+  season: SeasonManifestEntry;
+  seasonId: string;
   venues: Venue[];
   teams: Team[];
   ties: Tie[];
@@ -25,6 +30,7 @@ export interface LeagueDataset {
 
 export interface PendingMutation {
   id: string;
+  seasonId?: string;
   tieId: string;
   disciplineCode?: DisciplineCode;
   tieSnapshot: Tie;
@@ -40,23 +46,37 @@ export interface ImportResult {
 
 export interface DataAdapter {
   readonly mode: AdapterMode;
-  loadDataset(): Promise<LeagueDataset>;
+  loadSeasons(): Promise<SeasonManifestEntry[]>;
+  loadDataset(seasonId?: string): Promise<LeagueDataset>;
   subscribeTies(
     seedTies: Tie[],
     onUpdate: (ties: Tie[], status: SyncStatus) => void,
     onError?: (err: Error) => void,
+    seasonId?: string,
+    seasonStatus?: SeasonStatus,
   ): () => void;
-  saveTie(tie: Tie): Promise<{ tie: Tie; status: SyncStatus }>;
+  saveTie(
+    tie: Tie,
+    seasonId?: string,
+    seasonStatus?: SeasonStatus,
+  ): Promise<{ tie: Tie; status: SyncStatus }>;
   saveDiscipline(
     tie: Tie,
     disciplineCode: DisciplineCode,
     discipline: DisciplineMatch,
+    seasonId?: string,
+    seasonStatus?: SeasonStatus,
   ): Promise<{ tie: Tie; status: SyncStatus }>;
   exportTiesJson(ties: Tie[]): string;
-  importTiesJson(rawJson: string, existingTies: Tie[]): Promise<{
+  importTiesJson(
+    rawJson: string,
+    existingTies: Tie[],
+    seasonId?: string,
+    seasonStatus?: SeasonStatus,
+  ): Promise<{
     result: ImportResult;
     ties: Tie[];
   }>;
-  resetLocalOverrides(): Promise<void>;
-  getPendingCount(): number;
+  resetLocalOverrides(seasonId?: string): Promise<void>;
+  getPendingCount(seasonId?: string): number;
 }

@@ -1,13 +1,16 @@
+import { resolveFetchUrl } from '../../utils/assetUrl';
+
 /**
- * Registers the PWA Service Worker strictly in production builds using a
- * document-relative URL so GitHub Pages project subpaths (`/bvm-liga/`) work cleanly.
+ * Registers the PWA Service Worker strictly in production builds using
+ * `resolveFetchUrl` so both GitHub Pages subpaths (`/bvm-liga/`) and root
+ * custom domains (`liga.1-bv-muelheim.de/`) work cleanly.
  */
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD) return;
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
   window.addEventListener('load', () => {
-    const swUrl = new URL('sw.js', document.baseURI).toString();
+    const swUrl = resolveFetchUrl('sw.js');
     navigator.serviceWorker
       .register(swUrl)
       .catch(() => {

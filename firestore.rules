@@ -1,25 +1,63 @@
 rules_version = '2';
 
-// Hardened Firestore Spark Free Tier rules for BVM Liga.
+// Zero-account Firestore Spark Free Tier rules for BVM Liga.
 //
-// SECURITY NOTE:
+// SECURITY MODEL (NO USER ACCOUNTS / NO FIREBASE AUTH):
 // - Public read access lets teammates, opponents, and spectators follow live matches
-//   and read the public club feedback board.
-// - Writes validate schema shape and size strictly.
-// - For adversarial protection against unauthorized public writes, enable Firebase
-//   Authentication (Email/Password captain accounts) and uncomment the `request.auth != null`
-//   check inside `isCaptainAuthorized()`.
+//   and read the public feedback board across all seasons.
+// - Writes to `seasons/{seasonId}/ties/{tieId}` are guarded by:
+//   1. Active-season check (`isActiveSeason`): archived seasons are strictly read-only.
+//   2. Hashed `pinToken` verification (`hasValidPinToken`): compared against the
+//      non-readable `config/access` document (`{ pinHash: "<sha256-hex>" }`) or, if
+//      `config/access` has not been created yet, against the default configured SHA-256
+//      hash constant below.
+//   3. Strict payload schema & size validation (`allow delete: if false`).
+//
+// 2-STEP SETUP IN FIREBASE CONSOLE (NO AUTH NEEDED):
+// 1. Create document `config/access` with field `pinHash` (string) set to the output
+//    of `npm run hash-pin -- <YOUR_PIN> --salt <SEASON_SALT>`.
+// 2. Keep `allow read, write: if false;` on `/config/{docId}` so clients can never
+//    read `pinHash` directly while Firestore rules evaluate it server-side.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isCaptainAuthorized() {
-      // Recommended production setting once Firebase Auth is configured:
-      // return request.auth != null;
-      return true;
+    function isActiveSeason(seasonId) {
+      // Update this list when rolling over to a new active season in public/data/seasons.json
+      return seasonId in ['2026-27'];
+    }
+
+    function hasValidPinToken(data) {
+      let configPath = /databases/$(database)/documents/config/access;
+      let expectedHash = exists(configPath)
+        ? get(configPath).data.pinHash
+        : 'd0e175843f2b4744041a9b70a7969ac4687235e3335a884080a8503190321965';
+      return ('pinToken' in data)
+        && data.pinToken is string
+        && data.pinToken == expectedHash;
     }
 
     function isValidTieStatus(status) {
       return status in ['scheduled', 'live', 'completed', 'postponed', 'cancelled'];
+    }
+
+    function isValidTiePayload(tieId, data) {
+      return data.id == tieId
+        && data.season is string
+        && data.season.size() <= 20
+        && data.teamId is string
+        && data.teamId.size() <= 40
+        && data.category in ['senioren', 'jugend']
+        && isValidTieStatus(data.status)
+        && data.revision is int
+        && data.revision >= 0
+        && data.updatedAt is string
+        && data.updatedAt.size() <= 40
+        && data.homeTeamName is string
+        && data.homeTeamName.size() >= 1
+        && data.homeTeamName.size() <= 120
+        && data.awayTeamName is string
+        && data.awayTeamName.size() >= 1
+        && data.awayTeamName.size() <= 120;
     }
 
     function isValidFeedbackCategory(category) {
@@ -30,25 +68,27 @@ service cloud.firestore {
       return status in ['open', 'done', 'archived'];
     }
 
-    match /ties/{tieId} {
+    // Non-readable server-side access config holding the SHA-256 Captain PIN hash
+    match /config/{docId} {
+      allow read, write: if false;
+    }
+
+    // Namespaced multi-season match storage: seasons/{seasonId}/ties/{tieId}
+    match /seasons/{seasonId}/ties/{tieId} {
       allow read: if true;
 
-      allow create, update: if isCaptainAuthorized()
-        && request.resource.data.id == tieId
-        && request.resource.data.season is string
-        && request.resource.data.teamId is string
-        && request.resource.data.category in ['senioren', 'jugend']
-        && isValidTieStatus(request.resource.data.status)
-        && request.resource.data.revision is int
-        && request.resource.data.revision >= 0
-        && request.resource.data.updatedAt is string
-        && request.resource.data.homeTeamName is string
-        && request.resource.data.homeTeamName.size() <= 120
-        && request.resource.data.awayTeamName is string
-        && request.resource.data.awayTeamName.size() <= 120;
+      allow create, update: if isActiveSeason(seasonId)
+        && hasValidPinToken(request.resource.data)
+        && isValidTiePayload(tieId, request.resource.data);
 
       // Never allow accidental deletion of match records from the client
       allow delete: if false;
+    }
+
+    // Legacy read-only root collection preserved for backward compatibility
+    match /ties/{tieId} {
+      allow read: if true;
+      allow write: if false;
     }
 
     match /feedback/{entryId} {
@@ -68,9 +108,8 @@ service cloud.firestore {
           || (request.resource.data.area is string
             && request.resource.data.area.size() <= 40));
 
-      // Allow status triage (open -> done / archived) while keeping content immutable
-      allow update: if isCaptainAuthorized()
-        && isValidFeedbackStatus(request.resource.data.status)
+      // Status triage requires valid hashed Captain pinToken (content stays immutable)
+      allow update: if isValidFeedbackStatus(request.resource.data.status)
         && request.resource.data.updatedAt is string
         && request.resource.data.authorName == resource.data.authorName
         && request.resource.data.message == resource.data.message

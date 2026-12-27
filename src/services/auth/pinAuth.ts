@@ -1,6 +1,7 @@
 import type { ClubConfig } from '../../types/domain';
 
 const SESSION_KEY = 'bvm_liga_captain_session_v1';
+const DEVICE_TOKEN_KEY = 'bvm_liga_captain_device_v1';
 
 /**
  * Minimal pure-TS SHA-256 fallback used only when `crypto.subtle` is unavailable
@@ -124,35 +125,101 @@ function safeEqualHex(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/**
+ * Verifies the entered PIN via SHA-256 hash comparison (never plaintext) and
+ * returns the matched hex hash token for Firestore write-rule validation.
+ */
+export async function verifyCaptainPinWithToken(
+  pin: string,
+  config: ClubConfig,
+  teamId?: string,
+): Promise<string | null> {
+  const trimmed = pin.trim();
+  if (!trimmed) return null;
+  const computed = await hashPin(trimmed, config.pinAuth.salt);
+  const teamHash = teamId ? config.pinAuth.teamPinHashes?.[teamId] : undefined;
+  if (teamHash && safeEqualHex(computed, teamHash)) {
+    return computed;
+  }
+  if (safeEqualHex(computed, config.pinAuth.defaultPinHash)) {
+    return computed;
+  }
+  return null;
+}
+
 export async function verifyCaptainPin(
   pin: string,
   config: ClubConfig,
   teamId?: string,
 ): Promise<boolean> {
-  const trimmed = pin.trim();
-  if (!trimmed) return false;
-  const computed = await hashPin(trimmed, config.pinAuth.salt);
-  const teamHash = teamId ? config.pinAuth.teamPinHashes?.[teamId] : undefined;
-  if (teamHash && safeEqualHex(computed, teamHash)) {
-    return true;
+  return (await verifyCaptainPinWithToken(pin, config, teamId)) !== null;
+}
+
+function readStoredTokenFrom(storage: Storage): string | null {
+  try {
+    const raw = storage.getItem(SESSION_KEY) ?? storage.getItem(DEVICE_TOKEN_KEY);
+    if (!raw) return null;
+    if (raw === 'unlocked') return null;
+    if (/^[a-f0-9]{64}$/i.test(raw)) return raw;
+    return null;
+  } catch {
+    return null;
   }
-  return safeEqualHex(computed, config.pinAuth.defaultPinHash);
+}
+
+export function getStoredCaptainPinToken(): string | null {
+  try {
+    const fromSession =
+      typeof sessionStorage !== 'undefined'
+        ? readStoredTokenFrom(sessionStorage)
+        : null;
+    if (fromSession) return fromSession;
+    return typeof localStorage !== 'undefined'
+      ? readStoredTokenFrom(localStorage)
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export function isCaptainSessionUnlocked(): boolean {
   try {
-    return sessionStorage.getItem(SESSION_KEY) === 'unlocked';
+    const sessVal =
+      typeof sessionStorage !== 'undefined'
+        ? sessionStorage.getItem(SESSION_KEY)
+        : null;
+    if (sessVal === 'unlocked' || (sessVal && /^[a-f0-9]{64}$/i.test(sessVal))) {
+      return true;
+    }
+    const devVal =
+      typeof localStorage !== 'undefined'
+        ? localStorage.getItem(DEVICE_TOKEN_KEY)
+        : null;
+    return devVal === 'unlocked' || Boolean(devVal && /^[a-f0-9]{64}$/i.test(devVal));
   } catch {
     return false;
   }
 }
 
-export function setCaptainSessionUnlocked(unlocked: boolean): void {
+export function setCaptainSessionUnlocked(
+  unlocked: boolean,
+  options?: { rememberDevice?: boolean; pinToken?: string },
+): void {
   try {
     if (unlocked) {
-      sessionStorage.setItem(SESSION_KEY, 'unlocked');
+      const value =
+        options?.pinToken && /^[a-f0-9]{64}$/i.test(options.pinToken)
+          ? options.pinToken
+          : 'unlocked';
+      sessionStorage.setItem(SESSION_KEY, value);
+      if (options?.rememberDevice) {
+        localStorage.setItem(DEVICE_TOKEN_KEY, value);
+      } else {
+        localStorage.removeItem(DEVICE_TOKEN_KEY);
+      }
     } else {
       sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(DEVICE_TOKEN_KEY);
     }
   } catch {
     // Ignore storage errors in restricted browsing contexts

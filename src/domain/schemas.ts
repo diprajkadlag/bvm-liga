@@ -134,6 +134,25 @@ export const ClubConfigSchema = z.object({
   }),
 });
 
+export const SeasonStatusSchema = z.enum(['active', 'archived']);
+
+export const TurnierDeConfigSchema = z.object({
+  sourceType: z.enum(['dbv-turnier', 'json', 'csv', 'turnier']),
+  tournamentId: z.string().optional(),
+  clubId: z.string().optional(),
+  sourceUrl: z.string().optional(),
+});
+
+export const SeasonManifestEntrySchema = z.object({
+  id: z.string().min(1).regex(/^[a-zA-Z0-9-]+$/),
+  label: z.string().min(1),
+  shortLabel: z.string().min(1),
+  status: SeasonStatusSchema,
+  turnierDeConfig: TurnierDeConfigSchema.optional(),
+});
+
+export const SeasonManifestArraySchema = z.array(SeasonManifestEntrySchema).min(1);
+
 export const VenueArraySchema = z.array(VenueSchema);
 export const TeamArraySchema = z.array(TeamSchema);
 export const TieArraySchema = z.array(TieSchema);

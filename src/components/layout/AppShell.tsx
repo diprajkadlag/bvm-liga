@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
+  Archive,
   CalendarDays,
   Lock,
   MessageSquarePlus,
@@ -18,6 +19,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ClubLogo } from '../brand/ClubLogo';
 import { InstallAppBanner } from '../pwa/InstallAppBanner';
 import { LegalFooter } from './LegalFooter';
+import { SeasonSwitcher } from './SeasonSwitcher';
 import { SyncStatusBadge } from './SyncStatusBadge';
 
 const NAV_SPRING = {
@@ -29,7 +31,15 @@ const NAV_SPRING = {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
-  const { ties, adapterMode, syncStatus, pendingCount } = useLeagueData();
+  const {
+    ties,
+    adapterMode,
+    syncStatus,
+    pendingCount,
+    currentSeason,
+    isArchivedSeason,
+    withSeasonParam,
+  } = useLeagueData();
   const { isUnlocked, openPinModal, lock } = useCaptainAuth();
   const location = useLocation();
 
@@ -70,16 +80,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
           <Link
-            to="/live"
-            className="press-scale flex shrink-0 items-center gap-2.5 focus-visible:rounded-lg"
+            to={withSeasonParam('/live')}
+            className="press-scale flex shrink-0 items-center gap-2 focus-visible:rounded-lg sm:gap-2.5"
           >
             <ClubLogo
               size="md"
               surface="auto"
-              className="h-9 w-9 sm:h-10 sm:w-10"
+              className="h-8 w-8 sm:h-10 sm:w-10"
             />
             <div className="leading-tight">
-              <div className="flex items-center gap-1.5 text-[15px] font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
+              <div className="flex items-center gap-1.5 text-[14px] font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
                 <span>
                   BVM{' '}
                   <span className="text-bvm-crimson dark:text-bvm-crimson-accent">
@@ -104,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 return (
                   <NavLink
                     key={id}
-                    to={to}
+                    to={withSeasonParam(to)}
                     className={`relative inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors ${
                       isActive
                         ? 'text-white dark:text-slate-950'
@@ -137,15 +147,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </LayoutGroup>
 
           {/* Header Controls */}
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:block">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <SeasonSwitcher />
+
+            <div className="hidden lg:block">
               <SyncStatusBadge
                 status={syncStatus}
                 adapterMode={adapterMode}
                 pendingCount={pendingCount}
               />
             </div>
-            <div className="sm:hidden">
+            <div className="lg:hidden">
               <SyncStatusBadge
                 status={syncStatus}
                 adapterMode={adapterMode}
@@ -162,7 +174,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ? 'Helles Design aktivieren'
                   : 'Dunkles Design aktivieren'
               }
-              className="press-scale touch-manipulation inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="press-scale touch-manipulation inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 sm:h-10 sm:w-10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               {theme === 'dark' ? (
                 <Sun className="h-4 w-4" aria-hidden="true" />
@@ -171,32 +183,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => (isUnlocked ? lock() : openPinModal())}
-              className={`press-scale touch-manipulation hidden h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors md:inline-flex ${
-                isUnlocked
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
-              }`}
-              title={
-                isUnlocked
-                  ? 'Kapitän-Modus aktiv — klicken zum Sperren'
-                  : 'Kapitän / Live-Eingabe entsperren'
-              }
-            >
-              {isUnlocked ? (
-                <>
-                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  <span>Kapitän aktiv</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Kapitän</span>
-                </>
-              )}
-            </button>
+            {isArchivedSeason ? (
+              <span
+                className="hidden h-10 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 md:inline-flex dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+                title="Archivierte Saison ist schreibgeschützt"
+              >
+                <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Archiv</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => (isUnlocked ? lock() : openPinModal())}
+                className={`press-scale touch-manipulation hidden h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors md:inline-flex ${
+                  isUnlocked
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+                }`}
+                title={
+                  isUnlocked
+                    ? 'Kapitän-Modus aktiv — klicken zum Sperren'
+                    : 'Kapitän / Live-Eingabe entsperren'
+                }
+              >
+                {isUnlocked ? (
+                  <>
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>Kapitän aktiv</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Kapitän</span>
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
 
@@ -205,6 +227,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="border-t border-amber-200/80 bg-amber-50/90 px-4 py-1 text-center text-[11px] font-semibold text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-200">
             <span className="inline-block truncate max-w-full align-middle">
               {clubConfig.prototypeNoticeText}
+            </span>
+          </div>
+        )}
+
+        {/* Archived Season Banner */}
+        {isArchivedSeason && (
+          <div
+            role="status"
+            className="border-t border-amber-300 bg-amber-100/95 px-4 py-1.5 text-center text-xs font-semibold text-amber-950 dark:border-amber-800/80 dark:bg-amber-950/85 dark:text-amber-200"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Archive className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                Archiv · {currentSeason.label} — Schreibgeschützte Ansicht
+              </span>
             </span>
           </div>
         )}
@@ -253,7 +290,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               return (
                 <NavLink
                   key={id}
-                  to={to}
+                  to={withSeasonParam(to)}
                   className={`touch-manipulation relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
                     isActive
                       ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
@@ -278,22 +315,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
 
-            <button
-              type="button"
-              onClick={() => (isUnlocked ? lock() : openPinModal())}
-              className={`touch-manipulation flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
-                isUnlocked
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-              }`}
-            >
-              {isUnlocked ? (
-                <ShieldCheck className="h-[19px] w-[19px]" aria-hidden="true" />
-              ) : (
-                <Lock className="h-[19px] w-[19px]" aria-hidden="true" />
-              )}
-              <span className="whitespace-nowrap">{isUnlocked ? 'Aktiv' : 'Kapitän'}</span>
-            </button>
+            {isArchivedSeason ? (
+              <span
+                className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold text-amber-700 sm:text-[11px] dark:text-amber-300"
+                title="Archivierte Saison (schreibgeschützt)"
+              >
+                <Archive className="h-[19px] w-[19px]" aria-hidden="true" />
+                <span className="whitespace-nowrap">Archiv</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => (isUnlocked ? lock() : openPinModal())}
+                className={`touch-manipulation flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
+                  isUnlocked
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                }`}
+              >
+                {isUnlocked ? (
+                  <ShieldCheck className="h-[19px] w-[19px]" aria-hidden="true" />
+                ) : (
+                  <Lock className="h-[19px] w-[19px]" aria-hidden="true" />
+                )}
+                <span className="whitespace-nowrap">{isUnlocked ? 'Aktiv' : 'Kapitän'}</span>
+              </button>
+            )}
           </div>
         </nav>
       </LayoutGroup>

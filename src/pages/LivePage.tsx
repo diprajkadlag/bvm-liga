@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, Users } from 'lucide-react';
 import { LiveTieHeroCard } from '../components/live/LiveTieHeroCard';
 import { MatchFreeHero } from '../components/live/MatchFreeHero';
+import { SeasonArchiveRecap } from '../components/live/SeasonArchiveRecap';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { isMatchTodayBerlin } from '../domain/timezone';
 
@@ -16,8 +17,19 @@ function LiveSkeleton() {
 }
 
 export function LivePage() {
-  const { loading, error, clubConfig, teams, ties, teamsById, venuesById, reload } =
-    useLeagueData();
+  const {
+    loading,
+    error,
+    clubConfig,
+    currentSeason,
+    isArchivedSeason,
+    withSeasonParam,
+    teams,
+    ties,
+    teamsById,
+    venuesById,
+    reload,
+  } = useLeagueData();
 
   const playerNameMode = clubConfig?.privacy.playerNameMode ?? 'full';
 
@@ -66,7 +78,14 @@ export function LivePage() {
 
   return (
     <div className="space-y-6">
-      {activeTies.length > 0 ? (
+      {isArchivedSeason ? (
+        <SeasonArchiveRecap
+          season={currentSeason}
+          teams={teams}
+          ties={ties}
+          teamsById={teamsById}
+        />
+      ) : activeTies.length > 0 ? (
         <section className="space-y-4">
           <div>
             <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
@@ -102,7 +121,7 @@ export function LivePage() {
       {/* Quick Club Shortcuts */}
       <section className="grid gap-3 sm:grid-cols-2">
         <Link
-          to="/spielplan"
+          to={withSeasonParam('/spielplan')}
           className="press-scale group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
         >
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
@@ -119,7 +138,7 @@ export function LivePage() {
         </Link>
 
         <Link
-          to="/teams"
+          to={withSeasonParam('/teams')}
           className="press-scale group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
         >
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
