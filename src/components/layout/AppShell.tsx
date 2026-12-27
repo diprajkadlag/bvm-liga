@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-[100dvh] flex-col bg-[#F6F7F9] text-slate-900 transition-colors dark:bg-[#090D16] dark:text-slate-50">
       {/* Desktop & Mobile Top Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
           <Link
             to={withSeasonParam('/live')}
             className="press-scale flex shrink-0 items-center gap-2 focus-visible:rounded-lg sm:gap-2.5"

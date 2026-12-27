@@ -689,7 +689,7 @@ export function CourtScorerDrawer({
         </div>
 
         {/* Sticky Footer with iOS/Android safe-area inset */}
-        <div className="bottom-nav-safe flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/70">
+        <div className="bottom-nav-safe relative z-10 flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/70">
           <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
             Auto-Save aktiv
           </span>

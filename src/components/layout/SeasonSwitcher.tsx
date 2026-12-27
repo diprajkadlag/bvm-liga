@@ -13,7 +13,7 @@ export function SeasonSwitcher() {
   }
 
   return (
-    <div className="relative inline-flex shrink-0 items-center">
+    <div className="relative inline-flex min-w-0 shrink-0 items-center">
       <CalendarRange
         className={`pointer-events-none absolute left-2 h-3.5 w-3.5 ${
           isArchivedSeason
@@ -26,7 +26,7 @@ export function SeasonSwitcher() {
         aria-label="Saison wählen"
         value={seasonId}
         onChange={(e) => selectSeason(e.target.value)}
-        className={`touch-manipulation h-9 appearance-none rounded-lg border pl-7 pr-6 text-xs font-bold transition-colors focus:outline-none sm:h-10 sm:pl-7.5 sm:pr-7 ${
+        className={`touch-manipulation h-9 w-[104px] truncate appearance-none rounded-lg border pl-6 pr-5 text-[11px] font-bold transition-colors focus:outline-none sm:h-10 sm:w-auto sm:pl-7.5 sm:pr-7 sm:text-xs ${
           isArchivedSeason
             ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200'
             : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800'
