@@ -1,0 +1,187 @@
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, CalendarDays, Home, Sparkles } from 'lucide-react';
+import { useLeagueData } from '../../context/LeagueDataContext';
+import { summarizeTie } from '../../domain/aggregation';
+import { formatGermanDate, formatGermanTime } from '../../domain/timezone';
+import { groupTiesByWeekend } from '../../domain/weekendGrouping';
+import type { Hall, Team, Tie } from '../../types/domain';
+
+interface WeekendScheduleViewProps {
+  ties: Tie[];
+  teamsById: Map<string, Team>;
+  venuesById: Map<string, Hall>;
+}
+
+export function WeekendScheduleView({
+  ties,
+  teamsById,
+  venuesById,
+}: WeekendScheduleViewProps) {
+  const { withSeasonParam } = useLeagueData();
+
+  const weekends = useMemo(
+    () => groupTiesByWeekend(ties, venuesById),
+    [ties, venuesById],
+  );
+
+  if (weekends.length === 0) {
+    return (
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-400">
+        Keine Spieltage für diese Auswahl vorhanden.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {weekends.map((weekend) => (
+        <section
+          key={weekend.key}
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#111827]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-900/70">
+            <h2 className="inline-flex items-center gap-2 text-sm font-black tracking-tight text-slate-950 dark:text-white">
+              <CalendarDays
+                className="h-4 w-4 text-bvm-crimson dark:text-bvm-crimson-accent"
+                aria-hidden="true"
+              />
+              <span className="tabular-nums">{weekend.label}</span>
+            </h2>
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200/80 dark:bg-slate-950 dark:text-slate-300 dark:ring-slate-800">
+              {weekend.ties.length}{' '}
+              {weekend.ties.length === 1 ? 'Spiel' : 'Spiele'}
+            </span>
+          </div>
+
+          {/* Prominent Heimspieltag-Übersicht whenever multiple BVM teams share a home hall on the same day */}
+          {weekend.homeHallClusters.length > 0 && (
+            <div className="space-y-2 border-b border-amber-200/80 bg-amber-50/75 px-4 py-3 sm:px-5 dark:border-amber-900/60 dark:bg-amber-950/35">
+              {weekend.homeHallClusters.map((cluster) => (
+                <div
+                  key={`${cluster.dateKey}-${cluster.venueId}`}
+                  className="space-y-2"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-bvm-crimson px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white dark:bg-bvm-crimson-dark">
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                      Heimspieltag-Übersicht
+                    </span>
+                    <span className="text-xs font-bold text-slate-900 dark:text-amber-100">
+                      {cluster.dateLabel} · {cluster.venueName}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {cluster.ties.map((ct) => {
+                      const tMeta = teamsById.get(ct.teamId);
+                      return (
+                        <Link
+                          key={ct.id}
+                          to={withSeasonParam(`/match/${ct.id}`)}
+                          className="press-scale inline-flex items-center gap-1.5 rounded-lg border border-amber-300/80 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 transition-colors hover:border-bvm-crimson hover:text-bvm-crimson dark:border-amber-800/80 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-red-500"
+                        >
+                          <Home
+                            className="h-3 w-3 text-bvm-crimson dark:text-bvm-crimson-accent"
+                            aria-hidden="true"
+                          />
+                          <span className="tabular-nums text-slate-500 dark:text-slate-400">
+                            {formatGermanTime(ct.scheduledAt)}
+                          </span>
+                          <span>{tMeta?.shortName ?? ct.homeTeamName}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Chronological Weekend Matches */}
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {weekend.ties.map((tie) => {
+              const tMeta = teamsById.get(tie.teamId);
+              const venue = tie.venueOverride ?? venuesById.get(tie.venueId);
+              const summary = summarizeTie(tie);
+              const hasScore =
+                tie.status === 'completed' ||
+                tie.status === 'live' ||
+                summary.decidedDisciplines > 0 ||
+                summary.usesHeadlineFallback;
+
+              const stripeCls =
+                tie.status === 'live'
+                  ? 'border-l-red-500'
+                  : summary.bvmOutcome === 'win'
+                    ? 'border-l-emerald-500'
+                    : summary.bvmOutcome === 'draw'
+                      ? 'border-l-amber-500'
+                      : summary.bvmOutcome === 'loss'
+                        ? 'border-l-rose-500'
+                        : tie.isHome
+                          ? 'border-l-slate-900 dark:border-l-slate-400'
+                          : 'border-l-slate-300 dark:border-l-slate-700';
+
+              return (
+                <Link
+                  key={tie.id}
+                  to={withSeasonParam(`/match/${tie.id}`)}
+                  className={`flex items-center justify-between gap-3 border-l-4 ${stripeCls} px-4 py-3 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40`}
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="tabular-nums text-slate-700 dark:text-slate-200">
+                        {formatGermanDate(tie.scheduledAt)} ·{' '}
+                        {formatGermanTime(tie.scheduledAt)}
+                      </span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          tie.isHome
+                            ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
+                            : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                      >
+                        {tie.isHome ? 'Heim' : 'Auswärts'}
+                      </span>
+                      {tMeta && (
+                        <span className="font-bold text-bvm-crimson dark:text-bvm-crimson-accent">
+                          {tMeta.shortName}
+                        </span>
+                      )}
+                      {venue && (
+                        <span className="truncate text-slate-400">
+                          {venue.city}
+                        </span>
+                      )}
+                    </div>
+                    <div className="truncate text-sm font-bold text-slate-950 dark:text-white">
+                      {tie.homeTeamName}{' '}
+                      <span className="font-normal text-slate-400">vs.</span>{' '}
+                      {tie.awayTeamName}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    {hasScore ? (
+                      <span className="tabular-nums text-base font-black text-slate-950 dark:text-white">
+                        {summary.homeMatches}:{summary.awayMatches}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        ST {tie.matchday}
+                      </span>
+                    )}
+                    <ArrowRight
+                      className="hidden h-4 w-4 text-slate-300 sm:block dark:text-slate-600"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -2,11 +2,13 @@ import type {
   ClubConfig,
   DisciplineCode,
   DisciplineMatch,
+  Hall,
   SeasonManifestEntry,
   SeasonStatus,
   Team,
+  TeamRoster,
+  TeamStandings,
   Tie,
-  Venue,
 } from './domain';
 
 export type AdapterMode = 'local' | 'firebase';
@@ -23,9 +25,12 @@ export interface LeagueDataset {
   seasons: SeasonManifestEntry[];
   season: SeasonManifestEntry;
   seasonId: string;
-  venues: Venue[];
+  venues: Hall[];
+  halls: Hall[];
   teams: Team[];
   ties: Tie[];
+  standings: TeamStandings[];
+  rosters: TeamRoster[];
 }
 
 export interface PendingMutation {

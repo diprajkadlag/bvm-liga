@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   Archive,
   ArrowLeft,
+  CalendarPlus,
   Check,
   FileDown,
   Loader2,
@@ -21,6 +22,7 @@ import { useLeagueData } from '../context/LeagueDataContext';
 import { createEmptyDisciplines } from '../domain/scoring';
 import { generateMatchReportPdf } from '../services/pdf/matchReportPdf';
 import type { DisciplineCode, DisciplineMatch } from '../types/domain';
+import { buildSingleTieIcs, downloadIcsFile } from '../utils/icsExport';
 
 export function MatchDetailPage() {
   const { tieId } = useParams<{ tieId: string }>();
@@ -31,8 +33,10 @@ export function MatchDetailPage() {
     isArchivedSeason,
     withSeasonParam,
     ties,
+    teams,
     teamsById,
     venuesById,
+    rostersByTeamId,
     saveTie,
     saveDiscipline,
     exportTiesJson,
@@ -125,6 +129,19 @@ export function MatchDetailPage() {
     }
   };
 
+  const handleExportIcs = () => {
+    const ics = buildSingleTieIcs({
+      tie,
+      team,
+      venue,
+      seasonId,
+    });
+    const filename = `bvm-liga-${tie.id}.ics`;
+    downloadIcsFile(filename, ics);
+    setPdfFeedback(`Kalendertermin gespeichert: ${filename}`);
+    window.setTimeout(() => setPdfFeedback(null), 4000);
+  };
+
   const handleExportPdf = async () => {
     if (!clubConfig) return;
     setPdfLoading(true);
@@ -182,6 +199,15 @@ export function MatchDetailPage() {
                 <span>Teilen</span>
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportIcs}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <CalendarPlus className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent" aria-hidden="true" />
+            <span>In Kalender speichern (.ics)</span>
           </button>
 
           <button
@@ -301,6 +327,8 @@ export function MatchDetailPage() {
             awayTeamName={tie.awayTeamName}
             isHomeBvm={tie.isHome}
             bvmTeam={team}
+            allTeams={teams}
+            rostersByTeamId={rostersByTeamId}
             onSave={async (nextDiscipline) => {
               await saveDiscipline(
                 { ...tie, disciplines: normalizedDisciplines },

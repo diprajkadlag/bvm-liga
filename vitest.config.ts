@@ -15,6 +15,8 @@ export default defineConfig({
       include: [
         'src/domain/**/*.ts',
         'src/utils/assetUrl.ts',
+        'src/utils/icsExport.ts',
+        'src/utils/playerStats.ts',
         'src/services/data/localAdapter.ts',
         'src/services/data/offlineQueue.ts',
         'src/services/auth/pinAuth.ts',

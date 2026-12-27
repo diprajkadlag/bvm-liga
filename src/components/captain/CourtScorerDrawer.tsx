@@ -15,6 +15,7 @@ import {
   type DisciplineOutcome,
   type SetScore,
   type Team,
+  type TeamRoster,
 } from '../../types/domain';
 import { RollingNumber } from '../ui/RollingNumber';
 
@@ -24,6 +25,8 @@ interface CourtScorerDrawerProps {
   awayTeamName: string;
   isHomeBvm: boolean;
   bvmTeam?: Team;
+  allTeams?: Team[];
+  rostersByTeamId?: Map<string, TeamRoster>;
   onSave: (next: DisciplineMatch) => Promise<void>;
   onClose: () => void;
 }
@@ -63,11 +66,15 @@ export function CourtScorerDrawer({
   awayTeamName,
   isHomeBvm,
   bvmTeam,
+  allTeams = [],
+  rostersByTeamId,
   onSave,
   onClose,
 }: CourtScorerDrawerProps) {
   const meta = DISCIPLINE_META[discipline.code];
   const [tab, setTab] = useState<ScorerTab>('live');
+  const [rosterFilter, setRosterFilter] = useState('');
+  const [showSubs, setShowSubs] = useState(false);
   const [draft, setDraft] = useState<DisciplineMatch>(() => ({
     ...discipline,
     homePlayers: Array.from(
@@ -247,9 +254,54 @@ export function CourtScorerDrawer({
     });
   };
 
-  const filteredRoster = (bvmTeam?.roster ?? []).filter((p) =>
-    meta.allowedGenders.includes(p.gender),
-  );
+  const rosterQuery = rosterFilter.trim().toLowerCase();
+  const teamRoster = bvmTeam ? rostersByTeamId?.get(bvmTeam.id) : undefined;
+  const primaryPool = teamRoster
+    ? [...teamRoster.men, ...teamRoster.women]
+    : (bvmTeam?.roster ?? []).map((p, idx) => ({
+        id: p.id,
+        rank: p.rank ?? idx + 1,
+        firstName: p.firstName,
+        lastName: p.lastName,
+        gender: p.gender,
+      }));
+
+  const filteredRoster = primaryPool
+    .filter((p) => meta.allowedGenders.includes(p.gender))
+    .filter((p) => {
+      if (!rosterQuery) return true;
+      return `${p.firstName} ${p.lastName}`.toLowerCase().includes(rosterQuery);
+    });
+
+  const lowerTeamSubs = bvmTeam
+    ? allTeams
+        .filter((t) => t.number > bvmTeam.number)
+        .sort((a, b) => a.number - b.number)
+        .flatMap((t) => {
+          const r = rostersByTeamId?.get(t.id);
+          const list = r
+            ? [...r.men, ...r.women]
+            : t.roster.map((p, idx) => ({
+                id: p.id,
+                rank: p.rank ?? idx + 1,
+                firstName: p.firstName,
+                lastName: p.lastName,
+                gender: p.gender,
+              }));
+          return list
+            .filter((p) => meta.allowedGenders.includes(p.gender))
+            .filter((p) => {
+              if (!rosterQuery) return true;
+              return `${p.firstName} ${p.lastName}`
+                .toLowerCase()
+                .includes(rosterQuery);
+            })
+            .map((p) => ({
+              ...p,
+              teamShort: t.shortName,
+            }));
+        })
+    : [];
 
   return (
     <motion.div
@@ -587,13 +639,34 @@ export function CourtScorerDrawer({
                 )}
               </div>
 
-              {/* Quick-Pick BVM Roster */}
-              {filteredRoster.length > 0 && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-                  <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                    Schnellauswahl {bvmTeam?.shortName}
+              {/* Quick-Pick BVM Meldeliste + Substitutes from lower BVM teams */}
+              {(filteredRoster.length > 0 || lowerTeamSubs.length > 0 || rosterFilter) && (
+                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                      Meldeliste {bvmTeam?.shortName}
+                    </div>
+                    {lowerTeamSubs.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowSubs((prev) => !prev)}
+                        className="text-[11px] font-bold text-bvm-crimson underline-offset-2 hover:underline dark:text-bvm-crimson-accent"
+                      >
+                        {showSubs ? 'Ersatz ausblenden' : `Ersatz (+${lowerTeamSubs.length})`}
+                      </button>
+                    )}
                   </div>
+
+                  <input
+                    type="search"
+                    aria-label="Spieler in Meldeliste suchen"
+                    value={rosterFilter}
+                    onChange={(e) => setRosterFilter(e.target.value)}
+                    placeholder="Aus Meldeliste filtern…"
+                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-bvm-crimson focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+
                   <div className="flex flex-wrap gap-1.5">
                     {filteredRoster.map((p) => {
                       const fullName = `${p.firstName} ${p.lastName}`;
@@ -603,17 +676,51 @@ export function CourtScorerDrawer({
                           key={p.id}
                           type="button"
                           onClick={() => void handleRosterQuickPick(fullName)}
-                          className={`touch-manipulation min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                          className={`touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                             selected
                               ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                           }`}
                         >
-                          {fullName}
+                          <span className="tabular-nums text-[10px] opacity-75">
+                            #{p.rank}
+                          </span>
+                          <span>{fullName}</span>
                         </button>
                       );
                     })}
                   </div>
+
+                  {showSubs && lowerTeamSubs.length > 0 && (
+                    <div className="space-y-1.5 border-t border-slate-200 pt-2.5 dark:border-slate-700">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Ersatz aus tieferen BVM-Teams
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {lowerTeamSubs.map((p) => {
+                          const fullName = `${p.firstName} ${p.lastName}`;
+                          const selected = bvmPlayers.includes(fullName);
+                          return (
+                            <button
+                              key={`${p.teamShort}-${p.id}`}
+                              type="button"
+                              onClick={() => void handleRosterQuickPick(fullName)}
+                              className={`touch-manipulation inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                                selected
+                                  ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                              }`}
+                            >
+                              <span className="text-[10px] opacity-70">
+                                {p.teamShort}
+                              </span>
+                              <span>{fullName}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

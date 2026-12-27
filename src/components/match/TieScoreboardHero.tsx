@@ -1,18 +1,19 @@
-import { ExternalLink, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Copy, ExternalLink, Info, MapPin } from 'lucide-react';
 import { summarizeTie } from '../../domain/aggregation';
 import {
   buildGoogleMapsUrl,
   formatGermanDate,
   formatGermanTime,
 } from '../../domain/timezone';
-import type { Team, Tie, Venue } from '../../types/domain';
+import type { Hall, Team, Tie } from '../../types/domain';
 import { RollingNumber } from '../ui/RollingNumber';
 import { TieStatusBadge } from './OutcomeBadge';
 
 interface TieScoreboardHeroProps {
   tie: Tie;
   team?: Team;
-  venue?: Venue;
+  venue?: Hall;
 }
 
 export function TieScoreboardHero({
@@ -20,8 +21,28 @@ export function TieScoreboardHero({
   team,
   venue,
 }: TieScoreboardHeroProps) {
+  const [showHallDetails, setShowHallDetails] = useState(false);
+  const [copiedAddr, setCopiedAddr] = useState(false);
   const summary = summarizeTie(tie);
-  const displayVenue = tie.venueOverride ?? venue;
+  const displayVenue: Hall | undefined = tie.venueOverride ?? venue;
+
+  const handleCopyAddress = async () => {
+    if (!displayVenue) return;
+    const text = [
+      displayVenue.name,
+      displayVenue.street,
+      `${displayVenue.postalCode} ${displayVenue.city}`.trim(),
+    ]
+      .filter(Boolean)
+      .join(', ');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Ignore clipboard failures
+    }
+    setCopiedAddr(true);
+    window.setTimeout(() => setCopiedAddr(false), 2000);
+  };
 
   const outcomePill = (() => {
     if (summary.bvmOutcome === 'win') {
@@ -162,13 +183,18 @@ export function TieScoreboardHero({
           </div>
           {displayVenue && (
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-expanded={showHallDetails}
+                onClick={() => setShowHallDetails((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-left transition-colors hover:bg-white/10"
+              >
                 <MapPin className="h-3.5 w-3.5 text-red-400" aria-hidden="true" />
-                <span>
+                <span className="underline decoration-white/30 underline-offset-2">
                   {displayVenue.name}, {displayVenue.postalCode}{' '}
                   {displayVenue.city}
                 </span>
-              </span>
+              </button>
               <a
                 href={buildGoogleMapsUrl(displayVenue)}
                 target="_blank"
@@ -181,6 +207,64 @@ export function TieScoreboardHero({
             </div>
           )}
         </div>
+
+        {displayVenue && showHallDetails && (
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-3 text-xs text-slate-200">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2 font-bold text-white">
+                <span>{displayVenue.name}</span>
+                {displayVenue.clubAffiliation && (
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">
+                    {displayVenue.clubAffiliation}
+                  </span>
+                )}
+                {displayVenue.courtCount && (
+                  <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                    {displayVenue.courtCount} Felder
+                  </span>
+                )}
+              </div>
+              <div className="text-slate-300">
+                {displayVenue.street ? `${displayVenue.street}, ` : ''}
+                {displayVenue.postalCode} {displayVenue.city}
+              </div>
+              {displayVenue.notes && (
+                <div className="flex items-start gap-1.5 pt-0.5 text-[11px] text-slate-300">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                  <span>{displayVenue.notes}</span>
+                </div>
+              )}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleCopyAddress()}
+                className="press-scale inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white/20"
+              >
+                {copiedAddr ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                    <span>Kopiert</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Adresse kopieren</span>
+                  </>
+                )}
+              </button>
+              <a
+                href={buildGoogleMapsUrl(displayVenue)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press-scale inline-flex items-center gap-1 rounded-lg bg-bvm-crimson px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-bvm-crimson-hover"
+              >
+                <span>Route</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

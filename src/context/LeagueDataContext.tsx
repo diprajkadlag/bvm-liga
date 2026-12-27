@@ -17,10 +17,12 @@ import type {
   ClubConfig,
   DisciplineCode,
   DisciplineMatch,
+  Hall,
   SeasonManifestEntry,
   Team,
+  TeamRoster,
+  TeamStandings,
   Tie,
-  Venue,
 } from '../types/domain';
 import type { AdapterMode, ImportResult, SyncStatus } from '../types/sync';
 
@@ -34,11 +36,17 @@ interface LeagueDataContextValue {
   isArchivedSeason: boolean;
   selectSeason: (nextSeasonId: string) => void;
   withSeasonParam: (to: string) => string;
-  venues: Venue[];
-  venuesById: Map<string, Venue>;
+  venues: Hall[];
+  venuesById: Map<string, Hall>;
+  halls: Hall[];
+  hallsById: Map<string, Hall>;
   teams: Team[];
   teamsById: Map<string, Team>;
   ties: Tie[];
+  standings: TeamStandings[];
+  standingsByTeamId: Map<string, TeamStandings>;
+  rosters: TeamRoster[];
+  rostersByTeamId: Map<string, TeamRoster>;
   adapterMode: AdapterMode;
   syncStatus: SyncStatus;
   pendingCount: number;
@@ -124,9 +132,12 @@ export function LeagueDataProvider({
     navigate: ReturnType<typeof useNavigate>;
   } | null>(null);
 
-  const [venues, setVenues] = useState<Venue[]>([]);
+  const [venues, setVenues] = useState<Hall[]>([]);
+  const [halls, setHalls] = useState<Hall[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
   const [ties, setTies] = useState<Tie[]>([]);
+  const [standings, setStandings] = useState<TeamStandings[]>([]);
+  const [rosters, setRosters] = useState<TeamRoster[]>([]);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [pendingCount, setPendingCount] = useState(0);
   const seedTiesRef = useRef<Tie[]>([]);
@@ -188,7 +199,10 @@ export function LeagueDataProvider({
         setSeasons(dataset.seasons);
         setClubConfig(dataset.clubConfig);
         setVenues(dataset.venues);
+        setHalls(dataset.halls);
         setTeams(dataset.teams);
+        setStandings(dataset.standings);
+        setRosters(dataset.rosters);
         commitTies(dataset.ties);
         seedTiesRef.current = dataset.ties;
 
@@ -309,9 +323,24 @@ export function LeagueDataProvider({
     [venues],
   );
 
+  const hallsById = useMemo(
+    () => new Map(halls.map((h) => [h.id, h])),
+    [halls],
+  );
+
   const teamsById = useMemo(
     () => new Map(teams.map((t) => [t.id, t])),
     [teams],
+  );
+
+  const standingsByTeamId = useMemo(
+    () => new Map(standings.map((s) => [s.teamId, s])),
+    [standings],
+  );
+
+  const rostersByTeamId = useMemo(
+    () => new Map(rosters.map((r) => [r.teamId, r])),
+    [rosters],
   );
 
   const saveTie = useCallback(
@@ -414,9 +443,15 @@ export function LeagueDataProvider({
       withSeasonParam,
       venues,
       venuesById,
+      halls,
+      hallsById,
       teams,
       teamsById,
       ties,
+      standings,
+      standingsByTeamId,
+      rosters,
+      rostersByTeamId,
       adapterMode: adapterRef.current.mode,
       syncStatus,
       pendingCount,
@@ -439,9 +474,15 @@ export function LeagueDataProvider({
       withSeasonParam,
       venues,
       venuesById,
+      halls,
+      hallsById,
       teams,
       teamsById,
       ties,
+      standings,
+      standingsByTeamId,
+      rosters,
+      rostersByTeamId,
       syncStatus,
       pendingCount,
       saveTie,

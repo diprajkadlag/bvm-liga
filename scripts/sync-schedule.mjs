@@ -76,7 +76,14 @@ export function loadSeasonById(seasonId, seasonsPath = SEASONS_PATH) {
  * Pre-write validation guard: ensures fetched payloads are non-empty and match
  * core schema expectations before any JSON file is overwritten.
  */
-export function validateSyncPayload({ venues, teams, ties }) {
+export function validateSyncPayload({
+  venues,
+  teams,
+  ties,
+  standings,
+  rosters,
+  halls,
+}) {
   const errors = [];
   if (!Array.isArray(ties) || ties.length === 0) {
     errors.push('Keine Begegnungen (ties) im Sync-Payload vorhanden.');
@@ -121,6 +128,38 @@ export function validateSyncPayload({ venues, teams, ties }) {
       errors.push('Keine Mannschaften (teams) im Sync-Payload vorhanden.');
     } else if (teams.some((tm) => !tm?.id || !tm?.name || !tm?.division)) {
       errors.push('Mindestens eine Mannschaft hat fehlende Pflichtfelder (id/name/division).');
+    }
+  }
+
+  if (standings !== undefined) {
+    if (!Array.isArray(standings)) {
+      errors.push('standings muss ein Array sein.');
+    } else if (
+      standings.some(
+        (st) => !st?.teamId || !st?.division || !Array.isArray(st?.rows),
+      )
+    ) {
+      errors.push('Mindestens eine Tabelle hat fehlende Pflichtfelder (teamId/division/rows).');
+    }
+  }
+
+  if (rosters !== undefined) {
+    if (!Array.isArray(rosters)) {
+      errors.push('rosters muss ein Array sein.');
+    } else if (
+      rosters.some(
+        (ro) => !ro?.teamId || !Array.isArray(ro?.men) || !Array.isArray(ro?.women),
+      )
+    ) {
+      errors.push('Mindestens eine Meldeliste hat fehlende Pflichtfelder (teamId/men/women).');
+    }
+  }
+
+  if (halls !== undefined) {
+    if (!Array.isArray(halls) || halls.length === 0) {
+      errors.push('halls muss ein nicht-leeres Array sein.');
+    } else if (halls.some((h) => !h?.id || !h?.name || !h?.city)) {
+      errors.push('Mindestens ein Halleneintrag hat fehlende Pflichtfelder (id/name/city).');
     }
   }
 
@@ -650,9 +689,135 @@ function summarizeParsedDisciplines(disciplines) {
   return { home, away, decided };
 }
 
+function parseStandingsFromDrawHtml($d) {
+  const rows = [];
+  const table = $d('table.ruler').first();
+  if (!table.length) return rows;
+
+  table.find('tbody tr').each((idx, tr) => {
+    const cls = ($d(tr).attr('class') || '').toLowerCase();
+    const tds = $d(tr)
+      .children('td')
+      .map((__, td) => $d(td).text().replace(/\s+/g, ' ').trim())
+      .get();
+    if (tds.length < 18) return;
+
+    const toInt = (v) => {
+      const n = Number.parseInt(String(v || '0'), 10);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    };
+
+    const teamName = tds[1];
+    if (!teamName) return;
+
+    let zone = 'none';
+    if (cls.includes('promote')) zone = 'promotion';
+    else if (cls.includes('demote')) zone = 'relegation';
+
+    rows.push({
+      rank: toInt(tds[0]) || idx + 1,
+      teamName,
+      isBvm: /^1\.\s*BV\s*Mülheim/i.test(teamName),
+      played: toInt(tds[2]),
+      leaguePointsFor: toInt(tds[3]),
+      leaguePointsAgainst: toInt(tds[5]),
+      wins: toInt(tds[6]),
+      draws: toInt(tds[7]),
+      losses: toInt(tds[8]),
+      matchesFor: toInt(tds[9]),
+      matchesAgainst: toInt(tds[11]),
+      setsFor: toInt(tds[12]),
+      setsAgainst: toInt(tds[14]),
+      pointsFor: toInt(tds[15]),
+      pointsAgainst: toInt(tds[17]),
+      zone,
+    });
+  });
+
+  return rows;
+}
+
+function buildEnrichedHalls(venues, ties) {
+  const homeClubByVenue = new Map();
+  for (const tie of ties) {
+    if (!tie.venueId || homeClubByVenue.has(tie.venueId)) continue;
+    const cleaned = String(tie.homeTeamName || '')
+      .replace(/\s+\d+$/, '')
+      .trim();
+    if (cleaned) {
+      homeClubByVenue.set(tie.venueId, cleaned);
+    }
+  }
+
+  return venues
+    .map((v) => {
+      if (v.id === 'ludwig-wolker') {
+        return {
+          ...v,
+          clubAffiliation: '1. BV Mülheim',
+          isHomeHall: true,
+          courtCount: v.courtCount ?? 9,
+          notes:
+            v.notes ??
+            'Heimhalle 1. BV Mülheim (Senioren 2–7). Parkplätze direkt an der Ludwig-Wolker-Straße; Hallenzugang über den Schulhof.',
+        };
+      }
+      if (v.id === 'westenergie') {
+        return {
+          ...v,
+          clubAffiliation: '1. BV Mülheim',
+          isHomeHall: true,
+          courtCount: v.courtCount ?? 12,
+          notes:
+            v.notes ??
+            'Bundesliga-Heimhalle (1. BV Mülheim 1). Großer Parkplatz direkt an den Sportstätten.',
+        };
+      }
+      const clubAffiliation = homeClubByVenue.get(v.id);
+      return {
+        ...v,
+        ...(clubAffiliation ? { clubAffiliation } : {}),
+        isHomeHall: false,
+      };
+    })
+    .sort((a, b) => {
+      if (a.isHomeHall !== b.isHomeHall) return a.isHomeHall ? -1 : 1;
+      const cityCmp = a.city.localeCompare(b.city, 'de');
+      if (cityCmp !== 0) return cityCmp;
+      return a.name.localeCompare(b.name, 'de');
+    });
+}
+
+function buildTeamRosters(teams) {
+  return teams.map((team) => ({
+    teamId: team.id,
+    season: team.season,
+    men: team.roster
+      .filter((p) => p.gender === 'm')
+      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+      .map((p, idx) => ({
+        id: p.id,
+        rank: p.rank ?? idx + 1,
+        firstName: p.firstName,
+        lastName: p.lastName,
+        gender: 'm',
+      })),
+    women: team.roster
+      .filter((p) => p.gender === 'w')
+      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+      .map((p, idx) => ({
+        id: p.id,
+        rank: p.rank ?? idx + 1,
+        firstName: p.firstName,
+        lastName: p.lastName,
+        gender: 'w',
+      })),
+  }));
+}
+
 /**
  * Full official sync from dbv.turnier.de (Senior teams 1–7, rosters, venues,
- * schedules & complete 8-discipline scorecards).
+ * schedules, standings tables & complete 8-discipline scorecards).
  */
 async function syncFromDbvTurnier(
   tournamentId,
@@ -1024,8 +1189,68 @@ async function syncFromDbvTurnier(
   const venues = Array.from(venuesMap.values()).sort((a, b) =>
     a.city.localeCompare(b.city, 'de'),
   );
+  const halls = buildEnrichedHalls(venues, cleanTies);
+  const rosters = buildTeamRosters(teams);
 
-  return { venues, teams, ties: cleanTies };
+  // 6. Fetch official division standings (draw.aspx) for each team
+  const standings = [];
+  const nowIso = new Date().toISOString();
+  for (const meta of seniorTeamsMeta) {
+    try {
+      const teamPageHtml = await getHtml(
+        `/sport/team.aspx?id=${tournamentId}&team=${meta.extTeamId}`,
+      );
+      const $tp = load(teamPageHtml);
+      const drawHref = $tp('a[href*="draw.aspx"]').first().attr('href') || '';
+      if (!drawHref) {
+        standings.push({
+          teamId: meta.id,
+          season: seasonMeta.shortLabel,
+          division: meta.division,
+          ...(meta.staffelCode ? { staffelCode: meta.staffelCode } : {}),
+          sourceUrl: meta.externalUrl,
+          updatedAt: nowIso,
+          rows: [],
+        });
+        continue;
+      }
+
+      const normalizedDrawPath = drawHref.replace(/^\.\.\//, '').replace(/^\/?sport\//, '');
+      const drawUrl = `${baseUrl}/sport/${normalizedDrawPath}`;
+      const drawHtml = await getHtml(drawUrl);
+      const $d = load(drawHtml);
+      const rows = parseStandingsFromDrawHtml($d);
+
+      standings.push({
+        teamId: meta.id,
+        season: seasonMeta.shortLabel,
+        division: meta.division,
+        ...(meta.staffelCode ? { staffelCode: meta.staffelCode } : {}),
+        sourceUrl: drawUrl,
+        updatedAt: nowIso,
+        rows,
+      });
+      console.log(
+        `[sync:dbv] Tabelle ${meta.name} (${meta.division}): ${rows.length} Teams.`,
+      );
+      await sleep(100);
+    } catch (err) {
+      console.warn(
+        `[sync:dbv] Tabelle-Warnung bei ${meta.name}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      standings.push({
+        teamId: meta.id,
+        season: seasonMeta.shortLabel,
+        division: meta.division,
+        ...(meta.staffelCode ? { staffelCode: meta.staffelCode } : {}),
+        sourceUrl: meta.externalUrl,
+        updatedAt: nowIso,
+        rows: [],
+      });
+    }
+  }
+
+  return { venues, halls, teams, rosters, standings, ties: cleanTies };
 }
 
 async function fetchIncomingFixtures(sourceType, sourceUrl) {
@@ -1109,6 +1334,9 @@ async function runCli() {
   const tiesPath = path.join(activeDataDir, 'ties.json');
   const teamsPath = path.join(activeDataDir, 'teams.json');
   const venuesPath = path.join(activeDataDir, 'venues.json');
+  const hallsPath = path.join(activeDataDir, 'halls.json');
+  const rostersPath = path.join(activeDataDir, 'rosters.json');
+  const standingsPath = path.join(activeDataDir, 'standings.json');
 
   console.log(
     requestedSeasonId
@@ -1146,7 +1374,14 @@ async function runCli() {
       );
     }
 
-    const { venues, teams, ties: incomingTies } = await syncFromDbvTurnier(
+    const {
+      venues,
+      halls,
+      teams,
+      rosters,
+      standings,
+      ties: incomingTies,
+    } = await syncFromDbvTurnier(
       tournamentId,
       clubId,
       {
@@ -1157,7 +1392,10 @@ async function runCli() {
 
     const validation = validateSyncPayload({
       venues,
+      halls,
       teams,
+      rosters,
+      standings,
       ties: incomingTies,
     });
     if (!validation.valid) {
@@ -1179,7 +1417,14 @@ async function runCli() {
         activeSeason.shortLabel || activeSeason.id.replace('-', '/'),
       );
 
-    const postValidation = validateSyncPayload({ venues, teams, ties });
+    const postValidation = validateSyncPayload({
+      venues,
+      halls,
+      teams,
+      rosters,
+      standings,
+      ties,
+    });
     if (!postValidation.valid) {
       throw new Error(
         `Merge-Validierung fehlgeschlagen (keine Dateien überschrieben): ${postValidation.errors.join(' | ')}`,
@@ -1187,7 +1432,7 @@ async function runCli() {
     }
 
     console.log(
-      `[sync:dbv] Ergebnis (${activeSeason.id}): ${venues.length} Hallen, ${teams.length} Teams, ${ties.length} Begegnungen (+${addedCount} neu, ${updatedCount} aktualisiert, ${skippedLockedCount} durch Kapitän geschützt).`,
+      `[sync:dbv] Ergebnis (${activeSeason.id}): ${halls.length} Hallen, ${teams.length} Teams, ${standings.length} Tabellen, ${rosters.length} Meldelisten, ${ties.length} Begegnungen (+${addedCount} neu, ${updatedCount} aktualisiert, ${skippedLockedCount} durch Kapitän geschützt).`,
     );
 
     if (dryRun) {
@@ -1197,10 +1442,13 @@ async function runCli() {
 
     fs.mkdirSync(activeDataDir, { recursive: true });
     writeJsonAtomic(venuesPath, venues);
+    writeJsonAtomic(hallsPath, halls);
     writeJsonAtomic(teamsPath, teams);
+    writeJsonAtomic(rostersPath, rosters);
+    writeJsonAtomic(standingsPath, standings);
     writeJsonAtomic(tiesPath, ties);
     console.log(
-      `[sync:dbv] Atomar gespeichert in public/data/${activeSeason.id}/ (venues, teams, ties).`,
+      `[sync:dbv] Atomar gespeichert in public/data/${activeSeason.id}/ (venues, halls, teams, rosters, standings, ties).`,
     );
     return;
   }

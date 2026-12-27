@@ -1,0 +1,502 @@
+[
+  {
+    "teamId": "bvm-1",
+    "season": "2026/27",
+    "men": [],
+    "women": []
+  },
+  {
+    "teamId": "bvm-2",
+    "season": "2026/27",
+    "men": [],
+    "women": []
+  },
+  {
+    "teamId": "bvm-3",
+    "season": "2026/27",
+    "men": [
+      {
+        "id": "bvm-3-m-1",
+        "rank": 1,
+        "firstName": "Sebastian Yilong",
+        "lastName": "Baumann",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-3-m-2",
+        "rank": 2,
+        "firstName": "Lars",
+        "lastName": "Dubrau",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-3-m-3",
+        "rank": 3,
+        "firstName": "Nils",
+        "lastName": "Dubrau",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-3-m-4",
+        "rank": 4,
+        "firstName": "Marius",
+        "lastName": "Heinrich",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-3-m-5",
+        "rank": 5,
+        "firstName": "Jonathan",
+        "lastName": "Rathke",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-3-m-6",
+        "rank": 6,
+        "firstName": "Timo",
+        "lastName": "Reichel",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-3-m-7",
+        "rank": 7,
+        "firstName": "Ole",
+        "lastName": "Sonnenberger",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-3-m-8",
+        "rank": 8,
+        "firstName": "Johann",
+        "lastName": "Sufryd",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-3-m-9",
+        "rank": 9,
+        "firstName": "Paul",
+        "lastName": "Sufryd",
+        "gender": "m"
+      }
+    ],
+    "women": [
+      {
+        "id": "bvm-3-w-1",
+        "rank": 1,
+        "firstName": "Lea",
+        "lastName": "Timpeltey",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-3-w-2",
+        "rank": 2,
+        "firstName": "Annika",
+        "lastName": "Weis",
+        "gender": "w"
+      }
+    ]
+  },
+  {
+    "teamId": "bvm-4",
+    "season": "2026/27",
+    "men": [
+      {
+        "id": "bvm-4-m-1",
+        "rank": 1,
+        "firstName": "Benedikt",
+        "lastName": "Angst",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-4-m-2",
+        "rank": 2,
+        "firstName": "Sebastian Yilong",
+        "lastName": "Baumann",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-4-m-3",
+        "rank": 3,
+        "firstName": "Ivan",
+        "lastName": "Dzhus",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-4-m-4",
+        "rank": 4,
+        "firstName": "Hannes",
+        "lastName": "Figge",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-4-m-5",
+        "rank": 5,
+        "firstName": "Marius",
+        "lastName": "Heinrich",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-4-m-6",
+        "rank": 6,
+        "firstName": "Ole",
+        "lastName": "Sonnenberger",
+        "gender": "m"
+      }
+    ],
+    "women": [
+      {
+        "id": "bvm-4-w-1",
+        "rank": 1,
+        "firstName": "Susann",
+        "lastName": "Adamek",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-4-w-2",
+        "rank": 2,
+        "firstName": "Lorena",
+        "lastName": "Eckertz",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-4-w-3",
+        "rank": 3,
+        "firstName": "Lea Meike",
+        "lastName": "Strünkmann",
+        "gender": "w"
+      }
+    ]
+  },
+  {
+    "teamId": "bvm-5",
+    "season": "2026/27",
+    "men": [
+      {
+        "id": "bvm-5-m-1",
+        "rank": 1,
+        "firstName": "Lars",
+        "lastName": "Erwin",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-5-m-2",
+        "rank": 2,
+        "firstName": "Hüseyin",
+        "lastName": "Kocak",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-5-m-3",
+        "rank": 3,
+        "firstName": "Sharath",
+        "lastName": "Nattoji",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-5-m-4",
+        "rank": 4,
+        "firstName": "Leon",
+        "lastName": "Ney",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-5-m-5",
+        "rank": 5,
+        "firstName": "Aaron",
+        "lastName": "Pühler",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-5-m-6",
+        "rank": 6,
+        "firstName": "Edin",
+        "lastName": "Sodilo",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-5-m-7",
+        "rank": 7,
+        "firstName": "Armand",
+        "lastName": "Tarjono",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-5-m-8",
+        "rank": 8,
+        "firstName": "Sascha",
+        "lastName": "Vogel",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-5-m-9",
+        "rank": 9,
+        "firstName": "Kitti",
+        "lastName": "Yoosenat",
+        "gender": "m"
+      }
+    ],
+    "women": [
+      {
+        "id": "bvm-5-w-1",
+        "rank": 1,
+        "firstName": "Nicole",
+        "lastName": "Angerstein",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-5-w-2",
+        "rank": 2,
+        "firstName": "Jule",
+        "lastName": "Friedemann",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-5-w-3",
+        "rank": 3,
+        "firstName": "Claudia",
+        "lastName": "Lubenau",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-5-w-4",
+        "rank": 4,
+        "firstName": "Ann-Sophie",
+        "lastName": "Möhrke",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-5-w-5",
+        "rank": 5,
+        "firstName": "Zoe",
+        "lastName": "Müller",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-5-w-6",
+        "rank": 6,
+        "firstName": "Preethi",
+        "lastName": "Sankar",
+        "gender": "w"
+      }
+    ]
+  },
+  {
+    "teamId": "bvm-6",
+    "season": "2026/27",
+    "men": [
+      {
+        "id": "bvm-6-m-1",
+        "rank": 1,
+        "firstName": "Mika Morrison",
+        "lastName": "Hofrath",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-6-m-2",
+        "rank": 2,
+        "firstName": "Henry",
+        "lastName": "Lümmer",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-6-m-3",
+        "rank": 3,
+        "firstName": "Tim",
+        "lastName": "Pfannenmüller",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-6-m-4",
+        "rank": 4,
+        "firstName": "Andreas",
+        "lastName": "Prowlozki",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-6-m-5",
+        "rank": 5,
+        "firstName": "Aaron",
+        "lastName": "Pühler",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-6-m-6",
+        "rank": 6,
+        "firstName": "Florian",
+        "lastName": "Schmidt",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-6-m-7",
+        "rank": 7,
+        "firstName": "Sascha",
+        "lastName": "Vogel",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-6-m-8",
+        "rank": 8,
+        "firstName": "Maxim",
+        "lastName": "Vutov",
+        "gender": "m"
+      }
+    ],
+    "women": [
+      {
+        "id": "bvm-6-w-1",
+        "rank": 1,
+        "firstName": "Diana",
+        "lastName": "Artjuch",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-6-w-2",
+        "rank": 2,
+        "firstName": "Lilly",
+        "lastName": "Friedemann",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-6-w-3",
+        "rank": 3,
+        "firstName": "Sagana",
+        "lastName": "Jeyarajan",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-6-w-4",
+        "rank": 4,
+        "firstName": "Hanna",
+        "lastName": "Kalo",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-6-w-5",
+        "rank": 5,
+        "firstName": "Michelle",
+        "lastName": "Mayzenshteyn",
+        "gender": "w"
+      }
+    ]
+  },
+  {
+    "teamId": "bvm-7",
+    "season": "2026/27",
+    "men": [
+      {
+        "id": "bvm-7-m-1",
+        "rank": 1,
+        "firstName": "Kadlag",
+        "lastName": "Dipraj",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-7-m-2",
+        "rank": 2,
+        "firstName": "Ralf",
+        "lastName": "Humbeck",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-7-m-3",
+        "rank": 3,
+        "firstName": "Henrik",
+        "lastName": "Köhler",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-7-m-4",
+        "rank": 4,
+        "firstName": "Peter",
+        "lastName": "McNeice",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-7-m-5",
+        "rank": 5,
+        "firstName": "Thomas",
+        "lastName": "Ponczek",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-7-m-6",
+        "rank": 6,
+        "firstName": "Heiko",
+        "lastName": "Riedel",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-7-m-7",
+        "rank": 7,
+        "firstName": "Helge",
+        "lastName": "Stempniak",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-7-m-8",
+        "rank": 8,
+        "firstName": "Niklas",
+        "lastName": "Windhuis",
+        "gender": "m"
+      },
+      {
+        "id": "bvm-7-m-9",
+        "rank": 9,
+        "firstName": "Kitti",
+        "lastName": "Yoosenat",
+        "gender": "m"
+      }
+    ],
+    "women": [
+      {
+        "id": "bvm-7-w-1",
+        "rank": 1,
+        "firstName": "Eva",
+        "lastName": "Adamek",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-7-w-2",
+        "rank": 2,
+        "firstName": "Ida",
+        "lastName": "Heßberg",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-7-w-3",
+        "rank": 3,
+        "firstName": "Pauline",
+        "lastName": "Holla",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-7-w-4",
+        "rank": 4,
+        "firstName": "Birgit",
+        "lastName": "Humbeck",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-7-w-5",
+        "rank": 5,
+        "firstName": "Mona",
+        "lastName": "Steinbeck",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-7-w-6",
+        "rank": 6,
+        "firstName": "Irene",
+        "lastName": "Stempniak",
+        "gender": "w"
+      },
+      {
+        "id": "bvm-7-w-7",
+        "rank": 7,
+        "firstName": "Anna",
+        "lastName": "Zeidler",
+        "gender": "w"
+      }
+    ]
+  }
+]

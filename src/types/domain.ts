@@ -109,6 +109,57 @@ export interface Venue {
   notes?: string;
 }
 
+export interface Hall extends Venue {
+  clubAffiliation?: string;
+  isHomeHall?: boolean;
+}
+
+export type StandingsZone = 'promotion' | 'relegation' | 'none';
+
+export interface StandingsRow {
+  rank: number;
+  teamName: string;
+  isBvm: boolean;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  leaguePointsFor: number;
+  leaguePointsAgainst: number;
+  matchesFor: number;
+  matchesAgainst: number;
+  setsFor: number;
+  setsAgainst: number;
+  pointsFor: number;
+  pointsAgainst: number;
+  zone: StandingsZone;
+}
+
+export interface TeamStandings {
+  teamId: string;
+  season: string;
+  division: string;
+  staffelCode?: string;
+  sourceUrl?: string;
+  updatedAt: string;
+  rows: StandingsRow[];
+}
+
+export interface RankedRosterEntry {
+  id: string;
+  rank: number;
+  firstName: string;
+  lastName: string;
+  gender: 'm' | 'w';
+}
+
+export interface TeamRoster {
+  teamId: string;
+  season: string;
+  men: RankedRosterEntry[];
+  women: RankedRosterEntry[];
+}
+
 export interface RosterPlayer {
   id: string;
   firstName: string;

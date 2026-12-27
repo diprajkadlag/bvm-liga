@@ -25,6 +25,57 @@ export const VenueSchema = z.object({
   notes: z.string().optional(),
 });
 
+export const HallSchema = VenueSchema.extend({
+  clubAffiliation: z.string().optional(),
+  isHomeHall: z.boolean().optional(),
+});
+
+export const StandingsZoneSchema = z.enum(['promotion', 'relegation', 'none']);
+
+export const StandingsRowSchema = z.object({
+  rank: z.number().int().positive(),
+  teamName: z.string().min(1),
+  isBvm: z.boolean(),
+  played: z.number().int().min(0),
+  wins: z.number().int().min(0),
+  draws: z.number().int().min(0),
+  losses: z.number().int().min(0),
+  leaguePointsFor: z.number().int().min(0),
+  leaguePointsAgainst: z.number().int().min(0),
+  matchesFor: z.number().int().min(0),
+  matchesAgainst: z.number().int().min(0),
+  setsFor: z.number().int().min(0),
+  setsAgainst: z.number().int().min(0),
+  pointsFor: z.number().int().min(0),
+  pointsAgainst: z.number().int().min(0),
+  zone: StandingsZoneSchema,
+});
+
+export const TeamStandingsSchema = z.object({
+  teamId: z.string().min(1),
+  season: z.string().min(1),
+  division: z.string().min(1),
+  staffelCode: z.string().optional(),
+  sourceUrl: z.url().optional(),
+  updatedAt: z.string().min(1),
+  rows: z.array(StandingsRowSchema),
+});
+
+export const RankedRosterEntrySchema = z.object({
+  id: z.string().min(1),
+  rank: z.number().int().positive(),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  gender: z.enum(['m', 'w']),
+});
+
+export const TeamRosterSchema = z.object({
+  teamId: z.string().min(1),
+  season: z.string().min(1),
+  men: z.array(RankedRosterEntrySchema),
+  women: z.array(RankedRosterEntrySchema),
+});
+
 export const RosterPlayerSchema = z.object({
   id: z.string().min(1),
   firstName: z.string().min(1),
@@ -154,8 +205,11 @@ export const SeasonManifestEntrySchema = z.object({
 export const SeasonManifestArraySchema = z.array(SeasonManifestEntrySchema).min(1);
 
 export const VenueArraySchema = z.array(VenueSchema);
+export const HallArraySchema = z.array(HallSchema);
 export const TeamArraySchema = z.array(TeamSchema);
 export const TieArraySchema = z.array(TieSchema);
+export const TeamStandingsArraySchema = z.array(TeamStandingsSchema);
+export const TeamRosterArraySchema = z.array(TeamRosterSchema);
 
 export const FeedbackCategorySchema = z.enum([
   'improvement',

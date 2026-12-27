@@ -1,16 +1,23 @@
 import {
   ClubConfigSchema,
+  HallArraySchema,
   SeasonManifestArraySchema,
   TeamArraySchema,
+  TeamRosterArraySchema,
+  TeamStandingsArraySchema,
   TieArraySchema,
   VenueArraySchema,
 } from '../../domain/schemas';
 import type {
   DisciplineCode,
   DisciplineMatch,
+  Hall,
   SeasonManifestEntry,
   SeasonStatus,
+  Team,
+  TeamRoster,
   Tie,
+  Venue,
 } from '../../types/domain';
 import type {
   DataAdapter,
@@ -180,6 +187,48 @@ function assertEditableSeason(seasonStatus: SeasonStatus): void {
   }
 }
 
+function deriveRostersFromTeams(teams: Team[]): TeamRoster[] {
+  return teams.map((team) => ({
+    teamId: team.id,
+    season: team.season,
+    men: team.roster
+      .filter((p) => p.gender === 'm')
+      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+      .map((p, idx) => ({
+        id: p.id,
+        rank: p.rank ?? idx + 1,
+        firstName: p.firstName,
+        lastName: p.lastName,
+        gender: 'm' as const,
+      })),
+    women: team.roster
+      .filter((p) => p.gender === 'w')
+      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+      .map((p, idx) => ({
+        id: p.id,
+        rank: p.rank ?? idx + 1,
+        firstName: p.firstName,
+        lastName: p.lastName,
+        gender: 'w' as const,
+      })),
+  }));
+}
+
+function mergeVenuesAndHalls(
+  venues: Venue[],
+  optionalHalls: Hall[] | null,
+): Hall[] {
+  const byId = new Map<string, Hall>();
+  for (const v of venues) {
+    byId.set(v.id, { ...v });
+  }
+  for (const h of optionalHalls ?? []) {
+    const base = byId.get(h.id);
+    byId.set(h.id, base ? { ...base, ...h } : { ...h });
+  }
+  return Array.from(byId.values());
+}
+
 export class LocalStorageAdapter implements DataAdapter {
   readonly mode = 'local' as const;
   private listeners = new Set<(ties: Tie[], status: SyncStatus) => void>();
@@ -218,11 +267,28 @@ export class LocalStorageAdapter implements DataAdapter {
       ClubConfigSchema,
     );
 
-    const [venues, teams, seedTies] = await Promise.all([
-      fetchJsonValidated(`data/${targetId}/venues.json`, VenueArraySchema),
-      fetchJsonValidated(`data/${targetId}/teams.json`, TeamArraySchema),
-      fetchJsonValidated(`data/${targetId}/ties.json`, TieArraySchema),
-    ]);
+    const [rawVenues, teams, seedTies, rawStandings, rawRosters, rawHalls] =
+      await Promise.all([
+        fetchJsonValidated(`data/${targetId}/venues.json`, VenueArraySchema),
+        fetchJsonValidated(`data/${targetId}/teams.json`, TeamArraySchema),
+        fetchJsonValidated(`data/${targetId}/ties.json`, TieArraySchema),
+        fetchOptionalJsonValidated(
+          `data/${targetId}/standings.json`,
+          TeamStandingsArraySchema,
+        ),
+        fetchOptionalJsonValidated(
+          `data/${targetId}/rosters.json`,
+          TeamRosterArraySchema,
+        ),
+        fetchOptionalJsonValidated(
+          `data/${targetId}/halls.json`,
+          HallArraySchema,
+        ),
+      ]);
+
+    const halls = mergeVenuesAndHalls(rawVenues, rawHalls);
+    const rosters = rawRosters ?? deriveRostersFromTeams(teams);
+    const standings = rawStandings ?? [];
 
     this.activeSeasonId = targetId;
     this.latestSeedBySeason.set(targetId, seedTies);
@@ -235,9 +301,12 @@ export class LocalStorageAdapter implements DataAdapter {
       seasons,
       season,
       seasonId: targetId,
-      venues,
+      venues: halls,
+      halls,
       teams,
       ties,
+      standings,
+      rosters,
     };
   }
 

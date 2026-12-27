@@ -19,12 +19,16 @@ interface TeamOverviewCardProps {
   team: Team;
   record: TeamRecord;
   playerNameMode: PlayerNameMode;
+  rank?: number | null;
+  onOpenDetails?: (teamId: string) => void;
 }
 
 export function TeamOverviewCard({
   team,
   record,
   playerNameMode,
+  rank,
+  onOpenDetails,
 }: TeamOverviewCardProps) {
   const { withSeasonParam } = useLeagueData();
   const [expanded, setExpanded] = useState(false);
@@ -37,9 +41,16 @@ export function TeamOverviewCard({
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-black tracking-tight text-slate-950 dark:text-white">
-              {team.name}
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-black tracking-tight text-slate-950 dark:text-white">
+                {team.name}
+              </h2>
+              {rank && (
+                <span className="tabular-nums rounded-md bg-red-50 px-1.5 py-0.5 text-[10px] font-extrabold text-bvm-crimson ring-1 ring-red-200/80 dark:bg-red-950/60 dark:text-bvm-crimson-accent dark:ring-red-900/70">
+                  Pl. {rank}
+                </span>
+              )}
+            </div>
             <p className="mt-0.5 truncate text-xs font-medium text-slate-500 dark:text-slate-400">
               {team.division}
               {team.staffelCode ? ` · ${team.staffelCode}` : ''}
@@ -141,12 +152,31 @@ export function TeamOverviewCard({
 
         {/* Footer CTA (consistent single-row baseline across all cards) */}
         <div className="mt-auto flex items-center gap-2 pt-4">
+          {onOpenDetails ? (
+            <button
+              type="button"
+              onClick={() => onOpenDetails(team.id)}
+              className="press-scale touch-manipulation inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+            >
+              <span>Tabelle &amp; Details</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              to={withSeasonParam(`/spielplan?team=${team.id}`)}
+              className="press-scale touch-manipulation inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+            >
+              <span>Zum Spielplan</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          )}
           <Link
             to={withSeasonParam(`/spielplan?team=${team.id}`)}
-            className="press-scale touch-manipulation inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+            title={`Spielplan für ${team.name}`}
+            aria-label={`Spielplan für ${team.name}`}
+            className="press-scale touch-manipulation inline-flex h-[42px] shrink-0 items-center justify-center rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            <span>Zum Spielplan</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            Spielplan
           </Link>
           {team.externalUrl && (
             <a
@@ -155,7 +185,7 @@ export function TeamOverviewCard({
               rel="noopener noreferrer"
               title="Offizielle DBV-Seite öffnen"
               aria-label={`Offizielle DBV-Seite für ${team.name}`}
-              className="press-scale touch-manipulation inline-flex h-[42px] shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="press-scale touch-manipulation inline-flex h-[42px] shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 px-2.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <span>DBV</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

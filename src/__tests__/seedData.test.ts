@@ -4,8 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { summarizeTie } from '../domain/aggregation';
 import {
   ClubConfigSchema,
+  HallArraySchema,
   SeasonManifestArraySchema,
   TeamArraySchema,
+  TeamRosterArraySchema,
+  TeamStandingsArraySchema,
   TieArraySchema,
   VenueArraySchema,
 } from '../domain/schemas';
@@ -97,6 +100,27 @@ describe('Multi-season manifest & seed data integrity', () => {
 
     const gd = dec19!.disciplines.find((d) => d.code === 'GD');
     expect(gd?.awayPlayers).toEqual(['Heiko Riedel', 'Anna Zeidler']);
+  });
+
+  it('validates official standings.json, rosters.json, and halls.json for both 2026-27 and 2025-26', () => {
+    for (const seasonId of ['2026-27', '2025-26'] as const) {
+      const halls = HallArraySchema.parse(readJson(`${seasonId}/halls.json`));
+      const rosters = TeamRosterArraySchema.parse(
+        readJson(`${seasonId}/rosters.json`),
+      );
+      const standings = TeamStandingsArraySchema.parse(
+        readJson(`${seasonId}/standings.json`),
+      );
+
+      expect(halls.length).toBeGreaterThanOrEqual(10);
+      expect(halls.some((h) => h.isHomeHall)).toBe(true);
+      expect(rosters).toHaveLength(7);
+      expect(standings).toHaveLength(7);
+
+      const bvm7Table = standings.find((s) => s.teamId === 'bvm-7');
+      expect(bvm7Table?.rows.length).toBeGreaterThanOrEqual(6);
+      expect(bvm7Table?.rows.some((r) => r.isBvm)).toBe(true);
+    }
   });
 
   it('captures retirement note in 1. BV Mülheim 7 vs Homberger TV 2 (match 3819)', () => {
