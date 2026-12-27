@@ -8,6 +8,8 @@ import { FeedbackPage } from '../pages/FeedbackPage';
 import {
   FEEDBACK_LOCAL_KEY,
   formatOpenFeedbackForChat,
+  submitFeedback,
+  subscribeFeedback,
 } from '../services/feedback/feedbackService';
 import type { FeedbackEntry } from '../types/feedback';
 
@@ -171,5 +173,26 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
     expect(
       screen.getByText('Test-Meldung für den Bugfilter'),
     ).toBeInTheDocument();
+  });
+
+  it('keeps feedback locally and returns meta cleanly in Local Mode without spurious unsyncedIds', async () => {
+    const res = await submitFeedback({
+      authorName: 'TestUser',
+      category: 'suggestion',
+      area: 'Live',
+      message: 'Offline-sicher speichern',
+    });
+    expect(res.ok).toBe(true);
+    expect(res.source).toBe('local');
+    expect(res.entry?.authorName).toBe('TestUser');
+
+    let capturedMeta: { source: string; unsyncedIds: string[] } | undefined;
+    const unsub = subscribeFeedback((_entries, _source, meta) => {
+      capturedMeta = meta;
+    });
+    unsub();
+
+    expect(capturedMeta?.source).toBe('local');
+    expect(capturedMeta?.unsyncedIds).toEqual([]);
   });
 });

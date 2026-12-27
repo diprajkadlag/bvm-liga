@@ -18,3 +18,9 @@ export interface FeedbackEntry {
 }
 
 export type FeedbackSyncSource = 'live' | 'local' | 'rules_needed' | 'offline';
+
+export interface FeedbackSyncMeta {
+  source: FeedbackSyncSource;
+  unsyncedIds: string[];
+  lastError?: string;
+}

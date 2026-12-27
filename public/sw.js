@@ -1,6 +1,6 @@
 /* Service Worker for BVM Liga PWA (GitHub Pages relative-scope safe) */
 
-const SHELL_CACHE = 'bvm-liga-shell-v3';
+const SHELL_CACHE = 'bvm-liga-shell-v4';
 const DATA_CACHE = 'bvm-liga-data-v1';
 
 const PRECACHE_PATHS = [
@@ -95,10 +95,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // SPA navigation requests: Network-First with cached index.html fallback
+  // SPA navigation requests: Network-First bypassing HTTP cache so PWA/desktop always pull latest index.html
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request.url, { cache: 'no-cache' })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();

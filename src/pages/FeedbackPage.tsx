@@ -9,6 +9,7 @@ import {
   ClipboardCopy,
   Lightbulb,
   MessageSquarePlus,
+  RefreshCw,
   Send,
   Sparkles,
   ThumbsUp,
@@ -24,6 +25,7 @@ import {
   readSavedAuthorName,
   submitFeedback,
   subscribeFeedback,
+  syncPendingFeedbackToCloud,
   updateFeedbackStatus,
 } from '../services/feedback/feedbackService';
 import type {
@@ -109,7 +111,8 @@ const COOLDOWN_MS = 5000;
 
 export function FeedbackPage() {
   const { isUnlocked } = useCaptainAuth();
-  const { teams } = useLeagueData();
+  const { teams, adapterMode } = useLeagueData();
+  const isCloudMode = adapterMode === 'firebase';
   const [listRef] = useAutoAnimate<HTMLDivElement>({
     duration: 200,
     easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
@@ -117,6 +120,9 @@ export function FeedbackPage() {
 
   const [entries, setEntries] = useState<FeedbackEntry[]>([]);
   const [syncSource, setSyncSource] = useState<FeedbackSyncSource>('local');
+  const [unsyncedIds, setUnsyncedIds] = useState<Set<string>>(() => new Set());
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [retryingSync, setRetryingSync] = useState(false);
   const [filter, setFilter] = useState<FilterMode>('all');
 
   const [authorName, setAuthorName] = useState<string>(readSavedAuthorName);
@@ -132,12 +138,36 @@ export function FeedbackPage() {
   const [copiedChat, setCopiedChat] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = subscribeFeedback((nextEntries, nextSource) => {
+    const unsubscribe = subscribeFeedback((nextEntries, nextSource, meta) => {
       setEntries(nextEntries);
       setSyncSource(nextSource);
+      if (meta) {
+        setUnsyncedIds(new Set(meta.unsyncedIds));
+        setSyncError(meta.lastError ?? null);
+      }
     });
     return unsubscribe;
   }, []);
+
+  const handleManualSync = async () => {
+    setRetryingSync(true);
+    const res = await syncPendingFeedbackToCloud();
+    setRetryingSync(false);
+    setSyncSource(res.source);
+    setUnsyncedIds(new Set(res.unsyncedIds));
+    setSyncError(res.lastError ?? null);
+    if (res.failedCount === 0 && res.syncedCount > 0) {
+      setFormNotice({
+        type: 'ok',
+        text: `${res.syncedCount} lokaler Eintrag / Einträge erfolgreich in die Cloud synchronisiert.`,
+      });
+    } else if (res.failedCount > 0) {
+      setFormNotice({
+        type: 'err',
+        text: `Sync fehlgeschlagen (${res.lastError ?? 'unbekannt'}). Bitte Werbeblocker / Firewall / Internet prüfen.`,
+      });
+    }
+  };
 
   const areaOptions = useMemo(() => {
     if (teams.length === 0) return AREA_OPTIONS;
@@ -230,16 +260,30 @@ export function FeedbackPage() {
     if (result.source) {
       setSyncSource(result.source);
     }
+    if (result.source === 'live') {
+      setUnsyncedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(result.entry!.id);
+        return next;
+      });
+      setSyncError(null);
+    } else if (isCloudMode) {
+      setUnsyncedIds((prev) => new Set(prev).add(result.entry!.id));
+      setSyncError(result.syncError ?? null);
+    }
     setMessage('');
     setCooldownUntil(Date.now() + COOLDOWN_MS);
     setFormNotice({
-      type: 'ok',
+      type:
+        isCloudMode && result.source !== 'live' ? 'err' : 'ok',
       text:
         result.source === 'live'
           ? 'Vielen Dank! Dein Feedback ist jetzt für alle sichtbar.'
           : result.source === 'rules_needed'
-            ? 'Lokal gespeichert. Für globale Live-Anzeige bitte einmalig firestore.rules veröffentlichen.'
-            : 'Vielen Dank! Dein Feedback wurde lokal gespeichert.',
+            ? 'Nur lokal gespeichert. Für globale Live-Anzeige bitte einmalig firestore.rules veröffentlichen.'
+            : isCloudMode
+              ? `Nur lokal auf diesem Gerät gespeichert (Cloud-Sync fehlgeschlagen: ${result.syncError ?? 'unbekannt'}). Bitte Internet oder Werbeblocker prüfen.`
+              : 'Vielen Dank! Dein Feedback wurde lokal gespeichert.',
     });
   };
 
@@ -530,6 +574,47 @@ export function FeedbackPage() {
           ))}
         </div>
 
+        {/* Unsynced Local Feedback Banner (only in Cloud/Firebase mode) */}
+        {isCloudMode && unsyncedIds.size > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-100">
+            <div className="flex items-start gap-2">
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
+              <div>
+                <strong>
+                  {unsyncedIds.size}{' '}
+                  {unsyncedIds.size === 1
+                    ? 'Eintrag ist'
+                    : 'Einträge sind'}{' '}
+                  noch nur lokal auf diesem Gerät gespeichert
+                </strong>{' '}
+                (noch nicht auf anderen Geräten sichtbar).
+                {syncError && (
+                  <div className="mt-0.5 text-[11px] text-amber-800 dark:text-amber-300">
+                    Grund: <code>{syncError}</code>
+                  </div>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={retryingSync}
+              onClick={() => void handleManualSync()}
+              className="press-scale touch-manipulation inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg bg-amber-700 px-3 text-xs font-bold text-white transition-colors hover:bg-amber-800 disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${retryingSync ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>
+                {retryingSync ? 'Synchronisiere…' : 'Jetzt synchronisieren'}
+              </span>
+            </button>
+          </div>
+        )}
+
         {/* Feedback Entries List */}
         {filteredEntries.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
@@ -581,6 +666,12 @@ export function FeedbackPage() {
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
                           <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                           Erledigt
+                        </span>
+                      )}
+                      {isCloudMode && unsyncedIds.has(entry.id) && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-800">
+                          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                          Nur lokal
                         </span>
                       )}
                     </div>
