@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronUp, Trophy } from 'lucide-react';
-import { getTeamColor } from '../../config/teamColors';
+import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { computeTeamRecord } from '../../domain/aggregation';
 import { getTeamStandingRank } from '../../domain/standings';
 import type { Team, TeamStandings, Tie } from '../../types/domain';
+import { TeamClubCrest } from '../brand/TeamClubCrest';
 
 interface ScheduleStandingsSidebarProps {
   teams: Team[];
@@ -13,6 +14,7 @@ interface ScheduleStandingsSidebarProps {
   standings: TeamStandings[];
   standingsByTeamId: Map<string, TeamStandings>;
   selectedTeam: string;
+  colorMode?: TeamColorMode;
   onSelectTeam: (teamId: string) => void;
 }
 
@@ -22,6 +24,7 @@ export function ScheduleStandingsSidebar({
   standings,
   standingsByTeamId,
   selectedTeam,
+  colorMode = 'team',
   onSelectTeam,
 }: ScheduleStandingsSidebarProps) {
   const { withSeasonParam } = useLeagueData();
@@ -38,7 +41,7 @@ export function ScheduleStandingsSidebar({
     Boolean(selectedStandings) && (selectedStandings?.rows.length ?? 0) > 0;
 
   const selectedColor = selectedTeamMeta
-    ? getTeamColor(selectedTeamMeta)
+    ? getTeamColor(selectedTeamMeta, undefined, undefined, colorMode)
     : undefined;
 
   const panelBody = hasMiniTable && selectedStandings && selectedTeamMeta ? (
@@ -101,14 +104,17 @@ export function ScheduleStandingsSidebar({
                     {row.rank}.
                   </td>
                   <td
-                    className={`max-w-[116px] truncate px-1 py-1.5 ${
+                    className={`max-w-[126px] px-1 py-1.5 ${
                       row.isBvm
                         ? 'font-black text-slate-950 dark:text-white'
                         : 'font-medium text-slate-700 dark:text-slate-300'
                     }`}
                     title={row.teamName}
                   >
-                    {row.teamName}
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <TeamClubCrest teamName={row.teamName} size="xs" />
+                      <span className="truncate">{row.teamName}</span>
+                    </span>
                   </td>
                   <td className="tabular-nums px-1 py-1.5 text-center text-slate-500 dark:text-slate-400">
                     {row.played}
@@ -165,7 +171,7 @@ export function ScheduleStandingsSidebar({
 
       <div className="divide-y divide-slate-100 dark:divide-slate-800">
         {orderedTeams.map((team) => {
-          const color = getTeamColor(team);
+          const color = getTeamColor(team, undefined, undefined, colorMode);
           const rec = computeTeamRecord(team.id, ties);
           const rank = getTeamStandingRank(standings, team.id);
           const active = selectedTeam === team.id;

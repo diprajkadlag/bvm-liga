@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, MapPin, MessageSquareText } from 'lucide-react';
-import { getTeamColor } from '../../config/teamColors';
+import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import {
@@ -14,12 +14,23 @@ interface TieListCardProps {
   tie: Tie;
   team?: Team;
   venue?: Venue;
+  colorMode?: TeamColorMode;
 }
 
-export function TieListCard({ tie, team, venue }: TieListCardProps) {
+export function TieListCard({
+  tie,
+  team,
+  venue,
+  colorMode = 'team',
+}: TieListCardProps) {
   const { withSeasonParam } = useLeagueData();
   const summary = summarizeTie(tie);
-  const teamColor = getTeamColor(team ?? tie.teamId, tie.category);
+  const teamColor = getTeamColor(
+    team ?? tie.teamId,
+    tie.category,
+    undefined,
+    colorMode,
+  );
   const displayVenue = tie.venueOverride ?? venue;
   const isLive = tie.status === 'live';
   const noteCount =
@@ -78,8 +89,12 @@ export function TieListCard({ tie, team, venue }: TieListCardProps) {
   return (
     <Link
       to={withSeasonParam(`/match/${tie.id}`)}
-      style={{ borderLeftColor: teamColor.accentHex }}
-      className="press-scale group flex items-center justify-between gap-3 rounded-xl border border-slate-200 border-l-4 bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 sm:p-4 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60"
+      style={
+        tie.isHome
+          ? { borderLeftWidth: '4px', borderLeftColor: teamColor.accentHex }
+          : { borderRightWidth: '4px', borderRightColor: teamColor.accentHex }
+      }
+      className="press-scale group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 sm:p-4 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60"
     >
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold">

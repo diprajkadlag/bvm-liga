@@ -18,6 +18,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#F59E0B',
     textOnPrimary: '#FFFFFF',
     pattern: 'sash',
+    localLogoPath: 'logos/1-bc-beuel.svg',
   },
   '1. BC Herten': {
     monogram: 'BH',
@@ -32,6 +33,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FDE047',
     textOnPrimary: '#FFFFFF',
     pattern: 'chevron',
+    localLogoPath: 'logos/1-bc-wipperfeld.png',
   },
   '1. CfB Köln': {
     monogram: 'CK',
@@ -53,6 +55,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#F8FAFC',
     textOnPrimary: '#FFFFFF',
     pattern: 'ring',
+    localLogoPath: 'logos/bc-89-bottrop.png',
   },
   'BC Herringen': {
     monogram: 'BH',
@@ -74,6 +77,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#1E293B',
     textOnPrimary: '#FFFFFF',
     pattern: 'sash',
+    localLogoPath: 'logos/bc-phoenix-hoevelhof.png',
   },
   'BC RW Borbeck': {
     monogram: 'RB',
@@ -88,6 +92,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#38BDF8',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/bottroper-bg.png',
   },
   'BV RW Wesel': {
     monogram: 'RW',
@@ -102,6 +107,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#E11D48',
     textOnPrimary: '#FFFFFF',
     pattern: 'chevron',
+    localLogoPath: 'logos/djk-adler-oberhausen.png',
   },
   'DJK BV Essen-Werden': {
     monogram: 'EW',
@@ -109,6 +115,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#F8FAFC',
     textOnPrimary: '#FFFFFF',
     pattern: 'ring',
+    localLogoPath: 'logos/djk-bv-essen-werden.svg',
   },
   'DSC Kaiserberg': {
     monogram: 'DK',
@@ -116,6 +123,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/dsc-kaiserberg.png',
   },
   'Eintracht Emmerich': {
     monogram: 'EE',
@@ -123,6 +131,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FDBA74',
     textOnPrimary: '#FFFFFF',
     pattern: 'stripes',
+    localLogoPath: 'logos/eintracht-emmerich.jpg',
   },
   'Gladbecker FC': {
     monogram: 'GF',
@@ -130,6 +139,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#F59E0B',
     textOnPrimary: '#FFFFFF',
     pattern: 'chevron',
+    localLogoPath: 'logos/gladbecker-fc.png',
   },
   'Homberger TV': {
     monogram: 'HT',
@@ -137,6 +147,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/homberger-tv.svg',
   },
   'MTV Rheinwacht Dinslaken': {
     monogram: 'RD',
@@ -165,6 +176,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#1E293B',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/psv-gelsenkirchen-buer.png',
   },
   'SC Münster 08': {
     monogram: '08',
@@ -172,6 +184,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#F8FAFC',
     textOnPrimary: '#FFFFFF',
     pattern: 'ring',
+    localLogoPath: 'logos/sc-muenster-08.png',
   },
   'SC Union 08 Lüdinghausen': {
     monogram: 'UL',
@@ -186,6 +199,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'stripes',
+    localLogoPath: 'logos/spvgg-sterkrade-nord.webp',
   },
   'SSV WBG Bochum': {
     monogram: 'WB',
@@ -207,6 +221,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#F59E0B',
     textOnPrimary: '#FFFFFF',
     pattern: 'chevron',
+    localLogoPath: 'logos/tbd-osterfeld.png',
   },
   'TSV Heimaterde MH': {
     monogram: 'TH',
@@ -214,6 +229,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FDE047',
     textOnPrimary: '#FFFFFF',
     pattern: 'sash',
+    localLogoPath: 'logos/tsv-heimaterde-mh.png',
   },
   'TuS Friedrichsdorf': {
     monogram: 'TF',
@@ -228,6 +244,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/tv-datteln.png',
   },
   'TV Refrath': {
     monogram: 'TR',
@@ -242,6 +259,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'stripes',
+    localLogoPath: 'logos/tv-stoppenberg.png',
   },
   'VfB GW Mülheim': {
     monogram: 'GW',
@@ -249,6 +267,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#FFFFFF',
     textOnPrimary: '#FFFFFF',
     pattern: 'stripes',
+    localLogoPath: 'logos/vfb-gw-muelheim.png',
   },
   'VfL Gladbeck 1921': {
     monogram: 'VG',
@@ -256,6 +275,7 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
     secondary: '#111827',
     textOnPrimary: '#FFFFFF',
     pattern: 'split',
+    localLogoPath: 'logos/vfl-gladbeck-1921.png',
   },
 };
 

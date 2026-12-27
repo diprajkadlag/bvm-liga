@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { clubConfig } from '../../config/clubConfig';
 import { getClubCrestSpec, isBvmClub } from '../../config/clubCrests';
 import { assetUrl } from '../../utils/assetUrl';
 import { ClubLogo } from './ClubLogo';
@@ -15,8 +16,15 @@ interface TeamClubCrestProps {
 const SIZE_CLS: Record<CrestSize, string> = {
   xs: 'h-5 w-5',
   sm: 'h-7 w-7',
-  md: 'h-9 w-9',
-  lg: 'h-11 w-11 sm:h-12 sm:w-12',
+  md: 'h-10 w-10',
+  lg: 'h-12 w-12 sm:h-14 sm:w-14',
+};
+
+const PAD_CLS: Record<CrestSize, string> = {
+  xs: 'p-[1.5px]',
+  sm: 'p-[2px]',
+  md: 'p-1',
+  lg: 'p-1',
 };
 
 const CLUB_LOGO_SIZE: Record<CrestSize, 'sm' | 'md' | 'lg'> = {
@@ -27,9 +35,10 @@ const CLUB_LOGO_SIZE: Record<CrestSize, 'sm' | 'md' | 'lg'> = {
 };
 
 /**
- * Renders the authentic official 1. BV Mülheim crest for BVM teams and a
- * bespoke, high-contrast heraldic SVG club shield for every NRW opponent club
- * (or optional local crest image when provided in `clubCrests.ts`).
+ * Renders the authentic official 1. BV Mülheim crest for BVM teams and local
+ * NRW opponent club logos (when `useOpponentOfficialLogos` is enabled) inside
+ * uniform circular white-backed badges, falling back cleanly to crisp original
+ * heraldic SVG shields.
  */
 export function TeamClubCrest({
   teamName,
@@ -41,24 +50,34 @@ export function TeamClubCrest({
 
   if (isBvmClub(teamName)) {
     return (
-      <ClubLogo
-        size={CLUB_LOGO_SIZE[size]}
-        surface={surface}
-        className={`${SIZE_CLS[size]} shrink-0 ${className}`}
-      />
+      <span
+        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ${PAD_CLS[size]} shadow-2xs ring-1 ring-slate-200/90 dark:ring-white/20 ${SIZE_CLS[size]} ${className}`}
+      >
+        <ClubLogo
+          size={CLUB_LOGO_SIZE[size]}
+          surface="light"
+          className="h-full w-full"
+        />
+      </span>
     );
   }
 
   const spec = getClubCrestSpec(teamName);
 
-  if (spec.localLogoPath && !imgFailed) {
+  if (clubConfig.useOpponentOfficialLogos && spec.localLogoPath && !imgFailed) {
     return (
-      <img
-        src={assetUrl(spec.localLogoPath)}
-        alt={`Vereinswappen ${spec.clubName}`}
-        onError={() => setImgFailed(true)}
-        className={`${SIZE_CLS[size]} shrink-0 rounded-full bg-white object-contain p-0.5 ring-1 ring-slate-200/80 ${className}`}
-      />
+      <span
+        title={spec.clubName}
+        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ${PAD_CLS[size]} shadow-2xs ring-1 ring-slate-200/90 dark:ring-white/20 ${SIZE_CLS[size]} ${className}`}
+      >
+        <img
+          src={assetUrl(spec.localLogoPath)}
+          alt={`Vereinswappen ${spec.clubName}`}
+          loading="eager"
+          onError={() => setImgFailed(true)}
+          className="h-full w-full object-contain"
+        />
+      </span>
     );
   }
 

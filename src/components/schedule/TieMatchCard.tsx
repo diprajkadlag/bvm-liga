@@ -1,24 +1,41 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, MessageSquareText } from 'lucide-react';
-import { getTeamColor } from '../../config/teamColors';
+import {
+  ArrowRight,
+  CalendarPlus,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  MapPin,
+  MessageSquareText,
+  TableProperties,
+} from 'lucide-react';
+import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
+import { formatPlayerPair } from '../../domain/privacy';
+import { evaluateDiscipline } from '../../domain/scoring';
 import {
+  buildGoogleMapsUrl,
   formatGermanShortDate,
   formatGermanTime,
 } from '../../domain/timezone';
 import {
   DISCIPLINE_META,
+  DISCIPLINE_ORDER,
   type Team,
   type Tie,
   type Venue,
 } from '../../types/domain';
+import { buildSingleTieIcs, downloadIcsFile } from '../../utils/icsExport';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
 
 interface TieMatchCardProps {
   tie: Tie;
   team?: Team;
   venue?: Venue;
+  colorMode?: TeamColorMode;
+  onFilterTeam?: (teamId: string) => void;
 }
 
 function collectTieComments(tie: Tie): string[] {
@@ -36,10 +53,23 @@ function collectTieComments(tie: Tie): string[] {
   return comments;
 }
 
-export function TieMatchCard({ tie, team, venue }: TieMatchCardProps) {
-  const { withSeasonParam } = useLeagueData();
+export function TieMatchCard({
+  tie,
+  team,
+  venue,
+  colorMode = 'team',
+  onFilterTeam,
+}: TieMatchCardProps) {
+  const { clubConfig, seasonId, withSeasonParam } = useLeagueData();
+  const [expanded, setExpanded] = useState(false);
+
   const summary = summarizeTie(tie);
-  const teamColor = getTeamColor(team ?? tie.teamId, tie.category);
+  const teamColor = getTeamColor(
+    team ?? tie.teamId,
+    tie.category,
+    undefined,
+    colorMode,
+  );
   const displayVenue = tie.venueOverride ?? venue;
   const isLive = tie.status === 'live';
   const hasScore =
@@ -47,8 +77,22 @@ export function TieMatchCard({ tie, team, venue }: TieMatchCardProps) {
     tie.status === 'completed' ||
     summary.decidedDisciplines > 0 ||
     summary.usesHeadlineFallback;
+  const isUpcoming =
+    tie.status === 'scheduled' || tie.status === 'postponed';
+  const playerNameMode = clubConfig?.privacy.playerNameMode ?? 'full';
 
   const comments = collectTieComments(tie);
+
+  const scoreTone = (() => {
+    if (isLive) return 'text-red-600 dark:text-red-400';
+    if (summary.bvmOutcome === 'win')
+      return 'text-emerald-700 dark:text-emerald-400';
+    if (summary.bvmOutcome === 'loss')
+      return 'text-rose-700 dark:text-rose-400';
+    if (summary.bvmOutcome === 'draw')
+      return 'text-amber-700 dark:text-amber-400';
+    return 'text-slate-900 dark:text-white';
+  })();
 
   const scoreBadge = (() => {
     if (isLive) {
@@ -87,15 +131,6 @@ export function TieMatchCard({ tie, team, venue }: TieMatchCardProps) {
     };
   })();
 
-  const winnerSummary = (() => {
-    if (!hasScore) return null;
-    if (summary.winner === 'home') return `Sieger: ${tie.homeTeamName}`;
-    if (summary.winner === 'away') return `Sieger: ${tie.awayTeamName}`;
-    if (summary.winner === 'draw') return 'Unentschieden (4:4)';
-    if (isLive) return `${summary.decidedDisciplines}/8 Spiele entschieden`;
-    return null;
-  })();
-
   const venueLabel = displayVenue
     ? `${
         displayVenue.name === 'Sporthalle' && displayVenue.street
@@ -104,78 +139,106 @@ export function TieMatchCard({ tie, team, venue }: TieMatchCardProps) {
       }${displayVenue.city ? `, ${displayVenue.city}` : ''}`
     : 'Spielort offen';
 
+  const handleDownloadIcs = () => {
+    const ics = buildSingleTieIcs({
+      tie,
+      team,
+      venue: displayVenue,
+      seasonId,
+    });
+    downloadIcsFile(`bvm-liga-${tie.id}.ics`, ics);
+  };
+
+  // Directional edge bar: left edge = Home, right edge = Away
+  const edgeStyle = tie.isHome
+    ? { borderLeftWidth: '4px', borderLeftColor: teamColor.accentHex }
+    : { borderRightWidth: '4px', borderRightColor: teamColor.accentHex };
+
+  const renderTeamPill = (name: string, isHomeSide: boolean) => {
+    const isBvmSide = tie.isHome === isHomeSide;
+    const isWinner =
+      (isHomeSide && summary.winner === 'home') ||
+      (!isHomeSide && summary.winner === 'away');
+
+    if (isBvmSide && onFilterTeam) {
+      return (
+        <button
+          type="button"
+          onClick={() => onFilterTeam(tie.teamId)}
+          title={`Nur ${name} anzeigen`}
+          className="press-scale touch-manipulation max-w-full truncate rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-2xs transition-opacity hover:opacity-90"
+          style={{ backgroundColor: teamColor.accentHex }}
+        >
+          {name}
+        </button>
+      );
+    }
+
+    return (
+      <span
+        className={`max-w-full truncate rounded-full px-2.5 py-0.5 text-[11px] ${
+          isBvmSide
+            ? 'font-extrabold text-white'
+            : isWinner
+              ? 'bg-slate-900 font-black text-white dark:bg-slate-200 dark:text-slate-950'
+              : 'bg-slate-100 font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+        }`}
+        style={isBvmSide ? { backgroundColor: teamColor.accentHex } : undefined}
+      >
+        {name}
+      </span>
+    );
+  };
+
+  const hasDisciplineDetails = tie.disciplines.some(
+    (d) =>
+      d.sets.length > 0 ||
+      d.outcome !== 'pending' ||
+      d.homePlayers.some((p) => p.trim()) ||
+      d.awayPlayers.some((p) => p.trim()),
+  );
+
   return (
-    <Link
-      to={withSeasonParam(`/match/${tie.id}`)}
-      className="press-scale group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all hover:border-slate-300 hover:shadow-sm dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
+    <article
+      style={edgeStyle}
+      className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all hover:border-slate-300 hover:shadow-sm dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
     >
-      {/* Unique Team Color Accent Bar */}
-      <div
-        className="h-[3.5px] w-full shrink-0"
-        style={{ backgroundColor: teamColor.accentHex }}
-        aria-hidden="true"
-      />
+      {/* Top-Center Kickoff Notch tinted subtly in team color */}
+      <div className="flex justify-center">
+        <span
+          className="tabular-nums inline-flex items-center gap-1.5 rounded-b-xl px-3.5 py-1 text-[11px] font-extrabold"
+          style={{
+            backgroundColor: `${teamColor.accentHex}18`,
+            color: teamColor.accentHex,
+          }}
+        >
+          <span>{formatGermanShortDate(tie.scheduledAt)}</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatGermanTime(tie.scheduledAt)}</span>
+        </span>
+      </div>
 
-      <div className="flex flex-1 flex-col gap-3.5 p-4">
-        {/* Card Header: Date, Time, Team Color Pill, Heim/Auswärts, Division */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="tabular-nums font-bold text-slate-900 dark:text-slate-100">
-              {formatGermanShortDate(tie.scheduledAt)} ·{' '}
-              {formatGermanTime(tie.scheduledAt)}
-            </span>
-            {team && (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${teamColor.pillCls}`}
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: teamColor.accentHex }}
-                  aria-hidden="true"
-                />
-                {team.shortName}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                tie.isHome
-                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                  : 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
-              }`}
-            >
-              {tie.isHome ? 'Heim' : 'Auswärts'}
-            </span>
-            <span className="tabular-nums text-[10px] font-bold text-slate-400">
-              ST {tie.matchday}
-            </span>
-          </div>
-        </div>
-
-        {/* Center Matchup: Home Crest + Name | Score / Kickoff | Away Name + Crest */}
+      <div className="flex flex-1 flex-col gap-3 px-4 pb-3.5 pt-2.5">
+        {/* 3-Column Matchup: Circular White-Backed Crests + Pills | Score / vs. */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
             <TeamClubCrest teamName={tie.homeTeamName} size="md" />
-            <span
-              className={`line-clamp-2 text-xs leading-snug sm:text-[13px] ${
-                summary.winner === 'home'
-                  ? 'font-black text-slate-950 dark:text-white'
-                  : 'font-bold text-slate-700 dark:text-slate-200'
-              }`}
-            >
-              {tie.homeTeamName}
-            </span>
+            {renderTeamPill(tie.homeTeamName, true)}
           </div>
 
-          <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50 px-3 py-2 text-center ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800">
+          <Link
+            to={withSeasonParam(`/match/${tie.id}`)}
+            className="press-scale flex min-w-[74px] flex-col items-center justify-center rounded-xl bg-slate-50 px-2.5 py-2 text-center ring-1 ring-slate-200/80 transition-colors hover:bg-slate-100 dark:bg-slate-900 dark:ring-slate-800 dark:hover:bg-slate-800/80"
+            aria-label={`Spielbericht ${tie.homeTeamName} gegen ${tie.awayTeamName}`}
+          >
             {hasScore ? (
-              <div className="tabular-nums text-lg font-black leading-none text-slate-950 dark:text-white">
+              <div
+                className={`tabular-nums text-xl font-black leading-none ${scoreTone}`}
+              >
                 {summary.homeMatches}:{summary.awayMatches}
               </div>
             ) : (
-              <div className="tabular-nums text-xs font-black leading-none text-slate-800 dark:text-slate-200">
+              <div className="text-sm font-black leading-none text-slate-500 dark:text-slate-400">
                 vs.
               </div>
             )}
@@ -187,57 +250,39 @@ export function TieMatchCard({ tie, team, venue }: TieMatchCardProps) {
               )}
               <span>{scoreBadge.label}</span>
             </span>
-          </div>
+          </Link>
 
-          <div className="flex min-w-0 items-center justify-end gap-2 text-right">
-            <span
-              className={`line-clamp-2 text-xs leading-snug sm:text-[13px] ${
-                summary.winner === 'away'
-                  ? 'font-black text-slate-950 dark:text-white'
-                  : 'font-bold text-slate-700 dark:text-slate-200'
-              }`}
-            >
-              {tie.awayTeamName}
-            </span>
+          <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
             <TeamClubCrest teamName={tie.awayTeamName} size="md" />
+            {renderTeamPill(tie.awayTeamName, false)}
           </div>
         </div>
 
-        {/* Detailed Score Breakdown (Sets / Balls / Winner) */}
+        {/* Compact Sets / Balls Summary */}
         {hasScore && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50/90 px-3 py-2 text-[11px] dark:bg-slate-900/60">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-slate-600 dark:text-slate-300">
-              {!summary.usesHeadlineFallback && (
-                <>
-                  <span className="tabular-nums">
-                    <strong className="font-bold text-slate-900 dark:text-white">
-                      Sätze:
-                    </strong>{' '}
-                    {summary.homeSets}:{summary.awaySets}
-                  </span>
-                  <span className="tabular-nums">
-                    <strong className="font-bold text-slate-900 dark:text-white">
-                      Bälle:
-                    </strong>{' '}
-                    {summary.homePoints}:{summary.awayPoints}
-                  </span>
-                </>
-              )}
-              {summary.usesHeadlineFallback && (
-                <span className="text-slate-500 dark:text-slate-400">
-                  Offizielles Endergebnis
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-xl bg-slate-50/90 px-3 py-1.5 text-[11px] text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
+            {!summary.usesHeadlineFallback ? (
+              <>
+                <span className="tabular-nums">
+                  <strong className="font-bold text-slate-900 dark:text-white">
+                    Sätze:
+                  </strong>{' '}
+                  {summary.homeSets}:{summary.awaySets}
                 </span>
-              )}
-            </div>
-            {winnerSummary && (
-              <span className="truncate font-bold text-slate-900 dark:text-slate-100">
-                {winnerSummary}
-              </span>
+                <span className="tabular-nums">
+                  <strong className="font-bold text-slate-900 dark:text-white">
+                    Bälle:
+                  </strong>{' '}
+                  {summary.homePoints}:{summary.awayPoints}
+                </span>
+              </>
+            ) : (
+              <span>Offizielles Endergebnis</span>
             )}
           </div>
         )}
 
-        {/* Comments / Notes Preview */}
+        {/* Inline Comments / Notes Preview */}
         {comments.length > 0 && (
           <div className="flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-100">
             <MessageSquareText
@@ -259,21 +304,157 @@ export function TieMatchCard({ tie, team, venue }: TieMatchCardProps) {
           </div>
         )}
 
-        {/* Footer: Hall + Details CTA */}
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{venueLabel}</span>
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1 font-bold text-slate-700 transition-colors group-hover:text-bvm-crimson dark:text-slate-300 dark:group-hover:text-bvm-crimson-accent">
-            <span>Details</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </span>
+        {/* Footer Metadata & Zero-Navigation Quick Actions */}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] dark:border-slate-800">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 dark:text-slate-400">
+            <span className="tabular-nums font-semibold">
+              {tie.matchday}. ST
+            </span>
+            {team && (
+              <Link
+                to={withSeasonParam(`/teams?tab=tabelle&team=${team.id}`)}
+                className="inline-flex max-w-[150px] items-center gap-1 truncate font-bold hover:underline"
+                style={{ color: teamColor.accentHex }}
+                title={`Tabelle ${team.division} öffnen`}
+              >
+                <TableProperties className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span className="truncate">{team.division}</span>
+              </Link>
+            )}
+            {!tie.isHome && (
+              <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-900/70">
+                Auswärts
+              </span>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {isUpcoming && (
+              <button
+                type="button"
+                onClick={handleDownloadIcs}
+                aria-label="In Kalender speichern (.ics)"
+                title="In Kalender speichern (.ics)"
+                className="touch-manipulation inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              >
+                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+            {!tie.isHome && displayVenue && (
+              <a
+                href={buildGoogleMapsUrl(displayVenue)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Route zu ${displayVenue.name}`}
+                title={`Route: ${venueLabel}`}
+                className="touch-manipulation inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              >
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((prev) => !prev)}
+              className="touch-manipulation inline-flex h-7 items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <span>{expanded ? 'Weniger' : 'Details'}</span>
+              {expanded ? (
+                <ChevronUp className="h-3 w-3" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3 w-3" aria-hidden="true" />
+              )}
+            </button>
+            <Link
+              to={withSeasonParam(`/match/${tie.id}`)}
+              className="inline-flex h-7 items-center gap-0.5 rounded-lg bg-slate-950 px-2.5 text-[11px] font-bold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+            >
+              <span>Spielbericht</span>
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
+
+        {/* Inline Expanded Details Accordion */}
+        {expanded && (
+          <div className="space-y-2.5 border-t border-slate-200 pt-3 dark:border-slate-800">
+            {hasDisciplineDetails ? (
+              <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/60 text-[11px] dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/50">
+                {DISCIPLINE_ORDER.map((code) => {
+                  const disc = tie.disciplines.find((d) => d.code === code);
+                  if (!disc) return null;
+                  const ev = evaluateDiscipline(disc);
+                  const setsText = ev.displaySets.join(' · ') || '–';
+                  return (
+                    <div
+                      key={code}
+                      className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-2.5 py-1.5"
+                    >
+                      <span
+                        className={`truncate ${
+                          ev.winner === 'home'
+                            ? 'font-black text-slate-950 dark:text-white'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        {formatPlayerPair(disc.homePlayers, playerNameMode)}
+                      </span>
+                      <div className="flex flex-col items-center text-center">
+                        <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+                          {DISCIPLINE_META[code].shortLabel}
+                        </span>
+                        <span className="tabular-nums text-[10px] font-bold text-slate-800 dark:text-slate-200">
+                          {setsText}
+                        </span>
+                      </div>
+                      <span
+                        className={`truncate text-right ${
+                          ev.winner === 'away'
+                            ? 'font-black text-slate-950 dark:text-white'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        {formatPlayerPair(disc.awayPlayers, playerNameMode)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/50">
+                <div className="flex min-w-0 items-start gap-2">
+                  <MapPin
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bvm-crimson dark:text-bvm-crimson-accent"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {displayVenue?.name ?? 'Spielort offen'}
+                    </div>
+                    {displayVenue && (
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {displayVenue.street ? `${displayVenue.street}, ` : ''}
+                        {displayVenue.postalCode} {displayVenue.city}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {displayVenue && (
+                  <a
+                    href={buildGoogleMapsUrl(displayVenue)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-200 dark:ring-slate-700"
+                  >
+                    <span>Maps</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
-    </Link>
+    </article>
   );
 }

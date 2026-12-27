@@ -160,15 +160,23 @@ export const JUGEND_TEAM_COLORS: readonly TeamColorTheme[] = [
   },
 ] as const;
 
+export type TeamColorMode = 'team' | 'club';
+
 /**
  * Returns a consistent, unique club color theme for every Senior (1–7) and
- * Phase-2 Youth (`jugend`) team.
+ * Phase-2 Youth (`jugend`) team. When `colorMode === 'club'`, all teams use
+ * the restrained club crimson accent.
  */
 export function getTeamColor(
   teamOrId: Pick<Team, 'id' | 'category' | 'number'> | string | undefined,
   category?: TeamCategory,
   teamNumber?: number,
+  colorMode: TeamColorMode = 'team',
 ): TeamColorTheme {
+  if (colorMode === 'club') {
+    return SENIOR_TEAM_COLORS[0]!;
+  }
+
   const id = typeof teamOrId === 'string' ? teamOrId : teamOrId?.id ?? '';
   const resolvedCategory: TeamCategory =
     category ??

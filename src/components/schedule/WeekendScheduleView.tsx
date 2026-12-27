@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, Home, Sparkles } from 'lucide-react';
-import { getTeamColor } from '../../config/teamColors';
+import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import { formatGermanDate, formatGermanTime } from '../../domain/timezone';
@@ -13,12 +13,14 @@ interface WeekendScheduleViewProps {
   ties: Tie[];
   teamsById: Map<string, Team>;
   venuesById: Map<string, Hall>;
+  colorMode?: TeamColorMode;
 }
 
 export function WeekendScheduleView({
   ties,
   teamsById,
   venuesById,
+  colorMode = 'team',
 }: WeekendScheduleViewProps) {
   const { withSeasonParam } = useLeagueData();
 
@@ -103,7 +105,12 @@ export function WeekendScheduleView({
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {weekend.ties.map((tie) => {
               const tMeta = teamsById.get(tie.teamId);
-              const teamColor = getTeamColor(tMeta ?? tie.teamId, tie.category);
+              const teamColor = getTeamColor(
+                tMeta ?? tie.teamId,
+                tie.category,
+                undefined,
+                colorMode,
+              );
               const venue = tie.venueOverride ?? venuesById.get(tie.venueId);
               const summary = summarizeTie(tie);
               const hasScore =
@@ -116,8 +123,18 @@ export function WeekendScheduleView({
                 <Link
                   key={tie.id}
                   to={withSeasonParam(`/match/${tie.id}`)}
-                  style={{ borderLeftColor: teamColor.accentHex }}
-                  className="flex items-center justify-between gap-3 border-l-4 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40"
+                  style={
+                    tie.isHome
+                      ? {
+                          borderLeftWidth: '4px',
+                          borderLeftColor: teamColor.accentHex,
+                        }
+                      : {
+                          borderRightWidth: '4px',
+                          borderRightColor: teamColor.accentHex,
+                        }
+                  }
+                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">

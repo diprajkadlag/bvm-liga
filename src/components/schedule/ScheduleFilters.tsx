@@ -1,4 +1,4 @@
-import { getTeamColor } from '../../config/teamColors';
+import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import type { Team } from '../../types/domain';
 
 export type VenueFilter = 'all' | 'home' | 'away';
@@ -9,9 +9,11 @@ interface ScheduleFiltersProps {
   selectedTeam: string;
   selectedVenue: VenueFilter;
   selectedStatus: StatusFilter;
+  colorMode?: TeamColorMode;
   onTeamChange: (teamId: string) => void;
   onVenueChange: (venue: VenueFilter) => void;
   onStatusChange: (status: StatusFilter) => void;
+  onColorModeChange?: (mode: TeamColorMode) => void;
 }
 
 export function ScheduleFilters({
@@ -19,9 +21,11 @@ export function ScheduleFilters({
   selectedTeam,
   selectedVenue,
   selectedStatus,
+  colorMode = 'team',
   onTeamChange,
   onVenueChange,
   onStatusChange,
+  onColorModeChange,
 }: ScheduleFiltersProps) {
   const orderedTeams = [...teams].sort((a, b) => a.number - b.number);
 
@@ -58,7 +62,7 @@ export function ScheduleFilters({
         </button>
         {orderedTeams.map((team) => {
           const active = selectedTeam === team.id;
-          const color = getTeamColor(team);
+          const color = getTeamColor(team, undefined, undefined, colorMode);
           return (
             <button
               key={team.id}
@@ -81,53 +85,80 @@ export function ScheduleFilters({
         })}
       </div>
 
-      {/* Venue & Status Filters */}
-      <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
-        <div
-          className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
-          role="group"
-          aria-label="Spielort filtern"
-        >
-          {(
-            [
-              ['all', 'Alle'],
-              ['home', 'Heim'],
-              ['away', 'Auswärts'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onVenueChange(key)}
-              className={segmentedClass(selectedVenue === key)}
-            >
-              {label}
-            </button>
-          ))}
+      {/* Venue, Status & Color Mode Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
+            role="group"
+            aria-label="Spielort filtern"
+          >
+            {(
+              [
+                ['all', 'Alle'],
+                ['home', 'Heim'],
+                ['away', 'Auswärts'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onVenueChange(key)}
+                className={segmentedClass(selectedVenue === key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
+            role="group"
+            aria-label="Status filtern"
+          >
+            {(
+              [
+                ['all', 'Alle'],
+                ['upcoming', 'Anstehend'],
+                ['completed', 'Beendet'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onStatusChange(key)}
+                className={segmentedClass(selectedStatus === key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div
-          className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
-          role="group"
-          aria-label="Status filtern"
-        >
-          {(
-            [
-              ['all', 'Alle'],
-              ['upcoming', 'Anstehend'],
-              ['completed', 'Beendet'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onStatusChange(key)}
-              className={segmentedClass(selectedStatus === key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {onColorModeChange && (
+          <div
+            className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
+            role="group"
+            aria-label="Farbschema wählen"
+          >
+            {(
+              [
+                ['team', 'Teamfarben'],
+                ['club', 'Vereinsrot'],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={colorMode === mode}
+                onClick={() => onColorModeChange(mode)}
+                className={segmentedClass(colorMode === mode)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

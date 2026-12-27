@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getTeamColor } from '../../config/teamColors';
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+} from 'lucide-react';
+import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
+import { summarizeTie } from '../../domain/aggregation';
 import {
   buildMonthGrid,
   formatGermanMonthLabel,
@@ -9,7 +16,6 @@ import {
   pickInitialCalendarMonth,
   shiftYearMonth,
 } from '../../domain/calendarGrid';
-import { summarizeTie } from '../../domain/aggregation';
 import { formatGermanDate, formatGermanTime } from '../../domain/timezone';
 import type { Team, Tie, Venue } from '../../types/domain';
 import { TieMatchCard } from './TieMatchCard';
@@ -19,15 +25,30 @@ interface CalendarScheduleViewProps {
   teamsById: Map<string, Team>;
   venuesById: Map<string, Venue>;
   seasonId: string;
+  colorMode?: TeamColorMode;
+  onFilterTeam?: (teamId: string) => void;
 }
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as const;
+
+function getIsoWeekNumber(dateKey: string): number {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, d ?? 1));
+  const dayNum = (dt.getUTCDay() + 6) % 7;
+  dt.setUTCDate(dt.getUTCDate() - dayNum + 3);
+  const firstThursday = new Date(Date.UTC(dt.getUTCFullYear(), 0, 4));
+  const firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
+  return 1 + Math.round((dt.getTime() - firstThursday.getTime()) / (7 * 86400_000));
+}
 
 export function CalendarScheduleView({
   ties,
   teamsById,
   venuesById,
   seasonId,
+  colorMode = 'team',
+  onFilterTeam,
 }: CalendarScheduleViewProps) {
   const initialMonth = useMemo(
     () => pickInitialCalendarMonth(ties),
@@ -38,6 +59,7 @@ export function CalendarScheduleView({
 
   const [viewMonth, setViewMonth] = useState(initialMonth);
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
+  const [weekOnly, setWeekOnly] = useState(false);
 
   const tiesByDate = useMemo(() => groupTiesByBerlinDate(ties), [ties]);
 
@@ -48,7 +70,7 @@ export function CalendarScheduleView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seasonId]);
 
-  const cells = useMemo(
+  const allCells = useMemo(
     () => buildMonthGrid(viewMonth.year, viewMonth.month),
     [viewMonth],
   );
@@ -70,6 +92,19 @@ export function CalendarScheduleView({
     }
     return monthMatchDates[0] ?? null;
   }, [selectedDateKey, monthPrefix, monthMatchDates]);
+
+  const visibleCells = useMemo(() => {
+    if (!weekOnly) return allCells;
+    const anchorKey = activeDateKey ?? allCells.find((c) => c.inCurrentMonth)?.dateKey;
+    const idx = anchorKey ? allCells.findIndex((c) => c.dateKey === anchorKey) : 0;
+    const weekStart = Math.max(0, Math.floor((idx >= 0 ? idx : 0) / 7) * 7);
+    return allCells.slice(weekStart, weekStart + 7);
+  }, [weekOnly, allCells, activeDateKey]);
+
+  const activeKw = useMemo(() => {
+    const key = visibleCells[0]?.dateKey;
+    return key ? getIsoWeekNumber(key) : null;
+  }, [visibleCells]);
 
   const activeDayTies = useMemo(
     () => (activeDateKey ? tiesByDate.get(activeDateKey) ?? [] : []),
@@ -151,7 +186,7 @@ export function CalendarScheduleView({
         {teamsInMonth.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-slate-100 bg-white px-4 py-2 text-[11px] font-bold text-slate-600 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300">
             {teamsInMonth.map((tm) => {
-              const color = getTeamColor(tm);
+              const color = getTeamColor(tm, undefined, undefined, colorMode);
               return (
                 <span key={tm.id} className="inline-flex items-center gap-1.5">
                   <span
@@ -175,9 +210,9 @@ export function CalendarScheduleView({
           ))}
         </div>
 
-        {/* 7-Column Month Grid (Guaranteed zero horizontal overflow on 375px mobile) */}
+        {/* 7-Column Month or Collapsed Week Grid (zero horizontal overflow on 375px mobile) */}
         <div className="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800">
-          {cells.map((cell) => {
+          {visibleCells.map((cell) => {
             const dayTies = tiesByDate.get(cell.dateKey) ?? [];
             const isSelected = activeDateKey === cell.dateKey;
             const isToday = todayKey === cell.dateKey;
@@ -233,6 +268,8 @@ export function CalendarScheduleView({
                       const color = getTeamColor(
                         teamsById.get(t.teamId) ?? t.teamId,
                         t.category,
+                        undefined,
+                        colorMode,
                       );
                       return (
                         <span
@@ -256,7 +293,12 @@ export function CalendarScheduleView({
                   <div className="hidden space-y-1 sm:block">
                     {dayTies.slice(0, 3).map((t) => {
                       const team = teamsById.get(t.teamId);
-                      const color = getTeamColor(team ?? t.teamId, t.category);
+                      const color = getTeamColor(
+                        team ?? t.teamId,
+                        t.category,
+                        undefined,
+                        colorMode,
+                      );
                       const summary = summarizeTie(t);
                       const showScore =
                         t.status === 'completed' ||
@@ -291,6 +333,30 @@ export function CalendarScheduleView({
             );
           })}
         </div>
+
+        {/* Collapsible Month <-> ISO Week Strip Toggle */}
+        <div className="flex items-center justify-center border-t border-slate-100 bg-slate-50/70 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/50">
+          <button
+            type="button"
+            onClick={() => setWeekOnly((prev) => !prev)}
+            className="touch-manipulation inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold text-slate-600 hover:bg-white hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
+            {weekOnly ? (
+              <>
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  Ganzen Monat zeigen
+                  {activeKw ? ` (aktuell KW ${activeKw})` : ''}
+                </span>
+              </>
+            ) : (
+              <>
+                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Nur Woche zeigen</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Selected Day Match Cards */}
@@ -322,6 +388,8 @@ export function CalendarScheduleView({
                 tie={tie}
                 team={teamsById.get(tie.teamId)}
                 venue={venuesById.get(tie.venueId)}
+                colorMode={colorMode}
+                onFilterTeam={onFilterTeam}
               />
             ))}
           </div>

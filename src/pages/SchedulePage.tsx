@@ -14,6 +14,7 @@ import { ScheduleStandingsSidebar } from '../components/schedule/ScheduleStandin
 import { TieListCard } from '../components/schedule/TieListCard';
 import { TieMatchCard } from '../components/schedule/TieMatchCard';
 import { WeekendScheduleView } from '../components/schedule/WeekendScheduleView';
+import type { TeamColorMode } from '../config/teamColors';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { sortScheduleTies } from '../domain/scheduleSort';
 import {
@@ -72,6 +73,23 @@ export function SchedulePage() {
   } = useLeagueData();
   const [searchParams, setSearchParams] = useSearchParams();
   const [icsNotice, setIcsNotice] = useState<string | null>(null);
+  const [colorMode, setColorMode] = useState<TeamColorMode>(() => {
+    try {
+      return localStorage.getItem('bvm_liga_color_mode') === 'club'
+        ? 'club'
+        : 'team';
+    } catch {
+      return 'team';
+    }
+  });
+  const handleColorModeChange = (next: TeamColorMode) => {
+    setColorMode(next);
+    try {
+      localStorage.setItem('bvm_liga_color_mode', next);
+    } catch {
+      // Ignore storage errors
+    }
+  };
   const [listRef] = useAutoAnimate<HTMLDivElement>({
     duration: 200,
     easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
@@ -291,6 +309,7 @@ export function SchedulePage() {
           ties={seniorTies}
           teamsById={teamsById}
           venuesById={venuesById}
+          colorMode={colorMode}
         />
       )}
 
@@ -311,6 +330,7 @@ export function SchedulePage() {
             standings={standings}
             standingsByTeamId={standingsByTeamId}
             selectedTeam={selectedTeam}
+            colorMode={colorMode}
             onSelectTeam={(val) => updateParam('team', val)}
           />
 
@@ -320,9 +340,11 @@ export function SchedulePage() {
               selectedTeam={selectedTeam}
               selectedVenue={selectedVenue}
               selectedStatus={selectedStatus}
+              colorMode={colorMode}
               onTeamChange={(val) => updateParam('team', val)}
               onVenueChange={(val) => updateParam('venue', val)}
               onStatusChange={(val) => updateParam('status', val)}
+              onColorModeChange={handleColorModeChange}
             />
 
             {viewMode === 'kalender' && (
@@ -331,6 +353,8 @@ export function SchedulePage() {
                 teamsById={teamsById}
                 venuesById={venuesById}
                 seasonId={seasonId}
+                colorMode={colorMode}
+                onFilterTeam={(tid) => updateParam('team', tid)}
               />
             )}
 
@@ -366,6 +390,8 @@ export function SchedulePage() {
                             tie={tie}
                             team={teamsById.get(tie.teamId)}
                             venue={venuesById.get(tie.venueId)}
+                            colorMode={colorMode}
+                            onFilterTeam={(tid) => updateParam('team', tid)}
                           />
                         ))}
                       </div>
@@ -408,6 +434,7 @@ export function SchedulePage() {
                         tie={row.tie}
                         team={teamsById.get(row.tie.teamId)}
                         venue={venuesById.get(row.tie.venueId)}
+                        colorMode={colorMode}
                       />
                     ),
                   )}

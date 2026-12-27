@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { clubConfig } from '../config/clubConfig';
 import {
   extractClubName,
   getClubCrestSpec,
@@ -62,6 +63,11 @@ describe('Unique team color palette (teamColors.ts)', () => {
     expect(getTeamColor('jugend-u19-7', 'jugend', 7).id).toBe('jugend-1');
     expect(getTeamColor('bvm-j2').id).toBe('jugend-2');
     expect(getTeamColor(undefined).id).toBe('bvm-1');
+
+    // Club-wide Vereinsrot mode returns unified BVM Crimson for every team
+    expect(getTeamColor('bvm-7', 'senioren', 7, 'club').accentHex).toBe('#930404');
+    expect(getTeamColor('jugend-1', 'jugend', 1, 'club').accentHex).toBe('#930404');
+    expect(clubConfig.useOpponentOfficialLogos).toBe(true);
   });
 });
 

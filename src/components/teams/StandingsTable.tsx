@@ -2,10 +2,29 @@ import { Fragment, useState } from 'react';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { sortStandingsRows } from '../../domain/standings';
 import type { Team, TeamStandings } from '../../types/domain';
+import { TeamClubCrest } from '../brand/TeamClubCrest';
 
 interface StandingsTableProps {
   standings?: TeamStandings;
   team?: Team;
+}
+
+function RankBadge({ rank }: { rank: number }) {
+  const medalCls =
+    rank === 1
+      ? 'ring-2 ring-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200'
+      : rank === 2
+        ? 'ring-2 ring-slate-300 bg-slate-50 text-slate-800 dark:ring-slate-500 dark:bg-slate-800 dark:text-slate-100'
+        : rank === 3
+          ? 'ring-2 ring-orange-400/80 bg-orange-50 text-orange-900 dark:bg-orange-950/60 dark:text-orange-200'
+          : 'text-slate-700 dark:text-slate-300';
+  return (
+    <span
+      className={`tabular-nums inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-black ${medalCls}`}
+    >
+      {rank}
+    </span>
+  );
 }
 
 export function StandingsTable({ standings, team }: StandingsTableProps) {
@@ -98,12 +117,21 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
                   }`}
                 >
                   <td className="tabular-nums py-3 pl-3 pr-2 text-center font-black">
-                    {row.rank}.
+                    <RankBadge rank={row.rank} />
                   </td>
                   <td className="px-2 py-3">
-                    <span className={row.isBvm ? 'text-bvm-crimson dark:text-bvm-crimson-accent' : ''}>
-                      {row.teamName}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <TeamClubCrest teamName={row.teamName} size="xs" />
+                      <span
+                        className={
+                          row.isBvm
+                            ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
+                            : ''
+                        }
+                      >
+                        {row.teamName}
+                      </span>
+                    </div>
                   </td>
                   <td className="tabular-nums px-2 py-3 text-center">
                     {row.played}
@@ -171,14 +199,17 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
                     </td>
                     <td className="px-1 py-2.5">
                       <div className="flex items-center justify-between gap-1">
-                        <span
-                          className={`truncate ${
-                            row.isBvm
-                              ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
-                              : ''
-                          }`}
-                        >
-                          {row.teamName}
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <TeamClubCrest teamName={row.teamName} size="xs" />
+                          <span
+                            className={`truncate ${
+                              row.isBvm
+                                ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
+                                : ''
+                            }`}
+                          >
+                            {row.teamName}
+                          </span>
                         </span>
                         {isOpen ? (
                           <ChevronUp

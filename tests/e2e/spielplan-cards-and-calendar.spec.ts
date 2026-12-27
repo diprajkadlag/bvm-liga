@@ -62,16 +62,48 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   }
   await expect(
     page.locator('a[href="#/match/2026-27-bvm-7-m3819"]').first(),
-  ).toContainText('Arno Hohmann');
+  ).toBeVisible();
+  const m3819Card = page
+    .locator('article')
+    .filter({ has: page.locator('a[href="#/match/2026-27-bvm-7-m3819"]') });
+  await expect(m3819Card).toContainText('Arno Hohmann');
+
+  // Verify local opponent club logos load cleanly inside circular white badges
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const imgs = Array.from(document.querySelectorAll('img')).filter((img) =>
+          (img.getAttribute('src') || '').includes('logos/'),
+        );
+        return (
+          imgs.length > 0 &&
+          imgs.every((img) => img.complete && img.naturalWidth > 0)
+        );
+      }),
+    )
+    .toBe(true);
+
+  // Test inline Details accordion on m3802 card
+  const m3802Card = page
+    .locator('article')
+    .filter({ has: page.locator('a[href="#/match/2026-27-bvm-7-m3802"]') });
+  await expect(m3802Card).toContainText('Sätze:');
+  await expect(m3802Card).toContainText('Bälle:');
+  await m3802Card.getByRole('button', { name: 'Details' }).click();
+  await expect(m3802Card).toContainText('1. HD');
+  await expect(m3802Card).toContainText('Kadlag Dipraj');
+  await m3802Card.getByRole('button', { name: 'Weniger' }).click();
+
+  // Test Teamfarben / Vereinsrot toggle
+  const colorGroup = page.getByRole('group', { name: 'Farbschema wählen' });
+  await colorGroup.getByRole('button', { name: 'Vereinsrot' }).click();
   await expect(
-    page.locator('a[href="#/match/2026-27-bvm-7-m3802"]').first(),
-  ).toContainText('Sätze:');
-  await expect(
-    page.locator('a[href="#/match/2026-27-bvm-7-m3802"]').first(),
-  ).toContainText('Bälle:');
+    colorGroup.getByRole('button', { name: 'Vereinsrot' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await colorGroup.getByRole('button', { name: 'Teamfarben' }).click();
   await assertNoHorizontalOverflow(page);
 
-  // 3. Switch to Kalender month view and test month navigation & day selection
+  // 3. Switch to Kalender month view and test month navigation, week strip collapse & day selection
   await page.getByRole('tab', { name: 'Kalender' }).click();
   await expect(page.getByRole('tab', { name: 'Kalender' })).toHaveAttribute(
     'aria-selected',
@@ -79,6 +111,13 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   );
   await expect(page.getByRole('heading', { name: 'Januar 2027' })).toBeVisible();
   await assertNoHorizontalOverflow(page);
+
+  await page.getByRole('button', { name: /Nur Woche zeigen/i }).click();
+  await expect(
+    page.getByRole('button', { name: /Ganzen Monat zeigen/i }),
+  ).toBeVisible();
+  await assertNoHorizontalOverflow(page);
+  await page.getByRole('button', { name: /Ganzen Monat zeigen/i }).click();
 
   // Go back to Dezember 2026 and check matchday cards render below
   await page.getByRole('button', { name: 'Vorheriger Monat' }).click();
