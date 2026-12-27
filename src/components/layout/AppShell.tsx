@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-[100dvh] flex-col bg-[#F6F7F9] text-slate-900 transition-colors dark:bg-[#090D16] dark:text-slate-50">
       {/* Desktop & Mobile Top Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 lg:px-6">
           <Link
             to={withSeasonParam('/live')}
             className="press-scale flex shrink-0 items-center gap-2 focus-visible:rounded-lg sm:gap-2.5"
@@ -97,7 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </span>
                 </span>
               </div>
-              <div className="hidden text-[11px] font-medium text-slate-500 sm:block dark:text-slate-400">
+              <div className="hidden text-[11px] font-medium text-slate-500 xl:block dark:text-slate-400">
                 {clubConfig.clubName} Matchcenter
               </div>
             </div>
@@ -107,7 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <LayoutGroup id="desktop-nav">
             <nav
               aria-label="Hauptnavigation"
-              className="hidden items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 md:flex dark:border-slate-800 dark:bg-slate-900/90"
+              className="hidden shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 md:flex lg:gap-1 dark:border-slate-800 dark:bg-slate-900/90"
             >
               {navItems.map(({ id, to, label, icon: Icon }) => {
                 const isActive = activeTab === id;
@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={id}
                     to={withSeasonParam(to)}
                     aria-label={label}
-                    className={`relative inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-colors lg:px-4 ${
+                    className={`relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition-colors lg:px-3 lg:text-sm ${
                       isActive
                         ? 'text-white dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -129,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className="absolute inset-0 rounded-lg bg-slate-950 shadow-xs dark:bg-white"
                       />
                     )}
-                    <span className="relative z-10 inline-flex items-center gap-2">
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
                       <span className="relative inline-flex items-center">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                         {id === 'live' && liveCount > 0 && (
@@ -148,17 +148,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </LayoutGroup>
 
           {/* Header Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <SeasonSwitcher />
 
-            <div className="hidden lg:block">
+            <div className="hidden xl:block">
               <SyncStatusBadge
                 status={syncStatus}
                 adapterMode={adapterMode}
                 pendingCount={pendingCount}
               />
             </div>
-            <div className="lg:hidden">
+            <div className="xl:hidden">
               <SyncStatusBadge
                 status={syncStatus}
                 adapterMode={adapterMode}
@@ -186,7 +186,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {isArchivedSeason ? (
               <span
-                className="hidden h-10 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 md:inline-flex dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+                className="hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 md:inline-flex dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
                 title="Archivierte Saison ist schreibgeschützt"
               >
                 <Archive className="h-3.5 w-3.5" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => (isUnlocked ? lock() : openPinModal())}
-                className={`press-scale touch-manipulation hidden h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors md:inline-flex ${
+                className={`press-scale touch-manipulation hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition-colors md:inline-flex ${
                   isUnlocked
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
