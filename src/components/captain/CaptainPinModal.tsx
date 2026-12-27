@@ -197,12 +197,7 @@ export function CaptainPinModal() {
               </button>
 
               <p className="text-center text-[11px] leading-relaxed text-slate-400">
-                Hinweis: Diese PIN schützt vor versehentlichen Änderungen im
-                Browser. Rotation per{' '}
-                <code className="rounded bg-slate-100 px-1 py-0.5 text-[10px] dark:bg-slate-800">
-                  npm run hash-pin
-                </code>
-                .
+                Hinweis: Diese PIN schützt vor versehentlichen Änderungen.
               </p>
             </form>
           </motion.div>
