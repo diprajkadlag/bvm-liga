@@ -9,6 +9,7 @@ import {
 } from '../components/schedule/ScheduleFilters';
 import { TieListCard } from '../components/schedule/TieListCard';
 import { useLeagueData } from '../context/LeagueDataContext';
+import { sortScheduleTies } from '../domain/scheduleSort';
 import {
   formatGermanMonthYear,
   getBerlinMonthKey,
@@ -44,36 +45,30 @@ export function SchedulePage() {
   }, [teams, clubConfig]);
 
   const filteredTies = useMemo(() => {
-    return ties
-      .filter((tie) => {
-        if (
-          !(clubConfig?.enableYouthCategory ?? false) &&
-          tie.category !== 'senioren'
-        ) {
-          return false;
-        }
-        if (selectedTeam !== 'all' && tie.teamId !== selectedTeam) return false;
-        if (selectedVenue === 'home' && !tie.isHome) return false;
-        if (selectedVenue === 'away' && tie.isHome) return false;
-        if (
-          selectedStatus === 'upcoming' &&
-          tie.status !== 'scheduled' &&
-          tie.status !== 'live' &&
-          tie.status !== 'postponed'
-        ) {
-          return false;
-        }
-        if (selectedStatus === 'completed' && tie.status !== 'completed') {
-          return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        const diff =
-          new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime();
-        if (diff !== 0) return diff;
-        return a.teamId.localeCompare(b.teamId);
-      });
+    const filtered = ties.filter((tie) => {
+      if (
+        !(clubConfig?.enableYouthCategory ?? false) &&
+        tie.category !== 'senioren'
+      ) {
+        return false;
+      }
+      if (selectedTeam !== 'all' && tie.teamId !== selectedTeam) return false;
+      if (selectedVenue === 'home' && !tie.isHome) return false;
+      if (selectedVenue === 'away' && tie.isHome) return false;
+      if (
+        selectedStatus === 'upcoming' &&
+        tie.status !== 'scheduled' &&
+        tie.status !== 'live' &&
+        tie.status !== 'postponed'
+      ) {
+        return false;
+      }
+      if (selectedStatus === 'completed' && tie.status !== 'completed') {
+        return false;
+      }
+      return true;
+    });
+    return sortScheduleTies(filtered, selectedStatus);
   }, [ties, clubConfig, selectedTeam, selectedVenue, selectedStatus]);
 
   // Flat list of month headers + tie cards so @formkit/auto-animate animates seamlessly

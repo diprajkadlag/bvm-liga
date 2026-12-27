@@ -1,6 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { sortScheduleTies } from '../domain/scheduleSort';
+import type { Tie } from '../types/domain';
 
 const mockConfig = {
   clubName: '1. BV Mülheim',
@@ -34,7 +36,7 @@ const mockTeams = [
     shortName: 'BVM 1',
     category: 'senioren',
     season: '2026/27',
-    division: '2. Bundesliga',
+    division: '1. Bundesliga',
     scoringFormat: 'nrw-8-21',
     defaultVenueId: 'westenergie',
     roster: [],
@@ -53,7 +55,7 @@ const mockTeams = [
   },
 ];
 
-const mockTies = [
+const mockTies: Tie[] = [
   {
     id: 'tie-bvm7-sep',
     season: '2026/27',
@@ -71,6 +73,24 @@ const mockTies = [
     disciplines: [],
     revision: 1,
     updatedAt: '2026-09-12T21:00:00+02:00',
+  },
+  {
+    id: 'tie-bvm7-nov',
+    season: '2026/27',
+    teamId: 'bvm-7',
+    category: 'senioren',
+    matchday: 5,
+    scheduledAt: '2026-11-14T18:00:00+01:00',
+    isHome: false,
+    homeTeamName: 'Opponent November',
+    awayTeamName: '1. BV Mülheim 7',
+    opponentName: 'Opponent November',
+    venueId: 'westenergie',
+    status: 'completed',
+    tieWalkover: null,
+    disciplines: [],
+    revision: 1,
+    updatedAt: '2026-11-14T21:00:00+01:00',
   },
   {
     id: 'tie-bvm7-dec',
@@ -127,6 +147,24 @@ const mockTies = [
     updatedAt: '2026-12-19T21:00:00+01:00',
   },
   {
+    id: 'tie-bvm7-feb',
+    season: '2026/27',
+    teamId: 'bvm-7',
+    category: 'senioren',
+    matchday: 10,
+    scheduledAt: '2027-02-13T18:00:00+01:00',
+    isHome: false,
+    homeTeamName: 'Opponent February',
+    awayTeamName: '1. BV Mülheim 7',
+    opponentName: 'Opponent February',
+    venueId: 'westenergie',
+    status: 'scheduled',
+    tieWalkover: null,
+    disciplines: [],
+    revision: 1,
+    updatedAt: '2026-12-19T21:00:00+01:00',
+  },
+  {
     id: 'tie-bvm1-mar',
     season: '2026/27',
     teamId: 'bvm-1',
@@ -174,70 +212,104 @@ function expectBefore(earlier: HTMLElement, later: HTMLElement) {
   ).toBeTruthy();
 }
 
-describe('SchedulePage latest-first sorting', () => {
+describe('sortScheduleTies (context-aware sorting)', () => {
+  const refDec2026 = '2026-12-27T17:00:00+01:00';
+
+  it('sorts completed ties descending (Dec -> Nov -> Sep) with teamId tie-breaker', () => {
+    const completed = mockTies.filter((t) => t.status === 'completed');
+    const sorted = sortScheduleTies(completed, 'completed', refDec2026);
+    expect(sorted.map((t) => t.id)).toEqual([
+      'tie-bvm1-dec',
+      'tie-bvm7-dec',
+      'tie-bvm7-nov',
+      'tie-bvm7-sep',
+    ]);
+  });
+
+  it('sorts upcoming ties ascending (Jan -> Feb -> Mar)', () => {
+    const upcoming = mockTies.filter((t) => t.status === 'scheduled');
+    const sorted = sortScheduleTies(upcoming, 'upcoming', refDec2026);
+    expect(sorted.map((t) => t.id)).toEqual([
+      'tie-bvm7-jan',
+      'tie-bvm7-feb',
+      'tie-bvm1-mar',
+    ]);
+  });
+
+  it('sorts all/home/away with current & future months ascending, then past months descending', () => {
+    const sortedAll = sortScheduleTies(mockTies, 'all', refDec2026);
+    expect(sortedAll.map((t) => t.id)).toEqual([
+      'tie-bvm1-dec',
+      'tie-bvm7-dec',
+      'tie-bvm7-jan',
+      'tie-bvm7-feb',
+      'tie-bvm1-mar',
+      'tie-bvm7-nov',
+      'tie-bvm7-sep',
+    ]);
+  });
+});
+
+describe('SchedulePage context-aware sorting UI', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     window.location.hash = '';
   });
 
-  it('shows completed BVM 7 matches latest-first (Dec 2026 before Sep 2026)', async () => {
+  it('shows completed BVM 7 matches latest-first (Dezember 2026 before September 2026)', async () => {
     stubSeedFetch();
     window.location.hash = '#/spielplan?team=bvm-7&status=completed';
     render(<App />);
 
     const decMatch = await screen.findByText(/Opponent December/i);
+    const novMatch = screen.getByText(/Opponent November/i);
     const sepMatch = screen.getByText(/Opponent September/i);
-    expectBefore(decMatch, sepMatch);
+    expectBefore(decMatch, novMatch);
+    expectBefore(novMatch, sepMatch);
 
     const decHeading = screen.getByRole('heading', { name: /Dezember 2026/i });
     const sepHeading = screen.getByRole('heading', { name: /September 2026/i });
     expectBefore(decHeading, sepHeading);
   });
 
-  it('sorts all teams descending and breaks equal kickoff ties by teamId', async () => {
+  it('shows upcoming matches ascending (Januar -> Februar -> März)', async () => {
     stubSeedFetch();
-    window.location.hash = '#/spielplan?team=all&venue=all&status=all';
+    window.location.hash = '#/spielplan?status=upcoming';
     render(<App />);
 
-    const marMatch = await screen.findByText(/Opponent March/i);
-    const janMatch = screen.getByText(/Opponent January/i);
-    const bvm1Dec = screen.getByText(/Opponent SameTime BVM1/i);
-    const bvm7Dec = screen.getByText(/Opponent December/i);
-    const sepMatch = screen.getByText(/Opponent September/i);
-
-    expectBefore(marMatch, janMatch);
-    expectBefore(janMatch, bvm1Dec);
-    expectBefore(bvm1Dec, bvm7Dec);
-    expectBefore(bvm7Dec, sepMatch);
+    await waitFor(() => {
+      expect(screen.getByText(/Opponent January/i)).toBeInTheDocument();
+    });
+    expectBefore(
+      screen.getByText(/Opponent January/i),
+      screen.getByText(/Opponent February/i),
+    );
+    expectBefore(
+      screen.getByText(/Opponent February/i),
+      screen.getByText(/Opponent March/i),
+    );
   });
 
-  it('sorts home, away, and upcoming filters latest-first', async () => {
+  it('shows Heim and Auswärts with current month ascending into future months', async () => {
     stubSeedFetch();
     window.location.hash = '#/spielplan?venue=home';
     const { unmount } = render(<App />);
 
-    const homeJan = await screen.findByText(/Opponent January/i);
-    const homeDec = screen.getByText(/Opponent SameTime BVM1/i);
+    const homeDec = await screen.findByText(/Opponent SameTime BVM1/i);
+    const homeJan = screen.getByText(/Opponent January/i);
     const homeSep = screen.getByText(/Opponent September/i);
-    expectBefore(homeJan, homeDec);
-    expectBefore(homeDec, homeSep);
+    expectBefore(homeDec, homeJan);
+    expectBefore(homeJan, homeSep);
     unmount();
 
     window.location.hash = '#/spielplan?venue=away';
-    const { unmount: unmountAway } = render(<App />);
-    const awayMar = await screen.findByText(/Opponent March/i);
-    const awayDec = screen.getByText(/Opponent December/i);
-    expectBefore(awayMar, awayDec);
-    unmountAway();
-
-    window.location.hash = '#/spielplan?status=upcoming';
     render(<App />);
-    await waitFor(() => {
-      expect(screen.getByText(/Opponent March/i)).toBeInTheDocument();
-    });
-    expectBefore(
-      screen.getByText(/Opponent March/i),
-      screen.getByText(/Opponent January/i),
-    );
+    const awayDec = await screen.findByText(/Opponent December/i);
+    const awayFeb = screen.getByText(/Opponent February/i);
+    const awayMar = screen.getByText(/Opponent March/i);
+    const awayNov = screen.getByText(/Opponent November/i);
+    expectBefore(awayDec, awayFeb);
+    expectBefore(awayFeb, awayMar);
+    expectBefore(awayMar, awayNov);
   });
 });

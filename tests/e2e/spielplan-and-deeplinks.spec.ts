@@ -12,42 +12,55 @@ test('filters every team, venue, status, enforces latest-first order, and reload
   }
 
   const venueGroup = page.getByRole('group', { name: 'Spielort filtern' });
+  const statusGroup = page.getByRole('group', { name: 'Status filtern' });
+
+  // Helper to verify heading order once auto-animate transitions settle
+  const expectHeadingOrder = async (expectedPatterns: RegExp[]) => {
+    await expect
+      .poll(() =>
+        page.evaluate((sources) => {
+          const headings = Array.from(document.querySelectorAll('h2')).map(
+            (h) => h.textContent || '',
+          );
+          const indices = sources.map((src) =>
+            headings.findIndex((text) => new RegExp(src, 'i').test(text)),
+          );
+          if (indices.some((i) => i < 0)) return false;
+          for (let i = 1; i < indices.length; i++) {
+            if (indices[i]! <= indices[i - 1]!) return false;
+          }
+          return true;
+        }, expectedPatterns.map((r) => r.source)),
+      )
+      .toBe(true);
+  };
+
+  // Heim & Auswärts (status=all): current month -> next months ascending
+  await teamGroup.getByRole('button', { name: 'Alle Teams', exact: true }).click();
+  await statusGroup.getByRole('button', { name: 'Alle', exact: true }).click();
   await venueGroup.getByRole('button', { name: 'Heim', exact: true }).click();
+  await expectHeadingOrder([/Dezember 2026/, /Januar 2027/, /Februar 2027/, /März 2027/]);
+
   await venueGroup
     .getByRole('button', { name: 'Auswärts', exact: true })
     .click();
-  await venueGroup.getByRole('button', { name: 'Alle', exact: true }).click();
+  await expectHeadingOrder([/Dezember 2026/, /Januar 2027/, /Februar 2027/, /März 2027/]);
 
-  const statusGroup = page.getByRole('group', { name: 'Status filtern' });
+  // Select M7 for upcoming & completed verification
+  await venueGroup.getByRole('button', { name: 'Alle', exact: true }).click();
+  await teamGroup.getByRole('button', { name: 'M7', exact: true }).click();
+
+  // Anstehend: Januar -> Februar -> März (ascending)
   await statusGroup
     .getByRole('button', { name: 'Anstehend', exact: true })
     .click();
+  await expectHeadingOrder([/Januar 2027/, /Februar 2027/, /März 2027/]);
+
+  // Beendet: Dezember 2026 before September 2026 (descending / latest-first)
   await statusGroup
     .getByRole('button', { name: 'Beendet', exact: true })
     .click();
-
-  // Verify M7 completed matches are sorted latest-first (Dezember 2026 before September 2026)
-  await expect(
-    page.getByRole('heading', { name: /Dezember 2026/i }).first(),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: /September 2026/i }).first(),
-  ).toBeVisible();
-
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const headings = Array.from(document.querySelectorAll('h2'));
-        const dIdx = headings.findIndex((h) =>
-          /Dezember 2026/i.test(h.textContent || ''),
-        );
-        const sIdx = headings.findIndex((h) =>
-          /September 2026/i.test(h.textContent || ''),
-        );
-        return dIdx >= 0 && sIdx > dIdx;
-      }),
-    )
-    .toBe(true);
+  await expectHeadingOrder([/Dezember 2026/, /September 2026/]);
 
   // Open Dec 19, 2026 BVM 7 match scorecard and reload exact deep-link URL
   await page.locator('a[href="#/match/2026-27-bvm-7-m3802"]').first().click();
