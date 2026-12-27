@@ -195,4 +195,40 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
     expect(capturedMeta?.source).toBe('local');
     expect(capturedMeta?.unsyncedIds).toEqual([]);
   });
+
+  it('renders the visual Dokumentation section and supports the jump button', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => [],
+      })),
+    );
+
+    render(
+      <LeagueDataProvider>
+        <CaptainAuthProvider>
+          <FeedbackPage />
+        </CaptainAuthProvider>
+      </LeagueDataProvider>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Dokumentation' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Kapitän-Modus entsperren' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Live-Spiele & Ergebnisse eintragen',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Spielbericht als PDF & Teilen' }),
+    ).toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Dokumentation/i }));
+  });
 });

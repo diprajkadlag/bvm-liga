@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     {
       id: 'feedback' as const,
       to: '/feedback',
-      label: 'Feedback',
+      label: 'Feedback & More',
       icon: MessageSquarePlus,
     },
   ];
@@ -115,7 +115,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <NavLink
                     key={id}
                     to={withSeasonParam(to)}
-                    className={`relative inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors ${
+                    aria-label={label}
+                    className={`relative inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-colors lg:px-4 ${
                       isActive
                         ? 'text-white dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -284,14 +285,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Mobile Navigation"
           className="bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-[#090D16]/95"
         >
-          <div className="mx-auto flex max-w-lg items-center justify-around px-1 py-1">
+          <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 py-1">
             {navItems.map(({ id, to, label, icon: Icon }) => {
               const isActive = activeTab === id;
               return (
                 <NavLink
                   key={id}
                   to={withSeasonParam(to)}
-                  className={`touch-manipulation relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
+                  aria-label={label}
+                  className={`touch-manipulation relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
                     isActive
                       ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -310,14 +312,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <span className="animate-bvm-pulse absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#090D16]" />
                     )}
                   </span>
-                  <span className="whitespace-nowrap">{label}</span>
+                  {id === 'feedback' ? (
+                    <span className="text-center leading-[1.08]">
+                      Feedback
+                      <br className="sm:hidden" />
+                      <span className="hidden sm:inline"> </span>
+                      &amp; More
+                    </span>
+                  ) : (
+                    <span className="whitespace-nowrap">{label}</span>
+                  )}
                 </NavLink>
               );
             })}
 
             {isArchivedSeason ? (
               <span
-                className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold text-amber-700 sm:text-[11px] dark:text-amber-300"
+                className="flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-amber-700 sm:text-[11px] dark:text-amber-300"
                 title="Archivierte Saison (schreibgeschützt)"
               >
                 <Archive className="h-[19px] w-[19px]" aria-hidden="true" />
@@ -327,7 +338,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => (isUnlocked ? lock() : openPinModal())}
-                className={`touch-manipulation flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
+                className={`touch-manipulation flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
                   isUnlocked
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'

@@ -3,6 +3,7 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import {
   AlertTriangle,
   Archive,
+  BookOpen,
   Bug,
   Check,
   CheckCircle2,
@@ -16,6 +17,7 @@ import {
   Undo2,
   Wifi,
 } from 'lucide-react';
+import { AppDocumentationSection } from '../components/feedback/AppDocumentationSection';
 import { RollingNumber } from '../components/ui/RollingNumber';
 import { useCaptainAuth } from '../context/CaptainAuthContext';
 import { useLeagueData } from '../context/LeagueDataContext';
@@ -319,37 +321,55 @@ export function FeedbackPage() {
                   className="h-3.5 w-3.5 text-red-500"
                   aria-hidden="true"
                 />
-                Öffentliches Feedback
+                Feedback &amp; More
               </span>
               <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">
-                Feedback & Ideen
+                Feedback &amp; More
               </h1>
               <p className="mt-1 text-xs text-slate-300">
-                Fehler, Verbesserungen oder Wünsche teilen — alle Einträge sind
-                hier für den Verein sichtbar.
+                Fehler, Ideen oder Wünsche teilen — plus kurze App-Dokumentation
+                unten auf dieser Seite.
               </p>
             </div>
 
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                syncSource === 'live'
-                  ? 'bg-emerald-500/20 text-emerald-300'
-                  : syncSource === 'rules_needed'
-                    ? 'bg-amber-500/20 text-amber-300'
-                    : 'bg-slate-800 text-slate-300'
-              }`}
-            >
-              <Wifi className="h-3 w-3" aria-hidden="true" />
-              <span>
-                {syncSource === 'live'
-                  ? 'Live für alle'
-                  : syncSource === 'rules_needed'
-                    ? 'Rules ausstehend'
-                    : syncSource === 'offline'
-                      ? 'Offline gepuffert'
-                      : 'Lokal'}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById('dokumentation')
+                    ?.scrollIntoView?.({ behavior: 'smooth' })
+                }
+                className="press-scale touch-manipulation inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-semibold text-slate-200 transition-colors hover:border-slate-500 hover:text-white"
+              >
+                <BookOpen
+                  className="h-3.5 w-3.5 text-red-400"
+                  aria-hidden="true"
+                />
+                <span>Dokumentation ↓</span>
+              </button>
+
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                  syncSource === 'live'
+                    ? 'bg-emerald-500/20 text-emerald-300'
+                    : syncSource === 'rules_needed'
+                      ? 'bg-amber-500/20 text-amber-300'
+                      : 'bg-slate-800 text-slate-300'
+                }`}
+              >
+                <Wifi className="h-3 w-3" aria-hidden="true" />
+                <span>
+                  {syncSource === 'live'
+                    ? 'Live für alle'
+                    : syncSource === 'rules_needed'
+                      ? 'Rules ausstehend'
+                      : syncSource === 'offline'
+                        ? 'Offline gepuffert'
+                        : 'Lokal'}
+                </span>
               </span>
-            </span>
+            </div>
           </div>
         </div>
         <div className="h-[2px] bg-bvm-crimson dark:bg-bvm-red-dark" />
@@ -737,6 +757,8 @@ export function FeedbackPage() {
           </div>
         )}
       </section>
+
+      <AppDocumentationSection />
     </div>
   );
 }

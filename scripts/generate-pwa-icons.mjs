@@ -1,31 +1,19 @@
-#!/usr/bin/env node
-/**
- * Pure-Node PNG icon generator for BVM Liga PWA (zero external dependencies).
- * Renders a 4x supersampled anti-aliased rasterization of the original
- * 1. BV Mülheim geometric shuttlecock crest.
- *
- * Outputs:
- *   public/icons/icon-192.png           (192x192, rounded slate icon)
- *   public/icons/icon-512.png           (512x512, rounded slate icon)
- *   public/icons/icon-maskable-512.png  (512x512, full-bleed safe-zone icon)
- *   public/icons/apple-touch-icon-180.png (180x180, full-bleed iOS icon)
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = path.resolve(__dirname, '../public/icons');
+const SRC_PATH = path.resolve(process.cwd(), 'public/club-logo.png');
+const OUT_DIR = path.resolve(process.cwd(), 'public/icons');
+const PNG_MAGIC = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
-// CRC32 table for valid PNG chunk encoding
+// Precompute CRC-32 table for PNG chunks
 const CRC_TABLE = new Uint32Array(256);
-for (let n = 0; n < 256; n++) {
-  let c = n;
+for (let i = 0; i < 256; i++) {
+  let c = i;
   for (let k = 0; k < 8; k++) {
     c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
   }
-  CRC_TABLE[n] = c >>> 0;
+  CRC_TABLE[i] = c >>> 0;
 }
 
 function crc32(buf) {
@@ -46,192 +34,199 @@ function makeChunk(type, data) {
   return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
 }
 
-function encodePng(width, height, rgba) {
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+function paethPredictor(a, b, c) {
+  const p = a + b - c;
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
+  if (pa <= pb && pa <= pc) return a;
+  if (pb <= pc) return b;
+  return c;
+}
+
+function decodeRgbaPng(buf) {
+  if (!buf.subarray(0, 8).equals(PNG_MAGIC)) {
+    throw new Error('Input file is not a valid PNG.');
+  }
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  let interlace = 0;
+  const idatChunks = [];
+
+  while (offset < buf.length) {
+    const length = buf.readUInt32BE(offset);
+    const type = buf.subarray(offset + 4, offset + 8).toString('ascii');
+    const data = buf.subarray(offset + 8, offset + 8 + length);
+    offset += 12 + length;
+
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      bitDepth = data[8];
+      colorType = data[9];
+      interlace = data[12];
+    } else if (type === 'IDAT') {
+      idatChunks.push(data);
+    } else if (type === 'IEND') {
+      break;
+    }
+  }
+
+  if (bitDepth !== 8 || colorType !== 6 || interlace !== 0) {
+    throw new Error(
+      `Unsupported PNG format (bitDepth=${bitDepth}, colorType=${colorType}, interlace=${interlace}). Expected 8-bit non-interlaced RGBA.`,
+    );
+  }
+
+  const raw = zlib.inflateSync(Buffer.concat(idatChunks));
+  const bpp = 4;
+  const stride = width * bpp;
+  const rgba = new Uint8Array(width * height * bpp);
+
+  for (let y = 0; y < height; y++) {
+    const rowStart = y * (stride + 1);
+    const filter = raw[rowStart];
+    const dstRow = y * stride;
+    const prevRow = (y - 1) * stride;
+
+    for (let x = 0; x < stride; x++) {
+      const filt = raw[rowStart + 1 + x];
+      const left = x >= bpp ? rgba[dstRow + x - bpp] : 0;
+      const up = y > 0 ? rgba[prevRow + x] : 0;
+      const upLeft = y > 0 && x >= bpp ? rgba[prevRow + x - bpp] : 0;
+
+      let recon = filt;
+      if (filter === 1) {
+        recon = (filt + left) & 0xff;
+      } else if (filter === 2) {
+        recon = (filt + up) & 0xff;
+      } else if (filter === 3) {
+        recon = (filt + ((left + up) >> 1)) & 0xff;
+      } else if (filter === 4) {
+        recon = (filt + paethPredictor(left, up, upLeft)) & 0xff;
+      } else if (filter !== 0) {
+        throw new Error(`Unsupported PNG scanline filter: ${filter}`);
+      }
+      rgba[dstRow + x] = recon;
+    }
+  }
+
+  return { width, height, rgba };
+}
+
+function renderCrestIcon(src, size, crestRatio) {
+  const { width: srcW, height: srcH, rgba } = src;
+  const rgb = new Uint8Array(size * size * 3);
+  rgb.fill(255); // Solid pure white #FFFFFF background for Android & iOS
+
+  const crestSize = Math.round(size * crestRatio);
+  const pad = Math.floor((size - crestSize) / 2);
+  const scaleX = srcW / crestSize;
+  const scaleY = srcH / crestSize;
+
+  for (let dy = 0; dy < crestSize; dy++) {
+    const sy0 = dy * scaleY;
+    const sy1 = (dy + 1) * scaleY;
+    const iy0 = Math.floor(sy0);
+    const iy1 = Math.min(srcH, Math.ceil(sy1));
+
+    for (let dx = 0; dx < crestSize; dx++) {
+      const sx0 = dx * scaleX;
+      const sx1 = (dx + 1) * scaleX;
+      const ix0 = Math.floor(sx0);
+      const ix1 = Math.min(srcW, Math.ceil(sx1));
+
+      let sumR = 0;
+      let sumG = 0;
+      let sumB = 0;
+      let sumW = 0;
+
+      for (let sy = iy0; sy < iy1; sy++) {
+        const wy = Math.min(sy1, sy + 1) - Math.max(sy0, sy);
+        if (wy <= 0) continue;
+        for (let sx = ix0; sx < ix1; sx++) {
+          const wx = Math.min(sx1, sx + 1) - Math.max(sx0, sx);
+          if (wx <= 0) continue;
+          const weight = wx * wy;
+          const idx = (sy * srcW + sx) * 4;
+          const alpha = rgba[idx + 3] / 255;
+
+          // Composite alpha onto pure white before area-averaging so edges stay crisp
+          const compR = rgba[idx] * alpha + 255 * (1 - alpha);
+          const compG = rgba[idx + 1] * alpha + 255 * (1 - alpha);
+          const compB = rgba[idx + 2] * alpha + 255 * (1 - alpha);
+
+          sumR += compR * weight;
+          sumG += compG * weight;
+          sumB += compB * weight;
+          sumW += weight;
+        }
+      }
+
+      const outIdx = ((pad + dy) * size + (pad + dx)) * 3;
+      rgb[outIdx] = Math.round(sumR / sumW);
+      rgb[outIdx + 1] = Math.round(sumG / sumW);
+      rgb[outIdx + 2] = Math.round(sumB / sumW);
+    }
+  }
+
+  return rgb;
+}
+
+function encodeRgbPng(width, height, rgb) {
+  const stride = width * 3;
+  const filtered = Buffer.alloc((stride + 1) * height);
+
+  for (let y = 0; y < height; y++) {
+    const outRow = y * (stride + 1);
+    const inRow = y * stride;
+    filtered[outRow] = 1; // Sub filter compresses crisp high-contrast crests tightly
+    for (let x = 0; x < stride; x++) {
+      const left = x >= 3 ? rgb[inRow + x - 3] : 0;
+      filtered[outRow + 1 + x] = (rgb[inRow + x] - left) & 0xff;
+    }
+  }
 
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
   ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // color type RGBA
-  ihdr[10] = 0; // compression
-  ihdr[11] = 0; // filter
-  ihdr[12] = 0; // interlace
+  ihdr[9] = 2; // RGB opaque (no alpha channel)
+  ihdr[10] = 0; // deflate
+  ihdr[11] = 0; // adaptive filtering
+  ihdr[12] = 0; // non-interlaced
 
-  const stride = width * 4;
-  const raw = Buffer.alloc((stride + 1) * height);
-  for (let y = 0; y < height; y++) {
-    const rowStart = y * (stride + 1);
-    raw[rowStart] = 0; // filter type 0 (None)
-    rgba.copy(raw, rowStart + 1, y * stride, (y + 1) * stride);
-  }
-
-  const compressed = zlib.deflateSync(raw, { level: 9 });
+  const idat = zlib.deflateSync(filtered, { level: 9 });
   return Buffer.concat([
-    signature,
+    PNG_MAGIC,
     makeChunk('IHDR', ihdr),
-    makeChunk('IDAT', compressed),
+    makeChunk('IDAT', idat),
     makeChunk('IEND', Buffer.alloc(0)),
   ]);
 }
 
-// Geometry helpers in canonical 64x64 viewBox space
-function distToSegment(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const lenSq = dx * dx + dy * dy;
-  if (lenSq === 0) return Math.hypot(px - x1, py - y1);
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-}
-
-function insideRoundedRect(x, y, rx, ry, w, h, r) {
-  const qx = Math.abs(x - (rx + w / 2)) - (w / 2 - r);
-  const qy = Math.abs(y - (ry + h / 2)) - (h / 2 - r);
-  const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
-  const inside = Math.min(Math.max(qx, qy), 0);
-  return outside + inside <= r;
-}
-
-// Smooth C1-continuous shuttlecock cork (zero notch):
-// Disk centered at (24, 44) radius 7.5 + upper-right shoulder joining feathers cleanly.
-function insideCork(x, y) {
-  if (Math.hypot(x - 24, y - 44) <= 7.5) return true;
-  if (x >= 24 && x <= 31.5 && y >= 36.5 && y <= 44) return true;
-  return false;
-}
-
-// Quadratic Bezier distance sampling for the red accent arc:
-// M36 17.5 Q42.8 21.8 47.5 29.2
-function distToRedArc(px, py) {
-  let minD = Infinity;
-  const steps = 28;
-  let prevX = 36;
-  let prevY = 17.5;
-  for (let i = 1; i <= steps; i++) {
-    const t = i / steps;
-    const mt = 1 - t;
-    const nx = mt * mt * 36 + 2 * mt * t * 42.6 + t * t * 47.5;
-    const ny = mt * mt * 17.5 + 2 * mt * t * 21.9 + t * t * 29.2;
-    const d = distToSegment(px, py, prevX, prevY, nx, ny);
-    if (d < minD) minD = d;
-    prevX = nx;
-    prevY = ny;
-  }
-  return minD;
-}
-
-const SLATE_BG = [15, 23, 42, 255]; // #0F172A
-const SLATE_RING = [51, 65, 85, 255]; // #334155
-const WHITE = [248, 250, 252, 255]; // #F8FAFC
-const BVM_RED = [220, 38, 38, 255]; // #DC2626
-const TRANSPARENT = [0, 0, 0, 0];
-
-function sampleCanonical(cx, cy, { fullBleed, innerScale }) {
-  if (!fullBleed && !insideRoundedRect(cx, cy, 0, 0, 64, 64, 14)) {
-    return TRANSPARENT;
-  }
-
-  let color = SLATE_BG;
-
-  // Subtle inner frame on standard rounded icon
-  if (!fullBleed) {
-    const inOuter = insideRoundedRect(cx, cy, 1, 1, 62, 62, 13);
-    const inInner = insideRoundedRect(cx, cy, 2.5, 2.5, 59, 59, 11.5);
-    if (inOuter && !inInner) {
-      color = SLATE_RING;
-    }
-  }
-
-  // Transform into scaled shuttlecock artwork space centered at (32, 32)
-  const sx = (cx - 32) / innerScale + 33;
-  const sy = (cy - 32) / innerScale + 33;
-
-  // White feathers (stroke-width 3.2 -> radius 1.6)
-  if (
-    distToSegment(sx, sy, 27.5, 34.5, 39.5, 14.5) <= 1.75 ||
-    distToSegment(sx, sy, 30.5, 37.5, 47.5, 21) <= 1.75 ||
-    distToSegment(sx, sy, 33, 41, 50.5, 31.5) <= 1.75
-  ) {
-    color = WHITE;
-  }
-
-  // Red feather binding arc (stroke-width 3.0 -> radius 1.5)
-  if (distToRedArc(sx, sy) <= 1.65) {
-    color = BVM_RED;
-  }
-
-  // White cork body
-  if (insideCork(sx, sy)) {
-    color = WHITE;
-  }
-
-  // Red center dot on cork
-  if (Math.hypot(sx - 24, sy - 44) <= 3.1) {
-    color = BVM_RED;
-  }
-
-  return color;
-}
-
-function renderIcon(size, options) {
-  const rgba = Buffer.alloc(size * size * 4);
-  const ss = 4; // 4x4 supersampling -> super crisp anti-aliased edges
-  const invSamples = 1 / (ss * ss);
-
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      let rSum = 0;
-      let gSum = 0;
-      let bSum = 0;
-      let aSum = 0;
-
-      for (let sy = 0; sy < ss; sy++) {
-        for (let sx = 0; sx < ss; sx++) {
-          const u = ((x + (sx + 0.5) / ss) / size) * 64;
-          const v = ((y + (sy + 0.5) / ss) / size) * 64;
-          const [r, g, b, a] = sampleCanonical(u, v, options);
-          // Premultiply alpha for clean edge averaging
-          const af = a / 255;
-          rSum += r * af;
-          gSum += g * af;
-          bSum += b * af;
-          aSum += a;
-        }
-      }
-
-      const avgA = aSum * invSamples;
-      const offset = (y * size + x) * 4;
-      if (avgA > 0) {
-        const invAf = 1 / (avgA / 255);
-        rgba[offset] = Math.min(255, Math.round(rSum * invSamples * invAf));
-        rgba[offset + 1] = Math.min(255, Math.round(gSum * invSamples * invAf));
-        rgba[offset + 2] = Math.min(255, Math.round(bSum * invSamples * invAf));
-        rgba[offset + 3] = Math.min(255, Math.round(avgA));
-      } else {
-        rgba[offset] = 0;
-        rgba[offset + 1] = 0;
-        rgba[offset + 2] = 0;
-        rgba[offset + 3] = 0;
-      }
-    }
-  }
-
-  return encodePng(size, size, rgba);
-}
-
-fs.mkdirSync(OUT_DIR, { recursive: true });
-
-const specs = [
-  { name: 'icon-192.png', size: 192, fullBleed: false, innerScale: 1.0 },
-  { name: 'icon-512.png', size: 512, fullBleed: false, innerScale: 1.0 },
-  { name: 'icon-maskable-512.png', size: 512, fullBleed: true, innerScale: 0.68 },
-  { name: 'apple-touch-icon-180.png', size: 180, fullBleed: true, innerScale: 0.84 },
+const ICONS = [
+  { file: 'icon-192.png', size: 192, crestRatio: 0.74 },
+  { file: 'icon-512.png', size: 512, crestRatio: 0.74 },
+  // Maskable keeps entire crest strictly inside Android's W3C 80% safe circle
+  { file: 'icon-maskable-512.png', size: 512, crestRatio: 0.58 },
+  // Opaque white background prevents iOS from turning transparent areas black
+  { file: 'apple-touch-icon-180.png', size: 180, crestRatio: 0.74 },
 ];
 
-for (const spec of specs) {
-  const png = renderIcon(spec.size, spec);
-  const outPath = path.join(OUT_DIR, spec.name);
-  fs.writeFileSync(outPath, png);
-  console.log(`Generated ${spec.name} (${spec.size}x${spec.size}, ${png.length} bytes)`);
+fs.mkdirSync(OUT_DIR, { recursive: true });
+const inputBuf = fs.readFileSync(SRC_PATH);
+const decoded = decodeRgbaPng(inputBuf);
+
+for (const spec of ICONS) {
+  const rgb = renderCrestIcon(decoded, spec.size, spec.crestRatio);
+  const outBuf = encodeRgbPng(spec.size, spec.size, rgb);
+  const outPath = path.join(OUT_DIR, spec.file);
+  fs.writeFileSync(outPath, outBuf);
+  console.log(
+    `Generated ${path.relative(process.cwd(), outPath)}: ${spec.size}x${spec.size} opaque RGB PNG (crestRatio=${spec.crestRatio}, ${outBuf.length} bytes).`,
+  );
 }

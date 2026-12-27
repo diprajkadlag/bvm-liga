@@ -33,6 +33,10 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
     'href',
     './club-logo.png',
   );
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+    'href',
+    './icons/apple-touch-icon-180.png?v=2',
+  );
 
   // Verify prototype notice and official club logo loaded cleanly under /bvm-liga/
   await expect(page.getByText('Inoffizielle Testversion · Prototyp').first()).toBeVisible();
@@ -95,10 +99,15 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Mannschaften' })).toBeVisible();
 
-  await nav.getByRole('link', { name: 'Feedback' }).click();
+  await nav.getByRole('link', { name: 'Feedback & More' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Feedback & Ideen' }),
+    page.getByRole('heading', { name: 'Feedback & More' }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Dokumentation' }),
+  ).toBeVisible();
+  await expect(page.getByText('Kapitän-Modus entsperren')).toBeVisible();
+  await expect(page.getByText('Spielbericht als PDF & Teilen')).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
   const footer = page.getByRole('navigation', { name: 'Rechtliche Hinweise' });

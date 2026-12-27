@@ -5,7 +5,8 @@ import { useLeagueData } from '../../context/LeagueDataContext';
 import { usePwaInstall } from '../../context/PwaInstallContext';
 
 export function LegalFooter() {
-  const { adapterMode, clubConfig, currentSeason } = useLeagueData();
+  const { adapterMode, clubConfig, currentSeason, withSeasonParam } =
+    useLeagueData();
   const { canPromptInstall, isIosSafari, isInstalled, promptInstall, openIosHelp } =
     usePwaInstall();
   const seasonLabel = currentSeason.label;
@@ -55,10 +56,10 @@ export function LegalFooter() {
             </button>
           )}
           <Link
-            to="/feedback"
+            to={withSeasonParam('/feedback')}
             className="transition-colors hover:text-slate-900 dark:hover:text-white"
           >
-            Feedback
+            Feedback &amp; More
           </Link>
           <Link
             to="/impressum"

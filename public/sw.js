@@ -1,6 +1,6 @@
 /* Service Worker for BVM Liga PWA (GitHub Pages relative-scope safe) */
 
-const SHELL_CACHE = 'bvm-liga-shell-v5';
+const SHELL_CACHE = 'bvm-liga-shell-v6';
 const DATA_CACHE = 'bvm-liga-data-v2';
 
 const PRECACHE_PATHS = [
@@ -10,8 +10,10 @@ const PRECACHE_PATHS = [
   './club-logo.png',
   './club-logo-pdf.png',
   './favicon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './icons/icon-192.png?v=2',
+  './icons/icon-512.png?v=2',
+  './icons/icon-maskable-512.png?v=2',
+  './icons/apple-touch-icon-180.png?v=2',
   './data/club-config.json',
   './data/seasons.json',
   './data/2026-27/venues.json',
