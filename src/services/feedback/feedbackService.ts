@@ -2,7 +2,10 @@ import {
   FeedbackArraySchema,
   FeedbackEntrySchema,
 } from '../../domain/schemas';
-import { getFirebaseEnvConfig } from '../data/firebaseAdapter';
+import {
+  getFirebaseEnvConfig,
+  stripUndefined,
+} from '../data/firebaseAdapter';
 import type {
   FeedbackCategory,
   FeedbackEntry,
@@ -154,6 +157,7 @@ export function subscribeFeedback(
       );
       unsubscribeSnapshot = fs.onSnapshot(
         q,
+        { includeMetadataChanges: true },
         (snapshot) => {
           if (!active) return;
           const cloudEntries: FeedbackEntry[] = [];
@@ -167,7 +171,16 @@ export function subscribeFeedback(
             }
           });
           const merged = mergeFeedbackLists(cloudEntries, readLocalFeedback());
-          onUpdate(merged, snapshot.metadata.fromCache ? 'offline' : 'live');
+          const isOnline =
+            typeof navigator === 'undefined' ? true : navigator.onLine;
+          onUpdate(
+            merged,
+            !isOnline
+              ? 'offline'
+              : snapshot.metadata.fromCache
+                ? 'local'
+                : 'live',
+          );
         },
         (err) => {
           if (!active) return;
@@ -241,7 +254,7 @@ export async function submitFeedback(
     if (!payload.area) {
       delete payload.area;
     }
-    await fs.setDoc(fs.doc(db, 'feedback', entry.id), payload);
+    await fs.setDoc(fs.doc(db, 'feedback', entry.id), stripUndefined(payload));
     return { ok: true, entry, source: 'live' };
   } catch (err) {
     return {
@@ -277,10 +290,13 @@ export async function updateFeedbackStatus(
 
   try {
     const { db, fs } = client;
-    await fs.updateDoc(fs.doc(db, 'feedback', entry.id), {
-      status: nextStatus,
-      updatedAt: updated.updatedAt,
-    });
+    await fs.updateDoc(
+      fs.doc(db, 'feedback', entry.id),
+      stripUndefined({
+        status: nextStatus,
+        updatedAt: updated.updatedAt,
+      }),
+    );
     return { entry: updated, source: 'live' };
   } catch (err) {
     return {

@@ -9,8 +9,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#090D16",
-  "theme_color": "#0F172A",
+  "background_color": "#F6F7F9",
+  "theme_color": "#F6F7F9",
   "categories": ["sports"],
   "icons": [
     {

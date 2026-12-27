@@ -18,11 +18,40 @@ import {
   writeLocalOverrides,
 } from './localAdapter';
 import {
+  clearPendingQueue,
   dequeuePendingMutation,
   enqueuePendingMutation,
   getPendingQueueCount,
   readPendingQueue,
 } from './offlineQueue';
+
+/**
+ * Recursively strips keys with `undefined` values because Firestore rejects
+ * `undefined` field values (`Unsupported field value: undefined`).
+ */
+export function stripUndefined<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefined(item)) as unknown as T;
+  }
+  if (value !== null && typeof value === 'object') {
+    const cleaned: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) {
+        cleaned[k] = stripUndefined(v);
+      }
+    }
+    return cleaned as T;
+  }
+  return value;
+}
+
+function isPermanentFirestoreError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const code = 'code' in err ? String(err.code) : '';
+  return (
+    code.includes('invalid-argument') || code.includes('permission-denied')
+  );
+}
 
 interface FirebaseConfigEnv {
   apiKey: string;
@@ -158,53 +187,69 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       const { db, fs } = await this.getFirestoreClient();
       for (const item of queue) {
         const docRef = fs.doc(db, 'ties', item.tieId);
-        if (item.disciplineCode) {
-          const disc = item.tieSnapshot.disciplines.find(
-            (d) => d.code === item.disciplineCode,
-          );
-          if (disc) {
+        try {
+          if (item.disciplineCode) {
+            const disc = item.tieSnapshot.disciplines.find(
+              (d) => d.code === item.disciplineCode,
+            );
+            if (disc) {
+              await fs.setDoc(
+                docRef,
+                stripUndefined({
+                  id: item.tieSnapshot.id,
+                  season: item.tieSnapshot.season,
+                  teamId: item.tieSnapshot.teamId,
+                  category: item.tieSnapshot.category,
+                  matchday: item.tieSnapshot.matchday,
+                  scheduledAt: item.tieSnapshot.scheduledAt,
+                  isHome: item.tieSnapshot.isHome,
+                  homeTeamName: item.tieSnapshot.homeTeamName,
+                  awayTeamName: item.tieSnapshot.awayTeamName,
+                  opponentName: item.tieSnapshot.opponentName,
+                  venueId: item.tieSnapshot.venueId,
+                  status: item.tieSnapshot.status,
+                  revision: item.tieSnapshot.revision,
+                  updatedAt: item.tieSnapshot.updatedAt,
+                  lockedByCaptain: true,
+                }),
+                { merge: true },
+              );
+              await fs.updateDoc(
+                docRef,
+                stripUndefined({
+                  [`disciplines.${item.disciplineCode}`]: disc,
+                  revision: item.tieSnapshot.revision,
+                  updatedAt: item.tieSnapshot.updatedAt,
+                }),
+              );
+            }
+          } else {
+            const disciplineMap: Record<string, DisciplineMatch> = {};
+            for (const d of item.tieSnapshot.disciplines) {
+              disciplineMap[d.code] = d;
+            }
             await fs.setDoc(
               docRef,
-              {
-                id: item.tieSnapshot.id,
-                season: item.tieSnapshot.season,
-                teamId: item.tieSnapshot.teamId,
-                category: item.tieSnapshot.category,
-                matchday: item.tieSnapshot.matchday,
-                scheduledAt: item.tieSnapshot.scheduledAt,
-                isHome: item.tieSnapshot.isHome,
-                homeTeamName: item.tieSnapshot.homeTeamName,
-                awayTeamName: item.tieSnapshot.awayTeamName,
-                opponentName: item.tieSnapshot.opponentName,
-                venueId: item.tieSnapshot.venueId,
-                status: item.tieSnapshot.status,
-                revision: item.tieSnapshot.revision,
-                updatedAt: item.tieSnapshot.updatedAt,
-                lockedByCaptain: true,
-              },
+              stripUndefined({
+                ...item.tieSnapshot,
+                disciplines: disciplineMap,
+              }),
               { merge: true },
             );
-            await fs.updateDoc(docRef, {
-              [`disciplines.${item.disciplineCode}`]: disc,
-              revision: item.tieSnapshot.revision,
-              updatedAt: item.tieSnapshot.updatedAt,
-            });
           }
-        } else {
-          const disciplineMap: Record<string, DisciplineMatch> = {};
-          for (const d of item.tieSnapshot.disciplines) {
-            disciplineMap[d.code] = d;
+          dequeuePendingMutation(item.id);
+        } catch (itemErr) {
+          if (isPermanentFirestoreError(itemErr)) {
+            console.warn(
+              '[firebase] Permanenter Schreibfehler in Offline-Queue, Eintrag entfernt:',
+              item.id,
+              itemErr,
+            );
+            dequeuePendingMutation(item.id);
+          } else {
+            throw itemErr;
           }
-          await fs.setDoc(
-            docRef,
-            {
-              ...item.tieSnapshot,
-              disciplines: disciplineMap,
-            },
-            { merge: true },
-          );
         }
-        dequeuePendingMutation(item.id);
       }
       return getPendingQueueCount() === 0;
     } catch {
@@ -260,6 +305,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
         const tiesCol = fs.collection(db, 'ties');
         unsubscribeSnapshot = fs.onSnapshot(
           tiesCol,
+          { includeMetadataChanges: true },
           (snapshot) => {
             if (!active) return;
             const cloudOverrides: Record<string, Tie> = {};
@@ -298,17 +344,16 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
               }
             }
 
-            if (snapshot.metadata.fromCache || getPendingQueueCount() > 0) {
-              onUpdate(
-                mergeTiesWithOverrides(seedTies, combined),
-                'offline_queued',
-              );
-            } else {
-              onUpdate(
-                mergeTiesWithOverrides(seedTies, combined),
-                'synced_live',
-              );
-            }
+            const isOnline =
+              typeof navigator === 'undefined' ? true : navigator.onLine;
+            const nextStatus: SyncStatus =
+              getPendingQueueCount() > 0 || !isOnline
+                ? 'offline_queued'
+                : snapshot.metadata.fromCache
+                  ? 'idle'
+                  : 'synced_live';
+
+            onUpdate(mergeTiesWithOverrides(seedTies, combined), nextStatus);
           },
           (err) => {
             if (!active) return;
@@ -360,10 +405,10 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       }
       await fs.setDoc(
         docRef,
-        {
+        stripUndefined({
           ...nextTie,
           disciplines: disciplineMap,
-        },
+        }),
         { merge: true },
       );
       return { tie: nextTie, status: 'synced_live' };
@@ -408,7 +453,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       const docRef = fs.doc(db, 'ties', nextTie.id);
       await fs.setDoc(
         docRef,
-        {
+        stripUndefined({
           id: nextTie.id,
           season: nextTie.season,
           teamId: nextTie.teamId,
@@ -424,14 +469,17 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
           revision: nextTie.revision,
           updatedAt: nowIso,
           lockedByCaptain: true,
-        },
+        }),
         { merge: true },
       );
-      await fs.updateDoc(docRef, {
-        [`disciplines.${disciplineCode}`]: stampedDiscipline,
-        revision: nextTie.revision,
-        updatedAt: nowIso,
-      });
+      await fs.updateDoc(
+        docRef,
+        stripUndefined({
+          [`disciplines.${disciplineCode}`]: stampedDiscipline,
+          revision: nextTie.revision,
+          updatedAt: nowIso,
+        }),
+      );
       return { tie: nextTie, status: 'synced_live' };
     } catch {
       enqueuePendingMutation(nextTie, disciplineCode);
@@ -462,6 +510,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
   }
 
   async resetLocalOverrides(): Promise<void> {
+    clearPendingQueue();
     await this.fallbackLocal.resetLocalOverrides();
   }
 

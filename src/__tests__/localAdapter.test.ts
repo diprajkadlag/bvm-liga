@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { stripUndefined } from '../services/data/firebaseAdapter';
 import {
   LocalStorageAdapter,
   TIE_OVERRIDES_STORAGE_KEY,
@@ -69,5 +70,16 @@ describe('LocalStorageAdapter & override resilience', () => {
       [seedTie],
     );
     expect(invalidSchema.result.ok).toBe(false);
+  });
+
+  it('strips nested undefined keys before Firestore writes', () => {
+    const cleaned = stripUndefined({
+      id: 't1',
+      note: undefined,
+      disciplines: [{ code: '1HD', court: undefined, sets: [{ home: 21, away: 14 }] }],
+    });
+    expect('note' in cleaned).toBe(false);
+    expect('court' in cleaned.disciplines[0]!).toBe(false);
+    expect(cleaned.disciplines[0]?.sets[0]).toEqual({ home: 21, away: 14 });
   });
 });
