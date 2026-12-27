@@ -6,7 +6,7 @@ import { computeTeamRecord } from '../domain/aggregation';
 import type { TeamCategory } from '../types/domain';
 
 export function TeamsPage() {
-  const { loading, clubConfig, teams, ties, venuesById } = useLeagueData();
+  const { loading, clubConfig, teams, ties } = useLeagueData();
   const [category, setCategory] = useState<TeamCategory>('senioren');
 
   const enableYouth = clubConfig?.enableYouthCategory ?? false;
@@ -63,7 +63,6 @@ export function TeamsPage() {
               key={team.id}
               team={team}
               record={computeTeamRecord(team.id, ties)}
-              venue={venuesById.get(team.defaultVenueId)}
               playerNameMode={playerNameMode}
             />
           ))}

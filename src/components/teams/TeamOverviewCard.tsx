@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  MapPin,
   Users,
 } from 'lucide-react';
 import { formatPlayerName } from '../../domain/privacy';
@@ -13,20 +12,17 @@ import type {
   PlayerNameMode,
   Team,
   TeamRecord,
-  Venue,
 } from '../../types/domain';
 
 interface TeamOverviewCardProps {
   team: Team;
   record: TeamRecord;
-  venue?: Venue;
   playerNameMode: PlayerNameMode;
 }
 
 export function TeamOverviewCard({
   team,
   record,
-  venue,
   playerNameMode,
 }: TeamOverviewCardProps) {
   const [expanded, setExpanded] = useState(false);
@@ -86,19 +82,8 @@ export function TeamOverviewCard({
           </div>
         </div>
 
-        {venue && (
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              {venue.name === 'Sporthalle' && venue.street
-                ? `Sporthalle ${venue.street}`
-                : venue.name}
-            </span>
-          </div>
-        )}
-
         {/* Roster Accordion */}
-        <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+        <div className="mt-3">
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
