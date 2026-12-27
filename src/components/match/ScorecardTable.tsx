@@ -16,6 +16,8 @@ interface ScorecardTableProps {
   disciplines: DisciplineMatch[];
   playerNameMode: PlayerNameMode;
   editable: boolean;
+  isHomeBvm?: boolean;
+  opponentSlotsFromGuest?: Set<DisciplineCode>;
   onEditDiscipline?: (code: DisciplineCode) => void;
 }
 
@@ -23,6 +25,8 @@ export function ScorecardTable({
   disciplines,
   playerNameMode,
   editable,
+  isHomeBvm = true,
+  opponentSlotsFromGuest,
   onEditDiscipline,
 }: ScorecardTableProps) {
   return (
@@ -132,7 +136,14 @@ export function ScorecardTable({
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  <div>{formatPlayerPair(match.homePlayers, playerNameMode)}</div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span>{formatPlayerPair(match.homePlayers, playerNameMode)}</span>
+                    {!isHomeBvm && opponentSlotsFromGuest?.has(code) && (
+                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        Gegner
+                      </span>
+                    )}
+                  </div>
                   {match.outcome !== 'pending' &&
                     match.outcome !== 'completed' && (
                       <div className="mt-1">
@@ -148,7 +159,14 @@ export function ScorecardTable({
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  <div>{formatPlayerPair(match.awayPlayers, playerNameMode)}</div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span>{formatPlayerPair(match.awayPlayers, playerNameMode)}</span>
+                    {isHomeBvm && opponentSlotsFromGuest?.has(code) && (
+                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        Gegner
+                      </span>
+                    )}
+                  </div>
                   {match.note && (
                     <div className="mt-0.5 text-[11px] font-normal text-slate-400">
                       {match.note}
@@ -195,9 +213,10 @@ export function ScorecardTable({
                         onEditDiscipline?.(code);
                       }}
                       aria-label={`${meta.shortLabel} bearbeiten`}
-                      className="press-scale inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-red-300 hover:text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-red-700 dark:hover:text-red-400"
+                      className="press-scale inline-flex h-9 items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Zählen</span>
                     </button>
                   </td>
                 )}

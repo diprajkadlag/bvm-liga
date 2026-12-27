@@ -245,7 +245,17 @@ export interface Tie {
   revision: number;
   updatedAt: string;
   lockedByCaptain?: boolean;
+  guestLineupToken?: string | null;
   syncSource?: 'seed' | 'local' | 'firebase' | 'github-sync';
+}
+
+export interface GuestLineup {
+  tieId: string;
+  season: string;
+  guestToken: string;
+  lineup: Partial<Record<DisciplineCode, string[]>>;
+  submittedBy?: string;
+  updatedAt: string;
 }
 
 export interface TieSummary {

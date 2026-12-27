@@ -85,17 +85,17 @@ const SCORING_STEPS = [
   },
   {
     step: '2',
-    chip: 'Kader',
-    title: 'Aufstellung eintragen',
+    chip: 'Alle 8 Spiele',
+    title: 'Aufstellung per Klick',
     detail:
-      'Namen direkt eingeben oder per Schnellauswahl aus dem Team-Kader übernehmen.',
+      'Über „Aufstellung (alle 8 Spiele)“ Schritt für Schritt aus der Meldeliste antippen — oder per „Gegner-Link (nur Aufstellung)“ vom Gegner eintragen lassen.',
   },
   {
     step: '3',
-    chip: '+1 / -1 · 21:18',
+    chip: '+1 Punkt · 21:18',
     title: 'Live zählen oder direkt tippen',
     detail:
-      'Am Feld per Live-Zähler (+1 / -1) oder fertige Sätze per Direkteingabe erfassen — automatische Regelprüfung (21 mit 2 Punkten Vorsprung, max. 30:29, inkl. kampflos & Aufgabe).',
+      'Am Feld mit großen Tasten (+1 Punkt / -1 Korrektur) oder fertige Sätze per Direkteingabe erfassen — automatische Regelprüfung (21 mit 2 Punkten Vorsprung, max. 30:29, inkl. kampflos & Aufgabe).',
   },
   {
     step: '4',
@@ -313,10 +313,10 @@ export function AppDocumentationSection() {
               <span>
                 Über{' '}
                 <strong className="text-slate-900 dark:text-white">
-                  Teilen
+                  Live-Link teilen
                 </strong>{' '}
-                den direkten Link inkl. passender Saison kopieren (ideal für
-                WhatsApp &amp; Gegner).
+                den reinen Zuschauer-Link kopieren (alle sehen den Live-Stand,
+                niemand kann etwas verändern).
               </span>
             </li>
           </ul>

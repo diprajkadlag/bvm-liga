@@ -163,7 +163,17 @@ export const TieSchema = z.object({
   revision: z.number().int().min(0),
   updatedAt: z.string().min(1),
   lockedByCaptain: z.boolean().optional(),
+  guestLineupToken: z.string().min(8).max(64).nullable().optional(),
   syncSource: z.enum(['seed', 'local', 'firebase', 'github-sync']).optional(),
+});
+
+export const GuestLineupSchema = z.object({
+  tieId: z.string().min(1),
+  season: z.string().min(1),
+  guestToken: z.string().min(8).max(64),
+  lineup: z.record(z.string(), z.array(z.string().max(60)).max(2)),
+  submittedBy: z.string().max(60).optional(),
+  updatedAt: z.string().min(1),
 });
 
 export const ClubConfigSchema = z.object({

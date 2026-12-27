@@ -477,10 +477,10 @@ export function CourtScorerDrawer({
                             disabled={!canAdd}
                             aria-label={`${isHome ? 'Heim' : 'Gast'} +1`}
                             onClick={() => void handleLiveStep(side, 1)}
-                            className="press-scale touch-manipulation flex min-h-[76px] w-full items-center justify-center gap-1 rounded-xl bg-slate-950 text-xl font-black text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-35 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
+                            className="press-scale touch-manipulation flex min-h-[84px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-950 text-lg font-black text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-35 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
                           >
-                            <Plus className="h-6 w-6" aria-hidden="true" />
-                            <span>1</span>
+                            <Plus className="h-6 w-6 shrink-0" aria-hidden="true" />
+                            <span>1 Punkt</span>
                           </button>
 
                           <button
@@ -488,10 +488,10 @@ export function CourtScorerDrawer({
                             disabled={score <= 0}
                             aria-label={`${isHome ? 'Heim' : 'Gast'} -1`}
                             onClick={() => void handleLiveStep(side, -1)}
-                            className="press-scale touch-manipulation mt-2 flex min-h-[48px] w-full items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            className="press-scale touch-manipulation mt-2 flex min-h-[52px] w-full items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                           >
-                            <Minus className="h-4 w-4" aria-hidden="true" />
-                            <span>-1</span>
+                            <Minus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>1 Korrektur</span>
                           </button>
                         </div>
                       );
@@ -803,7 +803,7 @@ export function CourtScorerDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="press-scale touch-manipulation min-h-[44px] rounded-xl bg-slate-950 px-6 py-2 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+            className="press-scale touch-manipulation min-h-[48px] rounded-xl bg-slate-950 px-6 py-2 text-sm font-black text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
           >
             Fertig
           </button>

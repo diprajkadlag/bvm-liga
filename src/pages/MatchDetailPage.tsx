@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   Archive,
   ArrowLeft,
@@ -14,18 +14,34 @@ import {
 } from 'lucide-react';
 import { CaptainToolbar } from '../components/captain/CaptainToolbar';
 import { CourtScorerDrawer } from '../components/captain/CourtScorerDrawer';
+import { LineupWizardModal } from '../components/captain/LineupWizardModal';
+import { OpponentLineupShareModal } from '../components/captain/OpponentLineupShareModal';
+import { OpponentLineupPanel } from '../components/match/OpponentLineupPanel';
 import { ScorecardCardList } from '../components/match/ScorecardCardList';
 import { ScorecardTable } from '../components/match/ScorecardTable';
 import { TieScoreboardHero } from '../components/match/TieScoreboardHero';
 import { useCaptainAuth } from '../context/CaptainAuthContext';
 import { useLeagueData } from '../context/LeagueDataContext';
+import {
+  buildPublicLiveMatchUrl,
+  generateGuestLineupToken,
+  mergeGuestLineupIntoDisciplines,
+} from '../domain/guestLineup';
 import { createEmptyDisciplines } from '../domain/scoring';
+import { subscribeGuestLineup } from '../services/data/guestLineupService';
 import { generateMatchReportPdf } from '../services/pdf/matchReportPdf';
-import type { DisciplineCode, DisciplineMatch } from '../types/domain';
+import type {
+  DisciplineCode,
+  DisciplineMatch,
+  GuestLineup,
+} from '../types/domain';
 import { buildSingleTieIcs, downloadIcsFile } from '../utils/icsExport';
 
 export function MatchDetailPage() {
   const { tieId } = useParams<{ tieId: string }>();
+  const [searchParams] = useSearchParams();
+  const guestTokenParam = searchParams.get('guestLineup');
+
   const {
     loading,
     clubConfig,
@@ -46,6 +62,9 @@ export function MatchDetailPage() {
   const { isUnlocked, openPinModal, lock } = useCaptainAuth();
 
   const [editingCode, setEditingCode] = useState<DisciplineCode | null>(null);
+  const [showLineupWizard, setShowLineupWizard] = useState(false);
+  const [showOpponentShare, setShowOpponentShare] = useState(false);
+  const [guestLineup, setGuestLineup] = useState<GuestLineup | null>(null);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfFeedback, setPdfFeedback] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -54,6 +73,14 @@ export function MatchDetailPage() {
     () => ties.find((t) => t.id === tieId),
     [ties, tieId],
   );
+
+  useEffect(() => {
+    if (!tie?.id) {
+      setGuestLineup(null);
+      return;
+    }
+    return subscribeGuestLineup(seasonId, tie.id, setGuestLineup);
+  }, [seasonId, tie?.id]);
 
   const team = tie ? teamsById.get(tie.teamId) : undefined;
   const venue = tie ? venuesById.get(tie.venueId) : undefined;
@@ -67,6 +94,28 @@ export function MatchDetailPage() {
       return found ?? empty;
     });
   }, [tie]);
+
+  const { disciplines: mergedDisciplines, opponentSlotsFromGuest } = useMemo(() => {
+    if (!tie) {
+      return {
+        disciplines: [] as DisciplineMatch[],
+        opponentSlotsFromGuest: new Set<DisciplineCode>(),
+      };
+    }
+    return mergeGuestLineupIntoDisciplines(
+      normalizedDisciplines,
+      guestLineup,
+      tie.isHome,
+    );
+  }, [tie, normalizedDisciplines, guestLineup]);
+
+  const filledLineupCount = useMemo(() => {
+    if (!tie) return 0;
+    const bvmKey = tie.isHome ? 'homePlayers' : 'awayPlayers';
+    return mergedDisciplines.filter((d) =>
+      d[bvmKey].every((p) => p.trim().length > 0),
+    ).length;
+  }, [tie, mergedDisciplines]);
 
   if (loading) {
     return (
@@ -98,21 +147,20 @@ export function MatchDetailPage() {
     );
   }
 
-  const buildShareUrl = () => {
-    const url = new URL(window.location.href);
-    const [hashPath, hashQuery = ''] = (url.hash || `#/match/${tie.id}`).split('?');
-    const params = new URLSearchParams(hashQuery);
-    params.set('season', seasonId);
-    url.hash = `${hashPath}?${params.toString()}`;
-    return url.toString();
-  };
+  const isGuestMode = Boolean(guestTokenParam);
+  const isValidGuestSession =
+    !isArchivedSeason &&
+    Boolean(guestTokenParam) &&
+    Boolean(tie.guestLineupToken) &&
+    guestTokenParam === tie.guestLineupToken;
+  const canEditScores = isUnlocked && !isArchivedSeason && !isGuestMode;
 
   const handleShare = async () => {
-    const shareUrl = buildShareUrl();
+    const shareUrl = buildPublicLiveMatchUrl(tie.id, seasonId);
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${tie.homeTeamName} vs. ${tie.awayTeamName} — BVM Liga`,
+          title: `${tie.homeTeamName} vs. ${tie.awayTeamName} — Live-Spielstand`,
           url: shareUrl,
         });
         return;
@@ -123,10 +171,36 @@ export function MatchDetailPage() {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      setPdfFeedback('Live-Link kopiert — nur zum Zuschauen (ohne Bearbeitung).');
+      window.setTimeout(() => {
+        setCopied(false);
+        setPdfFeedback(null);
+      }, 3000);
     } catch {
-      window.prompt('Link kopieren:', shareUrl);
+      window.prompt('Live-Link kopieren:', shareUrl);
     }
+  };
+
+  const handleOpenOpponentShare = async () => {
+    if (!tie.guestLineupToken) {
+      const nextToken = generateGuestLineupToken();
+      await saveTie({
+        ...tie,
+        disciplines: mergedDisciplines,
+        guestLineupToken: nextToken,
+      });
+    }
+    setShowOpponentShare(true);
+  };
+
+  const handleRevokeGuestToken = async () => {
+    await saveTie({
+      ...tie,
+      disciplines: mergedDisciplines,
+      guestLineupToken: null,
+    });
+    setPdfFeedback('Gegner-Link gesperrt — Änderungen durch Gegner gestoppt.');
+    window.setTimeout(() => setPdfFeedback(null), 4000);
   };
 
   const handleExportIcs = () => {
@@ -148,7 +222,7 @@ export function MatchDetailPage() {
     setPdfFeedback(null);
     try {
       const filename = await generateMatchReportPdf({
-        tie: { ...tie, disciplines: normalizedDisciplines },
+        tie: { ...tie, disciplines: mergedDisciplines },
         team,
         venue,
         clubConfig,
@@ -167,7 +241,7 @@ export function MatchDetailPage() {
   };
 
   const editingDiscipline = editingCode
-    ? normalizedDisciplines.find((d) => d.code === editingCode) ?? null
+    ? mergedDisciplines.find((d) => d.code === editingCode) ?? null
     : null;
 
   return (
@@ -224,37 +298,39 @@ export function MatchDetailPage() {
             <span>Spielbericht als PDF</span>
           </button>
 
-          {isArchivedSeason ? (
-            <span
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
-              aria-label="Archivierte Saison — schreibgeschützt"
-            >
-              <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Archiv · Schreibgeschützt</span>
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => (isUnlocked ? lock() : openPinModal(tie.teamId))}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
-                isUnlocked
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
-              }`}
-            >
-              {isUnlocked ? (
-                <>
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Sperren</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Live-Eingabe</span>
-                </>
-              )}
-            </button>
-          )}
+          {/* Hide Captain unlock button completely when opened via Opponent Lineup-Only link */}
+          {!isGuestMode &&
+            (isArchivedSeason ? (
+              <span
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+                aria-label="Archivierte Saison — schreibgeschützt"
+              >
+                <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Archiv · Schreibgeschützt</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => (isUnlocked ? lock() : openPinModal(tie.teamId))}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                  isUnlocked
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                }`}
+              >
+                {isUnlocked ? (
+                  <>
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Sperren</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Live-Eingabe</span>
+                  </>
+                )}
+              </button>
+            ))}
         </div>
       </div>
 
@@ -267,13 +343,36 @@ export function MatchDetailPage() {
         </div>
       )}
 
-      {/* Broadcast Scoreboard Hero */}
-      <TieScoreboardHero tie={tie} team={team} venue={venue} />
+      {/* Opponent Lineup-Only Panel (shown strictly when ?guestLineup=... is in URL) */}
+      {isGuestMode && guestTokenParam && (
+        <OpponentLineupPanel
+          tie={tie}
+          seasonId={seasonId}
+          guestToken={guestTokenParam}
+          isValidToken={isValidGuestSession}
+          existingGuestLineup={guestLineup}
+          disciplines={mergedDisciplines}
+          onSubmitted={(next) => setGuestLineup(next)}
+        />
+      )}
 
-      {/* Captain Toolbar (when unlocked on active season) */}
-      {isUnlocked && !isArchivedSeason && (
+      {/* Broadcast Scoreboard Hero */}
+      <TieScoreboardHero
+        tie={{ ...tie, disciplines: mergedDisciplines }}
+        team={team}
+        venue={venue}
+      />
+
+      {/* Captain Toolbar (when unlocked on active season, never in guest mode) */}
+      {canEditScores && (
         <CaptainToolbar
-          tie={{ ...tie, disciplines: normalizedDisciplines }}
+          tie={{ ...tie, disciplines: mergedDisciplines }}
+          filledLineupCount={filledLineupCount}
+          guestLinkActive={Boolean(tie.guestLineupToken)}
+          guestSubmitted={Boolean(guestLineup)}
+          onOpenLineupWizard={() => setShowLineupWizard(true)}
+          onOpenOpponentShare={() => void handleOpenOpponentShare()}
+          onShareLiveLink={() => void handleShare()}
           onUpdateTie={async (next) => {
             await saveTie(next);
           }}
@@ -289,9 +388,9 @@ export function MatchDetailPage() {
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
             Spielbericht · 8 Disziplinen
           </h2>
-          {isUnlocked && (
+          {canEditScores && (
             <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              Zum Eingeben antippen
+              Auf „Zählen“ tippen
             </span>
           )}
         </div>
@@ -299,9 +398,11 @@ export function MatchDetailPage() {
         {/* Desktop Table */}
         <div className="hidden md:block">
           <ScorecardTable
-            disciplines={normalizedDisciplines}
+            disciplines={mergedDisciplines}
             playerNameMode={playerNameMode}
-            editable={isUnlocked}
+            editable={canEditScores}
+            isHomeBvm={tie.isHome}
+            opponentSlotsFromGuest={opponentSlotsFromGuest}
             onEditDiscipline={(code) => setEditingCode(code)}
           />
         </div>
@@ -309,9 +410,11 @@ export function MatchDetailPage() {
         {/* Mobile Stacked Cards */}
         <div className="md:hidden">
           <ScorecardCardList
-            disciplines={normalizedDisciplines}
+            disciplines={mergedDisciplines}
             playerNameMode={playerNameMode}
-            editable={isUnlocked}
+            editable={canEditScores}
+            isHomeBvm={tie.isHome}
+            opponentSlotsFromGuest={opponentSlotsFromGuest}
             onEditDiscipline={(code) => setEditingCode(code)}
           />
         </div>
@@ -319,7 +422,7 @@ export function MatchDetailPage() {
 
       {/* One-Handed Captain Live Scorer Bottom Sheet */}
       <AnimatePresence>
-        {editingDiscipline && !isArchivedSeason && (
+        {editingDiscipline && canEditScores && (
           <CourtScorerDrawer
             key={editingDiscipline.code}
             discipline={editingDiscipline}
@@ -331,12 +434,54 @@ export function MatchDetailPage() {
             rostersByTeamId={rostersByTeamId}
             onSave={async (nextDiscipline) => {
               await saveDiscipline(
-                { ...tie, disciplines: normalizedDisciplines },
+                { ...tie, disciplines: mergedDisciplines },
                 nextDiscipline.code,
                 nextDiscipline,
               );
             }}
             onClose={() => setEditingCode(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Senior-Friendly 8-Match Lineup Wizard */}
+      <AnimatePresence>
+        {showLineupWizard && canEditScores && (
+          <LineupWizardModal
+            key="lineup-wizard"
+            disciplines={mergedDisciplines}
+            homeTeamName={tie.homeTeamName}
+            awayTeamName={tie.awayTeamName}
+            opponentName={tie.opponentName}
+            isHomeBvm={tie.isHome}
+            bvmTeam={team}
+            allTeams={teams}
+            rostersByTeamId={rostersByTeamId}
+            opponentSlotsFromGuest={opponentSlotsFromGuest}
+            onSaveAll={async (nextDisciplines) => {
+              await saveTie({
+                ...tie,
+                disciplines: nextDisciplines,
+              });
+              setPdfFeedback('Aufstellung für alle 8 Disziplinen gespeichert.');
+              window.setTimeout(() => setPdfFeedback(null), 4000);
+            }}
+            onClose={() => setShowLineupWizard(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Opponent Lineup-Only Share Modal */}
+      <AnimatePresence>
+        {showOpponentShare && canEditScores && tie.guestLineupToken && (
+          <OpponentLineupShareModal
+            key="opponent-share"
+            tie={tie}
+            seasonId={seasonId}
+            token={tie.guestLineupToken}
+            guestLineup={guestLineup}
+            onRevokeToken={handleRevokeGuestToken}
+            onClose={() => setShowOpponentShare(false)}
           />
         )}
       </AnimatePresence>

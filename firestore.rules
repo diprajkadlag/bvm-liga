@@ -36,6 +36,16 @@ service cloud.firestore {
         && data.pinToken == expectedHash;
     }
 
+    function hasValidGuestToken(seasonId, tieId, data) {
+      let tiePath = /databases/$(database)/documents/seasons/$(seasonId)/ties/$(tieId);
+      return exists(tiePath)
+        && ('guestLineupToken' in get(tiePath).data)
+        && get(tiePath).data.guestLineupToken is string
+        && ('guestToken' in data)
+        && data.guestToken is string
+        && data.guestToken == get(tiePath).data.guestLineupToken;
+    }
+
     function isValidTieStatus(status) {
       return status in ['scheduled', 'live', 'completed', 'postponed', 'cancelled'];
     }
@@ -82,6 +92,34 @@ service cloud.firestore {
         && isValidTiePayload(tieId, request.resource.data);
 
       // Never allow accidental deletion of match records from the client
+      allow delete: if false;
+    }
+
+    // Opponent lineup-only submissions (NO access to scores or BVM player slots)
+    match /seasons/{seasonId}/guestLineups/{tieId} {
+      allow read: if true;
+
+      allow create, update: if isActiveSeason(seasonId)
+        && hasValidGuestToken(seasonId, tieId, request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'tieId',
+          'season',
+          'guestToken',
+          'lineup',
+          'submittedBy',
+          'updatedAt'
+        ])
+        && request.resource.data.tieId == tieId
+        && request.resource.data.season is string
+        && request.resource.data.season.size() <= 20
+        && request.resource.data.lineup is map
+        && request.resource.data.lineup.size() <= 8
+        && request.resource.data.updatedAt is string
+        && request.resource.data.updatedAt.size() <= 40
+        && (!('submittedBy' in request.resource.data)
+          || (request.resource.data.submittedBy is string
+            && request.resource.data.submittedBy.size() <= 60));
+
       allow delete: if false;
     }
 

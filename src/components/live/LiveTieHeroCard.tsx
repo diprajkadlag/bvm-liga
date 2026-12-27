@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, Check, MapPin, Share2 } from 'lucide-react';
+import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
+import { buildPublicLiveMatchUrl } from '../../domain/guestLineup';
 import { formatPlayerPair } from '../../domain/privacy';
 import { evaluateDiscipline } from '../../domain/scoring';
 import { formatGermanTime } from '../../domain/timezone';
@@ -26,6 +29,8 @@ export function LiveTieHeroCard({
   venue,
   playerNameMode,
 }: LiveTieHeroCardProps) {
+  const { seasonId, withSeasonParam } = useLeagueData();
+  const [copiedLink, setCopiedLink] = useState(false);
   const summary = summarizeTie(tie);
   const displayVenue = tie.venueOverride ?? venue;
   const activeCourts = tie.disciplines.filter((d) => {
@@ -34,6 +39,28 @@ export function LiveTieHeroCard({
   });
 
   const isLive = tie.status === 'live';
+
+  const handleShareLive = async () => {
+    const shareUrl = buildPublicLiveMatchUrl(tie.id, seasonId);
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${tie.homeTeamName} vs. ${tie.awayTeamName} — Live-Spielstand`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fall back to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      window.prompt('Live-Link kopieren:', shareUrl);
+    }
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 2500);
+  };
 
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-[#111827]">
@@ -154,13 +181,32 @@ export function LiveTieHeroCard({
                 : 'Spielort offen'}
             </span>
           </div>
-          <Link
-            to={`/match/${tie.id}`}
-            className="press-scale touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
-          >
-            <span>Spielbericht öffnen</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleShareLive()}
+              className="press-scale touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  <span>Link kopiert</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent" aria-hidden="true" />
+                  <span>Live-Link teilen</span>
+                </>
+              )}
+            </button>
+            <Link
+              to={withSeasonParam(`/match/${tie.id}`)}
+              className="press-scale touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+            >
+              <span>Spielbericht öffnen</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </article>

@@ -16,6 +16,8 @@ interface ScorecardCardListProps {
   disciplines: DisciplineMatch[];
   playerNameMode: PlayerNameMode;
   editable: boolean;
+  isHomeBvm?: boolean;
+  opponentSlotsFromGuest?: Set<DisciplineCode>;
   onEditDiscipline?: (code: DisciplineCode) => void;
 }
 
@@ -23,6 +25,8 @@ export function ScorecardCardList({
   disciplines,
   playerNameMode,
   editable,
+  isHomeBvm = true,
+  opponentSlotsFromGuest,
   onEditDiscipline,
 }: ScorecardCardListProps) {
   return (
@@ -105,7 +109,7 @@ export function ScorecardCardList({
                   </span>
                 )}
                 {editable && (
-                  <span className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                  <span className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                     <Pencil className="h-3 w-3" aria-hidden="true" />
                     Zählen
                   </span>
@@ -116,8 +120,13 @@ export function ScorecardCardList({
             {/* Players */}
             <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
               <div className="min-w-0">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Heim
+                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span>Heim</span>
+                  {!isHomeBvm && opponentSlotsFromGuest?.has(code) && (
+                    <span className="rounded bg-emerald-50 px-1 py-0.5 text-[9px] font-bold normal-case text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      Gegner
+                    </span>
+                  )}
                 </div>
                 <div
                   className={`mt-0.5 leading-snug ${
@@ -130,8 +139,13 @@ export function ScorecardCardList({
                 </div>
               </div>
               <div className="min-w-0 text-right">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Gast
+                <div className="flex items-center justify-end gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {isHomeBvm && opponentSlotsFromGuest?.has(code) && (
+                    <span className="rounded bg-emerald-50 px-1 py-0.5 text-[9px] font-bold normal-case text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      Gegner
+                    </span>
+                  )}
+                  <span>Gast</span>
                 </div>
                 <div
                   className={`mt-0.5 leading-snug ${
