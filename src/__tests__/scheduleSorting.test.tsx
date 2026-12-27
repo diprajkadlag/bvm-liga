@@ -212,12 +212,10 @@ function expectBefore(earlier: HTMLElement, later: HTMLElement) {
   ).toBeTruthy();
 }
 
-describe('sortScheduleTies (context-aware sorting)', () => {
-  const refDec2026 = '2026-12-27T17:00:00+01:00';
-
+describe('sortScheduleTies (chronological ascending, descending only for Beendet)', () => {
   it('sorts completed ties descending (Dec -> Nov -> Sep) with teamId tie-breaker', () => {
     const completed = mockTies.filter((t) => t.status === 'completed');
-    const sorted = sortScheduleTies(completed, 'completed', refDec2026);
+    const sorted = sortScheduleTies(completed, 'completed');
     expect(sorted.map((t) => t.id)).toEqual([
       'tie-bvm1-dec',
       'tie-bvm7-dec',
@@ -228,7 +226,7 @@ describe('sortScheduleTies (context-aware sorting)', () => {
 
   it('sorts upcoming ties ascending (Jan -> Feb -> Mar)', () => {
     const upcoming = mockTies.filter((t) => t.status === 'scheduled');
-    const sorted = sortScheduleTies(upcoming, 'upcoming', refDec2026);
+    const sorted = sortScheduleTies(upcoming, 'upcoming');
     expect(sorted.map((t) => t.id)).toEqual([
       'tie-bvm7-jan',
       'tie-bvm7-feb',
@@ -236,16 +234,16 @@ describe('sortScheduleTies (context-aware sorting)', () => {
     ]);
   });
 
-  it('sorts all/home/away with current & future months ascending, then past months descending', () => {
-    const sortedAll = sortScheduleTies(mockTies, 'all', refDec2026);
+  it('sorts all/home/away in pure chronological ascending order (Sep -> Nov -> Dec -> Jan -> Feb -> Mar)', () => {
+    const sortedAll = sortScheduleTies(mockTies, 'all');
     expect(sortedAll.map((t) => t.id)).toEqual([
+      'tie-bvm7-sep',
+      'tie-bvm7-nov',
       'tie-bvm1-dec',
       'tie-bvm7-dec',
       'tie-bvm7-jan',
       'tie-bvm7-feb',
       'tie-bvm1-mar',
-      'tie-bvm7-nov',
-      'tie-bvm7-sep',
     ]);
   });
 });
@@ -290,26 +288,26 @@ describe('SchedulePage context-aware sorting UI', () => {
     );
   });
 
-  it('shows Heim and Auswärts with current month ascending into future months', async () => {
+  it('shows Heim and Auswärts in pure chronological ascending order', async () => {
     stubSeedFetch();
     window.location.hash = '#/spielplan?venue=home';
     const { unmount } = render(<App />);
 
-    const homeDec = await screen.findByText(/Opponent SameTime BVM1/i);
+    const homeSep = await screen.findByText(/Opponent September/i);
+    const homeDec = screen.getByText(/Opponent SameTime BVM1/i);
     const homeJan = screen.getByText(/Opponent January/i);
-    const homeSep = screen.getByText(/Opponent September/i);
+    expectBefore(homeSep, homeDec);
     expectBefore(homeDec, homeJan);
-    expectBefore(homeJan, homeSep);
     unmount();
 
     window.location.hash = '#/spielplan?venue=away';
     render(<App />);
-    const awayDec = await screen.findByText(/Opponent December/i);
+    const awayNov = await screen.findByText(/Opponent November/i);
+    const awayDec = screen.getByText(/Opponent December/i);
     const awayFeb = screen.getByText(/Opponent February/i);
     const awayMar = screen.getByText(/Opponent March/i);
-    const awayNov = screen.getByText(/Opponent November/i);
+    expectBefore(awayNov, awayDec);
     expectBefore(awayDec, awayFeb);
     expectBefore(awayFeb, awayMar);
-    expectBefore(awayMar, awayNov);
   });
 });

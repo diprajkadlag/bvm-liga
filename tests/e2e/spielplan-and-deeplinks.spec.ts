@@ -35,16 +35,30 @@ test('filters every team, venue, status, enforces latest-first order, and reload
       .toBe(true);
   };
 
-  // Heim & Auswärts (status=all): current month -> next months ascending
+  // Heim & Auswärts (status=all): pure chronological ascending order
   await teamGroup.getByRole('button', { name: 'Alle Teams', exact: true }).click();
   await statusGroup.getByRole('button', { name: 'Alle', exact: true }).click();
   await venueGroup.getByRole('button', { name: 'Heim', exact: true }).click();
-  await expectHeadingOrder([/Dezember 2026/, /Januar 2027/, /Februar 2027/, /März 2027/]);
+  await expectHeadingOrder([
+    /September 2026/,
+    /November 2026/,
+    /Dezember 2026/,
+    /Januar 2027/,
+    /Februar 2027/,
+    /März 2027/,
+  ]);
 
   await venueGroup
     .getByRole('button', { name: 'Auswärts', exact: true })
     .click();
-  await expectHeadingOrder([/Dezember 2026/, /Januar 2027/, /Februar 2027/, /März 2027/]);
+  await expectHeadingOrder([
+    /September 2026/,
+    /November 2026/,
+    /Dezember 2026/,
+    /Januar 2027/,
+    /Februar 2027/,
+    /März 2027/,
+  ]);
 
   // Select M7 for upcoming & completed verification
   await venueGroup.getByRole('button', { name: 'Alle', exact: true }).click();

@@ -1,4 +1,3 @@
-import { getBerlinMonthKey } from './timezone';
 import type { Tie } from '../types/domain';
 
 export type ScheduleStatusFilter = 'all' | 'upcoming' | 'completed';
@@ -18,41 +17,17 @@ function compareDesc(a: Tie, b: Tie): number {
 }
 
 /**
- * Context-aware chronological sorting for the Spielplan view:
- * - `completed` (`Beendet`): newest completed match first (descending).
- * - `upcoming` (`Anstehend`): soonest upcoming match first (ascending: Jan -> Feb -> Mar).
- * - `all` (`Alle`, including `Heim` / `Auswärts` when status is `Alle`):
- *   1. Current month and future months first, ascending (e.g. Dec -> Jan -> Feb -> Mar).
- *   2. Earlier past months afterwards, descending (most recent past month first: Nov -> Sep).
+ * Clean chronological sorting for the Spielplan view:
+ * - `completed` (`Beendet`): newest completed match first (descending: Dec -> Nov -> Sep).
+ * - All other filters (`Alle`, `Heim`, `Auswärts`, `Anstehend`): pure chronological ascending
+ *   (Sep -> Nov -> Dez -> Jan -> Feb -> Mär).
  */
 export function sortScheduleTies(
   ties: Tie[],
   status: ScheduleStatusFilter,
-  referenceIso: string = new Date().toISOString(),
 ): Tie[] {
   const copy = [...ties];
-
-  if (status === 'completed') {
-    return copy.sort(compareDesc);
-  }
-
-  if (status === 'upcoming') {
-    return copy.sort(compareAsc);
-  }
-
-  const currentMonthKey = getBerlinMonthKey(referenceIso);
-  const currentAndFuture: Tie[] = [];
-  const earlierPast: Tie[] = [];
-
-  for (const tie of copy) {
-    if (getBerlinMonthKey(tie.scheduledAt) >= currentMonthKey) {
-      currentAndFuture.push(tie);
-    } else {
-      earlierPast.push(tie);
-    }
-  }
-
-  currentAndFuture.sort(compareAsc);
-  earlierPast.sort(compareDesc);
-  return [...currentAndFuture, ...earlierPast];
+  return status === 'completed'
+    ? copy.sort(compareDesc)
+    : copy.sort(compareAsc);
 }
