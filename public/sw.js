@@ -1,12 +1,13 @@
 /* Service Worker for BVM Liga PWA (GitHub Pages relative-scope safe) */
 
-const SHELL_CACHE = 'bvm-liga-shell-v1';
+const SHELL_CACHE = 'bvm-liga-shell-v2';
 const DATA_CACHE = 'bvm-liga-data-v1';
 
 const PRECACHE_PATHS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './club-logo.png',
   './favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',

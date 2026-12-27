@@ -14,6 +14,7 @@ import {
   formatGermanTime,
 } from '../../domain/timezone';
 import type { Team, Tie, Venue } from '../../types/domain';
+import { ClubLogo } from '../brand/ClubLogo';
 import { CountdownClock } from './CountdownClock';
 
 interface MatchFreeHeroProps {
@@ -86,14 +87,21 @@ export function MatchFreeHero({
         {/* Crisp solid architectural header with hairline red accent */}
         <div className="bg-slate-950 px-5 py-4 text-white sm:px-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                <CalendarClock className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
-                Heute spielfrei
-              </span>
-              <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">
-                Nächstes Spiel im Blick
-              </h1>
+            <div className="flex items-center gap-3.5">
+              <ClubLogo
+                size="lg"
+                surface="dark"
+                className="h-11 w-11 shrink-0 sm:h-12 sm:w-12"
+              />
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                  <CalendarClock className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
+                  Heute spielfrei
+                </span>
+                <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">
+                  Nächstes Spiel im Blick
+                </h1>
+              </div>
             </div>
           </div>
 
@@ -130,7 +138,7 @@ export function MatchFreeHero({
             ))}
           </div>
         </div>
-        <div className="h-[2px] bg-red-600" />
+        <div className="h-[2px] bg-bvm-crimson dark:bg-bvm-red-dark" />
 
         <div className="p-5 sm:p-7">
           {nextTie ? (
@@ -170,7 +178,7 @@ export function MatchFreeHero({
                   <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs text-slate-600 dark:text-slate-300">
                     <span className="inline-flex items-start gap-1.5">
                       <MapPin
-                        className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-bvm-crimson dark:text-bvm-crimson-accent"
                         aria-hidden="true"
                       />
                       <span>
@@ -208,7 +216,7 @@ export function MatchFreeHero({
 
                 <Link
                   to={`/match/${nextTie.id}`}
-                  className="press-scale touch-manipulation inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-red-700"
+                  className="press-scale touch-manipulation inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-bvm-crimson px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-bvm-crimson-hover dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
                 >
                   <span>Zur Spielvorschau</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -238,7 +246,7 @@ export function MatchFreeHero({
                   ? '/spielplan?status=completed'
                   : `/spielplan?team=${selectedTeamId}&status=completed`
               }
-              className="text-xs font-semibold text-red-600 hover:underline dark:text-red-400"
+              className="text-xs font-semibold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent"
             >
               Alle ansehen
             </Link>

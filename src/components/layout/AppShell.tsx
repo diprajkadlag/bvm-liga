@@ -11,10 +11,11 @@ import {
   Sun,
   Users,
 } from 'lucide-react';
+import { clubConfig } from '../../config/clubConfig';
 import { useCaptainAuth } from '../../context/CaptainAuthContext';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { useTheme } from '../../context/ThemeContext';
-import { BvmCrest } from '../brand/BvmCrest';
+import { ClubLogo } from '../brand/ClubLogo';
 import { InstallAppBanner } from '../pwa/InstallAppBanner';
 import { LegalFooter } from './LegalFooter';
 import { SyncStatusBadge } from './SyncStatusBadge';
@@ -72,13 +73,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             to="/live"
             className="press-scale flex shrink-0 items-center gap-2.5 focus-visible:rounded-lg"
           >
-            <BvmCrest className="h-9 w-9 sm:h-10 sm:w-10" />
+            <ClubLogo
+              size="md"
+              surface="auto"
+              className="h-9 w-9 sm:h-10 sm:w-10"
+            />
             <div className="leading-tight">
-              <div className="text-[15px] font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
-                BVM <span className="text-red-600 dark:text-red-500">Liga</span>
+              <div className="flex items-center gap-1.5 text-[15px] font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
+                <span>
+                  BVM{' '}
+                  <span className="text-bvm-crimson dark:text-bvm-crimson-accent">
+                    Liga
+                  </span>
+                </span>
               </div>
               <div className="hidden text-[11px] font-medium text-slate-500 sm:block dark:text-slate-400">
-                1. BV Mülheim Matchcenter
+                {clubConfig.clubName} Matchcenter
               </div>
             </div>
           </Link>
@@ -190,6 +200,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
+        {/* Discreet Prototype Notice Strip (controlled by clubConfig.isPrototypeMode) */}
+        {clubConfig.isPrototypeMode && (
+          <div className="border-t border-amber-200/80 bg-amber-50/90 px-4 py-1 text-center text-[11px] font-semibold text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-200">
+            <span className="inline-block truncate max-w-full align-middle">
+              {clubConfig.prototypeNoticeText}
+            </span>
+          </div>
+        )}
+
         {/* Active Captain Mode Strip */}
         {isUnlocked && (
           <div className="border-t border-emerald-200 bg-emerald-50/95 px-4 py-1.5 text-xs font-medium text-emerald-900 dark:border-emerald-900/70 dark:bg-emerald-950/80 dark:text-emerald-200">
@@ -237,7 +256,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   to={to}
                   className={`touch-manipulation relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
                     isActive
-                      ? 'text-red-600 dark:text-red-400'
+                      ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
@@ -245,7 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <motion.span
                       layoutId="mobile-nav-pill"
                       transition={NAV_SPRING}
-                      className="absolute inset-x-2 top-0 h-[2.5px] rounded-full bg-red-600 dark:bg-red-500"
+                      className="absolute inset-x-2 top-0 h-[2.5px] rounded-full bg-bvm-crimson dark:bg-bvm-red-dark"
                     />
                   )}
                   <span className="relative">

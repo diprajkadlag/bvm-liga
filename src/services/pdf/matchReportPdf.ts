@@ -1,3 +1,4 @@
+import { clubConfig as brandConfig, getClubLogoUrl } from '../../config/clubConfig';
 import { summarizeTie } from '../../domain/aggregation';
 import { formatPlayerPair } from '../../domain/privacy';
 import { evaluateDiscipline } from '../../domain/scoring';
@@ -51,15 +52,105 @@ const STATUS_LABEL_DE: Record<Tie['status'], string> = {
  * PDF 100% client-side. Dynamically imports `jspdf` & `jspdf-autotable` so the
  * initial app bundle incurs 0 KB PDF overhead.
  */
+interface EmbeddedClubLogo {
+  dataUrl: string;
+  format: 'PNG' | 'JPEG' | 'WEBP';
+  width: number;
+  height: number;
+}
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+/**
+ * Loads the locally hosted club logo (`public/club-logo.*`) over same-origin
+ * fetch so jsPDF embeds it with zero CORS issues. Gracefully returns `null` if
+ * disabled, unavailable, or running offline without cache.
+ */
+async function loadLocalClubLogoForPdf(): Promise<EmbeddedClubLogo | null> {
+  if (!brandConfig.useOfficialLogo || typeof fetch !== 'function') {
+    return null;
+  }
+
+  try {
+    const baseHref =
+      typeof document !== 'undefined' && document.baseURI
+        ? document.baseURI
+        : typeof window !== 'undefined' && window.location?.href
+          ? window.location.href
+          : '';
+    if (!baseHref) return null;
+
+    const logoUrl = new URL(getClubLogoUrl(), baseHref).toString();
+    const response = await fetch(logoUrl);
+    if (!response.ok) return null;
+
+    const buffer = await response.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (bytes.length < 24) return null;
+
+    const lowerPath = brandConfig.logoPath.toLowerCase();
+    let format: EmbeddedClubLogo['format'] = 'PNG';
+    let mime = 'image/png';
+    if (lowerPath.endsWith('.jpg') || lowerPath.endsWith('.jpeg')) {
+      format = 'JPEG';
+      mime = 'image/jpeg';
+    } else if (lowerPath.endsWith('.webp')) {
+      format = 'WEBP';
+      mime = 'image/webp';
+    }
+
+    let width = 1;
+    let height = 1;
+    const isPng =
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47 &&
+      bytes[4] === 0x0d &&
+      bytes[5] === 0x0a &&
+      bytes[6] === 0x1a &&
+      bytes[7] === 0x0a;
+    if (isPng) {
+      const view = new DataView(buffer);
+      const parsedW = view.getUint32(16, false);
+      const parsedH = view.getUint32(20, false);
+      if (parsedW > 0 && parsedH > 0) {
+        width = parsedW;
+        height = parsedH;
+      }
+      format = 'PNG';
+      mime = 'image/png';
+    }
+
+    return {
+      dataUrl: `data:${mime};base64,${uint8ToBase64(bytes)}`,
+      format,
+      width,
+      height,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMatchReportPdf({
   tie,
   team,
   venue,
   clubConfig,
 }: GenerateMatchReportOptions): Promise<string> {
-  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+  const [{ jsPDF }, { default: autoTable }, logo] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
+    loadLocalClubLogoForPdf(),
   ]);
 
   const doc = new jsPDF({
@@ -76,13 +167,30 @@ export async function generateMatchReportPdf({
   // --- Header Banner ---
   doc.setFillColor(15, 23, 42); // Slate 900
   doc.rect(0, 0, pageWidth, 28, 'F');
-  doc.setFillColor(220, 38, 38); // BVM Signal Red accent strip
+  doc.setFillColor(147, 4, 4); // Authentic 1. BV Mülheim Crimson (#930404)
   doc.rect(0, 28, pageWidth, 2.2, 'F');
+
+  let titleX = marginX;
+  if (logo) {
+    const badgeSize = 17;
+    const badgeY = 5.5;
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(marginX, badgeY, badgeSize, badgeSize, 2.2, 2.2, 'F');
+
+    const maxInner = 13.6;
+    const aspect = logo.width / logo.height;
+    const drawW = aspect >= 1 ? maxInner : maxInner * aspect;
+    const drawH = aspect >= 1 ? maxInner / aspect : maxInner;
+    const imgX = marginX + (badgeSize - drawW) / 2;
+    const imgY = badgeY + (badgeSize - drawH) / 2;
+    doc.addImage(logo.dataUrl, logo.format, imgX, imgY, drawW, drawH);
+    titleX = marginX + badgeSize + 4;
+  }
 
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(17);
-  doc.text(sanitizeForPdf(`${clubConfig.clubName} - Spielbericht`), marginX, 13);
+  doc.text(sanitizeForPdf(`${clubConfig.clubName} - Spielbericht`), titleX, 13);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
@@ -92,7 +200,7 @@ export async function generateMatchReportPdf({
     `Saison ${tie.season}`,
     `Spieltag ${tie.matchday}`,
   ].join('  |  ');
-  doc.text(sanitizeForPdf(subHeader), marginX, 20.5);
+  doc.text(sanitizeForPdf(subHeader), titleX, 20.5);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
@@ -330,14 +438,12 @@ export async function generateMatchReportPdf({
 
   doc.setFontSize(7.5);
   doc.setTextColor(148, 163, 184);
-  doc.text(
-    sanitizeForPdf(
-      `Erstellt am ${formatGermanTimestamp()} mit BVM Liga (${clubConfig.clubFullName})`,
-    ),
-    pageWidth / 2,
-    284,
-    { align: 'center' },
-  );
+  const footerNote = brandConfig.isPrototypeMode
+    ? `Erstellt am ${formatGermanTimestamp()} mit BVM Liga (${clubConfig.clubFullName})  |  ${brandConfig.prototypeNoticeText}`
+    : `Erstellt am ${formatGermanTimestamp()} mit BVM Liga (${clubConfig.clubFullName})`;
+  doc.text(sanitizeForPdf(footerNote), pageWidth / 2, 284, {
+    align: 'center',
+  });
 
   const shortTeam = (team?.shortName ?? tie.teamId).replace(/\s+/g, '');
   const filename = `Spielbericht_${shortTeam}_ST${tie.matchday}_${formatIsoDateForFilename(tie.scheduledAt)}.pdf`;

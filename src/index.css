@@ -4,7 +4,12 @@
 @theme {
   --font-sans: "Inter", "SF Pro Text", system-ui, -apple-system, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
-  --color-bvm-red: #dc2626;
+  --color-bvm-crimson: #930404;
+  --color-bvm-crimson-hover: #780303;
+  --color-bvm-crimson-dark: #b91c1c;
+  --color-bvm-crimson-accent: #f87171;
+  --color-bvm-ink: #1a1a1a;
+  --color-bvm-red: #930404;
   --color-bvm-red-dark: #ef4444;
   --color-surface-light: #f6f7f9;
   --color-surface-dark: #090d16;
@@ -28,8 +33,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid #dc2626;
+    outline: 2px solid var(--color-bvm-crimson);
     outline-offset: 2px;
+  }
+
+  html.dark :focus-visible {
+    outline-color: var(--color-bvm-red-dark);
   }
 }
 

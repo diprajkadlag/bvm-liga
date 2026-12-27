@@ -308,7 +308,7 @@ export function FeedbackPage() {
             </span>
           </div>
         </div>
-        <div className="h-[2px] bg-red-600" />
+        <div className="h-[2px] bg-bvm-crimson dark:bg-bvm-red-dark" />
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 p-5 sm:p-7">
           {syncSource === 'rules_needed' && (
@@ -436,7 +436,7 @@ export function FeedbackPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="press-scale touch-manipulation inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-red-600 px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-red-700 disabled:opacity-60"
+              className="press-scale touch-manipulation inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-bvm-crimson px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-bvm-crimson-hover disabled:opacity-60 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{submitting ? 'Sende…' : 'Feedback absenden'}</span>

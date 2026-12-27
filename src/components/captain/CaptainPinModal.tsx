@@ -146,7 +146,7 @@ export function CaptainPinModal() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="press-scale touch-manipulation inline-flex h-12 w-full items-center justify-center rounded-xl bg-red-600 text-sm font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+                className="press-scale touch-manipulation inline-flex h-12 w-full items-center justify-center rounded-xl bg-bvm-crimson text-sm font-bold text-white transition-colors hover:bg-bvm-crimson-hover disabled:opacity-60 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
               >
                 {submitting ? 'Prüfe PIN…' : 'Entsperren'}
               </button>

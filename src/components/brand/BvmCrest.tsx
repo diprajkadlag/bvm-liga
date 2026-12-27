@@ -45,7 +45,7 @@ export function BvmCrest({ className = 'h-9 w-9' }: BvmCrestProps) {
       {/* Clipped inner crest artwork + one-time sheen */}
       <g clipPath={`url(#${clipId})`}>
         {/* Subtle top club-red chevron stripe */}
-        <path d="M9 10.5L32 3L55 10.5V14.5L32 7L9 14.5V10.5Z" fill="#DC2626" />
+        <path d="M9 10.5L32 3L55 10.5V14.5L32 7L9 14.5V10.5Z" fill="#930404" />
 
         {/* Geometric shuttlecock mark (rotated dynamically) */}
         <g transform="translate(0, 1)">
@@ -59,7 +59,7 @@ export function BvmCrest({ className = 'h-9 w-9' }: BvmCrestProps) {
           {/* BVM Signal Red feather binding arc */}
           <path
             d="M34.8 19.3Q41.4 23.4 45.6 29.8"
-            stroke="#DC2626"
+            stroke="#930404"
             strokeWidth="2.9"
             strokeLinecap="round"
           />
@@ -70,7 +70,7 @@ export function BvmCrest({ className = 'h-9 w-9' }: BvmCrestProps) {
             fill="#F8FAFC"
           />
           {/* Inner red cork core */}
-          <circle cx="25" cy="42.5" r="2.7" fill="#DC2626" />
+          <circle cx="25" cy="42.5" r="2.7" fill="#930404" />
         </g>
 
         {/* One-time subtle broadcast sheen sweep on load */}

@@ -45,7 +45,7 @@ export function InstallAppBanner() {
               <button
                 type="button"
                 onClick={() => void promptInstall()}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-red-600 px-3.5 text-xs font-bold text-white transition-colors hover:bg-red-700"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-bvm-crimson px-3.5 text-xs font-bold text-white transition-colors hover:bg-bvm-crimson-hover dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Installieren</span>

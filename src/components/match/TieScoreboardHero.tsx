@@ -47,7 +47,7 @@ export function TieScoreboardHero({
 
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-sm">
-      <div className="h-[3px] bg-red-600" />
+      <div className="h-[3px] bg-bvm-crimson dark:bg-bvm-red-dark" />
       <div className="p-5 sm:p-7">
         {/* Top Meta Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Download } from 'lucide-react';
+import { clubConfig as brandConfig } from '../../config/clubConfig';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { usePwaInstall } from '../../context/PwaInstallContext';
 
@@ -8,7 +9,7 @@ export function LegalFooter() {
   const { canPromptInstall, isIosSafari, isInstalled, promptInstall, openIosHelp } =
     usePwaInstall();
   const season = clubConfig?.season ?? '2026/27';
-  const clubName = clubConfig?.clubName ?? '1. BV Mülheim';
+  const clubName = clubConfig?.clubName ?? brandConfig.clubName;
   const showInstallLink = !isInstalled && (canPromptInstall || isIosSafari);
 
   return (
@@ -26,6 +27,11 @@ export function LegalFooter() {
           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             {adapterMode === 'firebase' ? 'Cloud Live-Sync' : 'Lokal-Modus'}
           </span>
+          {brandConfig.isPrototypeMode && (
+            <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-900/60">
+              {brandConfig.prototypeNoticeText}
+            </span>
+          )}
         </div>
 
         <nav
@@ -42,7 +48,7 @@ export function LegalFooter() {
                   openIosHelp();
                 }
               }}
-              className="inline-flex items-center gap-1 font-semibold text-red-600 transition-colors hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+              className="inline-flex items-center gap-1 font-semibold text-bvm-crimson transition-colors hover:text-bvm-crimson-hover dark:text-bvm-crimson-accent dark:hover:text-red-300"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>App installieren</span>

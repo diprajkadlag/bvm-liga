@@ -175,7 +175,7 @@ export function MatchDetailPage() {
             type="button"
             disabled={pdfLoading}
             onClick={() => void handleExportPdf()}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-red-600 px-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-red-700 disabled:opacity-60"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-bvm-crimson px-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-bvm-crimson-hover disabled:opacity-60 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
           >
             {pdfLoading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
