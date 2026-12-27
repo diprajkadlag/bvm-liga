@@ -137,3 +137,29 @@ export const ClubConfigSchema = z.object({
 export const VenueArraySchema = z.array(VenueSchema);
 export const TeamArraySchema = z.array(TeamSchema);
 export const TieArraySchema = z.array(TieSchema);
+
+export const FeedbackCategorySchema = z.enum([
+  'improvement',
+  'bug',
+  'suggestion',
+  'praise',
+]);
+
+export const FeedbackStatusSchema = z.enum(['open', 'done', 'archived']);
+
+export const FeedbackEntrySchema = z.object({
+  id: z.string().min(1),
+  authorName: z.string().trim().min(1, 'Bitte Namen eingeben.').max(60),
+  category: FeedbackCategorySchema,
+  area: z.string().trim().max(40).optional(),
+  message: z
+    .string()
+    .trim()
+    .min(3, 'Bitte mindestens 3 Zeichen schreiben.')
+    .max(1200, 'Maximal 1200 Zeichen.'),
+  status: FeedbackStatusSchema,
+  createdAt: z.string().min(1),
+  updatedAt: z.string().optional(),
+});
+
+export const FeedbackArraySchema = z.array(FeedbackEntrySchema);

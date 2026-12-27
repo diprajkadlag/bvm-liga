@@ -3,8 +3,9 @@ rules_version = '2';
 // Hardened Firestore Spark Free Tier rules for BVM Liga.
 //
 // SECURITY NOTE:
-// - Public read access lets teammates, opponents, and spectators follow live matches.
-// - By default below, writes validate schema shape strictly.
+// - Public read access lets teammates, opponents, and spectators follow live matches
+//   and read the public club feedback board.
+// - Writes validate schema shape and size strictly.
 // - For adversarial protection against unauthorized public writes, enable Firebase
 //   Authentication (Email/Password captain accounts) and uncomment the `request.auth != null`
 //   check inside `isCaptainAuthorized()`.
@@ -19,6 +20,14 @@ service cloud.firestore {
 
     function isValidTieStatus(status) {
       return status in ['scheduled', 'live', 'completed', 'postponed', 'cancelled'];
+    }
+
+    function isValidFeedbackCategory(category) {
+      return category in ['improvement', 'bug', 'suggestion', 'praise'];
+    }
+
+    function isValidFeedbackStatus(status) {
+      return status in ['open', 'done', 'archived'];
     }
 
     match /ties/{tieId} {
@@ -39,6 +48,36 @@ service cloud.firestore {
         && request.resource.data.awayTeamName.size() <= 120;
 
       // Never allow accidental deletion of match records from the client
+      allow delete: if false;
+    }
+
+    match /feedback/{entryId} {
+      allow read: if true;
+
+      allow create: if request.resource.data.id == entryId
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() >= 1
+        && request.resource.data.authorName.size() <= 60
+        && isValidFeedbackCategory(request.resource.data.category)
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 3
+        && request.resource.data.message.size() <= 1200
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt is string
+        && (!('area' in request.resource.data)
+          || (request.resource.data.area is string
+            && request.resource.data.area.size() <= 40));
+
+      // Allow status triage (open -> done / archived) while keeping content immutable
+      allow update: if isCaptainAuthorized()
+        && isValidFeedbackStatus(request.resource.data.status)
+        && request.resource.data.updatedAt is string
+        && request.resource.data.authorName == resource.data.authorName
+        && request.resource.data.message == resource.data.message
+        && request.resource.data.category == resource.data.category
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      // Prevent arbitrary deletion of others' feedback; use status == 'archived' instead
       allow delete: if false;
     }
 

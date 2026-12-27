@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   CalendarDays,
   Lock,
+  MessageSquarePlus,
   Moon,
   Radio,
   ShieldCheck,
@@ -36,11 +37,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [ties],
   );
 
-  const activeTab: 'live' | 'spielplan' | 'teams' | null = useMemo(() => {
+  const activeTab: 'live' | 'spielplan' | 'teams' | 'feedback' | null = useMemo(() => {
     const p = location.pathname;
     if (p === '/' || p.startsWith('/live')) return 'live';
     if (p.startsWith('/spielplan') || p.startsWith('/match')) return 'spielplan';
     if (p.startsWith('/teams')) return 'teams';
+    if (p.startsWith('/feedback')) return 'feedback';
     return null;
   }, [location.pathname]);
 
@@ -53,6 +55,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       icon: CalendarDays,
     },
     { id: 'teams' as const, to: '/teams', label: 'Teams', icon: Users },
+    {
+      id: 'feedback' as const,
+      to: '/feedback',
+      label: 'Feedback',
+      icon: MessageSquarePlus,
+    },
   ];
 
   return (
@@ -220,14 +228,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Mobile Navigation"
           className="bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-[#090D16]/95"
         >
-          <div className="mx-auto flex max-w-lg items-center justify-around px-2 py-1">
+          <div className="mx-auto flex max-w-lg items-center justify-around px-1 py-1">
             {navItems.map(({ id, to, label, icon: Icon }) => {
               const isActive = activeTab === id;
               return (
                 <NavLink
                   key={id}
                   to={to}
-                  className={`touch-manipulation relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+                  className={`touch-manipulation relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
                     isActive
                       ? 'text-red-600 dark:text-red-400'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -237,16 +245,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <motion.span
                       layoutId="mobile-nav-pill"
                       transition={NAV_SPRING}
-                      className="absolute inset-x-3 top-0 h-[2.5px] rounded-full bg-red-600 dark:bg-red-500"
+                      className="absolute inset-x-2 top-0 h-[2.5px] rounded-full bg-red-600 dark:bg-red-500"
                     />
                   )}
                   <span className="relative">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
                     {id === 'live' && liveCount > 0 && (
                       <span className="animate-bvm-pulse absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#090D16]" />
                     )}
                   </span>
-                  <span>{label}</span>
+                  <span className="whitespace-nowrap">{label}</span>
                 </NavLink>
               );
             })}
@@ -254,18 +262,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => (isUnlocked ? lock() : openPinModal())}
-              className={`touch-manipulation flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+              className={`touch-manipulation flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
                 isUnlocked
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
               }`}
             >
               {isUnlocked ? (
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                <ShieldCheck className="h-[19px] w-[19px]" aria-hidden="true" />
               ) : (
-                <Lock className="h-5 w-5" aria-hidden="true" />
+                <Lock className="h-[19px] w-[19px]" aria-hidden="true" />
               )}
-              <span>{isUnlocked ? 'Aktiv' : 'Kapitän'}</span>
+              <span className="whitespace-nowrap">{isUnlocked ? 'Aktiv' : 'Kapitän'}</span>
             </button>
           </div>
         </nav>

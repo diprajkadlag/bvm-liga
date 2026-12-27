@@ -49,6 +49,12 @@ export function LegalFooter() {
             </button>
           )}
           <Link
+            to="/feedback"
+            className="transition-colors hover:text-slate-900 dark:hover:text-white"
+          >
+            Feedback
+          </Link>
+          <Link
             to="/impressum"
             className="transition-colors hover:text-slate-900 dark:hover:text-white"
           >

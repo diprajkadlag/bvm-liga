@@ -7,6 +7,7 @@ import { LeagueDataProvider } from './context/LeagueDataContext';
 import { PwaInstallProvider } from './context/PwaInstallContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { DatenschutzPage } from './pages/DatenschutzPage';
+import { FeedbackPage } from './pages/FeedbackPage';
 import { ImpressumPage } from './pages/ImpressumPage';
 import { LivePage } from './pages/LivePage';
 import { MatchDetailPage } from './pages/MatchDetailPage';
@@ -28,6 +29,7 @@ export function App() {
                     <Route path="/spielplan" element={<SchedulePage />} />
                     <Route path="/match/:tieId" element={<MatchDetailPage />} />
                     <Route path="/teams" element={<TeamsPage />} />
+                    <Route path="/feedback" element={<FeedbackPage />} />
                     <Route path="/impressum" element={<ImpressumPage />} />
                     <Route path="/datenschutz" element={<DatenschutzPage />} />
                     <Route path="*" element={<Navigate to="/live" replace />} />
