@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -21,6 +23,10 @@ import {
   type Team,
   type TeamRoster,
 } from '../../types/domain';
+import {
+  applyAutoSortToDisciplines,
+  validateDisciplineLineupFromNames,
+} from '../../utils/lineupRules';
 
 interface LineupWizardModalProps {
   disciplines: DisciplineMatch[];
@@ -53,22 +59,46 @@ function getRosterEntries(
   return {
     men: team.roster
       .filter((p) => p.gender === 'm')
-      .map((p, idx) => ({
-        id: p.id,
-        rank: p.rank ?? idx + 1,
-        firstName: p.firstName,
-        lastName: p.lastName,
-        gender: 'm' as const,
-      })),
+      .map((p, idx) => {
+        const localRank = p.rank ?? idx + 1;
+        return {
+          id: p.id,
+          teamNumber: team.number,
+          vrlRank: localRank,
+          rangCode: `${team.number}-${localRank}`,
+          teamLocalRank: localRank,
+          rank: localRank,
+          gender: 'M' as const,
+          name: `${p.firstName} ${p.lastName}`,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          spielerId: '',
+          geburtsjahr: null,
+          aktiv: true,
+          bemerkungen: '',
+        };
+      }),
     women: team.roster
       .filter((p) => p.gender === 'w')
-      .map((p, idx) => ({
-        id: p.id,
-        rank: p.rank ?? idx + 1,
-        firstName: p.firstName,
-        lastName: p.lastName,
-        gender: 'w' as const,
-      })),
+      .map((p, idx) => {
+        const localRank = p.rank ?? idx + 1;
+        return {
+          id: p.id,
+          teamNumber: team.number,
+          vrlRank: localRank,
+          rangCode: `${team.number}-${localRank}`,
+          teamLocalRank: localRank,
+          rank: localRank,
+          gender: 'F' as const,
+          name: `${p.firstName} ${p.lastName}`,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          spielerId: '',
+          geburtsjahr: null,
+          aktiv: true,
+          bemerkungen: '',
+        };
+      }),
   };
 }
 
@@ -160,10 +190,25 @@ export function LineupWizardModal({
       .flatMap((t) => {
         const r = getRosterEntries(t, rostersByTeamId);
         return [...r.men, ...r.women]
-          .filter((p) => activeMeta.allowedGenders.includes(p.gender))
+          .filter((p) =>
+            activeMeta.allowedGenders.includes(
+              p.gender.toLowerCase() as 'm' | 'w',
+            ),
+          )
           .map((p) => ({ ...p, teamShort: t.shortName }));
       });
   }, [bvmTeam, allTeams, rostersByTeamId, activeMeta.allowedGenders]);
+
+  const wizardValidation = useMemo(() => {
+    if (!bvmTeam) return null;
+    return validateDisciplineLineupFromNames(
+      draft,
+      isHomeBvm,
+      bvmTeam.number,
+      bvmTeam.id,
+      rostersByTeamId,
+    );
+  }, [draft, isHomeBvm, bvmTeam, rostersByTeamId]);
 
   const updateActiveDisc = (
     updater: (d: DisciplineMatch) => DisciplineMatch,
@@ -266,19 +311,30 @@ export function LineupWizardModal({
               </span>
               <span className="truncate">{fullName}</span>
             </span>
-            {count > 0 && (
+            <span className="flex shrink-0 items-center gap-1">
               <span
-                className={`tabular-nums shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                className={`tabular-nums rounded px-1.5 py-0.5 text-[10px] font-bold ${
                   selected
-                    ? 'bg-white/20 text-white'
-                    : count >= 2
-                      ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300'
-                      : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    ? 'bg-white/15 text-white/90'
+                    : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
                 }`}
               >
-                {count}×
+                {p.rangCode}
               </span>
-            )}
+              {count > 0 && (
+                <span
+                  className={`tabular-nums rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                    selected
+                      ? 'bg-white/20 text-white'
+                      : count >= 2
+                        ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300'
+                        : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  }`}
+                >
+                  {count}×
+                </span>
+              )}
+            </span>
           </button>
         );
       })}
@@ -319,6 +375,33 @@ export function LineupWizardModal({
                 <span className="tabular-nums rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
                   {filledBvmCount} von 8 besetzt
                 </span>
+                {wizardValidation &&
+                  (wizardValidation.errors.length === 0 ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
+                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                      BLV-NRW ✓
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!bvmTeam) return;
+                        setDraft((prev) =>
+                          applyAutoSortToDisciplines(
+                            prev,
+                            isHomeBvm,
+                            bvmTeam.id,
+                            rostersByTeamId,
+                          ),
+                        );
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full bg-rose-500/30 px-2.5 py-0.5 text-[11px] font-bold text-rose-100 hover:bg-rose-500/45"
+                    >
+                      <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                      <span>{wizardValidation.errors.length} Fehler</span>
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  ))}
               </div>
               <p className="mt-0.5 text-xs text-slate-300">
                 Schritt {stepIdx + 1} von 8 — einfach Spielernamen antippen.

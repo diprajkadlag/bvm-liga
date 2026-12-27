@@ -16,6 +16,7 @@ export default defineConfig({
         'src/domain/**/*.ts',
         'src/utils/assetUrl.ts',
         'src/utils/icsExport.ts',
+        'src/utils/lineupRules.ts',
         'src/utils/playerStats.ts',
         'src/services/data/localAdapter.ts',
         'src/services/data/offlineQueue.ts',

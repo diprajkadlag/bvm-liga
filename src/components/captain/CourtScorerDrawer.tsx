@@ -267,7 +267,9 @@ export function CourtScorerDrawer({
       }));
 
   const filteredRoster = primaryPool
-    .filter((p) => meta.allowedGenders.includes(p.gender))
+    .filter((p) =>
+      meta.allowedGenders.includes(p.gender.toLowerCase() as 'm' | 'w'),
+    )
     .filter((p) => {
       if (!rosterQuery) return true;
       return `${p.firstName} ${p.lastName}`.toLowerCase().includes(rosterQuery);
@@ -289,7 +291,9 @@ export function CourtScorerDrawer({
                 gender: p.gender,
               }));
           return list
-            .filter((p) => meta.allowedGenders.includes(p.gender))
+            .filter((p) =>
+              meta.allowedGenders.includes(p.gender.toLowerCase() as 'm' | 'w'),
+            )
             .filter((p) => {
               if (!rosterQuery) return true;
               return `${p.firstName} ${p.lastName}`

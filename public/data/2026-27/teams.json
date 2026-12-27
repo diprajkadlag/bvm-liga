@@ -10,7 +10,85 @@
     "staffelCode": "O19-GW-B1",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "westenergie",
-    "roster": [],
+    "roster": [
+      {
+        "id": "bvm-1-m-1-1",
+        "firstName": "Dimitar",
+        "lastName": "Yanakiev",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-1-m-2-2",
+        "firstName": "Danylo",
+        "lastName": "Bosniuk",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-1-m-3-3",
+        "firstName": "Ciar",
+        "lastName": "Pringle",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-1-m-4-4",
+        "firstName": "Jarne",
+        "lastName": "Schlevoigt",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-1-m-5-5",
+        "firstName": "Florian",
+        "lastName": "Reinhold",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-1-m-6-6",
+        "firstName": "Nikolaj",
+        "lastName": "Stupplich",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-1-w-1-1",
+        "firstName": "Novi Amy Joëlle",
+        "lastName": "Wieland",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-1-w-2-2",
+        "firstName": "Annie",
+        "lastName": "Lado",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-1-w-3-3",
+        "firstName": "Kirsten",
+        "lastName": "de Wit",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-1-w-4-4",
+        "firstName": "Yevheniia",
+        "lastName": "Paksiutova",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-1-w-5-5",
+        "firstName": "Cara",
+        "lastName": "Siebrecht",
+        "gender": "w",
+        "rank": 5
+      }
+    ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=10"
   },
   {
@@ -24,7 +102,71 @@
     "staffelCode": "O19-GW-B2",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
-    "roster": [],
+    "roster": [
+      {
+        "id": "bvm-2-m-7-1",
+        "firstName": "Karl",
+        "lastName": "Sufryd",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-2-m-8-2",
+        "firstName": "Julian",
+        "lastName": "Strack",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-2-m-9-3",
+        "firstName": "Mykola",
+        "lastName": "Dmytryshyn",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-2-m-10-4",
+        "firstName": "Thijs",
+        "lastName": "van den Berg",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-2-m-11-5",
+        "firstName": "Marc",
+        "lastName": "Hoffschulz",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-2-m-12-6",
+        "firstName": "Christian",
+        "lastName": "Böhmer",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-2-w-6-1",
+        "firstName": "Yuliia",
+        "lastName": "Fomina",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-2-w-7-2",
+        "firstName": "Janina",
+        "lastName": "Kreuzburg",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-2-w-8-3",
+        "firstName": "Amra",
+        "lastName": "Bourakkadi",
+        "gender": "w",
+        "rank": 3
+      }
+    ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=8"
   },
   {
@@ -40,81 +182,95 @@
     "defaultVenueId": "ludwig-wolker",
     "roster": [
       {
-        "id": "bvm-3-m-1",
-        "firstName": "Sebastian Yilong",
-        "lastName": "Baumann",
+        "id": "bvm-3-m-1-1",
+        "firstName": "Paul",
+        "lastName": "Sufryd",
         "gender": "m",
         "rank": 1
       },
       {
-        "id": "bvm-3-m-2",
-        "firstName": "Lars",
-        "lastName": "Dubrau",
+        "id": "bvm-3-m-2-2",
+        "firstName": "Johann",
+        "lastName": "Sufryd",
         "gender": "m",
         "rank": 2
       },
       {
-        "id": "bvm-3-m-3",
-        "firstName": "Nils",
+        "id": "bvm-3-m-3-3",
+        "firstName": "Lars",
         "lastName": "Dubrau",
         "gender": "m",
         "rank": 3
       },
       {
-        "id": "bvm-3-m-4",
-        "firstName": "Marius",
-        "lastName": "Heinrich",
+        "id": "bvm-3-m-4-4",
+        "firstName": "Nils",
+        "lastName": "Dubrau",
         "gender": "m",
         "rank": 4
       },
       {
-        "id": "bvm-3-m-5",
+        "id": "bvm-3-m-5-5",
         "firstName": "Jonathan",
         "lastName": "Rathke",
         "gender": "m",
         "rank": 5
       },
       {
-        "id": "bvm-3-m-6",
-        "firstName": "Timo",
-        "lastName": "Reichel",
-        "gender": "m",
-        "rank": 6
-      },
-      {
-        "id": "bvm-3-m-7",
-        "firstName": "Ole",
-        "lastName": "Sonnenberger",
-        "gender": "m",
-        "rank": 7
-      },
-      {
-        "id": "bvm-3-m-8",
-        "firstName": "Johann",
-        "lastName": "Sufryd",
-        "gender": "m",
-        "rank": 8
-      },
-      {
-        "id": "bvm-3-m-9",
-        "firstName": "Paul",
-        "lastName": "Sufryd",
-        "gender": "m",
-        "rank": 9
-      },
-      {
-        "id": "bvm-3-w-1",
-        "firstName": "Lea",
-        "lastName": "Timpeltey",
+        "id": "bvm-3-w-9-1",
+        "firstName": "Katharina",
+        "lastName": "Rathke",
         "gender": "w",
         "rank": 1
       },
       {
-        "id": "bvm-3-w-2",
+        "id": "bvm-3-w-10-2",
+        "firstName": "Silke",
+        "lastName": "Becker",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-3-w-11-3",
         "firstName": "Annika",
         "lastName": "Weis",
         "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-3-w-12-4",
+        "firstName": "Lea",
+        "lastName": "Timpeltey",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-3-m-18-1",
+        "firstName": "Timo",
+        "lastName": "Reichel",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-3-m-23-2",
+        "firstName": "Ole",
+        "lastName": "Sonnenberger",
+        "gender": "m",
         "rank": 2
+      },
+      {
+        "id": "bvm-3-m-24-3",
+        "firstName": "Marius",
+        "lastName": "Heinrich",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-3-m-4-4",
+        "firstName": "Sebastian Yilong",
+        "lastName": "Baumann",
+        "gender": "m",
+        "rank": 4
       }
     ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=28"
@@ -132,67 +288,123 @@
     "defaultVenueId": "ludwig-wolker",
     "roster": [
       {
-        "id": "bvm-4-m-1",
-        "firstName": "Benedikt",
-        "lastName": "Angst",
+        "id": "bvm-4-m-18-1",
+        "firstName": "Timo",
+        "lastName": "Reichel",
         "gender": "m",
         "rank": 1
       },
       {
-        "id": "bvm-4-m-2",
-        "firstName": "Sebastian Yilong",
-        "lastName": "Baumann",
+        "id": "bvm-4-m-19-2",
+        "firstName": "Wehan",
+        "lastName": "Luan",
         "gender": "m",
         "rank": 2
       },
       {
-        "id": "bvm-4-m-3",
-        "firstName": "Ivan",
-        "lastName": "Dzhus",
+        "id": "bvm-4-m-20-3",
+        "firstName": "Detlef",
+        "lastName": "Poste",
         "gender": "m",
         "rank": 3
       },
       {
-        "id": "bvm-4-m-4",
-        "firstName": "Hannes",
-        "lastName": "Figge",
+        "id": "bvm-4-m-21-4",
+        "firstName": "Robert",
+        "lastName": "Nysten",
         "gender": "m",
         "rank": 4
       },
       {
-        "id": "bvm-4-m-5",
-        "firstName": "Marius",
-        "lastName": "Heinrich",
+        "id": "bvm-4-m-22-5",
+        "firstName": "Ivan",
+        "lastName": "Dzhus",
         "gender": "m",
         "rank": 5
       },
       {
-        "id": "bvm-4-m-6",
+        "id": "bvm-4-m-23-6",
         "firstName": "Ole",
         "lastName": "Sonnenberger",
         "gender": "m",
         "rank": 6
       },
       {
-        "id": "bvm-4-w-1",
-        "firstName": "Susann",
+        "id": "bvm-4-m-24-7",
+        "firstName": "Marius",
+        "lastName": "Heinrich",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-4-m-8-8",
+        "firstName": "Hannes",
+        "lastName": "Figge",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-4-m-9-9",
+        "firstName": "Sebastian Yilong",
+        "lastName": "Baumann",
+        "gender": "m",
+        "rank": 9
+      },
+      {
+        "id": "bvm-4-m-10-10",
+        "firstName": "Alexander",
+        "lastName": "Collenburg",
+        "gender": "m",
+        "rank": 10
+      },
+      {
+        "id": "bvm-4-m-11-11",
+        "firstName": "Benedikt",
+        "lastName": "Angst",
+        "gender": "m",
+        "rank": 11
+      },
+      {
+        "id": "bvm-4-m-12-12",
+        "firstName": "Daniel",
         "lastName": "Adamek",
+        "gender": "m",
+        "rank": 12
+      },
+      {
+        "id": "bvm-4-m-13-13",
+        "firstName": "Achim",
+        "lastName": "Figge",
+        "gender": "m",
+        "rank": 13
+      },
+      {
+        "id": "bvm-4-w-13-1",
+        "firstName": "Lea Meike",
+        "lastName": "Strünkmann",
         "gender": "w",
         "rank": 1
       },
       {
-        "id": "bvm-4-w-2",
-        "firstName": "Lorena",
-        "lastName": "Eckertz",
+        "id": "bvm-4-w-14-2",
+        "firstName": "Susann",
+        "lastName": "Adamek",
         "gender": "w",
         "rank": 2
       },
       {
-        "id": "bvm-4-w-3",
-        "firstName": "Lea Meike",
-        "lastName": "Strünkmann",
+        "id": "bvm-4-w-15-3",
+        "firstName": "Lorena",
+        "lastName": "Eckertz",
         "gender": "w",
         "rank": 3
+      },
+      {
+        "id": "bvm-4-w-16-4",
+        "firstName": "Constanze",
+        "lastName": "Thull",
+        "gender": "w",
+        "rank": 4
       }
     ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=643"
@@ -210,109 +422,144 @@
     "defaultVenueId": "ludwig-wolker",
     "roster": [
       {
-        "id": "bvm-5-m-1",
-        "firstName": "Lars",
-        "lastName": "Erwin",
+        "id": "bvm-5-m-31-1",
+        "firstName": "Marcel",
+        "lastName": "Zöllner",
         "gender": "m",
         "rank": 1
       },
       {
-        "id": "bvm-5-m-2",
-        "firstName": "Hüseyin",
-        "lastName": "Kocak",
+        "id": "bvm-5-m-32-2",
+        "firstName": "Leon",
+        "lastName": "Ney",
         "gender": "m",
         "rank": 2
       },
       {
-        "id": "bvm-5-m-3",
-        "firstName": "Sharath",
-        "lastName": "Nattoji",
+        "id": "bvm-5-m-33-3",
+        "firstName": "Armand",
+        "lastName": "Tarjono",
         "gender": "m",
         "rank": 3
       },
       {
-        "id": "bvm-5-m-4",
-        "firstName": "Leon",
-        "lastName": "Ney",
+        "id": "bvm-5-m-34-4",
+        "firstName": "Henk",
+        "lastName": "Kaspers",
         "gender": "m",
         "rank": 4
       },
       {
-        "id": "bvm-5-m-5",
-        "firstName": "Aaron",
-        "lastName": "Pühler",
+        "id": "bvm-5-m-35-5",
+        "firstName": "Lars",
+        "lastName": "Erwin",
         "gender": "m",
         "rank": 5
       },
       {
-        "id": "bvm-5-m-6",
+        "id": "bvm-5-m-36-6",
         "firstName": "Edin",
         "lastName": "Sodilo",
         "gender": "m",
         "rank": 6
       },
       {
-        "id": "bvm-5-m-7",
-        "firstName": "Armand",
-        "lastName": "Tarjono",
+        "id": "bvm-5-m-37-7",
+        "firstName": "Sharath",
+        "lastName": "Nattoji",
         "gender": "m",
         "rank": 7
       },
       {
-        "id": "bvm-5-m-8",
-        "firstName": "Sascha",
-        "lastName": "Vogel",
+        "id": "bvm-5-m-38-8",
+        "firstName": "Hüseyin",
+        "lastName": "Kocak",
         "gender": "m",
         "rank": 8
       },
       {
-        "id": "bvm-5-m-9",
-        "firstName": "Kitti",
-        "lastName": "Yoosenat",
+        "id": "bvm-5-m-39-9",
+        "firstName": "Finn",
+        "lastName": "Wistuba",
         "gender": "m",
         "rank": 9
       },
       {
-        "id": "bvm-5-w-1",
+        "id": "bvm-5-m-40-10",
+        "firstName": "Levi",
+        "lastName": "Vetter",
+        "gender": "m",
+        "rank": 10
+      },
+      {
+        "id": "bvm-5-m-41-11",
+        "firstName": "Nick",
+        "lastName": "Lubenau",
+        "gender": "m",
+        "rank": 11
+      },
+      {
+        "id": "bvm-5-w-17-1",
         "firstName": "Nicole",
         "lastName": "Angerstein",
         "gender": "w",
         "rank": 1
       },
       {
-        "id": "bvm-5-w-2",
+        "id": "bvm-5-w-18-2",
         "firstName": "Jule",
         "lastName": "Friedemann",
         "gender": "w",
         "rank": 2
       },
       {
-        "id": "bvm-5-w-3",
-        "firstName": "Claudia",
-        "lastName": "Lubenau",
+        "id": "bvm-5-w-19-3",
+        "firstName": "Zoe",
+        "lastName": "Müller",
         "gender": "w",
         "rank": 3
       },
       {
-        "id": "bvm-5-w-4",
-        "firstName": "Ann-Sophie",
-        "lastName": "Möhrke",
+        "id": "bvm-5-w-20-4",
+        "firstName": "Claudia",
+        "lastName": "Lubenau",
         "gender": "w",
         "rank": 4
       },
       {
-        "id": "bvm-5-w-5",
-        "firstName": "Zoe",
-        "lastName": "Müller",
-        "gender": "w",
-        "rank": 5
+        "id": "bvm-5-m-42-1",
+        "firstName": "Sascha",
+        "lastName": "Vogel",
+        "gender": "m",
+        "rank": 1
       },
       {
-        "id": "bvm-5-w-6",
+        "id": "bvm-5-m-43-2",
+        "firstName": "Aaron",
+        "lastName": "Pühler",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-5-m-61-3",
+        "firstName": "Kitti",
+        "lastName": "Yoosenat",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-5-w-23-1",
+        "firstName": "Ann-Sophie",
+        "lastName": "Möhrke",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-5-w-24-2",
         "firstName": "Preethi",
         "lastName": "Sankar",
         "gender": "w",
-        "rank": 6
+        "rank": 2
       }
     ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=678"
@@ -330,95 +577,165 @@
     "defaultVenueId": "ludwig-wolker",
     "roster": [
       {
-        "id": "bvm-6-m-1",
-        "firstName": "Mika Morrison",
-        "lastName": "Hofrath",
+        "id": "bvm-6-m-42-1",
+        "firstName": "Sascha",
+        "lastName": "Vogel",
         "gender": "m",
         "rank": 1
       },
       {
-        "id": "bvm-6-m-2",
-        "firstName": "Henry",
-        "lastName": "Lümmer",
+        "id": "bvm-6-m-43-2",
+        "firstName": "Aaron",
+        "lastName": "Pühler",
         "gender": "m",
         "rank": 2
       },
       {
-        "id": "bvm-6-m-3",
-        "firstName": "Tim",
-        "lastName": "Pfannenmüller",
+        "id": "bvm-6-m-44-3",
+        "firstName": "Florian",
+        "lastName": "Schmidt",
         "gender": "m",
         "rank": 3
       },
       {
-        "id": "bvm-6-m-4",
+        "id": "bvm-6-m-45-4",
         "firstName": "Andreas",
         "lastName": "Prowlozki",
         "gender": "m",
         "rank": 4
       },
       {
-        "id": "bvm-6-m-5",
-        "firstName": "Aaron",
-        "lastName": "Pühler",
+        "id": "bvm-6-m-46-5",
+        "firstName": "Maxim",
+        "lastName": "Vutov",
         "gender": "m",
         "rank": 5
       },
       {
-        "id": "bvm-6-m-6",
-        "firstName": "Florian",
-        "lastName": "Schmidt",
+        "id": "bvm-6-m-47-6",
+        "firstName": "Lars",
+        "lastName": "Nagel",
         "gender": "m",
         "rank": 6
       },
       {
-        "id": "bvm-6-m-7",
-        "firstName": "Sascha",
-        "lastName": "Vogel",
+        "id": "bvm-6-m-48-7",
+        "firstName": "Tim",
+        "lastName": "Pfannenmüller",
         "gender": "m",
         "rank": 7
       },
       {
-        "id": "bvm-6-m-8",
-        "firstName": "Maxim",
-        "lastName": "Vutov",
+        "id": "bvm-6-m-49-8",
+        "firstName": "Tianlang Leo",
+        "lastName": "Gao",
         "gender": "m",
         "rank": 8
       },
       {
-        "id": "bvm-6-w-1",
-        "firstName": "Diana",
-        "lastName": "Artjuch",
+        "id": "bvm-6-m-50-9",
+        "firstName": "Mika Morrison",
+        "lastName": "Hofrath",
+        "gender": "m",
+        "rank": 9
+      },
+      {
+        "id": "bvm-6-m-51-10",
+        "firstName": "Henry",
+        "lastName": "Lümmer",
+        "gender": "m",
+        "rank": 10
+      },
+      {
+        "id": "bvm-6-m-52-11",
+        "firstName": "Micha",
+        "lastName": "Vetter",
+        "gender": "m",
+        "rank": 11
+      },
+      {
+        "id": "bvm-6-w-21-1",
+        "firstName": "Michelle",
+        "lastName": "Mayzenshteyn",
         "gender": "w",
         "rank": 1
       },
       {
-        "id": "bvm-6-w-2",
-        "firstName": "Lilly",
-        "lastName": "Friedemann",
+        "id": "bvm-6-w-22-2",
+        "firstName": "Diana",
+        "lastName": "Artjuch",
         "gender": "w",
         "rank": 2
       },
       {
-        "id": "bvm-6-w-3",
-        "firstName": "Sagana",
-        "lastName": "Jeyarajan",
+        "id": "bvm-6-w-23-3",
+        "firstName": "Ann-Sophie",
+        "lastName": "Möhrke",
         "gender": "w",
         "rank": 3
       },
       {
-        "id": "bvm-6-w-4",
-        "firstName": "Hanna",
-        "lastName": "Kalo",
+        "id": "bvm-6-w-24-4",
+        "firstName": "Preethi",
+        "lastName": "Sankar",
         "gender": "w",
         "rank": 4
       },
       {
-        "id": "bvm-6-w-5",
-        "firstName": "Michelle",
-        "lastName": "Mayzenshteyn",
+        "id": "bvm-6-w-25-5",
+        "firstName": "Tanja",
+        "lastName": "Heuer",
         "gender": "w",
         "rank": 5
+      },
+      {
+        "id": "bvm-6-w-26-6",
+        "firstName": "Sagana",
+        "lastName": "Jeyarajan",
+        "gender": "w",
+        "rank": 6
+      },
+      {
+        "id": "bvm-6-w-27-7",
+        "firstName": "Lilly",
+        "lastName": "Friedemann",
+        "gender": "w",
+        "rank": 7
+      },
+      {
+        "id": "bvm-6-w-28-8",
+        "firstName": "Hanna",
+        "lastName": "Kalo",
+        "gender": "w",
+        "rank": 8
+      },
+      {
+        "id": "bvm-6-w-29-9",
+        "firstName": "Ilhana",
+        "lastName": "Gorcevic",
+        "gender": "w",
+        "rank": 9
+      },
+      {
+        "id": "bvm-6-w-30-10",
+        "firstName": "Paulina",
+        "lastName": "Yoosenat",
+        "gender": "w",
+        "rank": 10
+      },
+      {
+        "id": "bvm-6-w-31-11",
+        "firstName": "Jenelle",
+        "lastName": "Gonsalves",
+        "gender": "w",
+        "rank": 11
+      },
+      {
+        "id": "bvm-6-w-32-12",
+        "firstName": "Marlene",
+        "lastName": "Sufryd",
+        "gender": "w",
+        "rank": 12
       }
     ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=684"
@@ -436,116 +753,368 @@
     "defaultVenueId": "ludwig-wolker",
     "roster": [
       {
-        "id": "bvm-7-m-1",
-        "firstName": "Kadlag",
-        "lastName": "Dipraj",
+        "id": "bvm-7-m-53-1",
+        "firstName": "Peter",
+        "lastName": "McNeice",
         "gender": "m",
         "rank": 1
       },
       {
-        "id": "bvm-7-m-2",
-        "firstName": "Ralf",
-        "lastName": "Humbeck",
+        "id": "bvm-7-m-54-2",
+        "firstName": "Thomas",
+        "lastName": "Ponczek",
         "gender": "m",
         "rank": 2
       },
       {
-        "id": "bvm-7-m-3",
+        "id": "bvm-7-m-55-3",
         "firstName": "Henrik",
         "lastName": "Köhler",
         "gender": "m",
         "rank": 3
       },
       {
-        "id": "bvm-7-m-4",
-        "firstName": "Peter",
-        "lastName": "McNeice",
+        "id": "bvm-7-m-56-4",
+        "firstName": "Niklas",
+        "lastName": "Windhuis",
         "gender": "m",
         "rank": 4
       },
       {
-        "id": "bvm-7-m-5",
-        "firstName": "Thomas",
-        "lastName": "Ponczek",
+        "id": "bvm-7-m-57-5",
+        "firstName": "Heiko",
+        "lastName": "Riedel",
         "gender": "m",
         "rank": 5
       },
       {
-        "id": "bvm-7-m-6",
-        "firstName": "Heiko",
-        "lastName": "Riedel",
+        "id": "bvm-7-m-58-6",
+        "firstName": "Helge",
+        "lastName": "Stempniak",
         "gender": "m",
         "rank": 6
       },
       {
-        "id": "bvm-7-m-7",
-        "firstName": "Helge",
-        "lastName": "Stempniak",
+        "id": "bvm-7-m-59-7",
+        "firstName": "Ralf",
+        "lastName": "Humbeck",
         "gender": "m",
         "rank": 7
       },
       {
-        "id": "bvm-7-m-8",
-        "firstName": "Niklas",
-        "lastName": "Windhuis",
+        "id": "bvm-7-m-60-8",
+        "firstName": "Kadlag",
+        "lastName": "Dipraj",
         "gender": "m",
         "rank": 8
       },
       {
-        "id": "bvm-7-m-9",
+        "id": "bvm-7-m-61-9",
         "firstName": "Kitti",
         "lastName": "Yoosenat",
         "gender": "m",
         "rank": 9
       },
       {
-        "id": "bvm-7-w-1",
-        "firstName": "Eva",
-        "lastName": "Adamek",
+        "id": "bvm-7-m-62-10",
+        "firstName": "Florian",
+        "lastName": "Lotz",
+        "gender": "m",
+        "rank": 10
+      },
+      {
+        "id": "bvm-7-m-63-11",
+        "firstName": "Oscar",
+        "lastName": "Ohlhoff",
+        "gender": "m",
+        "rank": 11
+      },
+      {
+        "id": "bvm-7-m-64-12",
+        "firstName": "Fynn",
+        "lastName": "Erwin",
+        "gender": "m",
+        "rank": 12
+      },
+      {
+        "id": "bvm-7-m-65-13",
+        "firstName": "Oliver",
+        "lastName": "Keiper",
+        "gender": "m",
+        "rank": 13
+      },
+      {
+        "id": "bvm-7-m-66-14",
+        "firstName": "Harald",
+        "lastName": "Matuszowicz",
+        "gender": "m",
+        "rank": 14
+      },
+      {
+        "id": "bvm-7-m-67-15",
+        "firstName": "Martin",
+        "lastName": "Mecklenbeck",
+        "gender": "m",
+        "rank": 15
+      },
+      {
+        "id": "bvm-7-m-68-16",
+        "firstName": "Joachim",
+        "lastName": "Grunewald",
+        "gender": "m",
+        "rank": 16
+      },
+      {
+        "id": "bvm-7-m-69-17",
+        "firstName": "Thorsten",
+        "lastName": "Jansen",
+        "gender": "m",
+        "rank": 17
+      },
+      {
+        "id": "bvm-7-m-70-18",
+        "firstName": "Timo",
+        "lastName": "Stache",
+        "gender": "m",
+        "rank": 18
+      },
+      {
+        "id": "bvm-7-m-71-19",
+        "firstName": "Christian",
+        "lastName": "Schmidt",
+        "gender": "m",
+        "rank": 19
+      },
+      {
+        "id": "bvm-7-m-72-20",
+        "firstName": "Robert",
+        "lastName": "Tyborski",
+        "gender": "m",
+        "rank": 20
+      },
+      {
+        "id": "bvm-7-m-73-21",
+        "firstName": "Berthold",
+        "lastName": "Altenbeck",
+        "gender": "m",
+        "rank": 21
+      },
+      {
+        "id": "bvm-7-m-74-22",
+        "firstName": "Karsten",
+        "lastName": "Knühmann",
+        "gender": "m",
+        "rank": 22
+      },
+      {
+        "id": "bvm-7-m-75-23",
+        "firstName": "Felix",
+        "lastName": "Amberge",
+        "gender": "m",
+        "rank": 23
+      },
+      {
+        "id": "bvm-7-w-33-1",
+        "firstName": "Anna",
+        "lastName": "Zeidler",
         "gender": "w",
         "rank": 1
       },
       {
-        "id": "bvm-7-w-2",
-        "firstName": "Ida",
-        "lastName": "Heßberg",
+        "id": "bvm-7-w-34-2",
+        "firstName": "Pauline",
+        "lastName": "Holla",
         "gender": "w",
         "rank": 2
       },
       {
-        "id": "bvm-7-w-3",
-        "firstName": "Pauline",
-        "lastName": "Holla",
+        "id": "bvm-7-w-35-3",
+        "firstName": "Irene",
+        "lastName": "Stempniak",
         "gender": "w",
         "rank": 3
       },
       {
-        "id": "bvm-7-w-4",
-        "firstName": "Birgit",
-        "lastName": "Humbeck",
+        "id": "bvm-7-w-36-4",
+        "firstName": "Eva",
+        "lastName": "Adamek",
         "gender": "w",
         "rank": 4
       },
       {
-        "id": "bvm-7-w-5",
-        "firstName": "Mona",
-        "lastName": "Steinbeck",
+        "id": "bvm-7-w-37-5",
+        "firstName": "Birgit",
+        "lastName": "Humbeck",
         "gender": "w",
         "rank": 5
       },
       {
-        "id": "bvm-7-w-6",
-        "firstName": "Irene",
-        "lastName": "Stempniak",
+        "id": "bvm-7-w-38-6",
+        "firstName": "Mona",
+        "lastName": "Steinbeck",
         "gender": "w",
         "rank": 6
       },
       {
-        "id": "bvm-7-w-7",
-        "firstName": "Anna",
-        "lastName": "Zeidler",
+        "id": "bvm-7-w-39-7",
+        "firstName": "Jamie Sophie",
+        "lastName": "Passmann",
         "gender": "w",
         "rank": 7
+      },
+      {
+        "id": "bvm-7-w-40-8",
+        "firstName": "Carlota",
+        "lastName": "Zurawka",
+        "gender": "w",
+        "rank": 8
+      },
+      {
+        "id": "bvm-7-w-41-9",
+        "firstName": "Sophia Elisabeth",
+        "lastName": "Zwitkis",
+        "gender": "w",
+        "rank": 9
+      },
+      {
+        "id": "bvm-7-w-42-10",
+        "firstName": "Alina",
+        "lastName": "Florecki",
+        "gender": "w",
+        "rank": 10
+      },
+      {
+        "id": "bvm-7-w-43-11",
+        "firstName": "Lara",
+        "lastName": "Zwitkis",
+        "gender": "w",
+        "rank": 11
+      },
+      {
+        "id": "bvm-7-w-44-12",
+        "firstName": "Helga",
+        "lastName": "Nottebohm",
+        "gender": "w",
+        "rank": 12
+      },
+      {
+        "id": "bvm-7-w-45-13",
+        "firstName": "Raffaela",
+        "lastName": "Ferraro",
+        "gender": "w",
+        "rank": 13
+      },
+      {
+        "id": "bvm-7-w-46-14",
+        "firstName": "Monika",
+        "lastName": "Volk",
+        "gender": "w",
+        "rank": 14
+      },
+      {
+        "id": "bvm-7-w-47-15",
+        "firstName": "Claudia",
+        "lastName": "Angst",
+        "gender": "w",
+        "rank": 15
+      },
+      {
+        "id": "bvm-7-w-48-16",
+        "firstName": "Sandra",
+        "lastName": "Hufendiek",
+        "gender": "w",
+        "rank": 16
+      },
+      {
+        "id": "bvm-7-w-49-17",
+        "firstName": "Sonja",
+        "lastName": "Mai",
+        "gender": "w",
+        "rank": 17
+      },
+      {
+        "id": "bvm-7-w-50-18",
+        "firstName": "Angela",
+        "lastName": "Altenbeck",
+        "gender": "w",
+        "rank": 18
+      },
+      {
+        "id": "bvm-7-w-51-19",
+        "firstName": "Selina",
+        "lastName": "Gorcevic",
+        "gender": "w",
+        "rank": 19
+      },
+      {
+        "id": "bvm-7-w-52-20",
+        "firstName": "Emma",
+        "lastName": "Vutov",
+        "gender": "w",
+        "rank": 20
+      },
+      {
+        "id": "bvm-7-w-53-21",
+        "firstName": "Ida",
+        "lastName": "Heßberg",
+        "gender": "w",
+        "rank": 21
+      },
+      {
+        "id": "bvm-7-w-54-22",
+        "firstName": "Lilly",
+        "lastName": "Philippsen",
+        "gender": "w",
+        "rank": 22
+      },
+      {
+        "id": "bvm-7-w-55-23",
+        "firstName": "Johanna",
+        "lastName": "Erben",
+        "gender": "w",
+        "rank": 23
+      },
+      {
+        "id": "bvm-7-w-56-24",
+        "firstName": "Lea",
+        "lastName": "Wassink",
+        "gender": "w",
+        "rank": 24
+      },
+      {
+        "id": "bvm-7-w-57-25",
+        "firstName": "Melek",
+        "lastName": "Kahraman",
+        "gender": "w",
+        "rank": 25
+      },
+      {
+        "id": "bvm-7-w-58-26",
+        "firstName": "Hanna",
+        "lastName": "Scholl",
+        "gender": "w",
+        "rank": 26
+      },
+      {
+        "id": "bvm-7-w-59-27",
+        "firstName": "Carlotta",
+        "lastName": "Holzner",
+        "gender": "w",
+        "rank": 27
+      },
+      {
+        "id": "bvm-7-w-60-28",
+        "firstName": "Janica",
+        "lastName": "Jöckel",
+        "gender": "w",
+        "rank": 28
+      },
+      {
+        "id": "bvm-7-w-61-29",
+        "firstName": "Anne",
+        "lastName": "Pohl",
+        "gender": "w",
+        "rank": 29
       }
     ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=729"

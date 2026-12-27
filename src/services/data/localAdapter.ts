@@ -194,23 +194,47 @@ function deriveRostersFromTeams(teams: Team[]): TeamRoster[] {
     men: team.roster
       .filter((p) => p.gender === 'm')
       .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
-      .map((p, idx) => ({
-        id: p.id,
-        rank: p.rank ?? idx + 1,
-        firstName: p.firstName,
-        lastName: p.lastName,
-        gender: 'm' as const,
-      })),
+      .map((p, idx) => {
+        const localRank = p.rank ?? idx + 1;
+        return {
+          id: p.id,
+          teamNumber: team.number,
+          vrlRank: localRank,
+          rangCode: `${team.number}-${localRank}`,
+          teamLocalRank: localRank,
+          rank: localRank,
+          gender: 'M' as const,
+          name: `${p.firstName} ${p.lastName}`,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          spielerId: '',
+          geburtsjahr: null,
+          aktiv: true,
+          bemerkungen: '',
+        };
+      }),
     women: team.roster
       .filter((p) => p.gender === 'w')
       .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
-      .map((p, idx) => ({
-        id: p.id,
-        rank: p.rank ?? idx + 1,
-        firstName: p.firstName,
-        lastName: p.lastName,
-        gender: 'w' as const,
-      })),
+      .map((p, idx) => {
+        const localRank = p.rank ?? idx + 1;
+        return {
+          id: p.id,
+          teamNumber: team.number,
+          vrlRank: localRank,
+          rangCode: `${team.number}-${localRank}`,
+          teamLocalRank: localRank,
+          rank: localRank,
+          gender: 'F' as const,
+          name: `${p.firstName} ${p.lastName}`,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          spielerId: '',
+          geburtsjahr: null,
+          aktiv: true,
+          bemerkungen: '',
+        };
+      }),
   }));
 }
 

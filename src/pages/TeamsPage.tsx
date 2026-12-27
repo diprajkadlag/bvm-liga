@@ -4,10 +4,12 @@ import { useSearchParams } from 'react-router-dom';
 import { CalendarPlus } from 'lucide-react';
 import { TieListCard } from '../components/schedule/TieListCard';
 import { CategorySwitch } from '../components/teams/CategorySwitch';
+import { LineupPlannerPanel } from '../components/teams/LineupPlannerPanel';
 import { PlayerStatsPanel } from '../components/teams/PlayerStatsPanel';
 import { RosterPanel } from '../components/teams/RosterPanel';
 import { StandingsTable } from '../components/teams/StandingsTable';
 import { TeamOverviewCard } from '../components/teams/TeamOverviewCard';
+import { useCaptainAuth } from '../context/CaptainAuthContext';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { computeTeamRecord } from '../domain/aggregation';
 import { sortScheduleTies } from '../domain/scheduleSort';
@@ -15,7 +17,13 @@ import { getTeamStandingRank } from '../domain/standings';
 import type { TeamCategory } from '../types/domain';
 import { buildScheduleIcs, downloadIcsFile } from '../utils/icsExport';
 
-type TeamsTab = 'overview' | 'tabelle' | 'bilanzen' | 'meldeliste' | 'spielplan';
+type TeamsTab =
+  | 'overview'
+  | 'tabelle'
+  | 'bilanzen'
+  | 'meldeliste'
+  | 'planer'
+  | 'spielplan';
 
 const TAB_SPRING = {
   type: 'spring' as const,
@@ -29,6 +37,7 @@ const TEAM_TABS: { id: TeamsTab; label: string }[] = [
   { id: 'tabelle', label: 'Tabelle' },
   { id: 'bilanzen', label: 'Bilanzen' },
   { id: 'meldeliste', label: 'Meldeliste' },
+  { id: 'planer', label: 'Aufstellungs-Planer' },
   { id: 'spielplan', label: 'Spielplan' },
 ];
 
@@ -46,7 +55,9 @@ export function TeamsPage() {
     standings,
     standingsByTeamId,
     rostersByTeamId,
+    saveTie,
   } = useLeagueData();
+  const { isUnlocked, openPinModal } = useCaptainAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [category, setCategory] = useState<TeamCategory>('senioren');
   const [icsNotice, setIcsNotice] = useState<string | null>(null);
@@ -66,6 +77,7 @@ export function TeamsPage() {
     rawTab === 'tabelle' ||
     rawTab === 'bilanzen' ||
     rawTab === 'meldeliste' ||
+    rawTab === 'planer' ||
     rawTab === 'spielplan'
       ? rawTab
       : 'overview';
@@ -304,6 +316,25 @@ export function TeamsPage() {
           onOpenStats={() =>
             updateParams({ tab: 'bilanzen', team: resolvedTeamId })
           }
+          onOpenPlanner={() =>
+            updateParams({ tab: 'planer', team: resolvedTeamId })
+          }
+        />
+      )}
+
+      {activeTab === 'planer' && (
+        <LineupPlannerPanel
+          team={activeTeam}
+          roster={rostersByTeamId.get(resolvedTeamId)}
+          allTeams={filteredTeams}
+          rostersByTeamId={rostersByTeamId}
+          teamTies={teamTies}
+          isArchivedSeason={isArchivedSeason}
+          isCaptainUnlocked={isUnlocked}
+          onUnlockCaptain={(tid) => openPinModal(tid)}
+          onApplyToTie={async (nextTie) => {
+            await saveTie(nextTie);
+          }}
         />
       )}
 

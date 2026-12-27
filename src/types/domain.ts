@@ -147,10 +147,20 @@ export interface TeamStandings {
 
 export interface RankedRosterEntry {
   id: string;
+  teamNumber: number;
+  vrlRank: number;
+  rangCode: string;
+  teamLocalRank: number;
+  /** Backward-compatible alias for `teamLocalRank`. */
   rank: number;
+  gender: 'M' | 'F';
+  name: string;
   firstName: string;
   lastName: string;
-  gender: 'm' | 'w';
+  spielerId: string;
+  geburtsjahr: number | null;
+  aktiv: boolean;
+  bemerkungen: string;
 }
 
 export interface TeamRoster {

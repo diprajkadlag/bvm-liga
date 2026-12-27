@@ -63,10 +63,19 @@ export const TeamStandingsSchema = z.object({
 
 export const RankedRosterEntrySchema = z.object({
   id: z.string().min(1),
+  teamNumber: z.number().int().positive(),
+  vrlRank: z.number().int().positive(),
+  rangCode: z.string().min(1),
+  teamLocalRank: z.number().int().positive(),
   rank: z.number().int().positive(),
+  gender: z.enum(['M', 'F']),
+  name: z.string().min(1),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
-  gender: z.enum(['m', 'w']),
+  spielerId: z.string(),
+  geburtsjahr: z.number().int().min(1900).max(2030).nullable(),
+  aktiv: z.boolean(),
+  bemerkungen: z.string(),
 });
 
 export const TeamRosterSchema = z.object({

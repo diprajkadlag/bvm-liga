@@ -36,10 +36,12 @@ test('senior-friendly 8-match lineup wizard, opponent lineup-only share link, re
   const secondPlayerBtn = wizard.getByRole('button', { name: /^2\.\s+(?!HD\b|HE\b)/ }).first();
   const firstName = (await firstPlayerBtn.innerText())
     .replace(/^1\.\s*/, '')
+    .replace(/\s*\d+-\d+\s*(\d+×)?$/, '')
     .replace(/\s*\d+×$/, '')
     .trim();
   const secondName = (await secondPlayerBtn.innerText())
     .replace(/^2\.\s*/, '')
+    .replace(/\s*\d+-\d+\s*(\d+×)?$/, '')
     .replace(/\s*\d+×$/, '')
     .trim();
   await firstPlayerBtn.click();

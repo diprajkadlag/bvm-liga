@@ -5,7 +5,7 @@
     "division": "1. Bundesliga",
     "staffelCode": "O19-GW-B1",
     "sourceUrl": "https://dbv.turnier.de/sport/team.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&team=161",
-    "updatedAt": "2026-12-27T17:54:57.873Z",
+    "updatedAt": "2026-12-27T18:15:26.050Z",
     "rows": []
   },
   {
@@ -14,7 +14,7 @@
     "division": "Regionalliga West",
     "staffelCode": "GW (001)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&draw=3",
-    "updatedAt": "2026-12-27T17:54:57.873Z",
+    "updatedAt": "2026-12-27T18:15:26.050Z",
     "rows": [
       {
         "rank": 1,
@@ -168,7 +168,7 @@
     "division": "Verbandsliga Nord 1",
     "staffelCode": "N1 (004)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&draw=6",
-    "updatedAt": "2026-12-27T17:54:57.873Z",
+    "updatedAt": "2026-12-27T18:15:26.050Z",
     "rows": [
       {
         "rank": 1,
@@ -322,7 +322,7 @@
     "division": "Bezirksliga Nord 1",
     "staffelCode": "N1 (017)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&draw=19",
-    "updatedAt": "2026-12-27T17:54:57.873Z",
+    "updatedAt": "2026-12-27T18:15:26.050Z",
     "rows": [
       {
         "rank": 1,
@@ -476,7 +476,7 @@
     "division": "Bezirksklasse Nord 1",
     "staffelCode": "N1 (033)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&draw=35",
-    "updatedAt": "2026-12-27T17:54:57.873Z",
+    "updatedAt": "2026-12-27T18:15:26.050Z",
     "rows": [
       {
         "rank": 1,
@@ -630,7 +630,7 @@
     "division": "Kreisliga Nord 1",
     "staffelCode": "N1 (065)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&draw=60",
-    "updatedAt": "2026-12-27T17:54:57.873Z",
+    "updatedAt": "2026-12-27T18:15:26.050Z",
     "rows": [
       {
         "rank": 1,
@@ -784,7 +784,7 @@
     "division": "Kreisklasse Nord 1",
     "staffelCode": "N1 (129)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=925D6245-1FA1-496D-9810-1439487E5801&draw=86",
-    "updatedAt": "2026-12-27T17:54:57.873Z",
+    "updatedAt": "2026-12-27T18:15:26.050Z",
     "rows": [
       {
         "rank": 1,

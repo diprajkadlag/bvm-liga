@@ -1,5 +1,7 @@
 import { assetUrl } from '../utils/assetUrl';
 
+export type SensitiveRosterVisibility = 'always' | 'captainOnly' | 'never';
+
 export interface ClubBrandingConfig {
   readonly clubName: string;
   readonly clubFullName: string;
@@ -8,6 +10,7 @@ export interface ClubBrandingConfig {
   readonly pdfLogoPath: string;
   readonly isPrototypeMode: boolean;
   readonly prototypeNoticeText: string;
+  readonly showSensitiveRosterFields: SensitiveRosterVisibility;
   readonly colors: {
     readonly primaryCrimson: string;
     readonly primaryCrimsonHover: string;
@@ -24,6 +27,7 @@ export const clubConfig: ClubBrandingConfig = {
   pdfLogoPath: 'club-logo-pdf.png',
   isPrototypeMode: true,
   prototypeNoticeText: 'Inoffizielle Testversion · Prototyp',
+  showSensitiveRosterFields: 'always',
   colors: {
     primaryCrimson: '#930404',
     primaryCrimsonHover: '#780303',
@@ -31,6 +35,18 @@ export const clubConfig: ClubBrandingConfig = {
     inkCharcoal: '#1A1A1A',
   },
 };
+
+/**
+ * DSGVO guardrail helper for DBV roster fields (`Spieler-ID`, `Geburtsjahr`).
+ */
+export function canViewSensitiveRosterFields(
+  visibility: SensitiveRosterVisibility,
+  isCaptainUnlocked: boolean,
+): boolean {
+  if (visibility === 'always') return true;
+  if (visibility === 'captainOnly') return isCaptainUnlocked;
+  return false;
+}
 
 /**
  * Resolves the local club logo asset path against Vite's `BASE_URL` so both

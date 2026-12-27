@@ -120,7 +120,42 @@ describe('Multi-season manifest & seed data integrity', () => {
       const bvm7Table = standings.find((s) => s.teamId === 'bvm-7');
       expect(bvm7Table?.rows.length).toBeGreaterThanOrEqual(6);
       expect(bvm7Table?.rows.some((r) => r.isBvm)).toBe(true);
+
+      // Verify upgraded DBV VRL roster schema fields
+      const bvm7Roster = rosters.find((r) => r.teamId === 'bvm-7');
+      expect(bvm7Roster?.men.length).toBeGreaterThanOrEqual(10);
+      expect(bvm7Roster?.women.length).toBeGreaterThanOrEqual(5);
+      for (const entry of [...(bvm7Roster?.men ?? []), ...(bvm7Roster?.women ?? [])]) {
+        expect(entry.rangCode).toMatch(/^7-\d+$/);
+        expect(entry.teamNumber).toBe(7);
+        expect(entry.vrlRank).toBeGreaterThan(0);
+        expect(entry.gender === 'M' || entry.gender === 'F').toBe(true);
+        expect(typeof entry.aktiv).toBe('boolean');
+        expect(entry.spielerId).toMatch(/^\d{2}-\d+$/);
+      }
     }
+
+    // Active 2026-27 BVM 7 contains expected official VRL ranks (7-53..7-60)
+    const rosters26 = TeamRosterArraySchema.parse(readJson('2026-27/rosters.json'));
+    const m7_26 = rosters26.find((r) => r.teamId === 'bvm-7')!.men;
+    expect(m7_26.find((p) => p.rangCode === '7-53')?.name).toBe('Peter McNeice');
+    expect(m7_26.find((p) => p.rangCode === '7-55')?.name).toBe('Henrik Köhler');
+    expect(m7_26.find((p) => p.rangCode === '7-56')?.name).toBe('Niklas Windhuis');
+    expect(m7_26.find((p) => p.rangCode === '7-60')?.name).toBe('Kadlag Dipraj');
+    expect(m7_26.find((p) => p.rangCode === '7-60')?.bemerkungen).toContain('nachgemeldet');
+
+    // Active 2026-27 BVM 6 contains real inactive player (6-26 Sagana Jeyarajan)
+    const m6_26_all = [
+      ...rosters26.find((r) => r.teamId === 'bvm-6')!.men,
+      ...rosters26.find((r) => r.teamId === 'bvm-6')!.women,
+    ];
+    expect(m6_26_all.some((p) => p.rangCode === '6-26' && !p.aktiv)).toBe(true);
+
+    // Archived 2025-26 BVM 7 reflects official Rückrunde VRL ranks
+    const rosters25 = TeamRosterArraySchema.parse(readJson('2025-26/rosters.json'));
+    const m7_25 = rosters25.find((r) => r.teamId === 'bvm-7')!.men;
+    expect(m7_25.find((p) => p.rangCode === '7-55')?.name).toBe('Peter McNeice');
+    expect(m7_25.find((p) => p.rangCode === '7-56')?.name).toBe('Henrik Köhler');
   });
 
   it('captures retirement note in 1. BV Mülheim 7 vs Homberger TV 2 (match 3819)', () => {

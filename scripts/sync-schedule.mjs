@@ -788,31 +788,61 @@ function buildEnrichedHalls(venues, ties) {
     });
 }
 
-function buildTeamRosters(teams) {
-  return teams.map((team) => ({
-    teamId: team.id,
-    season: team.season,
-    men: team.roster
-      .filter((p) => p.gender === 'm')
-      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
-      .map((p, idx) => ({
-        id: p.id,
-        rank: p.rank ?? idx + 1,
-        firstName: p.firstName,
-        lastName: p.lastName,
-        gender: 'm',
-      })),
-    women: team.roster
-      .filter((p) => p.gender === 'w')
-      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
-      .map((p, idx) => ({
-        id: p.id,
-        rank: p.rank ?? idx + 1,
-        firstName: p.firstName,
-        lastName: p.lastName,
-        gender: 'w',
-      })),
-  }));
+function buildTeamRosters(teams, vrlByTeamId) {
+  return teams.map((team) => {
+    const detailed = vrlByTeamId?.get(team.id);
+    if (detailed) {
+      return detailed;
+    }
+    return {
+      teamId: team.id,
+      season: team.season,
+      men: team.roster
+        .filter((p) => p.gender === 'm')
+        .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+        .map((p, idx) => {
+          const localRank = p.rank ?? idx + 1;
+          return {
+            id: p.id,
+            teamNumber: team.number,
+            vrlRank: localRank,
+            rangCode: `${team.number}-${localRank}`,
+            teamLocalRank: localRank,
+            rank: localRank,
+            gender: 'M',
+            name: `${p.firstName} ${p.lastName}`,
+            firstName: p.firstName,
+            lastName: p.lastName,
+            spielerId: '',
+            geburtsjahr: null,
+            aktiv: true,
+            bemerkungen: '',
+          };
+        }),
+      women: team.roster
+        .filter((p) => p.gender === 'w')
+        .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+        .map((p, idx) => {
+          const localRank = p.rank ?? idx + 1;
+          return {
+            id: p.id,
+            teamNumber: team.number,
+            vrlRank: localRank,
+            rangCode: `${team.number}-${localRank}`,
+            teamLocalRank: localRank,
+            rank: localRank,
+            gender: 'F',
+            name: `${p.firstName} ${p.lastName}`,
+            firstName: p.firstName,
+            lastName: p.lastName,
+            spielerId: '',
+            geburtsjahr: null,
+            aktiv: true,
+            bemerkungen: '',
+          };
+        }),
+    };
+  });
 }
 
 /**
@@ -917,20 +947,27 @@ async function syncFromDbvTurnier(
   seniorTeamsMeta.sort((a, b) => a.teamNum - b.teamNum);
   console.log(`[sync:dbv] ${seniorTeamsMeta.length} Senioren-Teams gefunden.`);
 
-  // 3. Fetch real rosters for each team
+  // 3. Fetch official VRL ranked rosters (teamrankingplayers.aspx) for each team
   const teams = [];
+  const vrlByTeamId = new Map();
   for (const meta of seniorTeamsMeta) {
     const playersHtml = await getHtml(
-      `/sport/teamplayers.aspx?id=${tournamentId}&team=${meta.extTeamId}`,
+      `/sport/teamrankingplayers.aspx?id=${tournamentId}&tid=${meta.extTeamId}`,
     );
     const $p = load(playersHtml);
     const roster = [];
-    let menRank = 0;
-    let womenRank = 0;
+    const menEntries = [];
+    const womenEntries = [];
 
     $p('table.ruler').each((_, tbl) => {
       const caption = $p(tbl).find('caption').text().trim().toLowerCase();
-      const gender = caption.includes('frau') || caption.includes('dame') ? 'w' : 'm';
+      const isWomen = caption.includes('frau') || caption.includes('dame');
+      const vrlGender = isWomen ? 'F' : 'M';
+      const legacyGender = isWomen ? 'w' : 'm';
+
+      // Tables contain round separator rows (e.g. Hinrunde / Rückrunde using <th> or <5 <td>).
+      // Split into sections and keep only the latest non-empty section to prevent duplicates.
+      const sections = [[]];
       $p(tbl)
         .find('tbody tr')
         .each((__, tr) => {
@@ -938,21 +975,89 @@ async function syncFromDbvTurnier(
             .children('td')
             .map((___, td) => $p(td).text().replace(/\s+/g, ' ').trim())
             .get();
-          const rawName = cells.find((c) => c.includes(',')) || '';
-          if (!rawName) return;
-          const [lastPart, firstPart] = rawName.split(',').map((s) => s.trim());
-          if (!lastPart || !firstPart) return;
-          if (gender === 'm') menRank++;
-          else womenRank++;
-          const rank = gender === 'm' ? menRank : womenRank;
-          roster.push({
-            id: `${meta.id}-${gender}-${rank}`,
-            firstName: firstPart,
-            lastName: lastPart,
-            gender,
-            rank,
-          });
+          if (cells.length < 5) {
+            if (sections[sections.length - 1].length > 0) {
+              sections.push([]);
+            }
+            return;
+          }
+          sections[sections.length - 1].push(cells);
         });
+
+      const nonEmptySections = sections.filter((s) => s.length > 0);
+      const activeRows = nonEmptySections[nonEmptySections.length - 1] || [];
+
+      let localRank = 0;
+      for (const cells of activeRows) {
+        const rangRaw = cells[0] || '';
+        const rawName = cells[2] || cells.find((c) => c.includes(',')) || '';
+        if (!rawName) continue;
+
+        let firstPart = '';
+        let lastPart = '';
+        if (rawName.includes(',')) {
+          const parts = rawName.split(',').map((s) => s.trim());
+          lastPart = parts[0] || '';
+          firstPart = parts.slice(1).join(' ').trim();
+        } else {
+          const parts = rawName.split(/\s+/).filter(Boolean);
+          firstPart = parts[0] || rawName;
+          lastPart = parts.slice(1).join(' ') || rawName;
+        }
+        if (!firstPart || !lastPart) continue;
+
+        localRank++;
+        const rangMatch = rangRaw.match(/^(\d+)\s*-\s*(\d+)$/);
+        const teamNumber = rangMatch ? Number(rangMatch[1]) : meta.teamNum;
+        const vrlRank = rangMatch ? Number(rangMatch[2]) : localRank;
+        const rangCode = rangMatch
+          ? `${teamNumber}-${vrlRank}`
+          : `${meta.teamNum}-${localRank}`;
+
+        const spielerId = cells[4] || '';
+        const yearMatch = (cells[5] || '').match(/^(\d{4})$/);
+        const geburtsjahr = yearMatch ? Number(yearMatch[1]) : null;
+        const aktivRaw = (cells[6] || 'ja').toLowerCase();
+        const aktiv = !aktivRaw.startsWith('n');
+        const bemerkungen = (cells[7] || '').trim();
+        const fullName = `${firstPart} ${lastPart}`.trim();
+        const entryId = `${meta.id}-${legacyGender}-${vrlRank}-${localRank}`;
+
+        const vrlEntry = {
+          id: entryId,
+          teamNumber,
+          vrlRank,
+          rangCode,
+          teamLocalRank: localRank,
+          rank: localRank,
+          gender: vrlGender,
+          name: fullName,
+          firstName: firstPart,
+          lastName: lastPart,
+          spielerId,
+          geburtsjahr,
+          aktiv,
+          bemerkungen,
+        };
+
+        if (isWomen) womenEntries.push(vrlEntry);
+        else menEntries.push(vrlEntry);
+
+        roster.push({
+          id: entryId,
+          firstName: firstPart,
+          lastName: lastPart,
+          gender: legacyGender,
+          rank: localRank,
+        });
+      }
+    });
+
+    vrlByTeamId.set(meta.id, {
+      teamId: meta.id,
+      season: seasonMeta.shortLabel,
+      men: menEntries,
+      women: womenEntries,
     });
 
     teams.push({
@@ -969,6 +1074,9 @@ async function syncFromDbvTurnier(
       roster,
       externalUrl: meta.externalUrl,
     });
+    console.log(
+      `[sync:dbv] VRL ${meta.name}: ${menEntries.length} Herren, ${womenEntries.length} Damen.`,
+    );
     await sleep(100);
   }
 
@@ -1190,7 +1298,7 @@ async function syncFromDbvTurnier(
     a.city.localeCompare(b.city, 'de'),
   );
   const halls = buildEnrichedHalls(venues, cleanTies);
-  const rosters = buildTeamRosters(teams);
+  const rosters = buildTeamRosters(teams, vrlByTeamId);
 
   // 6. Fetch official division standings (draw.aspx) for each team
   const standings = [];

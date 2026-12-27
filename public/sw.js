@@ -1,7 +1,7 @@
 /* Service Worker for BVM Liga PWA (GitHub Pages relative-scope safe) */
 
-const SHELL_CACHE = 'bvm-liga-shell-v8';
-const DATA_CACHE = 'bvm-liga-data-v4';
+const SHELL_CACHE = 'bvm-liga-shell-v9';
+const DATA_CACHE = 'bvm-liga-data-v5';
 
 const PRECACHE_PATHS = [
   './',

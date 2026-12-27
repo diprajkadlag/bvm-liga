@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
+  AlertTriangle,
   Archive,
   ArrowLeft,
   CalendarPlus,
@@ -11,6 +12,7 @@ import {
   Lock,
   Share2,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { CaptainToolbar } from '../components/captain/CaptainToolbar';
 import { CourtScorerDrawer } from '../components/captain/CourtScorerDrawer';
@@ -36,6 +38,10 @@ import type {
   GuestLineup,
 } from '../types/domain';
 import { buildSingleTieIcs, downloadIcsFile } from '../utils/icsExport';
+import {
+  applyAutoSortToDisciplines,
+  validateDisciplineLineupFromNames,
+} from '../utils/lineupRules';
 
 export function MatchDetailPage() {
   const { tieId } = useParams<{ tieId: string }>();
@@ -116,6 +122,17 @@ export function MatchDetailPage() {
       d[bvmKey].every((p) => p.trim().length > 0),
     ).length;
   }, [tie, mergedDisciplines]);
+
+  const liveLineupValidation = useMemo(() => {
+    if (!tie || !team) return null;
+    return validateDisciplineLineupFromNames(
+      mergedDisciplines,
+      tie.isHome,
+      team.number,
+      team.id,
+      rostersByTeamId,
+    );
+  }, [tie, team, mergedDisciplines, rostersByTeamId]);
 
   if (loading) {
     return (
@@ -381,6 +398,69 @@ export function MatchDetailPage() {
           onResetLocal={resetLocalOverrides}
         />
       )}
+
+      {/* Non-blocking BLV-NRW Lineup Compliance Warning (Captain only) */}
+      {canEditScores &&
+        liveLineupValidation &&
+        (liveLineupValidation.errors.length > 0 ||
+          liveLineupValidation.warnings.length > 0) && (
+          <div
+            role="alert"
+            className={`flex flex-wrap items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
+              liveLineupValidation.errors.length > 0
+                ? 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200'
+                : 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
+            }`}
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-2">
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
+              <div className="space-y-1">
+                <div className="font-black">
+                  {liveLineupValidation.errors.length > 0
+                    ? `BLV-NRW Hinweis: ${liveLineupValidation.errors.length} Aufstellungsfehler`
+                    : 'BLV-NRW Hinweis zur Aufstellung'}
+                </div>
+                <ul className="space-y-0.5 font-medium">
+                  {[
+                    ...liveLineupValidation.errors,
+                    ...liveLineupValidation.warnings,
+                  ].map((issue, idx) => (
+                    <li key={`${issue.code}-${idx}`}>{issue.message}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {team &&
+              liveLineupValidation.errors.some(
+                (i) => i.code === 'hd_order' || i.code === 'he_order',
+              ) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const sorted = applyAutoSortToDisciplines(
+                      mergedDisciplines,
+                      tie.isHome,
+                      team.id,
+                      rostersByTeamId,
+                    );
+                    await saveTie({ ...tie, disciplines: sorted });
+                    setPdfFeedback(
+                      'HD & HE automatisch nach BLV-NRW sortiert.',
+                    );
+                    window.setTimeout(() => setPdfFeedback(null), 4000);
+                  }}
+                  className="press-scale touch-manipulation inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-slate-950 px-3 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Auto-Sortieren</span>
+                </button>
+              )}
+          </div>
+        )}
 
       {/* 8-Discipline Scorecard Section */}
       <section className="space-y-3">
