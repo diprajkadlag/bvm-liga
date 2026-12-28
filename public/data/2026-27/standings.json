@@ -5,7 +5,7 @@
     "division": "1. Bundesliga",
     "staffelCode": "O19-GW-B1",
     "sourceUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=10",
-    "updatedAt": "2026-12-27T19:36:26.322Z",
+    "updatedAt": "2026-12-28T06:25:18.702Z",
     "rows": []
   },
   {
@@ -14,7 +14,7 @@
     "division": "2. Bundesliga Nord",
     "staffelCode": "O19-GW-B2",
     "sourceUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=8",
-    "updatedAt": "2026-12-27T19:36:26.322Z",
+    "updatedAt": "2026-12-28T06:25:18.702Z",
     "rows": []
   },
   {
@@ -23,7 +23,7 @@
     "division": "NRW-Oberliga Nord",
     "staffelCode": "GW (002)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&draw=4",
-    "updatedAt": "2026-12-27T19:36:26.322Z",
+    "updatedAt": "2026-12-28T06:25:18.702Z",
     "rows": [
       {
         "rank": 1,
@@ -177,7 +177,7 @@
     "division": "Bezirksliga Nord 1",
     "staffelCode": "N1 (016)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&draw=18",
-    "updatedAt": "2026-12-27T19:36:26.322Z",
+    "updatedAt": "2026-12-28T06:25:18.702Z",
     "rows": [
       {
         "rank": 1,
@@ -331,7 +331,7 @@
     "division": "Bezirksklasse Nord 1",
     "staffelCode": "N1 (033)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&draw=35",
-    "updatedAt": "2026-12-27T19:36:26.322Z",
+    "updatedAt": "2026-12-28T06:25:18.702Z",
     "rows": [
       {
         "rank": 1,
@@ -467,7 +467,7 @@
     "division": "Bezirksklasse Nord 1",
     "staffelCode": "N1 (034)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&draw=36",
-    "updatedAt": "2026-12-27T19:36:26.322Z",
+    "updatedAt": "2026-12-28T06:25:18.702Z",
     "rows": [
       {
         "rank": 1,
@@ -621,7 +621,7 @@
     "division": "Kreisliga Nord 1",
     "staffelCode": "N1 (065)",
     "sourceUrl": "https://dbv.turnier.de/sport/draw.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&draw=60",
-    "updatedAt": "2026-12-27T19:36:26.322Z",
+    "updatedAt": "2026-12-28T06:25:18.702Z",
     "rows": [
       {
         "rank": 1,
