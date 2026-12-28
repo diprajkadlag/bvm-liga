@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Users } from 'lucide-react';
+import { CalendarDays, Star, Users } from 'lucide-react';
 import { LiveTieHeroCard } from '../components/live/LiveTieHeroCard';
 import { MatchFreeHero } from '../components/live/MatchFreeHero';
 import { SeasonArchiveRecap } from '../components/live/SeasonArchiveRecap';
@@ -24,12 +24,15 @@ export function LivePage() {
     currentSeason,
     isArchivedSeason,
     withSeasonParam,
+    myTeamId,
+    myTeam,
     teams,
     ties,
     teamsById,
     venuesById,
     reload,
   } = useLeagueData();
+  const [showAllActive, setShowAllActive] = useState(false);
 
   const playerNameMode = clubConfig?.privacy.playerNameMode ?? 'full';
 
@@ -42,6 +45,11 @@ export function LivePage() {
           isMatchTodayBerlin(t.scheduledAt)),
     );
     return filtered.sort((a, b) => {
+      if (myTeamId) {
+        const aMy = a.teamId === myTeamId ? 1 : 0;
+        const bMy = b.teamId === myTeamId ? 1 : 0;
+        if (aMy !== bMy) return bMy - aMy;
+      }
       if (a.status === 'live' && b.status !== 'live') return -1;
       if (b.status === 'live' && a.status !== 'live') return 1;
       const timeDiff =
@@ -52,7 +60,16 @@ export function LivePage() {
         (teamsById.get(b.teamId)?.number ?? 99)
       );
     });
-  }, [ties, teamsById]);
+  }, [ties, teamsById, myTeamId]);
+
+  const myTeamActiveTies = useMemo(
+    () => (myTeamId ? activeTies.filter((t) => t.teamId === myTeamId) : []),
+    [activeTies, myTeamId],
+  );
+  const displayedActiveTies =
+    myTeamActiveTies.length > 0 && !showAllActive
+      ? myTeamActiveTies
+      : activeTies;
 
   if (loading) {
     return <LiveSkeleton />;
@@ -87,18 +104,59 @@ export function LivePage() {
         />
       ) : activeTies.length > 0 ? (
         <section className="space-y-4">
-          <div>
-            <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
-              Live-Spieltag
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {activeTies.length} aktive{' '}
-              {activeTies.length === 1 ? 'Begegnung' : 'Begegnungen'} heute
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-2.5">
+            <div>
+              <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
+                Live-Spieltag
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {activeTies.length} aktive{' '}
+                {activeTies.length === 1 ? 'Begegnung' : 'Begegnungen'} heute
+              </p>
+            </div>
+
+            {myTeam &&
+              myTeamActiveTies.length > 0 &&
+              activeTies.length > myTeamActiveTies.length && (
+                <div
+                  className="inline-flex rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800/80"
+                  role="group"
+                  aria-label="Live-Ansicht filtern"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!showAllActive}
+                    onClick={() => setShowAllActive(false)}
+                    className={`touch-manipulation inline-flex min-h-[32px] items-center gap-1 rounded-full px-3 text-xs font-bold transition-colors ${
+                      !showAllActive
+                        ? 'bg-slate-950 text-white shadow-2xs dark:bg-white dark:text-slate-950'
+                        : 'text-slate-600 hover:text-slate-950 dark:text-slate-300'
+                    }`}
+                  >
+                    <Star
+                      className="h-3 w-3 fill-amber-400 text-amber-400"
+                      aria-hidden="true"
+                    />
+                    <span>Nur {myTeam.shortName}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={showAllActive}
+                    onClick={() => setShowAllActive(true)}
+                    className={`touch-manipulation inline-flex min-h-[32px] items-center rounded-full px-3 text-xs font-bold transition-colors ${
+                      showAllActive
+                        ? 'bg-slate-950 text-white shadow-2xs dark:bg-white dark:text-slate-950'
+                        : 'text-slate-600 hover:text-slate-950 dark:text-slate-300'
+                    }`}
+                  >
+                    Alle ({activeTies.length})
+                  </button>
+                </div>
+              )}
           </div>
 
           <div className="space-y-5">
-            {activeTies.map((tie) => (
+            {displayedActiveTies.map((tie) => (
               <LiveTieHeroCard
                 key={tie.id}
                 tie={tie}

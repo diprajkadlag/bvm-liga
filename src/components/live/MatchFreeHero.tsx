@@ -5,8 +5,10 @@ import {
   CalendarClock,
   ExternalLink,
   MapPin,
+  Star,
   Trophy,
 } from 'lucide-react';
+import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import {
   buildGoogleMapsUrl,
@@ -36,10 +38,16 @@ export function MatchFreeHero({
   teamsById,
   venuesById,
 }: MatchFreeHeroProps) {
-  const [selectedTeamId, setSelectedTeamId] = useState<string>('all');
+  const { myTeamId, myTeam } = useLeagueData();
+  const [manualTeamId, setManualTeamId] = useState<string | null>(null);
   const nowMs = Date.now();
 
   const orderedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
+  const selectedTeamId =
+    manualTeamId ??
+    (myTeam && orderedTeams.some((t) => t.id === myTeam.id)
+      ? myTeam.id
+      : 'all');
 
   const scopedTies = useMemo(
     () =>
@@ -108,15 +116,15 @@ export function MatchFreeHero({
             </div>
           </div>
 
-          {/* Equal Club-Wide Team Selector (Alle, M1–M7) */}
+          {/* Equal Club-Wide Team Selector (Alle, BVM 1–7, J1–M5) */}
           <div
-            className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-0.5"
+            className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap"
             role="group"
             aria-label="Mannschaft wählen"
           >
             <button
               type="button"
-              onClick={() => setSelectedTeamId('all')}
+              onClick={() => setManualTeamId('all')}
               className={`touch-manipulation min-h-[34px] shrink-0 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
                 selectedTeamId === 'all'
                   ? 'bg-white text-slate-950'
@@ -125,20 +133,30 @@ export function MatchFreeHero({
             >
               Alle
             </button>
-            {orderedTeams.map((team) => (
-              <button
-                key={team.id}
-                type="button"
-                onClick={() => setSelectedTeamId(team.id)}
-                className={`touch-manipulation min-h-[34px] shrink-0 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
-                  selectedTeamId === team.id
-                    ? 'bg-white text-slate-950'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                {getTeamChipLabel(team)}
-              </button>
-            ))}
+            {orderedTeams.map((team) => {
+              const isMy = team.id === myTeamId;
+              const active = selectedTeamId === team.id;
+              return (
+                <button
+                  key={team.id}
+                  type="button"
+                  onClick={() => setManualTeamId(team.id)}
+                  className={`touch-manipulation inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
+                    active
+                      ? 'bg-white text-slate-950'
+                      : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
+                  }`}
+                >
+                  {isMy && (
+                    <Star
+                      className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{getTeamChipLabel(team)}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
         <div className="h-[2px] bg-bvm-crimson dark:bg-bvm-red-dark" />

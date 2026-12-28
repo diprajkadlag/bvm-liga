@@ -16,6 +16,7 @@ import { TeamSelectorDropdown } from '../components/schedule/TeamSelectorDropdow
 import { TieListCard } from '../components/schedule/TieListCard';
 import { CategorySwitch } from '../components/teams/CategorySwitch';
 import { LineupPlannerPanel } from '../components/teams/LineupPlannerPanel';
+import { MyTeamSelector } from '../components/teams/MyTeamSelector';
 import { PlayerStatsPanel } from '../components/teams/PlayerStatsPanel';
 import { RosterPanel } from '../components/teams/RosterPanel';
 import { StandingsTable } from '../components/teams/StandingsTable';
@@ -63,6 +64,8 @@ export function TeamsPage() {
     currentSeason,
     seasonId,
     isArchivedSeason,
+    myTeamId,
+    myTeam,
     teams,
     teamsById,
     venuesById,
@@ -127,8 +130,11 @@ export function TeamsPage() {
     if (paramTeamId && filteredTeams.some((t) => t.id === paramTeamId)) {
       return paramTeamId;
     }
+    if (myTeam && filteredTeams.some((t) => t.id === myTeam.id)) {
+      return myTeam.id;
+    }
     return firstTeamWithStandings?.id ?? filteredTeams[0]?.id ?? 'bvm-7';
-  }, [paramTeamId, activeTab, filteredTeams, firstTeamWithStandings]);
+  }, [paramTeamId, activeTab, filteredTeams, myTeam, firstTeamWithStandings]);
 
   const activeTeam =
     resolvedTeamId === 'all' ? undefined : teamsById.get(resolvedTeamId);
@@ -255,6 +261,7 @@ export function TeamsPage() {
           nextTie={isArchivedSeason ? undefined : nextTieByTeam.get(team.id)}
           lastTie={lastTieByTeam.get(team.id)}
           expanded={expandedIds.has(team.id)}
+          isMyTeam={team.id === myTeamId}
           onToggle={() => toggleBanner(team.id)}
           onOpenTab={(tab, tid) => updateParams({ tab, team: tid })}
         />
@@ -316,6 +323,9 @@ export function TeamsPage() {
           )}
         </div>
       </div>
+
+      {/* Compact Personalizer: Choose Your Team (persisted across Teams, Spielplan & Live) */}
+      <MyTeamSelector />
 
       {/* Sub-Tabs with Icons + Unified Mannschaften Dropdown for Detail Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">

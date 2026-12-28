@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, MapPin, Share2 } from 'lucide-react';
+import { ArrowRight, Check, MapPin, Share2, Star } from 'lucide-react';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import { buildPublicLiveMatchUrl } from '../../domain/guestLineup';
@@ -29,7 +29,8 @@ export function LiveTieHeroCard({
   venue,
   playerNameMode,
 }: LiveTieHeroCardProps) {
-  const { seasonId, withSeasonParam } = useLeagueData();
+  const { seasonId, myTeamId, withSeasonParam } = useLeagueData();
+  const isMyTeam = Boolean(myTeamId && tie.teamId === myTeamId);
   const [copiedLink, setCopiedLink] = useState(false);
   const summary = summarizeTie(tie);
   const displayVenue = tie.venueOverride ?? venue;
@@ -63,10 +64,16 @@ export function LiveTieHeroCard({
   };
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-[#111827]">
+    <article
+      className={`overflow-hidden rounded-2xl border bg-white shadow-xs transition-shadow hover:shadow-md dark:bg-[#111827] ${
+        isMyTeam
+          ? 'border-amber-300 ring-2 ring-amber-400/75 dark:border-amber-600/80 dark:ring-amber-500/60'
+          : 'border-slate-200 dark:border-slate-800'
+      }`}
+    >
       {/* Solid Architectural Broadcast Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950 px-4 py-2.5 text-xs text-slate-200 sm:px-6">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {isLive ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 font-bold uppercase tracking-wide text-white">
               <span className="animate-bvm-pulse h-1.5 w-1.5 rounded-full bg-white" />
@@ -75,6 +82,15 @@ export function LiveTieHeroCard({
           ) : (
             <span className="inline-flex items-center rounded-full bg-slate-800 px-2.5 py-0.5 font-semibold text-slate-100">
               Heute · {formatGermanTime(tie.scheduledAt)}
+            </span>
+          )}
+          {isMyTeam && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2 py-0.5 font-bold text-amber-200">
+              <Star
+                className="h-3 w-3 fill-amber-400 text-amber-400"
+                aria-hidden="true"
+              />
+              <span>Mein Team</span>
             </span>
           )}
           <span className="font-medium text-slate-300">

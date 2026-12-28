@@ -7,6 +7,7 @@ import {
   ClipboardList,
   ExternalLink,
   ListChecks,
+  Star,
   TableProperties,
   Users,
 } from 'lucide-react';
@@ -29,6 +30,7 @@ interface TeamBannerRowProps {
   nextTie?: Tie;
   lastTie?: Tie;
   expanded: boolean;
+  isMyTeam?: boolean;
   colorMode?: TeamColorMode;
   onToggle: () => void;
   onOpenTab: (
@@ -58,6 +60,7 @@ export function TeamBannerRow({
   nextTie,
   lastTie,
   expanded,
+  isMyTeam = false,
   colorMode = 'team',
   onToggle,
   onOpenTab,
@@ -78,7 +81,11 @@ export function TeamBannerRow({
         borderLeftWidth: '4px',
         borderLeftColor: teamColor.accentHex,
       }}
-      className="overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
+      className={`overflow-hidden rounded-xl border bg-white transition-colors hover:border-slate-300 dark:bg-[#111827] dark:hover:border-slate-700 ${
+        isMyTeam
+          ? 'border-amber-300 ring-2 ring-amber-400/75 dark:border-amber-600/80 dark:ring-amber-500/60'
+          : 'border-slate-200 dark:border-slate-800'
+      }`}
     >
       {/* Compact ~62px flat expandable banner header */}
       <button
@@ -115,6 +122,15 @@ export function TeamBannerRow({
             <h3 className="truncate text-sm font-black tracking-tight text-slate-950 sm:text-[15px] dark:text-white">
               {team.name}
             </h3>
+            {isMyTeam && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-700/70">
+                <Star
+                  className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
+                  aria-hidden="true"
+                />
+                <span>Mein Team</span>
+              </span>
+            )}
             {(subtitleTie || record.played > 0) && (
               <span className="hidden truncate text-[11px] font-medium text-slate-500 sm:inline dark:text-slate-400">
                 {team.division}

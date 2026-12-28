@@ -44,7 +44,7 @@ const APP_AREAS = [
     accentCls:
       'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-900/70',
     description:
-      'Startseite mit kompakten, aufklappbaren Team-Bannern (Alle · Senioren · Jugend) für BVM 1–7 sowie Jugend/Schüler/Mini (J1/J2, S1, M1–M5) inkl. 6er-Mini-Format.',
+      'Startseite mit „Meine Mannschaft wählen“ (automatische Vorauswahl & Hervorhebung in Spielplan & Live) sowie aufklappbaren Team-Bannern (Alle · Senioren · Jugend) für BVM 1–7 & J1–M5.',
   },
   {
     title: 'Saison & App',

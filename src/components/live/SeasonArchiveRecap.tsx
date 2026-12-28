@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Archive, ArrowRight, Trophy } from 'lucide-react';
+import { Archive, ArrowRight, Star, Trophy } from 'lucide-react';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { computeTeamRecord, summarizeTie } from '../../domain/aggregation';
 import { formatGermanDate } from '../../domain/timezone';
@@ -31,14 +31,15 @@ export function SeasonArchiveRecap({
   ties,
   teamsById,
 }: SeasonArchiveRecapProps) {
-  const { withSeasonParam } = useLeagueData();
-  const [selectedTeamId, setSelectedTeamId] = useState<string>('all');
+  const { myTeamId, myTeam, withSeasonParam } = useLeagueData();
+  const [manualTeamId, setManualTeamId] = useState<string | null>(null);
 
   const orderedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
 
+  const rawTeamId = manualTeamId ?? (myTeam?.id ?? 'all');
   const effectiveTeamId =
-    selectedTeamId !== 'all' && orderedTeams.some((t) => t.id === selectedTeamId)
-      ? selectedTeamId
+    rawTeamId !== 'all' && orderedTeams.some((t) => t.id === rawTeamId)
+      ? rawTeamId
       : 'all';
 
   const scopedTies = useMemo(
@@ -115,13 +116,13 @@ export function SeasonArchiveRecap({
 
           {orderedTeams.length > 1 && (
             <div
-              className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-0.5"
+              className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap"
               role="group"
               aria-label="Mannschaft im Archiv wählen"
             >
               <button
                 type="button"
-                onClick={() => setSelectedTeamId('all')}
+                onClick={() => setManualTeamId('all')}
                 className={`touch-manipulation min-h-[34px] shrink-0 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
                   effectiveTeamId === 'all'
                     ? 'bg-white text-slate-950'
@@ -130,20 +131,29 @@ export function SeasonArchiveRecap({
               >
                 Alle
               </button>
-              {orderedTeams.map((team) => (
-                <button
-                  key={team.id}
-                  type="button"
-                  onClick={() => setSelectedTeamId(team.id)}
-                  className={`touch-manipulation min-h-[34px] shrink-0 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
-                    effectiveTeamId === team.id
-                      ? 'bg-white text-slate-950'
-                      : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
-                  }`}
-                >
-                  {getTeamChipLabel(team)}
-                </button>
-              ))}
+              {orderedTeams.map((team) => {
+                const isMy = team.id === myTeamId;
+                return (
+                  <button
+                    key={team.id}
+                    type="button"
+                    onClick={() => setManualTeamId(team.id)}
+                    className={`touch-manipulation inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
+                      effectiveTeamId === team.id
+                        ? 'bg-white text-slate-950'
+                        : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
+                    }`}
+                  >
+                    {isMy && (
+                      <Star
+                        className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{getTeamChipLabel(team)}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

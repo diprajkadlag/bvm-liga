@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, MapPin, MessageSquareText } from 'lucide-react';
+import { ChevronRight, MapPin, MessageSquareText, Star } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
@@ -23,7 +23,8 @@ export function TieListCard({
   venue,
   colorMode = 'team',
 }: TieListCardProps) {
-  const { withSeasonParam } = useLeagueData();
+  const { myTeamId, withSeasonParam } = useLeagueData();
+  const isMyTeam = Boolean(myTeamId && tie.teamId === myTeamId);
   const summary = summarizeTie(tie);
   const teamColor = getTeamColor(
     team ?? tie.teamId,
@@ -94,7 +95,11 @@ export function TieListCard({
           ? { borderLeftWidth: '4px', borderLeftColor: teamColor.accentHex }
           : { borderRightWidth: '4px', borderRightColor: teamColor.accentHex }
       }
-      className="press-scale group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 sm:p-4 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60"
+      className={`press-scale group flex items-center justify-between gap-3 rounded-xl border bg-white p-3.5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 sm:p-4 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60 ${
+        isMyTeam
+          ? 'border-amber-300 ring-2 ring-amber-400/65 dark:border-amber-600/80 dark:ring-amber-500/50'
+          : 'border-slate-200 dark:border-slate-800'
+      }`}
     >
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold">
@@ -111,6 +116,15 @@ export function TieListCard({
                 aria-hidden="true"
               />
               {team.shortName}
+            </span>
+          )}
+          {isMyTeam && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-700/70">
+              <Star
+                className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
+                aria-hidden="true"
+              />
+              <span>Mein Team</span>
             </span>
           )}
           <span

@@ -26,6 +26,17 @@ import type {
 } from '../types/domain';
 import type { AdapterMode, ImportResult, SyncStatus } from '../types/sync';
 
+const MY_TEAM_STORAGE_KEY = 'bvm_liga_my_team_v1';
+
+function readStoredMyTeamId(): string | null {
+  try {
+    const raw = localStorage.getItem(MY_TEAM_STORAGE_KEY)?.trim();
+    return raw ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
 interface LeagueDataContextValue {
   loading: boolean;
   error: string | null;
@@ -36,6 +47,9 @@ interface LeagueDataContextValue {
   isArchivedSeason: boolean;
   selectSeason: (nextSeasonId: string) => void;
   withSeasonParam: (to: string) => string;
+  myTeamId: string | null;
+  myTeam: Team | undefined;
+  setMyTeamId: (teamId: string | null) => void;
   venues: Hall[];
   venuesById: Map<string, Hall>;
   halls: Hall[];
@@ -125,6 +139,7 @@ export function LeagueDataProvider({
   );
   const [selectedSeasonId, setSelectedSeasonId] =
     useState<string>(DEFAULT_SEASON_ID);
+  const [myTeamId, setMyTeamIdState] = useState<string | null>(readStoredMyTeamId);
   const [urlSeasonHint, setUrlSeasonHint] = useState<string | null>(null);
   const navBridgeRef = useRef<{
     pathname: string;
@@ -351,6 +366,25 @@ export function LeagueDataProvider({
     [teams],
   );
 
+  const myTeam = useMemo(
+    () => (myTeamId ? teamsById.get(myTeamId) : undefined),
+    [myTeamId, teamsById],
+  );
+
+  const setMyTeamId = useCallback((nextTeamId: string | null) => {
+    const normalized = nextTeamId?.trim() || null;
+    setMyTeamIdState(normalized);
+    try {
+      if (normalized) {
+        localStorage.setItem(MY_TEAM_STORAGE_KEY, normalized);
+      } else {
+        localStorage.removeItem(MY_TEAM_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota / private mode failures
+    }
+  }, []);
+
   const standingsByTeamId = useMemo(
     () => new Map(standings.map((s) => [s.teamId, s])),
     [standings],
@@ -459,6 +493,9 @@ export function LeagueDataProvider({
       isArchivedSeason,
       selectSeason,
       withSeasonParam,
+      myTeamId,
+      myTeam,
+      setMyTeamId,
       venues,
       venuesById,
       halls,
@@ -490,6 +527,9 @@ export function LeagueDataProvider({
       isArchivedSeason,
       selectSeason,
       withSeasonParam,
+      myTeamId,
+      myTeam,
+      setMyTeamId,
       venues,
       venuesById,
       halls,

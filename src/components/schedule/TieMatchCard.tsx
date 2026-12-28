@@ -8,6 +8,7 @@ import {
   ExternalLink,
   MapPin,
   MessageSquareText,
+  Star,
   TableProperties,
 } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
@@ -61,8 +62,9 @@ export function TieMatchCard({
   colorMode = 'team',
   onFilterTeam,
 }: TieMatchCardProps) {
-  const { clubConfig, seasonId, withSeasonParam } = useLeagueData();
+  const { clubConfig, seasonId, myTeamId, withSeasonParam } = useLeagueData();
   const [expanded, setExpanded] = useState(false);
+  const isMyTeam = Boolean(myTeamId && tie.teamId === myTeamId);
 
   const summary = summarizeTie(tie);
   const teamColor = getTeamColor(
@@ -202,10 +204,14 @@ export function TieMatchCard({
   return (
     <article
       style={edgeStyle}
-      className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all hover:border-slate-300 hover:shadow-sm dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
+      className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition-all hover:border-slate-300 hover:shadow-sm dark:bg-[#111827] dark:hover:border-slate-700 ${
+        isMyTeam
+          ? 'border-amber-300 ring-2 ring-amber-400/65 dark:border-amber-600/80 dark:ring-amber-500/50'
+          : 'border-slate-200 dark:border-slate-800'
+      }`}
     >
       {/* Top-Center Kickoff Notch tinted subtly in team color */}
-      <div className="flex justify-center">
+      <div className="flex items-center justify-center gap-1.5">
         <span
           className="tabular-nums inline-flex items-center gap-1.5 rounded-b-xl px-3.5 py-1 text-[11px] font-extrabold"
           style={{
@@ -217,6 +223,15 @@ export function TieMatchCard({
           <span aria-hidden="true">·</span>
           <span>{formatGermanTime(tie.scheduledAt)}</span>
         </span>
+        {isMyTeam && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-700/70">
+            <Star
+              className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
+              aria-hidden="true"
+            />
+            <span>Mein Team</span>
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 px-4 pb-3.5 pt-2.5">

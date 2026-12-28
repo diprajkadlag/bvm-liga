@@ -78,6 +78,7 @@ export function SchedulePage() {
     currentSeason,
     seasonId,
     isArchivedSeason,
+    myTeam,
     teams,
     teamsById,
     venuesById,
@@ -119,14 +120,25 @@ export function SchedulePage() {
       ? rawView
       : 'karten';
   const enableYouth = clubConfig?.enableYouthCategory ?? false;
+  const hasExplicitCat = searchParams.has('cat');
+  const hasExplicitTeam = searchParams.has('team');
   const rawCat = searchParams.get('cat') || 'all';
   const selectedCategory: CategoryFilter = !enableYouth
     ? 'senioren'
-    : rawCat === 'senioren' || rawCat === 'jugend'
-      ? rawCat
-      : 'all';
+    : hasExplicitCat
+      ? rawCat === 'senioren' || rawCat === 'jugend'
+        ? rawCat
+        : 'all'
+      : myTeam
+        ? myTeam.category
+        : 'all';
 
-  const selectedTeam = searchParams.get('team') || 'all';
+  const selectedTeam = hasExplicitTeam
+    ? searchParams.get('team') || 'all'
+    : myTeam &&
+        (selectedCategory === 'all' || myTeam.category === selectedCategory)
+      ? myTeam.id
+      : 'all';
   const selectedVenue = (searchParams.get('venue') || 'all') as VenueFilter;
   const selectedStatus = (searchParams.get('status') || 'all') as StatusFilter;
 
@@ -140,9 +152,10 @@ export function SchedulePage() {
     const next = new URLSearchParams(searchParams);
     next.set('cat', nextCat);
     if (
-      selectedTeam !== 'all' &&
-      nextCat !== 'all' &&
-      teamsById.get(selectedTeam)?.category !== nextCat
+      !hasExplicitTeam ||
+      (selectedTeam !== 'all' &&
+        nextCat !== 'all' &&
+        teamsById.get(selectedTeam)?.category !== nextCat)
     ) {
       next.set('team', 'all');
     }
@@ -263,7 +276,7 @@ export function SchedulePage() {
   const resetFilters = () => {
     const next = new URLSearchParams();
     next.set('view', viewMode);
-    if (enableYouth) next.set('cat', selectedCategory);
+    if (enableYouth) next.set('cat', 'all');
     next.set('team', 'all');
     next.set('venue', 'all');
     next.set('status', 'all');
