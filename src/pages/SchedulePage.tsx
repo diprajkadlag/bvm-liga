@@ -2,7 +2,16 @@ import { useMemo, useState } from 'react';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { LayoutGroup, motion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarPlus, CalendarX2 } from 'lucide-react';
+import {
+  CalendarDays,
+  CalendarPlus,
+  CalendarRange,
+  CalendarX2,
+  List,
+  MapPin,
+  Rows2,
+  type LucideIcon,
+} from 'lucide-react';
 import { CalendarScheduleView } from '../components/schedule/CalendarScheduleView';
 import { HallDirectoryView } from '../components/schedule/HallDirectoryView';
 import {
@@ -11,6 +20,7 @@ import {
   type VenueFilter,
 } from '../components/schedule/ScheduleFilters';
 import { ScheduleStandingsSidebar } from '../components/schedule/ScheduleStandingsSidebar';
+import { TeamSelectorDropdown } from '../components/schedule/TeamSelectorDropdown';
 import { TieListCard } from '../components/schedule/TieListCard';
 import { TieMatchCard } from '../components/schedule/TieMatchCard';
 import { WeekendScheduleView } from '../components/schedule/WeekendScheduleView';
@@ -53,12 +63,12 @@ const TAB_SPRING = {
   mass: 0.7,
 };
 
-const VIEW_TABS: { id: ScheduleViewMode; label: string }[] = [
-  { id: 'karten', label: 'Karten' },
-  { id: 'liste', label: 'Liste' },
-  { id: 'kalender', label: 'Kalender' },
-  { id: 'wochenende', label: 'Wochenende' },
-  { id: 'hallen', label: 'Hallen' },
+const VIEW_TABS: { id: ScheduleViewMode; label: string; icon: LucideIcon }[] = [
+  { id: 'karten', label: 'Karten', icon: Rows2 },
+  { id: 'liste', label: 'Liste', icon: List },
+  { id: 'kalender', label: 'Kalender', icon: CalendarDays },
+  { id: 'wochenende', label: 'Wochenende', icon: CalendarRange },
+  { id: 'hallen', label: 'Hallen', icon: MapPin },
 ];
 
 export function SchedulePage() {
@@ -319,41 +329,56 @@ export function SchedulePage() {
         </div>
       </div>
 
-      {/* Segmented Sub-View Switch: Karten | Liste | Kalender | Wochenende | Hallen */}
-      <LayoutGroup id="schedule-subtabs">
-        <div
-          role="tablist"
-          aria-label="Spielplan-Ansicht"
-          className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
-        >
-          {VIEW_TABS.map((tab) => {
-            const active = viewMode === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => updateParam('view', tab.id)}
-                className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:px-3.5 ${
-                  active
-                    ? 'text-white dark:text-slate-950'
-                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="schedule-subtab-pill"
-                    transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-lg bg-slate-950 shadow-xs dark:bg-white"
-                  />
-                )}
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </LayoutGroup>
+      {/* Unified Controls Row: Mannschaften Dropdown (left) + Icon Pill Sub-Tabs (right) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        {viewMode !== 'hallen' && (
+          <TeamSelectorDropdown
+            teams={visibleTeams}
+            selectedCategory={selectedCategory}
+            selectedTeam={selectedTeam}
+            colorMode={colorMode}
+            onChange={(val) => updateParam('team', val)}
+          />
+        )}
+
+        <LayoutGroup id="schedule-subtabs">
+          <div
+            role="tablist"
+            aria-label="Spielplan-Ansicht"
+            className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
+          >
+            {VIEW_TABS.map(({ id, label, icon: Icon }) => {
+              const active = viewMode === id;
+              return (
+                <button
+                  key={id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => updateParam('view', id)}
+                  className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors sm:px-3.5 ${
+                    active
+                      ? 'text-white'
+                      : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="schedule-subtab-pill"
+                      transition={TAB_SPRING}
+                      className="absolute inset-0 rounded-full bg-bvm-crimson shadow-xs dark:bg-bvm-crimson-dark"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{label}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
+      </div>
 
       {icsNotice && (
         <div
@@ -366,7 +391,11 @@ export function SchedulePage() {
 
       {viewMode === 'wochenende' && (
         <WeekendScheduleView
-          ties={scopedTies}
+          ties={
+            selectedTeam === 'all'
+              ? scopedTies
+              : scopedTies.filter((t) => t.teamId === selectedTeam)
+          }
           teamsById={teamsById}
           venuesById={venuesById}
           colorMode={colorMode}
@@ -396,12 +425,9 @@ export function SchedulePage() {
 
           <div className="min-w-0 space-y-4">
             <ScheduleFilters
-              teams={visibleTeams}
-              selectedTeam={selectedTeam}
               selectedVenue={selectedVenue}
               selectedStatus={selectedStatus}
               colorMode={colorMode}
-              onTeamChange={(val) => updateParam('team', val)}
               onVenueChange={(val) => updateParam('venue', val)}
               onStatusChange={(val) => updateParam('status', val)}
               onColorModeChange={handleColorModeChange}

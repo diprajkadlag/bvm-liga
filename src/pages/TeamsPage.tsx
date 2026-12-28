@@ -1,7 +1,18 @@
 import { useMemo, useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarPlus, Info } from 'lucide-react';
+import {
+  BarChart3,
+  CalendarDays,
+  CalendarPlus,
+  ClipboardList,
+  Info,
+  LayoutList,
+  ListChecks,
+  TableProperties,
+  type LucideIcon,
+} from 'lucide-react';
+import { getTeamColor } from '../config/teamColors';
 import { TieListCard } from '../components/schedule/TieListCard';
 import { CategorySwitch } from '../components/teams/CategorySwitch';
 import { LineupPlannerPanel } from '../components/teams/LineupPlannerPanel';
@@ -36,13 +47,13 @@ const TAB_SPRING = {
   mass: 0.7,
 };
 
-const TEAM_TABS: { id: TeamsTab; label: string }[] = [
-  { id: 'overview', label: 'Übersicht' },
-  { id: 'tabelle', label: 'Tabelle' },
-  { id: 'bilanzen', label: 'Bilanzen' },
-  { id: 'meldeliste', label: 'Meldeliste' },
-  { id: 'planer', label: 'Aufstellungs-Planer' },
-  { id: 'spielplan', label: 'Spielplan' },
+const TEAM_TABS: { id: TeamsTab; label: string; icon: LucideIcon }[] = [
+  { id: 'overview', label: 'Übersicht', icon: LayoutList },
+  { id: 'tabelle', label: 'Tabelle', icon: TableProperties },
+  { id: 'bilanzen', label: 'Bilanzen', icon: BarChart3 },
+  { id: 'meldeliste', label: 'Meldeliste', icon: ClipboardList },
+  { id: 'planer', label: 'Aufstellungs-Planer', icon: ListChecks },
+  { id: 'spielplan', label: 'Spielplan', icon: CalendarDays },
 ];
 
 export function TeamsPage() {
@@ -306,25 +317,25 @@ export function TeamsPage() {
         </div>
       </div>
 
-      {/* Sub-Tabs: Übersicht | Tabelle | Bilanzen | Meldeliste | Aufstellungs-Planer | Spielplan */}
+      {/* Sub-Tabs with Icons: Übersicht | Tabelle | Bilanzen | Meldeliste | Aufstellungs-Planer | Spielplan */}
       <LayoutGroup id="teams-subtabs">
         <div
           role="tablist"
           aria-label="Mannschafts-Ansicht"
-          className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
+          className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
         >
-          {TEAM_TABS.map((tab) => {
-            const active = activeTab === tab.id;
+          {TEAM_TABS.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id;
             return (
               <button
-                key={tab.id}
+                key={id}
                 role="tab"
                 type="button"
                 aria-selected={active}
-                onClick={() => updateParams({ tab: tab.id })}
-                className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:px-3.5 ${
+                onClick={() => updateParams({ tab: id })}
+                className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors sm:px-3.5 ${
                   active
-                    ? 'text-white dark:text-slate-950'
+                    ? 'text-white'
                     : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
@@ -332,10 +343,13 @@ export function TeamsPage() {
                   <motion.span
                     layoutId="teams-subtab-pill"
                     transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-lg bg-slate-950 shadow-xs dark:bg-white"
+                    className="absolute inset-0 rounded-full bg-bvm-crimson shadow-xs dark:bg-bvm-crimson-dark"
                   />
                 )}
-                <span className="relative z-10">{tab.label}</span>
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </span>
               </button>
             );
           })}
@@ -353,7 +367,7 @@ export function TeamsPage() {
             <button
               type="button"
               onClick={() => updateParams({ team: 'all' })}
-              className={`press-scale touch-manipulation min-h-[34px] shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+              className={`press-scale touch-manipulation inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
                 resolvedTeamId === 'all'
                   ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
@@ -364,18 +378,26 @@ export function TeamsPage() {
           )}
           {filteredTeams.map((team) => {
             const active = resolvedTeamId === team.id;
+            const teamColor = getTeamColor(team);
             return (
               <button
                 key={team.id}
                 type="button"
                 onClick={() => updateParams({ team: team.id })}
-                className={`press-scale touch-manipulation min-h-[34px] shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                className={`press-scale touch-manipulation inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
                   active
                     ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
-                {team.shortName}
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: active ? '#FFFFFF' : teamColor.accentHex,
+                  }}
+                  aria-hidden="true"
+                />
+                <span>{team.shortName}</span>
               </button>
             );
           })}

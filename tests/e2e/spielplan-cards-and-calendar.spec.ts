@@ -28,6 +28,12 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(page.getByRole('tab', { name: 'Kalender' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Wochenende' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Hallen' })).toBeVisible();
+  // Verify every Spielplan tab renders an inline Lucide SVG icon
+  for (const label of ['Karten', 'Liste', 'Kalender', 'Wochenende', 'Hallen']) {
+    await expect(
+      page.getByRole('tab', { name: label }).locator('svg'),
+    ).toBeAttached();
+  }
   await assertNoHorizontalOverflow(page);
 
   // 2. Check left sidebar (desktop visible, mobile collapsible)
@@ -51,13 +57,19 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
     ).toBeVisible();
   }
 
-  // Filter to Senioren -> BVM 7 -> sidebar switches to Kreisliga Nord 1 table, cards show details & m3819 comment note
+  // Filter to Senioren -> dropdown lists Senioren only (no J1/M2) -> select BVM 7 -> sidebar switches to Kreisliga Nord 1 table
   const catGroup = page.getByRole('group', { name: 'Kategorie wählen' });
   await expect(catGroup.getByRole('button', { name: /Alle/ })).toBeVisible();
   await catGroup.getByRole('button', { name: /Senioren/ }).click();
 
-  const teamGroup = page.getByRole('group', { name: 'Mannschaft filtern' });
-  await teamGroup.getByRole('button', { name: 'BVM 7', exact: true }).click();
+  const teamDropdown = page.getByRole('button', { name: 'Mannschaft filtern' });
+  await teamDropdown.click();
+  const listbox = page.getByRole('listbox', { name: 'Mannschaft auswählen' });
+  await expect(listbox.getByRole('option', { name: /Alle Senioren/ })).toBeVisible();
+  await expect(listbox.getByRole('option', { name: /1\. BV Mülheim J1/ })).toHaveCount(0);
+  await expect(listbox.getByRole('option', { name: /1\. BV Mülheim M2/ })).toHaveCount(0);
+  await assertNoHorizontalOverflow(page);
+  await listbox.getByRole('option', { name: /1\. BV Mülheim 7\b/ }).click();
   if (!isMobile) {
     await expect(
       sidebar.getByRole('heading', { name: 'Kreisliga Nord 1' }),
@@ -138,13 +150,32 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(page.getByText('Spielbericht · 8 Disziplinen')).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
-  // Verify Jugend filter & 6-match Mini scorecard on Spielplan
+  // Verify Jugend filter scopes dropdown to Jugend only (no BVM 7) & 6-match Mini scorecard
   await page.goto('#/spielplan?cat=jugend');
-  await expect(
-    page.getByRole('group', { name: 'Mannschaft filtern' }).getByRole('button', { name: 'J1', exact: true }),
-  ).toBeVisible();
-  await page.getByRole('group', { name: 'Mannschaft filtern' }).getByRole('button', { name: 'M2', exact: true }).click();
+  const youthDropdown = page.getByRole('button', { name: 'Mannschaft filtern' });
+  await youthDropdown.click();
+  const youthListbox = page.getByRole('listbox', { name: 'Mannschaft auswählen' });
+  await expect(youthListbox.getByRole('option', { name: /Alle Jugend/ })).toBeVisible();
+  await expect(youthListbox.getByRole('option', { name: /1\. BV Mülheim J1/ })).toBeVisible();
+  await expect(youthListbox.getByRole('option', { name: /1\. BV Mülheim 7\b/ })).toHaveCount(0);
+  await youthListbox.getByRole('option', { name: /1\. BV Mülheim M2/ }).click();
   await page.locator('a[href*="/match/2026-27-bvm-m2-"]').first().click();
   await expect(page.getByText('Spielbericht · 6 Disziplinen')).toBeVisible();
+  await assertNoHorizontalOverflow(page);
+
+  // Verify every Teams tab renders an inline Lucide SVG icon without horizontal overflow
+  await page.goto('#/teams');
+  for (const label of [
+    'Übersicht',
+    'Tabelle',
+    'Bilanzen',
+    'Meldeliste',
+    'Aufstellungs-Planer',
+    'Spielplan',
+  ]) {
+    await expect(
+      page.getByRole('tab', { name: label }).locator('svg'),
+    ).toBeAttached();
+  }
   await assertNoHorizontalOverflow(page);
 });

@@ -109,9 +109,10 @@ test('senior-friendly 8-match lineup wizard, opponent lineup-only share link, re
   await page.getByRole('button', { name: 'Entsperren' }).click();
 
   await page.getByRole('button', { name: /Gegner-Link \(nur Aufstellung\)/i }).click();
-  await page.getByRole('button', { name: /Gegner-Aufstellung leeren/i }).click();
+  const clearShareDialog = page.getByRole('dialog', { name: /Gegner-Link für Aufstellung/i });
+  await clearShareDialog.getByRole('button', { name: /Gegner-Aufstellung leeren/i }).click();
   await expect(page.getByText(/Gegner-Aufstellung geleert/i)).toBeVisible();
-  await page.getByRole('button', { name: 'Dialog schließen' }).click();
+  await clearShareDialog.getByRole('button', { name: 'Dialog schließen' }).click();
 
   await page.reload();
   await expect(page.getByText('Otto Gegner')).toHaveCount(0);

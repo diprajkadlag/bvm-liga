@@ -6,19 +6,16 @@ test('filters every team, venue, status, enforces latest-first order, and reload
   await page.goto('#/spielplan');
   await expect(page.getByRole('heading', { name: 'Spielplan' })).toBeVisible();
 
-  const teamGroup = page.getByRole('group', { name: 'Mannschaft filtern' });
-  for (const label of [
-    'Alle Teams',
-    'BVM 1',
-    'BVM 2',
-    'BVM 3',
-    'BVM 4',
-    'BVM 5',
-    'BVM 6',
-    'BVM 7',
-  ]) {
-    await teamGroup.getByRole('button', { name: label, exact: true }).click();
+  const teamDropdown = page.getByRole('button', { name: 'Mannschaft filtern' });
+  const selectTeamFromDropdown = async (pattern: RegExp) => {
+    await teamDropdown.click();
+    await page.getByRole('option', { name: pattern }).click();
+  };
+
+  for (const num of [1, 2, 3, 4, 5, 6, 7]) {
+    await selectTeamFromDropdown(new RegExp(`1\\. BV Mülheim ${num}\\b`));
   }
+  await selectTeamFromDropdown(/Alle Mannschaften/);
 
   const venueGroup = page.getByRole('group', { name: 'Spielort filtern' });
   const statusGroup = page.getByRole('group', { name: 'Status filtern' });
@@ -45,7 +42,6 @@ test('filters every team, venue, status, enforces latest-first order, and reload
   };
 
   // Heim & Auswärts (status=all): pure chronological ascending order
-  await teamGroup.getByRole('button', { name: 'Alle Teams', exact: true }).click();
   await statusGroup.getByRole('button', { name: 'Alle', exact: true }).click();
   await venueGroup.getByRole('button', { name: 'Heim', exact: true }).click();
   await expectHeadingOrder([
@@ -71,7 +67,7 @@ test('filters every team, venue, status, enforces latest-first order, and reload
 
   // Select BVM 7 for upcoming & completed verification
   await venueGroup.getByRole('button', { name: 'Alle', exact: true }).click();
-  await teamGroup.getByRole('button', { name: 'BVM 7', exact: true }).click();
+  await selectTeamFromDropdown(/1\. BV Mülheim 7\b/);
 
   // Anstehend: Januar -> Februar -> März (ascending)
   await statusGroup
