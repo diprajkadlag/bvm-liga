@@ -47,6 +47,16 @@ const germanTimestampFormatter = new Intl.DateTimeFormat('de-DE', {
   hour12: false,
 });
 
+const germanSyncStampFormatter = new Intl.DateTimeFormat('de-DE', {
+  timeZone: BERLIN_TZ,
+  weekday: 'short',
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
 /**
  * Returns `YYYY-MM-DD` strictly evaluated in `Europe/Berlin`.
  */
@@ -97,6 +107,47 @@ export function formatGermanTimestamp(date: Date | string = new Date()): string 
   const d = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return '';
   return `${germanTimestampFormatter.format(d)} Uhr`;
+}
+
+/**
+ * Formats an ISO timestamp into a compact German sync label in Europe/Berlin
+ * such as `Mo., 28.12., 12:03`.
+ */
+export function formatGermanSyncStamp(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const parts = germanSyncStampFormatter.formatToParts(d);
+  const weekday = (parts.find((p) => p.type === 'weekday')?.value ?? '').replace(
+    /\.$/,
+    '',
+  );
+  const day = parts.find((p) => p.type === 'day')?.value ?? '';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '';
+  const hour = parts.find((p) => p.type === 'hour')?.value ?? '';
+  const minute = parts.find((p) => p.type === 'minute')?.value ?? '';
+  if (!weekday || !day || !month || !hour || !minute) return '';
+  return `${weekday}., ${day}.${month}., ${hour}:${minute}`;
+}
+
+/**
+ * Returns the latest valid ISO `updatedAt` timestamp across dataset collections.
+ */
+export function getLatestSyncTimestamp(
+  sources: { updatedAt?: string }[][],
+): string | null {
+  let latestMs = -Infinity;
+  let latestIso: string | null = null;
+  for (const list of sources) {
+    for (const item of list) {
+      if (!item.updatedAt) continue;
+      const ms = new Date(item.updatedAt).getTime();
+      if (!Number.isNaN(ms) && ms > latestMs) {
+        latestMs = ms;
+        latestIso = item.updatedAt;
+      }
+    }
+  }
+  return latestIso;
 }
 
 export function formatIsoDateForFilename(iso: string): string {

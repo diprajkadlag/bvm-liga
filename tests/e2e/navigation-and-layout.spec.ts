@@ -147,6 +147,12 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   ).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
+  const footerEl = page.locator('footer');
+  await expect(footerEl.getByText(/Stand dbv\.turnier\.de:/)).toBeVisible();
+  await expect(
+    footerEl.getByText(/Abgleich: Sa 22:30, So 20:30 & Mo 07:00 Uhr/),
+  ).toBeVisible();
+
   const footer = page.getByRole('navigation', { name: 'Rechtliche Hinweise' });
   await footer.getByRole('link', { name: 'Impressum' }).click();
   await expect(page.getByRole('heading', { name: 'Impressum' })).toBeVisible();
