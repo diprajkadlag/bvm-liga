@@ -164,14 +164,15 @@ describe('LocalStorageAdapter & override resilience', () => {
     expect(await verifyCaptainPin('7777', cfg, 'bvm-6')).toBe(false);
 
     expect(isCaptainSessionUnlocked()).toBe(false);
+    // Calling without a valid 64-char SHA-256 token must stay locked (no literal 'unlocked' bypass)
     setCaptainSessionUnlocked(true);
-    expect(isCaptainSessionUnlocked()).toBe(true);
-    // Legacy `'unlocked'` marker without SHA-256 token must report false
+    expect(isCaptainSessionUnlocked()).toBe(false);
     expect(hasStoredCaptainPinToken()).toBe(false);
     setCaptainSessionUnlocked(true, {
       rememberDevice: true,
       pinToken: defaultPinHash,
     });
+    expect(isCaptainSessionUnlocked()).toBe(true);
     expect(hasStoredCaptainPinToken()).toBe(true);
     setCaptainSessionUnlocked(false);
     expect(isCaptainSessionUnlocked()).toBe(false);

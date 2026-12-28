@@ -1,4 +1,5 @@
 import type { Tie, Venue } from '../types/domain';
+import { getBerlinDateKey } from './timezone';
 
 export interface HomeHallCluster {
   dateKey: string;
@@ -17,13 +18,6 @@ export interface WeekendGroup {
   homeHallClusters: HomeHallCluster[];
 }
 
-const BERLIN_DATE_PARTS = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Berlin',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
-
 const BERLIN_DAY_LABEL = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin',
   weekday: 'short',
@@ -35,11 +29,7 @@ const BERLIN_DAY_LABEL = new Intl.DateTimeFormat('de-DE', {
 function toBerlinDateKey(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '1970-01-01';
-  const parts = BERLIN_DATE_PARTS.formatToParts(d);
-  const y = parts.find((p) => p.type === 'year')?.value ?? '1970';
-  const m = parts.find((p) => p.type === 'month')?.value ?? '01';
-  const day = parts.find((p) => p.type === 'day')?.value ?? '01';
-  return `${y}-${m}-${day}`;
+  return getBerlinDateKey(d);
 }
 
 function addDaysToDateKey(dateKey: string, deltaDays: number): string {
@@ -62,8 +52,7 @@ function getWeekendStartFriday(dateKey: string): string {
   if (isoDay === 5) return dateKey; // Friday
   if (isoDay === 6) return addDaysToDateKey(dateKey, -1); // Saturday -> Fri
   if (isoDay === 7) return addDaysToDateKey(dateKey, -2); // Sunday -> Fri
-  // Mon–Thu midweek ties anchor to their surrounding upcoming Friday–Sunday block
-  // (Mon/Tue -> previous weekend if close, Wed/Thu -> upcoming weekend)
+  // Mon attaches to the preceding Fri–Sun block; Tue–Thu attach to the upcoming Fri–Sun block
   if (isoDay === 1) return addDaysToDateKey(dateKey, -3);
   return addDaysToDateKey(dateKey, 5 - isoDay);
 }

@@ -155,13 +155,14 @@ export async function verifyCaptainPin(
   return (await verifyCaptainPinWithToken(pin, config, teamId)) !== null;
 }
 
+function isValidHexHash(value: string | null): value is string {
+  return Boolean(value && /^[a-f0-9]{64}$/i.test(value));
+}
+
 function readStoredTokenFrom(storage: Storage): string | null {
   try {
     const raw = storage.getItem(SESSION_KEY) ?? storage.getItem(DEVICE_TOKEN_KEY);
-    if (!raw) return null;
-    if (raw === 'unlocked') return null;
-    if (/^[a-f0-9]{64}$/i.test(raw)) return raw;
-    return null;
+    return isValidHexHash(raw) ? raw.toLowerCase() : null;
   } catch {
     return null;
   }
@@ -187,22 +188,17 @@ export function hasStoredCaptainPinToken(): boolean {
 }
 
 export function isCaptainSessionUnlocked(): boolean {
-  try {
-    const sessVal =
-      typeof sessionStorage !== 'undefined'
-        ? sessionStorage.getItem(SESSION_KEY)
-        : null;
-    if (sessVal === 'unlocked' || (sessVal && /^[a-f0-9]{64}$/i.test(sessVal))) {
-      return true;
-    }
-    const devVal =
-      typeof localStorage !== 'undefined'
-        ? localStorage.getItem(DEVICE_TOKEN_KEY)
-        : null;
-    return devVal === 'unlocked' || Boolean(devVal && /^[a-f0-9]{64}$/i.test(devVal));
-  } catch {
-    return false;
-  }
+  return hasStoredCaptainPinToken();
+}
+
+export function isTokenValidForConfig(
+  token: string,
+  config: ClubConfig,
+): boolean {
+  if (!isValidHexHash(token)) return false;
+  if (safeEqualHex(token, config.pinAuth.defaultPinHash)) return true;
+  const teamHashes = Object.values(config.pinAuth.teamPinHashes ?? {});
+  return teamHashes.some((h) => safeEqualHex(token, h));
 }
 
 export function setCaptainSessionUnlocked(
@@ -210,11 +206,8 @@ export function setCaptainSessionUnlocked(
   options?: { rememberDevice?: boolean; pinToken?: string },
 ): void {
   try {
-    if (unlocked) {
-      const value =
-        options?.pinToken && /^[a-f0-9]{64}$/i.test(options.pinToken)
-          ? options.pinToken
-          : 'unlocked';
+    if (unlocked && isValidHexHash(options?.pinToken ?? null)) {
+      const value = options!.pinToken!.toLowerCase();
       sessionStorage.setItem(SESSION_KEY, value);
       if (options?.rememberDevice) {
         localStorage.setItem(DEVICE_TOKEN_KEY, value);

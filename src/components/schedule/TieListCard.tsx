@@ -155,7 +155,13 @@ export function TieListCard({
     >
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold">
-          <span className="tabular-nums text-slate-500 dark:text-slate-400">
+          <span
+            className={`tabular-nums ${
+              isUpcomingUnplayed
+                ? 'text-slate-600 dark:text-slate-400'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
             {formatGermanShortDate(tie.scheduledAt)} · ST {tie.matchday}
           </span>
           {team && (
@@ -216,14 +222,28 @@ export function TieListCard({
             <TeamClubCrest teamName={tie.homeTeamName} size="xs" />
           </span>
           <span className="truncate">{tie.homeTeamName}</span>
-          <span className="font-normal text-slate-400">vs.</span>
+          <span
+            className={`font-normal ${
+              isUpcomingUnplayed
+                ? 'text-slate-600 dark:text-slate-400'
+                : 'text-slate-400'
+            }`}
+          >
+            vs.
+          </span>
           <span className={crestWrapCls}>
             <TeamClubCrest teamName={tie.awayTeamName} size="xs" />
           </span>
           <span className="truncate">{tie.awayTeamName}</span>
         </div>
 
-        <div className="flex items-center gap-1.5 truncate text-xs text-slate-500 dark:text-slate-400">
+        <div
+          className={`flex items-center gap-1.5 truncate text-xs ${
+            isUpcomingUnplayed
+              ? 'text-slate-600 dark:text-slate-400'
+              : 'text-slate-500 dark:text-slate-400'
+          }`}
+        >
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">
             {displayVenue

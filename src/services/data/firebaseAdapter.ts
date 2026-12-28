@@ -14,6 +14,7 @@ import type {
   SyncStatus,
 } from '../../types/sync';
 import { getStoredCaptainPinToken } from '../auth/pinAuth';
+import { attachCaptainProofToBatch } from './firestoreAuthProof';
 import {
   DEFAULT_SEASON_ID,
   LocalStorageAdapter,
@@ -215,20 +216,43 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     this.flushing = true;
     try {
       const { db, fs } = await this.getFirestoreClient();
-      const pinToken = getStoredCaptainPinToken() ?? undefined;
+      const pinToken = getStoredCaptainPinToken();
+      if (!pinToken) {
+        return false;
+      }
 
       for (const item of queue) {
+        const tiePath = `seasons/${seasonId}/ties/${item.tieId}`;
         const docRef = fs.doc(db, 'seasons', seasonId, 'ties', item.tieId);
         try {
+          const nowIso = item.tieSnapshot.updatedAt || new Date().toISOString();
+          const batch = fs.writeBatch(db);
+          const authNonce = attachCaptainProofToBatch(
+            fs,
+            db,
+            batch,
+            tiePath,
+            pinToken,
+            nowIso,
+          );
+          const {
+            guestLineupToken: _ignoredGuestToken,
+            syncSource: _ignoredSyncSource,
+            ...publicBase
+          } = item.tieSnapshot;
+          const guestLineupEnabled =
+            item.tieSnapshot.guestLineupEnabled ??
+            Boolean(_ignoredGuestToken);
+
           if (item.disciplineCode) {
             const disc = item.tieSnapshot.disciplines.find(
               (d) => d.code === item.disciplineCode,
             );
             if (disc) {
-              await withTimeout(
-                fs.setDoc(
-                  docRef,
-                  stripUndefined({
+              batch.set(
+                docRef,
+                {
+                  ...stripUndefined({
                     id: item.tieSnapshot.id,
                     season: item.tieSnapshot.season,
                     teamId: item.tieSnapshot.teamId,
@@ -242,44 +266,39 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
                     venueId: item.tieSnapshot.venueId,
                     status: item.tieSnapshot.status,
                     revision: item.tieSnapshot.revision,
-                    updatedAt: item.tieSnapshot.updatedAt,
+                    updatedAt: nowIso,
                     lockedByCaptain: true,
-                    pinToken,
+                    guestLineupEnabled,
+                    disciplines: { [item.disciplineCode]: disc },
+                    authNonce,
                   }),
-                  { merge: true },
-                ),
-                FIRESTORE_WRITE_TIMEOUT_MS,
+                  pinToken: fs.deleteField(),
+                  guestLineupToken: fs.deleteField(),
+                },
+                { merge: true },
               );
-              await withTimeout(
-                fs.updateDoc(
-                  docRef,
-                  stripUndefined({
-                    [`disciplines.${item.disciplineCode}`]: disc,
-                    revision: item.tieSnapshot.revision,
-                    updatedAt: item.tieSnapshot.updatedAt,
-                    pinToken,
-                  }),
-                ),
-                FIRESTORE_WRITE_TIMEOUT_MS,
-              );
+              await withTimeout(batch.commit(), FIRESTORE_WRITE_TIMEOUT_MS);
             }
           } else {
             const disciplineMap: Record<string, DisciplineMatch> = {};
             for (const d of item.tieSnapshot.disciplines) {
               disciplineMap[d.code] = d;
             }
-            await withTimeout(
-              fs.setDoc(
-                docRef,
-                stripUndefined({
-                  ...item.tieSnapshot,
+            batch.set(
+              docRef,
+              {
+                ...stripUndefined({
+                  ...publicBase,
                   disciplines: disciplineMap,
-                  pinToken,
+                  guestLineupEnabled,
+                  authNonce,
                 }),
-                { merge: true },
-              ),
-              FIRESTORE_WRITE_TIMEOUT_MS,
+                pinToken: fs.deleteField(),
+                guestLineupToken: fs.deleteField(),
+              },
+              { merge: true },
             );
+            await withTimeout(batch.commit(), FIRESTORE_WRITE_TIMEOUT_MS);
           }
           dequeuePendingMutation(item.id, seasonId);
         } catch (itemErr) {
@@ -388,7 +407,11 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
           const cloudOverrides: Record<string, Tie> = { ...legacyFallbackMap };
           snapshot.forEach((docSnap) => {
             const raw = docSnap.data() as Record<string, unknown>;
-            const { pinToken: _ignoredToken, ...publicRaw } = raw;
+            const {
+              pinToken: _ignoredToken,
+              authNonce: _ignoredNonce,
+              ...publicRaw
+            } = raw;
             const seedTie = seedById.get(docSnap.id);
             const mergedDisciplines = mergeCloudDisciplinesOntoSeed(
               publicRaw.disciplines,
@@ -520,7 +543,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
                 seedTies,
                 isArchived ? {} : readLocalOverrides(seasonId),
               ),
-              'offline_queued',
+              isPermanentFirestoreError(err) ? 'sync_error' : 'offline_queued',
             );
           },
         );
@@ -565,6 +588,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     };
 
     const overrides = readLocalOverrides(seasonId);
+    const previousOverride = overrides[nextTie.id];
     overrides[nextTie.id] = nextTie;
     writeLocalOverrides(overrides, seasonId);
 
@@ -573,34 +597,66 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       return { tie: nextTie, status: 'offline_queued' };
     }
 
+    const rollbackLocal = () => {
+      const current = readLocalOverrides(seasonId);
+      if (previousOverride) current[nextTie.id] = previousOverride;
+      else delete current[nextTie.id];
+      writeLocalOverrides(current, seasonId);
+    };
+
     try {
+      const pinToken = getStoredCaptainPinToken();
+      if (!pinToken) {
+        rollbackLocal();
+        return { tie: previousOverride ?? tie, status: 'sync_error' };
+      }
       const { db, fs } = await this.getFirestoreClient();
+      const tiePath = `seasons/${seasonId}/ties/${nextTie.id}`;
       const docRef = fs.doc(db, 'seasons', seasonId, 'ties', nextTie.id);
       const disciplineMap: Record<string, DisciplineMatch> = {};
       for (const d of nextTie.disciplines) {
         disciplineMap[d.code] = d;
       }
-      const pinToken = getStoredCaptainPinToken() ?? undefined;
-      await withTimeout(
-        fs.setDoc(
-          docRef,
-          stripUndefined({
-            ...nextTie,
-            disciplines: disciplineMap,
-            pinToken,
-          }),
-          { merge: true },
-        ),
-        FIRESTORE_WRITE_TIMEOUT_MS,
+      const {
+        guestLineupToken: _ignoredGuestToken,
+        syncSource: _ignoredSyncSource,
+        ...publicTie
+      } = nextTie;
+      const guestLineupEnabled =
+        nextTie.guestLineupEnabled ?? Boolean(_ignoredGuestToken);
+      const batch = fs.writeBatch(db);
+      const authNonce = attachCaptainProofToBatch(
+        fs,
+        db,
+        batch,
+        tiePath,
+        pinToken,
+        nextTie.updatedAt,
       );
-      return { tie: nextTie, status: 'synced_live' };
+      batch.set(
+        docRef,
+        {
+          ...stripUndefined({
+            ...publicTie,
+            disciplines: disciplineMap,
+            guestLineupEnabled,
+            authNonce,
+          }),
+          pinToken: fs.deleteField(),
+          guestLineupToken: fs.deleteField(),
+        },
+        { merge: true },
+      );
+      await withTimeout(batch.commit(), FIRESTORE_WRITE_TIMEOUT_MS);
+      return { tie: { ...nextTie, guestLineupEnabled }, status: 'synced_live' };
     } catch (err) {
       if (isPermanentFirestoreError(err)) {
         console.warn(
           '[firebase] Schreibzugriff abgelehnt (PIN-Token oder Firestore-Regeln prüfen):',
           err,
         );
-        return { tie: nextTie, status: 'sync_error' };
+        rollbackLocal();
+        return { tie: previousOverride ?? tie, status: 'sync_error' };
       }
       enqueuePendingMutation(nextTie, undefined, seasonId);
       return { tie: nextTie, status: 'offline_queued' };
@@ -640,6 +696,7 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
     };
 
     const overrides = readLocalOverrides(seasonId);
+    const previousOverride = overrides[nextTie.id];
     overrides[nextTie.id] = nextTie;
     writeLocalOverrides(overrides, seasonId);
 
@@ -648,14 +705,37 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       return { tie: nextTie, status: 'offline_queued' };
     }
 
+    const rollbackLocal = () => {
+      const current = readLocalOverrides(seasonId);
+      if (previousOverride) current[nextTie.id] = previousOverride;
+      else delete current[nextTie.id];
+      writeLocalOverrides(current, seasonId);
+    };
+
     try {
+      const pinToken = getStoredCaptainPinToken();
+      if (!pinToken) {
+        rollbackLocal();
+        return { tie: previousOverride ?? tie, status: 'sync_error' };
+      }
       const { db, fs } = await this.getFirestoreClient();
+      const tiePath = `seasons/${seasonId}/ties/${nextTie.id}`;
       const docRef = fs.doc(db, 'seasons', seasonId, 'ties', nextTie.id);
-      const pinToken = getStoredCaptainPinToken() ?? undefined;
-      await withTimeout(
-        fs.setDoc(
-          docRef,
-          stripUndefined({
+      const guestLineupEnabled =
+        nextTie.guestLineupEnabled ?? Boolean(nextTie.guestLineupToken);
+      const batch = fs.writeBatch(db);
+      const authNonce = attachCaptainProofToBatch(
+        fs,
+        db,
+        batch,
+        tiePath,
+        pinToken,
+        nowIso,
+      );
+      batch.set(
+        docRef,
+        {
+          ...stripUndefined({
             id: nextTie.id,
             season: nextTie.season,
             teamId: nextTie.teamId,
@@ -671,24 +751,16 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             revision: nextTie.revision,
             updatedAt: nowIso,
             lockedByCaptain: true,
-            pinToken,
+            guestLineupEnabled,
+            disciplines: { [disciplineCode]: stampedDiscipline },
+            authNonce,
           }),
-          { merge: true },
-        ),
-        FIRESTORE_WRITE_TIMEOUT_MS,
+          pinToken: fs.deleteField(),
+          guestLineupToken: fs.deleteField(),
+        },
+        { merge: true },
       );
-      await withTimeout(
-        fs.updateDoc(
-          docRef,
-          stripUndefined({
-            [`disciplines.${disciplineCode}`]: stampedDiscipline,
-            revision: nextTie.revision,
-            updatedAt: nowIso,
-            pinToken,
-          }),
-        ),
-        FIRESTORE_WRITE_TIMEOUT_MS,
-      );
+      await withTimeout(batch.commit(), FIRESTORE_WRITE_TIMEOUT_MS);
       return { tie: nextTie, status: 'synced_live' };
     } catch (err) {
       if (isPermanentFirestoreError(err)) {
@@ -696,7 +768,8 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
           '[firebase] Schreibzugriff abgelehnt (PIN-Token oder Firestore-Regeln prüfen):',
           err,
         );
-        return { tie: nextTie, status: 'sync_error' };
+        rollbackLocal();
+        return { tie: previousOverride ?? tie, status: 'sync_error' };
       }
       enqueuePendingMutation(nextTie, disciplineCode, seasonId);
       return { tie: nextTie, status: 'offline_queued' };
@@ -720,10 +793,23 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
       seasonStatus,
     );
     if (imported.result.ok) {
-      for (const t of imported.ties) {
-        if (t.lockedByCaptain) {
-          void this.saveTie(t, seasonId, seasonStatus);
-        }
+      const captainTies = imported.ties.filter((t) => t.lockedByCaptain);
+      const results = await Promise.allSettled(
+        captainTies.map((t) => this.saveTie(t, seasonId, seasonStatus)),
+      );
+      const failedCount = results.filter(
+        (r) =>
+          r.status === 'rejected' ||
+          (r.status === 'fulfilled' && r.value.status === 'sync_error'),
+      ).length;
+      if (failedCount > 0) {
+        return {
+          ...imported,
+          result: {
+            ...imported.result,
+            error: `${failedCount} Begegnung(en) konnten nicht in die Cloud hochgeladen werden.`,
+          },
+        };
       }
     }
     return imported;

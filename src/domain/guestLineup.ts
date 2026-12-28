@@ -77,12 +77,17 @@ export function mergeGuestLineupIntoDisciplines(
   disciplines: DisciplineMatch[],
   guestLineup: GuestLineup | null,
   isHomeBvm: boolean,
+  tieStatus?: string,
 ): {
   disciplines: DisciplineMatch[];
   opponentSlotsFromGuest: Set<DisciplineCode>;
 } {
   const opponentSlotsFromGuest = new Set<DisciplineCode>();
-  if (!guestLineup) {
+  if (
+    !guestLineup ||
+    tieStatus === 'completed' ||
+    tieStatus === 'cancelled'
+  ) {
     return { disciplines, opponentSlotsFromGuest };
   }
 

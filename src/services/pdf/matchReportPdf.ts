@@ -25,14 +25,53 @@ import {
  * encoding while preserving German umlauts (ä, ö, ü, Ä, Ö, Ü, ß) verbatim.
  */
 export function sanitizeForPdf(value: string): string {
-  return value
+  const transliterated = value
     .replace(/[\u2013\u2014]/g, '-') // en/em dash
     .replace(/\u2026/g, '...') // ellipsis
     .replace(/[\u201C\u201D\u201E]/g, '"') // quotes
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/\u00A0/g, ' ') // non-breaking space
     .replace(/\u2192/g, '->')
-    .replace(/[^\x20-\x7E\xA1-\xFF]/g, '');
+    .replace(/Ł/g, 'L')
+    .replace(/ł/g, 'l')
+    .replace(/Đ/g, 'D')
+    .replace(/đ/g, 'd')
+    .replace(/Ø/g, 'O')
+    .replace(/ø/g, 'o')
+    .replace(/Ş|Ș/g, 'S')
+    .replace(/ş|ș/g, 's')
+    .replace(/Ğ/g, 'G')
+    .replace(/ğ/g, 'g')
+    .replace(/İ/g, 'I')
+    .replace(/ı/g, 'i')
+    .replace(/Ž/g, 'Z')
+    .replace(/ž/g, 'z')
+    .replace(/Š/g, 'S')
+    .replace(/š/g, 's')
+    .replace(/Č|Ć/g, 'C')
+    .replace(/č|ć/g, 'c')
+    .replace(/Ń/g, 'N')
+    .replace(/ń/g, 'n')
+    .replace(/Ź|Ż/g, 'Z')
+    .replace(/ź|ż/g, 'z')
+    .replace(/Ś/g, 'S')
+    .replace(/ś/g, 's')
+    .replace(/Ą/g, 'A')
+    .replace(/ą/g, 'a')
+    .replace(/Ę/g, 'E')
+    .replace(/ę/g, 'e')
+    .replace(/Ț/g, 'T')
+    .replace(/ț/g, 't')
+    .replace(/Ř/g, 'R')
+    .replace(/ř/g, 'r')
+    .replace(/Ů/g, 'U')
+    .replace(/ů/g, 'u')
+    .replace(/Ě/g, 'E')
+    .replace(/ě/g, 'e');
+  // Preserve German umlauts & WinAnsi Latin-1 characters, strip combining marks on remaining chars
+  return transliterated.replace(/[^\x20-\x7E\xA1-\xFF]/g, (ch) =>
+    ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E\xA1-\xFF]/g, ''),
+  );
 }
 
 export interface GenerateMatchReportOptions {
@@ -434,8 +473,12 @@ export async function generateMatchReportPdf({
     }
   }
 
-  // --- Signature Footer ---
-  const sigY = Math.max(notesEndY + 24, 245);
+  // --- Signature Footer (guard against long notes pushing signatures off page) ---
+  let sigY = Math.max(notesEndY + 24, 245);
+  if (notesEndY > 235) {
+    doc.addPage();
+    sigY = 42;
+  }
   const sigLineW = 72;
   doc.setDrawColor(100, 116, 139);
   doc.setLineWidth(0.35);

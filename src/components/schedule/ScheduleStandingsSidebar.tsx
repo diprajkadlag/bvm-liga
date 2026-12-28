@@ -184,6 +184,12 @@ export function ScheduleStandingsSidebar({
           const rank = getTeamStandingRank(standings, team.id);
           const active = selectedTeam === team.id;
 
+          const teamStanding = standingsByTeamId.get(team.id);
+          const hasExternalOnly =
+            (!teamStanding || teamStanding.rows.length === 0) &&
+            Boolean(team.externalUrl) &&
+            rec.played === 0;
+
           return (
             <div key={team.id}>
               {showCategoryDivider && (
@@ -216,12 +222,25 @@ export function ScheduleStandingsSidebar({
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <div className="tabular-nums text-[11px] font-extrabold text-slate-900 dark:text-slate-100">
-                    {rec.leaguePointsFor}:{rec.leaguePointsAgainst}
-                  </div>
-                  <div className="tabular-nums text-[9px] font-semibold text-slate-400">
-                    {rec.wins}-{rec.draws}-{rec.losses}
-                  </div>
+                  {hasExternalOnly ? (
+                    <>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        extern
+                      </div>
+                      <div className="text-[9px] font-semibold text-slate-400">
+                        DBV
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="tabular-nums text-[11px] font-extrabold text-slate-900 dark:text-slate-100">
+                        {rec.leaguePointsFor}:{rec.leaguePointsAgainst}
+                      </div>
+                      <div className="tabular-nums text-[9px] font-semibold text-slate-400">
+                        {rec.wins}-{rec.draws}-{rec.losses}
+                      </div>
+                    </>
+                  )}
                 </div>
               </button>
             </div>

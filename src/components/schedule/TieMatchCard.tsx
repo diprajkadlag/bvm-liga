@@ -474,7 +474,7 @@ export function TieMatchCard({
                 onClick={handleDownloadIcs}
                 aria-label="In Kalender speichern (.ics)"
                 title="In Kalender speichern (.ics)"
-                className="touch-manipulation inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                className="touch-manipulation inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 sm:min-h-[32px] sm:min-w-[32px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
               >
                 <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -486,7 +486,7 @@ export function TieMatchCard({
                 rel="noopener noreferrer"
                 aria-label={`Route zu ${displayVenue.name}`}
                 title={`Route: ${venueLabel}`}
-                className="touch-manipulation inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                className="touch-manipulation inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 sm:min-h-[32px] sm:min-w-[32px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
               >
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
@@ -495,7 +495,7 @@ export function TieMatchCard({
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((prev) => !prev)}
-              className="touch-manipulation inline-flex h-7 items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="touch-manipulation inline-flex min-h-[36px] items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 sm:min-h-[32px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <span>{expanded ? 'Weniger' : 'Details'}</span>
               {expanded ? (
@@ -506,7 +506,7 @@ export function TieMatchCard({
             </button>
             <Link
               to={withSeasonParam(`/match/${tie.id}`)}
-              className={`inline-flex h-7 items-center gap-0.5 rounded-lg px-2.5 text-[11px] font-bold transition-colors ${
+              className={`inline-flex min-h-[36px] items-center gap-0.5 rounded-lg px-2.5 text-[11px] font-bold transition-colors sm:min-h-[32px] ${
                 isUpcomingUnplayed
                   ? 'border border-slate-400/80 bg-white/80 text-slate-700 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-200 dark:hover:text-slate-950'
                   : 'bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200'

@@ -196,4 +196,32 @@ describe('guestLineup pure domain engine', () => {
     expect(seedRes.opponentSlotsFromGuest.has('1HD')).toBe(true);
     expect(seedRes.disciplines[0]?.awayPlayers).toEqual(['Test A', 'Test B']);
   });
+
+  it('ignores guest lineup overrides on completed or cancelled ties', () => {
+    const newerGuest: GuestLineup = {
+      tieId: 'tie-1',
+      season: '2026/27',
+      guestToken: 'Abc123Def456',
+      lineup: { '1HE': ['Guest Overwrite'] },
+      updatedAt: '2027-01-25T20:00:00.000Z',
+    };
+    const completedRes = mergeGuestLineupIntoDisciplines(
+      baseDisciplines,
+      newerGuest,
+      true,
+      'completed',
+    );
+    expect(completedRes.opponentSlotsFromGuest.size).toBe(0);
+    expect(completedRes.disciplines[1]?.awayPlayers).toEqual([
+      'Captain Override',
+    ]);
+
+    const cancelledRes = mergeGuestLineupIntoDisciplines(
+      baseDisciplines,
+      newerGuest,
+      true,
+      'cancelled',
+    );
+    expect(cancelledRes.opponentSlotsFromGuest.size).toBe(0);
+  });
 });

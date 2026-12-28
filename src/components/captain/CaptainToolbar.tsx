@@ -11,6 +11,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import { formatIsoDateForFilename } from '../../domain/timezone';
 import { getDisciplineOrderForTie, type Tie, type TieStatus } from '../../types/domain';
@@ -51,6 +52,7 @@ export function CaptainToolbar({
   onImportJson,
   onResetLocal,
 }: CaptainToolbarProps) {
+  const { adapterMode } = useLeagueData();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{
     type: 'ok' | 'err';
@@ -146,12 +148,20 @@ export function CaptainToolbar({
   };
 
   const handleReset = async () => {
-    const ok = window.confirm(
-      'Nur den lokalen Browser-Cache leeren? Cloud-Spielstände bleiben erhalten und werden neu geladen.',
-    );
+    const promptText =
+      adapterMode === 'firebase'
+        ? 'Nur den lokalen Browser-Cache leeren? Cloud-Spielstände bleiben erhalten und werden neu geladen.'
+        : 'Achtung (Lokal-Modus): Alle lokal gespeicherten Spielstände und Gegner-Aufstellungen in diesem Browser werden unwiderruflich gelöscht. Vorher ggf. „JSON-Backup“ herunterladen. Fortfahren?';
+    const ok = window.confirm(promptText);
     if (!ok) return;
     await onResetLocal();
-    setMessage({ type: 'ok', text: 'Browser-Cache geleert.' });
+    setMessage({
+      type: 'ok',
+      text:
+        adapterMode === 'firebase'
+          ? 'Browser-Cache geleert.'
+          : 'Lokale Änderungen gelöscht.',
+    });
   };
 
   return (

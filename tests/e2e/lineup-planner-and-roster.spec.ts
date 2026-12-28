@@ -30,14 +30,32 @@ test.describe('DBV VRL Meldeliste & Aufstellungs-Planer', () => {
     });
 
     // 1. Open Teams -> Meldeliste for 1. BV Mülheim 7 (active 2026-27)
+    // Sensitive DSGVO fields (Spieler-ID, Geburtsjahr) must be hidden while logged out
     await page.goto('#/teams?tab=meldeliste&team=bvm-7');
     await expect(page.getByRole('heading', { name: 'Herren' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Damen' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Rang' }).first()).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Spieler-ID' }).first()).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Geburtsjahr' }).first()).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Spieler-ID' })).toHaveCount(0);
+    await expect(page.getByRole('columnheader', { name: 'Geburtsjahr' })).toHaveCount(0);
     await expect(page.getByRole('columnheader', { name: 'Aktiv' }).first()).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Bemerkungen' }).first()).toBeVisible();
+
+    // Unlock Captain Mode -> Spieler-ID and Geburtsjahr become visible
+    const isMobile = test.info().project.name.includes('mobile');
+    if (isMobile) {
+      await page
+        .getByRole('navigation', { name: 'Mobile Navigation' })
+        .getByRole('button', { name: 'Kapitän' })
+        .click();
+    } else {
+      await page.getByRole('button', { name: 'Kapitän', exact: true }).click();
+    }
+    await page.getByLabel('Team-PIN').fill('2026');
+    await page.getByRole('button', { name: 'Entsperren' }).click();
+    await expect(page.getByRole('columnheader', { name: 'Spieler-ID' }).first()).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Geburtsjahr' }).first()).toBeVisible();
+    // Lock again so later steps test logged-out planner unlock flow cleanly
+    await page.getByRole('button', { name: 'Sperren' }).first().click();
 
     const menSection = page.locator('section', {
       has: page.getByRole('heading', { name: 'Herren' }),

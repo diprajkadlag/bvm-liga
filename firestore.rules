@@ -1,49 +1,70 @@
 rules_version = '2';
 
-// Zero-account Firestore Spark Free Tier rules for BVM Liga.
+// Hardened zero-account Firestore Spark Free Tier rules for BVM Liga.
 //
-// SECURITY MODEL (NO USER ACCOUNTS / NO FIREBASE AUTH):
-// - Public read access lets teammates, opponents, and spectators follow live matches
-//   and read the public feedback board across all seasons.
-// - Writes to `seasons/{seasonId}/ties/{tieId}` are guarded by:
-//   1. Active-season check (`isActiveSeason`): archived seasons are strictly read-only.
-//   2. Hashed `pinToken` verification (`hasValidPinToken`): compared against the
-//      non-readable `config/access` document (`{ pinHash: "<sha256-hex>" }`) or, if
-//      `config/access` has not been created yet, against the default configured SHA-256
-//      hash constant below.
-//   3. Strict payload schema & size validation (`allow delete: if false`).
-//
-// 2-STEP SETUP IN FIREBASE CONSOLE (NO AUTH NEEDED):
-// 1. Create document `config/access` with field `pinHash` (string) set to the output
-//    of `npm run hash-pin -- <YOUR_PIN> --salt <SEASON_SALT>`.
-// 2. Keep `allow read, write: if false;` on `/config/{docId}` so clients can never
-//    read `pinHash` directly while Firestore rules evaluate it server-side.
+// SECURITY ARCHITECTURE (NO SECRET LEAKAGE ON PUBLIC DOCS):
+// - Public read collections (`seasons/*/ties`, `seasons/*/guestLineups`, `feedback`)
+//   NEVER contain `pinToken`, `guestLineupToken`, or `guestToken`.
+// - Instead, writes use atomic `writeBatch` proof documents inside non-readable
+//   write-only collections (`private_auth`, `private_guest_proofs`, `private_guest_tokens`)
+//   validated via `getAfter()` + anti-replay `!exists()`.
+// - IMPORTANT PRE-LAUNCH STEP: Create document `config/access` with field `pinHash`
+//   (string from `npm run hash-pin -- <STRONG_PASSPHRASE> --salt <SEASON_SALT>`)
+//   and remove the prototype demo fallback hash below before official club release.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isActiveSeason(seasonId) {
-      // Update this list when rolling over to a new active season in public/data/seasons.json
       return seasonId in ['2026-27'];
     }
 
-    function hasValidPinToken(data) {
+    function expectedPinHash() {
       let configPath = /databases/$(database)/documents/config/access;
-      let expectedHash = exists(configPath)
+      return exists(configPath)
         ? get(configPath).data.pinHash
         : 'd0e175843f2b4744041a9b70a7969ac4687235e3335a884080a8503190321965';
-      return ('pinToken' in data)
-        && data.pinToken is string
-        && data.pinToken == expectedHash;
     }
 
-    function hasValidGuestToken(seasonId, tieId, data) {
+    function hasValidPinHash(data) {
+      return ('pinToken' in data)
+        && data.pinToken is string
+        && data.pinToken == expectedPinHash();
+    }
+
+    function hasValidCaptainProof(data, expectedPath) {
+      let nonce = data.authNonce;
+      let proofPath = /databases/$(database)/documents/private_auth/$(nonce);
+      return ('authNonce' in data)
+        && nonce is string
+        && nonce.size() >= 16
+        && nonce.size() <= 80
+        && !exists(proofPath)
+        && getAfter(proofPath).data.pinToken == expectedPinHash()
+        && getAfter(proofPath).data.targetPath == expectedPath;
+    }
+
+    function isTieOpenForGuest(seasonId, tieId) {
       let tiePath = /databases/$(database)/documents/seasons/$(seasonId)/ties/$(tieId);
-      return exists(tiePath)
-        && ('guestLineupToken' in get(tiePath).data)
-        && get(tiePath).data.guestLineupToken is string
-        && ('guestToken' in data)
-        && data.guestToken is string
-        && data.guestToken == get(tiePath).data.guestLineupToken;
+      return !exists(tiePath)
+        || !(get(tiePath).data.status in ['completed', 'cancelled']);
+    }
+
+    function hasValidGuestProof(seasonId, tieId, data) {
+      let tokenKey = seasonId + '__' + tieId;
+      let tokenPath = /databases/$(database)/documents/private_guest_tokens/$(tokenKey);
+      let nonce = data.guestNonce;
+      let proofPath = /databases/$(database)/documents/private_guest_proofs/$(nonce);
+      return ('guestNonce' in data)
+        && nonce is string
+        && nonce.size() >= 16
+        && nonce.size() <= 80
+        && isTieOpenForGuest(seasonId, tieId)
+        && exists(tokenPath)
+        && get(tokenPath).data.active == true
+        && get(tokenPath).data.token is string
+        && !exists(proofPath)
+        && getAfter(proofPath).data.tokenKey == tokenKey
+        && getAfter(proofPath).data.guestToken == get(tokenPath).data.token;
     }
 
     function isValidTieStatus(status) {
@@ -51,7 +72,31 @@ service cloud.firestore {
     }
 
     function isValidTiePayload(tieId, data) {
-      return data.id == tieId
+      return data.keys().hasOnly([
+          'id',
+          'season',
+          'teamId',
+          'category',
+          'matchday',
+          'scheduledAt',
+          'isHome',
+          'homeTeamName',
+          'awayTeamName',
+          'opponentName',
+          'venueId',
+          'venueOverride',
+          'status',
+          'tieWalkover',
+          'disciplines',
+          'officialHeadlineScore',
+          'revision',
+          'updatedAt',
+          'lockedByCaptain',
+          'guestLineupEnabled',
+          'syncSource',
+          'authNonce'
+        ])
+        && data.id == tieId
         && data.season is string
         && data.season.size() <= 20
         && data.teamId is string
@@ -67,7 +112,35 @@ service cloud.firestore {
         && data.homeTeamName.size() <= 120
         && data.awayTeamName is string
         && data.awayTeamName.size() >= 1
-        && data.awayTeamName.size() <= 120;
+        && data.awayTeamName.size() <= 120
+        && (!('disciplines' in data)
+          || (data.disciplines is map && data.disciplines.size() <= 8))
+        && (!('guestLineupEnabled' in data)
+          || data.guestLineupEnabled is bool)
+        && !('pinToken' in data)
+        && !('guestLineupToken' in data);
+    }
+
+    function isValidGuestLineupDoc(tieId, data) {
+      return data.keys().hasOnly([
+          'tieId',
+          'season',
+          'lineup',
+          'submittedBy',
+          'updatedAt',
+          'guestNonce',
+          'authNonce'
+        ])
+        && data.tieId == tieId
+        && data.season is string
+        && data.season.size() <= 20
+        && data.lineup is map
+        && data.lineup.size() <= 8
+        && data.updatedAt is string
+        && data.updatedAt.size() <= 40
+        && (!('submittedBy' in data)
+          || (data.submittedBy is string && data.submittedBy.size() <= 60))
+        && !('guestToken' in data);
     }
 
     function isValidFeedbackCategory(category) {
@@ -83,42 +156,83 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Write-only non-readable Captain proof nonces (never exposed to public reads)
+    match /private_auth/{nonce} {
+      allow read, update, delete: if false;
+      allow create: if nonce.size() >= 16
+        && nonce.size() <= 80
+        && request.resource.data.keys().hasOnly(['pinToken', 'targetPath', 'ts'])
+        && hasValidPinHash(request.resource.data)
+        && request.resource.data.targetPath is string
+        && request.resource.data.targetPath.size() <= 160
+        && request.resource.data.ts is string
+        && request.resource.data.ts.size() <= 40;
+    }
+
+    // Write-only non-readable opponent guest proof nonces
+    match /private_guest_proofs/{nonce} {
+      allow read, update, delete: if false;
+      allow create: if nonce.size() >= 16
+        && nonce.size() <= 80
+        && request.resource.data.keys().hasOnly(['guestToken', 'tokenKey', 'ts'])
+        && request.resource.data.guestToken is string
+        && request.resource.data.guestToken.size() >= 8
+        && request.resource.data.guestToken.size() <= 64
+        && request.resource.data.tokenKey is string
+        && request.resource.data.tokenKey.size() <= 120
+        && request.resource.data.ts is string
+        && request.resource.data.ts.size() <= 40;
+    }
+
+    // Non-readable server-side guest token registry managed exclusively by Captain
+    match /private_guest_tokens/{tokenKey} {
+      allow read, delete: if false;
+      allow create, update: if hasValidCaptainProof(
+          request.resource.data,
+          'private_guest_tokens/' + tokenKey
+        )
+        && request.resource.data.keys().hasOnly([
+          'token',
+          'active',
+          'authNonce',
+          'updatedAt'
+        ])
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt is string
+        && request.resource.data.updatedAt.size() <= 40
+        && (request.resource.data.token == null
+          || (request.resource.data.token is string
+            && request.resource.data.token.size() >= 8
+            && request.resource.data.token.size() <= 64));
+    }
+
     // Namespaced multi-season match storage: seasons/{seasonId}/ties/{tieId}
     match /seasons/{seasonId}/ties/{tieId} {
       allow read: if true;
 
       allow create, update: if isActiveSeason(seasonId)
-        && hasValidPinToken(request.resource.data)
+        && hasValidCaptainProof(
+          request.resource.data,
+          'seasons/' + seasonId + '/ties/' + tieId
+        )
         && isValidTiePayload(tieId, request.resource.data);
 
-      // Never allow accidental deletion of match records from the client
       allow delete: if false;
     }
 
-    // Opponent lineup-only submissions (NO access to scores or BVM player slots)
+    // Opponent lineup-only submissions (NO guestToken leak, NO access to scores)
     match /seasons/{seasonId}/guestLineups/{tieId} {
       allow read: if true;
 
       allow create, update: if isActiveSeason(seasonId)
-        && hasValidGuestToken(seasonId, tieId, request.resource.data)
-        && request.resource.data.keys().hasOnly([
-          'tieId',
-          'season',
-          'guestToken',
-          'lineup',
-          'submittedBy',
-          'updatedAt'
-        ])
-        && request.resource.data.tieId == tieId
-        && request.resource.data.season is string
-        && request.resource.data.season.size() <= 20
-        && request.resource.data.lineup is map
-        && request.resource.data.lineup.size() <= 8
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedAt.size() <= 40
-        && (!('submittedBy' in request.resource.data)
-          || (request.resource.data.submittedBy is string
-            && request.resource.data.submittedBy.size() <= 60));
+        && isValidGuestLineupDoc(tieId, request.resource.data)
+        && (
+          hasValidGuestProof(seasonId, tieId, request.resource.data)
+          || hasValidCaptainProof(
+            request.resource.data,
+            'seasons/' + seasonId + '/guestLineups/' + tieId
+          )
+        );
 
       allow delete: if false;
     }
@@ -132,7 +246,17 @@ service cloud.firestore {
     match /feedback/{entryId} {
       allow read: if true;
 
-      allow create: if request.resource.data.id == entryId
+      allow create: if request.resource.data.keys().hasOnly([
+          'id',
+          'authorName',
+          'category',
+          'area',
+          'message',
+          'status',
+          'createdAt'
+        ])
+        && request.resource.data.id == entryId
+        && entryId.size() <= 80
         && request.resource.data.authorName is string
         && request.resource.data.authorName.size() >= 1
         && request.resource.data.authorName.size() <= 60
@@ -142,23 +266,29 @@ service cloud.firestore {
         && request.resource.data.message.size() <= 1200
         && request.resource.data.status == 'open'
         && request.resource.data.createdAt is string
+        && request.resource.data.createdAt.size() <= 40
         && (!('area' in request.resource.data)
           || (request.resource.data.area is string
             && request.resource.data.area.size() <= 40));
 
-      // Status triage requires valid hashed Captain pinToken (content stays immutable)
-      allow update: if isValidFeedbackStatus(request.resource.data.status)
+      // Status triage requires valid Captain proof nonce (content remains strictly immutable)
+      allow update: if hasValidCaptainProof(
+          request.resource.data,
+          'feedback/' + entryId
+        )
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'updatedAt',
+          'authNonce'
+        ])
+        && isValidFeedbackStatus(request.resource.data.status)
         && request.resource.data.updatedAt is string
-        && request.resource.data.authorName == resource.data.authorName
-        && request.resource.data.message == resource.data.message
-        && request.resource.data.category == resource.data.category
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && request.resource.data.updatedAt.size() <= 40
+        && !('pinToken' in request.resource.data);
 
-      // Prevent arbitrary deletion of others' feedback; use status == 'archived' instead
       allow delete: if false;
     }
 
-    // Deny access to all other collections by default
     match /{document=**} {
       allow read, write: if false;
     }

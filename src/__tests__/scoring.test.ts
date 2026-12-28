@@ -204,7 +204,7 @@ describe('Special outcomes (walkover, double walkover, retirement)', () => {
     expect(ev.setsWon).toEqual([1, 2]);
     // Set 1: 21:19, Set 2 completed to 11:21, Set 3 unplayed 0:21 -> 32:61
     expect(ev.points).toEqual([32, 61]);
-    expect(ev.displaySets).toEqual(['21:19', '11:14 Aufg.']);
+    expect(ev.displaySets).toEqual(['21:19', '11:14 Aufg.', '0:21']);
     expect(ev.isDecided).toBe(true);
 
     const awayRet = evaluateDiscipline({
@@ -216,7 +216,7 @@ describe('Special outcomes (walkover, double walkover, retirement)', () => {
     expect(awayRet.setsWon).toEqual([2, 0]);
     // Set 1 completed to 21:8, Set 2 unplayed 21:0 -> 42:8
     expect(awayRet.points).toEqual([42, 8]);
-    expect(awayRet.displaySets).toEqual(['10:8 Aufg.']);
+    expect(awayRet.displaySets).toEqual(['10:8 Aufg.', '21:0']);
     expect(awayRet.officialCompletionNote).toBe('Aufgabe Gast');
   });
 
@@ -242,5 +242,60 @@ describe('Special outcomes (walkover, double walkover, retirement)', () => {
       'lukas weber',
     ]);
     expect(findDuplicatePlayers(['Lukas Weber', 'David Schmidt'])).toEqual([]);
+  });
+
+  it('rejects impossible retirement after 2:0 win and fills displaySets on empty retirement', () => {
+    const impossible = {
+      ...base,
+      outcome: 'home_retired' as const,
+      sets: [
+        { home: 21, away: 15 },
+        { home: 21, away: 18 },
+      ],
+    };
+    const v = validateDisciplineSets(impossible.sets, impossible.outcome);
+    expect(v.valid).toBe(false);
+    const ev = evaluateDiscipline(impossible);
+    expect(ev.isDecided).toBe(false);
+    expect(ev.setsWon).toEqual([0, 0]);
+    expect(ev.points).toEqual([0, 0]);
+
+    const emptyRet = evaluateDiscipline({
+      ...base,
+      outcome: 'home_retired',
+      sets: [],
+    });
+    expect(emptyRet.isDecided).toBe(true);
+    expect(emptyRet.winner).toBe('away');
+    expect(emptyRet.setsWon).toEqual([0, 2]);
+    expect(emptyRet.displaySets).toEqual(['0:21', '0:21']);
+  });
+
+  it('never leaks points or awards win on completed match with invalid middle set or unfinished set', () => {
+    const badMiddle = evaluateDiscipline({
+      ...base,
+      outcome: 'completed',
+      sets: [
+        { home: 21, away: 15 },
+        { home: 30, away: 20 },
+        { home: 21, away: 10 },
+      ],
+    });
+    expect(badMiddle.isDecided).toBe(false);
+    expect(badMiddle.winner).toBeNull();
+    expect(badMiddle.setsWon).toEqual([0, 0]);
+    expect(badMiddle.points).toEqual([0, 0]);
+
+    const unfinished = evaluateDiscipline({
+      ...base,
+      outcome: 'completed',
+      sets: [
+        { home: 21, away: 15 },
+        { home: 10, away: 5 },
+      ],
+    });
+    expect(unfinished.isDecided).toBe(false);
+    expect(unfinished.winner).toBeNull();
+    expect(unfinished.points).toEqual([0, 0]);
   });
 });

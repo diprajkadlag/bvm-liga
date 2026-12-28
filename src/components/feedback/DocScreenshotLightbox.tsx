@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { X, ZoomIn } from 'lucide-react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import type { DocScreenshotMeta } from './docContent';
 
 interface DocScreenshotFigureProps {
@@ -46,19 +47,14 @@ interface DocLightboxModalProps {
 }
 
 export function DocLightboxModal({ shot, onClose }: DocLightboxModalProps) {
-  useEffect(() => {
-    if (!shot) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [shot, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(Boolean(shot), dialogRef, onClose);
 
   if (!shot) return null;
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={shot.caption}

@@ -266,10 +266,19 @@ describe('BLV-NRW lineup rules engine (lineupRules.ts)', () => {
   });
 
   it('evaluates sensitive roster field privacy guardrail correctly', () => {
-    expect(clubConfig.showSensitiveRosterFields).toBe('always');
+    expect(clubConfig.showSensitiveRosterFields).toBe('captainOnly');
     expect(canViewSensitiveRosterFields('always', false)).toBe(true);
     expect(canViewSensitiveRosterFields('captainOnly', false)).toBe(false);
     expect(canViewSensitiveRosterFields('captainOnly', true)).toBe(true);
     expect(canViewSensitiveRosterFields('never', true)).toBe(false);
+  });
+
+  it('deduplicates discipline codes before checking max-2 matches on duplicate_in_pair', () => {
+    const assignment = createEmptyLineupAssignment();
+    assignment['1HD'] = [peter, peter];
+    assignment['1HE'] = [peter];
+    const res = validateLineup(assignment, 7);
+    expect(res.issues.some((i) => i.code === 'duplicate_in_pair')).toBe(true);
+    expect(res.issues.some((i) => i.code === 'max_matches_exceeded')).toBe(false);
   });
 });

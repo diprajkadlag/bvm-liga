@@ -355,40 +355,46 @@ export function SchedulePage() {
         )}
 
         <LayoutGroup id="schedule-subtabs">
-          <div
-            role="tablist"
-            aria-label="Spielplan-Ansicht"
-            className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
-          >
-            {VIEW_TABS.map(({ id, label, icon: Icon }) => {
-              const active = viewMode === id;
-              return (
-                <button
-                  key={id}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => updateParam('view', id)}
-                  className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors sm:px-3.5 ${
-                    active
-                      ? 'text-white'
-                      : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="schedule-subtab-pill"
-                      transition={TAB_SPRING}
-                      className="absolute inset-0 rounded-full bg-bvm-crimson shadow-xs dark:bg-bvm-crimson-dark"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{label}</span>
-                  </span>
-                </button>
-              );
-            })}
+          <div className="relative max-w-full">
+            <div
+              role="tablist"
+              aria-label="Spielplan-Ansicht"
+              className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-slate-200/90 bg-slate-100/90 p-1 pr-6 sm:inline-flex sm:pr-1 dark:border-slate-800 dark:bg-slate-900/90"
+            >
+              {VIEW_TABS.map(({ id, label, icon: Icon }) => {
+                const active = viewMode === id;
+                return (
+                  <button
+                    key={id}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => updateParam('view', id)}
+                    className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors sm:px-3.5 ${
+                      active
+                        ? 'text-white'
+                        : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="schedule-subtab-pill"
+                        transition={TAB_SPRING}
+                        className="absolute inset-0 rounded-full bg-bvm-crimson shadow-xs dark:bg-bvm-crimson-dark"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-7 rounded-r-full bg-gradient-to-l from-slate-200/90 to-transparent sm:hidden dark:from-slate-950/90"
+            />
           </div>
         </LayoutGroup>
       </div>

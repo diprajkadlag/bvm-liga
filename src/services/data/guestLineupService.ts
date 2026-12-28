@@ -1,6 +1,12 @@
 import { GuestLineupSchema } from '../../domain/schemas';
 import type { DisciplineCode, GuestLineup, Tie } from '../../types/domain';
+import { getStoredCaptainPinToken } from '../auth/pinAuth';
 import { getFirebaseEnvConfig, stripUndefined } from './firebaseAdapter';
+import {
+  attachCaptainProofToBatch,
+  generateWriteNonce,
+  writeCaptainGuestToken,
+} from './firestoreAuthProof';
 
 const FIRESTORE_GUEST_TIMEOUT_MS = 5000;
 
@@ -193,6 +199,50 @@ export function subscribeGuestLineup(
   };
 }
 
+export async function publishGuestLineupToken(
+  seasonId: string,
+  tieId: string,
+  token: string | null,
+): Promise<boolean> {
+  writeCaptainGuestToken(seasonId, tieId, token);
+
+  if (!getFirebaseEnvConfig()) return true;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
+
+  const pinToken = getStoredCaptainPinToken();
+  if (!pinToken) return false;
+
+  try {
+    const client = await withTimeout(
+      getFirestoreClient(),
+      FIRESTORE_GUEST_TIMEOUT_MS,
+    );
+    if (!client) return true;
+    const { db, fs } = client;
+    const tokenKey = `${seasonId}__${tieId}`;
+    const nowIso = new Date().toISOString();
+    const batch = fs.writeBatch(db);
+    const authNonce = attachCaptainProofToBatch(
+      fs,
+      db,
+      batch,
+      `private_guest_tokens/${tokenKey}`,
+      pinToken,
+      nowIso,
+    );
+    batch.set(fs.doc(db, 'private_guest_tokens', tokenKey), {
+      token: token && token.trim().length >= 8 ? token.trim() : null,
+      active: Boolean(token && token.trim().length >= 8),
+      authNonce,
+      updatedAt: nowIso,
+    });
+    await withTimeout(batch.commit(), FIRESTORE_GUEST_TIMEOUT_MS);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function submitGuestLineup(
   seasonId: string,
   payload: GuestLineup,
@@ -214,7 +264,8 @@ export async function submitGuestLineup(
     ...valid.data,
     lineup: valid.data.lineup as Partial<Record<DisciplineCode, string[]>>,
   };
-  writeLocalGuestLineup(seasonId, normalized);
+  const { guestToken, ...publicGuestDoc } = normalized;
+  writeLocalGuestLineup(seasonId, publicGuestDoc);
 
   if (!getFirebaseEnvConfig()) {
     return { ok: true, source: 'local' };
@@ -222,6 +273,14 @@ export async function submitGuestLineup(
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     return { ok: true, source: 'local' };
+  }
+
+  if (!guestToken || guestToken.trim().length < 8) {
+    return {
+      ok: false,
+      source: 'error',
+      error: 'Dieser Gegner-Link ist nicht mehr aktiv oder ungültig.',
+    };
   }
 
   try {
@@ -233,17 +292,28 @@ export async function submitGuestLineup(
       return { ok: true, source: 'local' };
     }
     const { db, fs } = client;
-    const ref = fs.doc(
-      db,
-      'seasons',
-      seasonId,
-      'guestLineups',
-      normalized.tieId,
+    const tokenKey = `${seasonId}__${normalized.tieId}`;
+    const guestNonce = generateWriteNonce();
+    const batch = fs.writeBatch(db);
+    batch.set(fs.doc(db, 'private_guest_proofs', guestNonce), {
+      guestToken: guestToken.trim(),
+      tokenKey,
+      ts: normalized.updatedAt,
+    });
+    batch.set(
+      fs.doc(db, 'seasons', seasonId, 'guestLineups', normalized.tieId),
+      stripUndefined({
+        tieId: publicGuestDoc.tieId,
+        season: publicGuestDoc.season,
+        lineup: publicGuestDoc.lineup,
+        ...(publicGuestDoc.submittedBy
+          ? { submittedBy: publicGuestDoc.submittedBy }
+          : {}),
+        updatedAt: publicGuestDoc.updatedAt,
+        guestNonce,
+      }),
     );
-    await withTimeout(
-      fs.setDoc(ref, stripUndefined(normalized)),
-      FIRESTORE_GUEST_TIMEOUT_MS,
-    );
+    await withTimeout(batch.commit(), FIRESTORE_GUEST_TIMEOUT_MS);
     return { ok: true, source: 'live' };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -266,7 +336,8 @@ export async function clearGuestLineup(
 
   if (!getFirebaseEnvConfig()) return;
   if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-  if (!tie.guestLineupToken) return;
+  const pinToken = getStoredCaptainPinToken();
+  if (!pinToken) return;
 
   try {
     const client = await withTimeout(
@@ -275,18 +346,28 @@ export async function clearGuestLineup(
     );
     if (!client) return;
     const { db, fs } = client;
-    const ref = fs.doc(db, 'seasons', seasonId, 'guestLineups', tie.id);
-    const cleared: GuestLineup = {
-      tieId: tie.id,
-      season: tie.season,
-      guestToken: tie.guestLineupToken,
-      lineup: {},
-      updatedAt: new Date().toISOString(),
-    };
-    await withTimeout(
-      fs.setDoc(ref, stripUndefined(cleared)),
-      FIRESTORE_GUEST_TIMEOUT_MS,
+    const nowIso = new Date().toISOString();
+    const targetPath = `seasons/${seasonId}/guestLineups/${tie.id}`;
+    const batch = fs.writeBatch(db);
+    const authNonce = attachCaptainProofToBatch(
+      fs,
+      db,
+      batch,
+      targetPath,
+      pinToken,
+      nowIso,
     );
+    batch.set(
+      fs.doc(db, 'seasons', seasonId, 'guestLineups', tie.id),
+      stripUndefined({
+        tieId: tie.id,
+        season: tie.season,
+        lineup: {},
+        updatedAt: nowIso,
+        authNonce,
+      }),
+    );
+    await withTimeout(batch.commit(), FIRESTORE_GUEST_TIMEOUT_MS);
   } catch {
     // Gracefully ignore — stamped discipline updatedAt timestamps suppress stale guest docs
   }

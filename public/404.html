@@ -28,7 +28,7 @@
             var target = basePath + '#/' + routeSegments.join('/') + (loc.search || '');
             loc.replace(target);
           } else {
-            var fallbackBase = segments.length > 0 ? '/' + segments[0] + '/' : '/';
+            var fallbackBase = segments[0] === 'bvm-liga' ? '/bvm-liga/' : '/';
             if (loc.pathname !== fallbackBase) {
               loc.replace(fallbackBase + '#/');
             }
@@ -41,6 +41,14 @@
   </head>
   <body style="font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
     <p>Weiterleitung zum <strong>BVM Liga</strong> Matchcenter…</p>
-    <p><a href="./">Zur Startseite</a></p>
+    <p><a id="bvm-fallback-home" href="/">Zur Startseite</a></p>
+    <script>
+      (function () {
+        var el = document.getElementById('bvm-fallback-home');
+        if (el && window.location.pathname.indexOf('/bvm-liga') === 0) {
+          el.setAttribute('href', '/bvm-liga/#/');
+        }
+      })();
+    </script>
   </body>
 </html>

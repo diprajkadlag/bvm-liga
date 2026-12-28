@@ -359,13 +359,14 @@ export interface Tie {
   updatedAt: string;
   lockedByCaptain?: boolean;
   guestLineupToken?: string | null;
+  guestLineupEnabled?: boolean;
   syncSource?: 'seed' | 'local' | 'firebase' | 'github-sync';
 }
 
 export interface GuestLineup {
   tieId: string;
   season: string;
-  guestToken: string;
+  guestToken?: string;
   lineup: Partial<Record<DisciplineCode, string[]>>;
   submittedBy?: string;
   updatedAt: string;

@@ -103,6 +103,10 @@ export interface IcsEventInput {
   durationMinutes?: number;
 }
 
+function stripIcsControlChars(value: string): string {
+  return value.replace(/[\r\n]+/g, '').trim();
+}
+
 function buildMatchDeepLink(
   tieId: string,
   seasonId: string,
@@ -113,7 +117,8 @@ function buildMatchDeepLink(
     (typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
       : 'https://diprajkadlag.github.io/bvm-liga/');
-  return `${origin}#/match/${tieId}?season=${encodeURIComponent(seasonId)}`;
+  const safeTieId = stripIcsControlChars(tieId);
+  return `${stripIcsControlChars(origin)}#/match/${encodeURIComponent(safeTieId)}?season=${encodeURIComponent(seasonId)}`;
 }
 
 function buildEventLines(input: IcsEventInput, dtStamp: string): string[] {
@@ -129,9 +134,11 @@ function buildEventLines(input: IcsEventInput, dtStamp: string): string[] {
   const end = new Date(start.getTime() + durationMinutes * 60_000);
   const displayVenue = tie.venueOverride ?? venue;
   const tag = tie.isHome ? '[Heim]' : '[Auswärts]';
-  const summary = `${tag} ${tie.homeTeamName} vs. ${tie.awayTeamName}`;
+  const statusPrefix = tie.status === 'postponed' ? '[Verlegt] ' : '';
+  const summary = `${statusPrefix}${tag} ${tie.homeTeamName} vs. ${tie.awayTeamName}`;
   const location = formatVenueLocation(displayVenue);
   const deepLink = buildMatchDeepLink(tie.id, seasonId, baseUrl);
+  const safeUid = `${stripIcsControlChars(tie.id)}@bvm-liga.de`;
 
   const descParts = [
     team?.division ? `Liga: ${team.division}` : 'Liga: BLV-NRW',
@@ -144,7 +151,7 @@ function buildEventLines(input: IcsEventInput, dtStamp: string): string[] {
 
   const lines = [
     'BEGIN:VEVENT',
-    `UID:${tie.id}@bvm-liga.de`,
+    `UID:${safeUid}`,
     `DTSTAMP:${dtStamp}`,
     `DTSTART;TZID=Europe/Berlin:${formatBerlinLocalDateTime(start)}`,
     `DTEND;TZID=Europe/Berlin:${formatBerlinLocalDateTime(end)}`,
@@ -156,7 +163,11 @@ function buildEventLines(input: IcsEventInput, dtStamp: string): string[] {
   lines.push(`DESCRIPTION:${escapeIcsText(descParts.join('\n'))}`);
   lines.push(`URL:${deepLink}`);
   lines.push(
-    tie.status === 'cancelled' ? 'STATUS:CANCELLED' : 'STATUS:CONFIRMED',
+    tie.status === 'cancelled'
+      ? 'STATUS:CANCELLED'
+      : tie.status === 'postponed'
+        ? 'STATUS:TENTATIVE'
+        : 'STATUS:CONFIRMED',
   );
   lines.push('END:VEVENT');
   return lines;

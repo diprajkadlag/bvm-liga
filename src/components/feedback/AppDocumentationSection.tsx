@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Archive,
   ArrowUp,
@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { usePwaInstall } from '../../context/PwaInstallContext';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { ClubLogo } from '../brand/ClubLogo';
 import {
   DOC_CHAPTER_CHIPS,
@@ -120,6 +121,9 @@ export function AppDocumentationSection() {
   const [zoomShot, setZoomShot] = useState<DocScreenshotMeta | null>(null);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [docInView, setDocInView] = useState(false);
+  const mobileTocRef = useRef<HTMLDivElement>(null);
+
+  useDialogA11y(mobileTocOpen, mobileTocRef, () => setMobileTocOpen(false));
 
   // Scrollspy for active TOC item + mobile floating button visibility
   useEffect(() => {
@@ -165,15 +169,6 @@ export function AppDocumentationSection() {
       sectionObserver.disconnect();
     };
   }, []);
-
-  useEffect(() => {
-    if (!mobileTocOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileTocOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [mobileTocOpen]);
 
   const handleJump = useCallback((id: string) => {
     setActiveId(id);
@@ -1170,6 +1165,7 @@ export function AppDocumentationSection() {
           className="doc-print-hide fixed inset-0 z-50 flex items-end bg-slate-950/60 backdrop-blur-xs lg:hidden"
         >
           <div
+            ref={mobileTocRef}
             onClick={(e) => e.stopPropagation()}
             className="flex max-h-[80dvh] w-full flex-col rounded-t-3xl border-t border-slate-200 bg-white pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl dark:border-slate-800 dark:bg-[#111827]"
           >

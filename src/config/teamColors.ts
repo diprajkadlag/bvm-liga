@@ -95,13 +95,13 @@ export const JUGEND_TEAM_COLORS: readonly TeamColorTheme[] = [
   {
     id: 'jugend-1',
     label: 'Sky',
-    accentHex: '#0284C7',
+    accentHex: '#0369A1',
     softBgCls: 'bg-sky-50/80 dark:bg-sky-950/35',
     pillCls:
-      'bg-sky-50 text-[#0284C7] ring-1 ring-sky-200/80 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-900/70',
-    activeChipCls: 'border-[#0284C7] bg-[#0284C7] text-white',
+      'bg-sky-50 text-[#0369A1] ring-1 ring-sky-200/80 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-900/70',
+    activeChipCls: 'border-[#0369A1] bg-[#0369A1] text-white',
     ringCls: 'ring-sky-200 dark:ring-sky-900/70',
-    textCls: 'text-[#0284C7] dark:text-sky-300',
+    textCls: 'text-[#0369A1] dark:text-sky-300',
   },
   {
     id: 'jugend-2',
@@ -117,13 +117,13 @@ export const JUGEND_TEAM_COLORS: readonly TeamColorTheme[] = [
   {
     id: 'jugend-3',
     label: 'Orange',
-    accentHex: '#EA580C',
+    accentHex: '#C2410C',
     softBgCls: 'bg-orange-50/80 dark:bg-orange-950/35',
     pillCls:
-      'bg-orange-50 text-[#EA580C] ring-1 ring-orange-200/80 dark:bg-orange-950/60 dark:text-orange-300 dark:ring-orange-900/70',
-    activeChipCls: 'border-[#EA580C] bg-[#EA580C] text-white',
+      'bg-orange-50 text-[#C2410C] ring-1 ring-orange-200/80 dark:bg-orange-950/60 dark:text-orange-300 dark:ring-orange-900/70',
+    activeChipCls: 'border-[#C2410C] bg-[#C2410C] text-white',
     ringCls: 'ring-orange-200 dark:ring-orange-900/70',
-    textCls: 'text-[#EA580C] dark:text-orange-300',
+    textCls: 'text-[#C2410C] dark:text-orange-300',
   },
   {
     id: 'jugend-4',
@@ -139,13 +139,13 @@ export const JUGEND_TEAM_COLORS: readonly TeamColorTheme[] = [
   {
     id: 'jugend-5',
     label: 'Cyan',
-    accentHex: '#0891B2',
+    accentHex: '#0E7490',
     softBgCls: 'bg-cyan-50/80 dark:bg-cyan-950/35',
     pillCls:
-      'bg-cyan-50 text-[#0891B2] ring-1 ring-cyan-200/80 dark:bg-cyan-950/60 dark:text-cyan-300 dark:ring-cyan-900/70',
-    activeChipCls: 'border-[#0891B2] bg-[#0891B2] text-white',
+      'bg-cyan-50 text-[#0E7490] ring-1 ring-cyan-200/80 dark:bg-cyan-950/60 dark:text-cyan-300 dark:ring-cyan-900/70',
+    activeChipCls: 'border-[#0E7490] bg-[#0E7490] text-white',
     ringCls: 'ring-cyan-200 dark:ring-cyan-900/70',
-    textCls: 'text-[#0891B2] dark:text-cyan-300',
+    textCls: 'text-[#0E7490] dark:text-cyan-300',
   },
   {
     id: 'jugend-6',
@@ -172,13 +172,13 @@ export const JUGEND_TEAM_COLORS: readonly TeamColorTheme[] = [
   {
     id: 'jugend-8',
     label: 'Teal',
-    accentHex: '#0D9488',
+    accentHex: '#0F766E',
     softBgCls: 'bg-teal-50/80 dark:bg-teal-950/35',
     pillCls:
-      'bg-teal-50 text-[#0D9488] ring-1 ring-teal-200/80 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-900/70',
-    activeChipCls: 'border-[#0D9488] bg-[#0D9488] text-white',
+      'bg-teal-50 text-[#0F766E] ring-1 ring-teal-200/80 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-900/70',
+    activeChipCls: 'border-[#0F766E] bg-[#0F766E] text-white',
     ringCls: 'ring-teal-200 dark:ring-teal-900/70',
-    textCls: 'text-[#0D9488] dark:text-teal-300',
+    textCls: 'text-[#0F766E] dark:text-teal-300',
   },
 ] as const;
 

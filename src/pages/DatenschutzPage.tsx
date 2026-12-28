@@ -63,23 +63,25 @@ export function DatenschutzPage() {
 
         <div>
           <h2 className="font-bold text-slate-900 dark:text-white">
-            4. Anzeige von Spielernamen
+            4. Anzeige von Spielernamen &amp; Meldelisten-Daten
           </h2>
           <p className="mt-1">
-            Aktuelle Einstellung:{' '}
+            Aktuelle Namensanzeige:{' '}
             <strong>
               {clubConfig?.privacy.playerNameMode === 'firstNameInitial'
                 ? 'Abgekürzte Vornamen (z. B. L. Weber)'
                 : 'Vollständige Namen (z. B. Lukas Weber)'}
             </strong>
-            . Mannschaften können in <code>public/data/club-config.json</code>{' '}
-            jederzeit auf abgekürzte Vornamen umstellen.
+            . Sensible Meldelisten-Felder (<strong>Spieler-ID</strong> und{' '}
+            <strong>Geburtsjahr</strong>, insbesondere bei Jugendspielerinnen
+            und -spielern) sind öffentlich ausgeblendet und nur im
+            PIN-geschützten Kapitän-Modus einsehbar.
           </p>
         </div>
 
         <div>
           <h2 className="font-bold text-slate-900 dark:text-white">
-            5. Optionales Echtzeit-Backend (Firebase Firestore)
+            5. Optionales Echtzeit-Backend (Firebase Firestore) &amp; Feedback
           </h2>
           <p className="mt-1">
             Aktueller Modus:{' '}
@@ -89,8 +91,11 @@ export function DatenschutzPage() {
                 : 'Lokal-Modus aktiv (keine externe Datenbank)'}
             </strong>
             . Wird Firebase Firestore konfiguriert, erfolgt die
-            Live-Synchronisation von Spielergebnissen über Infrastruktur der
-            Google Ireland Limited / Google LLC.
+            Live-Synchronisation von Spielergebnissen, Gegner-Aufstellungen und
+            des öffentlichen Feedback-Boards über Infrastruktur der Google
+            Ireland Limited / Google LLC. Einträge im Bereich{' '}
+            <strong>Feedback &amp; More</strong> (Name, Kategorie, Nachricht)
+            sind für alle Besucher sichtbar.
           </p>
         </div>
 

@@ -218,11 +218,11 @@ describe('Official 1. BV Mülheim club logo & branding', () => {
     expect(savePdfMock).toHaveBeenCalledWith(filename);
   });
 
-  it('renders newly added opponent club logos eagerly inside TeamClubCrest with SVG fallback on error', () => {
+  it('renders newly added opponent club logos lazily inside TeamClubCrest with SVG fallback on error', () => {
     const { container } = render(<TeamClubCrest teamName="TV Refrath 1" size="sm" />);
     const img = screen.getByRole('img', { name: 'Vereinswappen TV Refrath' });
     expect(img.getAttribute('src')).toContain('logos/tv-refrath.png');
-    expect(img.getAttribute('loading')).toBe('eager');
+    expect(img.getAttribute('loading')).toBe('lazy');
     expect(img.parentElement?.className).toContain('bg-white');
 
     fireEvent.error(img);

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Eye, EyeOff, Lock, ShieldAlert, X } from 'lucide-react';
 import { useCaptainAuth } from '../../context/CaptainAuthContext';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 const SHEET_SPRING = {
   type: 'spring' as const,
@@ -20,6 +21,9 @@ export function CaptainPinModal() {
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockedUntil, setLockedUntil] = useState<number>(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogA11y(isPinModalOpen, dialogRef, closePinModal);
 
   useEffect(() => {
     if (isPinModalOpen) {
@@ -30,17 +34,6 @@ export function CaptainPinModal() {
       window.setTimeout(() => inputRef.current?.focus(), 80);
     }
   }, [isPinModalOpen]);
-
-  useEffect(() => {
-    if (!isPinModalOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        closePinModal();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isPinModalOpen, closePinModal]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +84,7 @@ export function CaptainPinModal() {
           onClick={closePinModal}
         >
           <motion.div
+            ref={dialogRef}
             key="captain-pin-sheet"
             initial={{ opacity: 0, y: 40, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

@@ -6,8 +6,9 @@ import React, {
   useState,
 } from 'react';
 import {
-  hasStoredCaptainPinToken,
+  getStoredCaptainPinToken,
   isCaptainSessionUnlocked,
+  isTokenValidForConfig,
   setCaptainSessionUnlocked,
   verifyCaptainPinWithToken,
 } from '../services/auth/pinAuth';
@@ -38,17 +39,20 @@ export function CaptainAuthProvider({
     undefined,
   );
 
-  // Force one-time re-PIN if a legacy `'unlocked'` session lacks a SHA-256 `pinToken` in cloud mode
+  // Verify any stored session/device token matches the configured club PIN hashes
   useEffect(() => {
-    if (
-      adapterMode === 'firebase' &&
-      rawUnlocked &&
-      !hasStoredCaptainPinToken()
-    ) {
+    if (!rawUnlocked) return;
+    const token = getStoredCaptainPinToken();
+    if (!token) {
+      setCaptainSessionUnlocked(false);
+      setRawUnlocked(false);
+      return;
+    }
+    if (clubConfig && !isTokenValidForConfig(token, clubConfig)) {
       setCaptainSessionUnlocked(false);
       setRawUnlocked(false);
     }
-  }, [adapterMode, rawUnlocked]);
+  }, [adapterMode, clubConfig, rawUnlocked]);
 
   // Archived seasons are strictly read-only without wiping the remembered active-season unlock
   const isUnlocked = !isArchivedSeason && rawUnlocked;

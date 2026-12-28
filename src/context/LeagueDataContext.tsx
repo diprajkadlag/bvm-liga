@@ -159,6 +159,8 @@ export function LeagueDataProvider({
   const tiesRef = useRef<Tie[]>([]);
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const mountedRef = useRef(true);
+  const prevUrlSeasonRef = useRef<string | null>(null);
+  const loadSeqRef = useRef(0);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -201,18 +203,28 @@ export function LeagueDataProvider({
     [],
   );
 
-  // Sync URL `?season=...` into selectedSeasonId once seasons manifest is loaded
+  // Sync URL `?season=...` into selectedSeasonId and reset to active when `?season=` is removed
   useEffect(() => {
-    if (!urlSeasonHint) return;
-    if (seasons.some((s) => s.id === urlSeasonHint)) {
-      setSelectedSeasonId((prev) =>
-        prev === urlSeasonHint ? prev : urlSeasonHint,
-      );
+    const prev = prevUrlSeasonRef.current;
+    prevUrlSeasonRef.current = urlSeasonHint;
+    if (urlSeasonHint) {
+      if (seasons.some((s) => s.id === urlSeasonHint)) {
+        setSelectedSeasonId((cur) =>
+          cur === urlSeasonHint ? cur : urlSeasonHint,
+        );
+      }
+      return;
+    }
+    if (prev !== null) {
+      const activeSeason =
+        seasons.find((s) => s.status === 'active')?.id ?? DEFAULT_SEASON_ID;
+      setSelectedSeasonId((cur) => (cur === activeSeason ? cur : activeSeason));
     }
   }, [urlSeasonHint, seasons]);
 
   const load = useCallback(
     async (requestedSeasonId?: string) => {
+      const seq = ++loadSeqRef.current;
       setLoading(true);
       setError(null);
       unsubscribeRef.current?.();
@@ -221,7 +233,7 @@ export function LeagueDataProvider({
       try {
         const targetSeasonId = requestedSeasonId ?? selectedSeasonId;
         const dataset = await adapterRef.current.loadDataset(targetSeasonId);
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || seq !== loadSeqRef.current) return;
         setSeasons(dataset.seasons);
         setClubConfig(dataset.clubConfig);
         setVenues(dataset.venues);
@@ -239,21 +251,30 @@ export function LeagueDataProvider({
         unsubscribeRef.current = adapterRef.current.subscribeTies(
           dataset.ties,
           (nextTies, status) => {
-            if (!mountedRef.current) return;
+            if (!mountedRef.current || seq !== loadSeqRef.current) return;
             commitTies(nextTies);
             setSyncStatus(status);
             setPendingCount(adapterRef.current.getPendingCount(dataset.seasonId));
           },
-          () => {
-            if (!mountedRef.current) return;
-            setSyncStatus('offline_queued');
+          (err) => {
+            if (!mountedRef.current || seq !== loadSeqRef.current) return;
+            const code =
+              err && typeof err === 'object' && 'code' in err
+                ? String((err as { code: unknown }).code)
+                : '';
+            setSyncStatus(
+              code.includes('permission-denied') ||
+                code.includes('invalid-argument')
+                ? 'sync_error'
+                : 'offline_queued',
+            );
             setPendingCount(adapterRef.current.getPendingCount(dataset.seasonId));
           },
           dataset.seasonId,
           dataset.season.status,
         );
       } catch (err) {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || seq !== loadSeqRef.current) return;
         setError(
           err instanceof Error
             ? err.message
@@ -261,7 +282,7 @@ export function LeagueDataProvider({
         );
         setSyncStatus('sync_error');
       } finally {
-        if (mountedRef.current) {
+        if (mountedRef.current && seq === loadSeqRef.current) {
           setLoading(false);
         }
       }
@@ -271,6 +292,7 @@ export function LeagueDataProvider({
 
   // Initial load picks up URL `?season=` directly so archived deep links never flash 2026-27 first
   const initialLoadedRef = useRef(false);
+  const lastLoadedSeasonRef = useRef<string | null>(null);
   useEffect(() => {
     if (!initialLoadedRef.current) {
       initialLoadedRef.current = true;
@@ -282,20 +304,18 @@ export function LeagueDataProvider({
               'season',
             )
           : null;
-      if (initialUrlSeason) {
+      const target = initialUrlSeason || DEFAULT_SEASON_ID;
+      if (initialUrlSeason && initialUrlSeason !== selectedSeasonId) {
         setSelectedSeasonId(initialUrlSeason);
-        void load(initialUrlSeason);
-      } else {
-        void load(DEFAULT_SEASON_ID);
+        return;
       }
-      return () => {
-        unsubscribeRef.current?.();
-      };
+      lastLoadedSeasonRef.current = target;
+      void load(target);
+      return;
     }
+    if (lastLoadedSeasonRef.current === selectedSeasonId) return;
+    lastLoadedSeasonRef.current = selectedSeasonId;
     void load(selectedSeasonId);
-    return () => {
-      unsubscribeRef.current?.();
-    };
   }, [selectedSeasonId, load]);
 
   useEffect(() => {
@@ -411,7 +431,12 @@ export function LeagueDataProvider({
         seasonStatusRef.current,
       );
       commitTies(
-        tiesRef.current.map((t) => (t.id === result.tie.id ? result.tie : t)),
+        tiesRef.current.map((t) =>
+          t.id === result.tie.id &&
+          (result.status === 'sync_error' || result.tie.revision >= t.revision)
+            ? result.tie
+            : t,
+        ),
       );
       setSyncStatus(result.status);
       setPendingCount(adapterRef.current.getPendingCount(seasonIdRef.current));
@@ -442,7 +467,12 @@ export function LeagueDataProvider({
         seasonStatusRef.current,
       );
       commitTies(
-        tiesRef.current.map((t) => (t.id === result.tie.id ? result.tie : t)),
+        tiesRef.current.map((t) =>
+          t.id === result.tie.id &&
+          (result.status === 'sync_error' || result.tie.revision >= t.revision)
+            ? result.tie
+            : t,
+        ),
       );
       setSyncStatus(result.status);
       setPendingCount(adapterRef.current.getPendingCount(seasonIdRef.current));

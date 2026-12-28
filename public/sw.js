@@ -1,7 +1,7 @@
 /* Service Worker for BVM Liga PWA (GitHub Pages relative-scope safe) */
 
-const SHELL_CACHE = 'bvm-liga-shell-v23';
-const DATA_CACHE = 'bvm-liga-data-v6';
+const SHELL_CACHE = 'bvm-liga-shell-v24';
+const DATA_CACHE = 'bvm-liga-data-v7';
 
 const PRECACHE_PATHS = [
   './',
@@ -22,12 +22,6 @@ const PRECACHE_PATHS = [
   './data/2026-27/rosters.json',
   './data/2026-27/standings.json',
   './data/2026-27/ties.json',
-  './data/2025-26/venues.json',
-  './data/2025-26/halls.json',
-  './data/2025-26/teams.json',
-  './data/2025-26/rosters.json',
-  './data/2025-26/standings.json',
-  './data/2025-26/ties.json',
 ];
 
 function resolveScopedUrl(relPath) {
@@ -45,8 +39,7 @@ self.addEventListener('install', (event) => {
             return cache.add(new Request(url, { cache: 'reload' }));
           }),
         ),
-      )
-      .then(() => self.skipWaiting()),
+      ),
   );
 });
 
@@ -142,7 +135,14 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(
+          () =>
+            cached ||
+            new Response('Offline — Ressource nicht zwischengespeichert.', {
+              status: 503,
+              statusText: 'Service Unavailable',
+            }),
+        );
 
       return cached || networkFetch;
     }),

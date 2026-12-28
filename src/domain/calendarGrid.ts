@@ -1,4 +1,7 @@
 import type { Tie } from '../types/domain';
+import { getBerlinDateKey } from './timezone';
+
+export { getBerlinDateKey };
 
 export interface CalendarCell {
   dateKey: string;
@@ -9,24 +12,11 @@ export interface CalendarCell {
   isWeekend: boolean;
 }
 
-const BERLIN_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Berlin',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
-
 const DE_MONTH_FMT = new Intl.DateTimeFormat('de-DE', {
   month: 'long',
   year: 'numeric',
   timeZone: 'UTC',
 });
-
-export function getBerlinDateKey(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso.slice(0, 10);
-  return BERLIN_DATE_FMT.format(date);
-}
 
 export function getBerlinYearMonth(iso: string): {
   year: number;

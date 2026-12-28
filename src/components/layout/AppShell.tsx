@@ -277,7 +277,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <div className="doc-print-hide pb-16 md:pb-0">
+      <div className="doc-print-hide pb-safe-nav md:pb-0">
         <LegalFooter />
       </div>
 

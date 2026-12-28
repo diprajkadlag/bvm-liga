@@ -80,7 +80,10 @@ export function LineupPlannerPanel({
     const men: RankedRosterEntry[] = [];
     const women: RankedRosterEntry[] = [];
     for (const t of allTeams
-      .filter((item) => item.number > team.number)
+      .filter(
+        (item) =>
+          item.category === team.category && item.number > team.number,
+      )
       .sort((a, b) => a.number - b.number)) {
       const r = rostersByTeamId.get(t.id);
       if (!r) continue;

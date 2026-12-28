@@ -32,8 +32,10 @@ import {
 import { createEmptyDisciplines } from '../domain/scoring';
 import {
   clearGuestLineup,
+  publishGuestLineupToken,
   subscribeGuestLineup,
 } from '../services/data/guestLineupService';
+import { readCaptainGuestToken } from '../services/data/firestoreAuthProof';
 import { generateMatchReportPdf } from '../services/pdf/matchReportPdf';
 import {
   getDisciplineOrderForTie,
@@ -58,6 +60,7 @@ export function MatchDetailPage() {
     seasonId,
     isArchivedSeason,
     withSeasonParam,
+    adapterMode,
     syncStatus,
     ties,
     teams,
@@ -129,6 +132,7 @@ export function MatchDetailPage() {
       normalizedDisciplines,
       guestLineup,
       tie.isHome,
+      tie.status,
     );
   }, [tie, normalizedDisciplines, guestLineup]);
 
@@ -192,11 +196,20 @@ export function MatchDetailPage() {
   }
 
   const isGuestMode = Boolean(guestTokenParam);
-  const isValidGuestSession =
+  const captainCachedGuestToken = readCaptainGuestToken(seasonId, tie.id);
+  const activeGuestShareToken = tie.guestLineupToken ?? captainCachedGuestToken;
+  const isGuestOpen =
     !isArchivedSeason &&
+    tie.status !== 'completed' &&
+    tie.status !== 'cancelled';
+  const isValidGuestSession =
+    isGuestOpen &&
     Boolean(guestTokenParam) &&
-    Boolean(tie.guestLineupToken) &&
-    guestTokenParam === tie.guestLineupToken;
+    (adapterMode === 'firebase'
+      ? Boolean(tie.guestLineupEnabled || tie.guestLineupToken) &&
+        guestTokenParam!.length >= 8
+      : Boolean(tie.guestLineupToken) &&
+        guestTokenParam === tie.guestLineupToken);
   const canEditScores = isUnlocked && !isArchivedSeason && !isGuestMode;
 
   const handleShare = async () => {
@@ -226,22 +239,34 @@ export function MatchDetailPage() {
   };
 
   const handleOpenOpponentShare = async () => {
-    if (!tie.guestLineupToken) {
+    const existingToken = activeGuestShareToken;
+    if (!existingToken) {
       const nextToken = generateGuestLineupToken();
+      await publishGuestLineupToken(seasonId, tie.id, nextToken);
       await saveTie({
         ...tie,
         disciplines: mergedDisciplines,
-        guestLineupToken: nextToken,
+        guestLineupToken: adapterMode === 'firebase' ? undefined : nextToken,
+        guestLineupEnabled: true,
+      });
+    } else if (adapterMode === 'firebase' && !tie.guestLineupEnabled) {
+      await publishGuestLineupToken(seasonId, tie.id, existingToken);
+      await saveTie({
+        ...tie,
+        disciplines: mergedDisciplines,
+        guestLineupEnabled: true,
       });
     }
     setShowOpponentShare(true);
   };
 
   const handleRevokeGuestToken = async () => {
+    await publishGuestLineupToken(seasonId, tie.id, null);
     await saveTie({
       ...tie,
       disciplines: mergedDisciplines,
       guestLineupToken: null,
+      guestLineupEnabled: false,
     });
     setPdfFeedback('Gegner-Link gesperrt — Änderungen durch Gegner gestoppt.');
     window.setTimeout(() => setPdfFeedback(null), 4000);
@@ -282,12 +307,14 @@ export function MatchDetailPage() {
       }),
     );
     await clearGuestLineup(seasonId, tie);
+    await publishGuestLineupToken(seasonId, tie.id, null);
     setGuestLineup(null);
     await saveTie({
       ...tie,
       status: 'scheduled',
       tieWalkover: null,
       guestLineupToken: null,
+      guestLineupEnabled: false,
       disciplines: clearedDisciplines,
     });
     setPdfFeedback(
@@ -461,13 +488,27 @@ export function MatchDetailPage() {
         <CaptainToolbar
           tie={{ ...tie, disciplines: mergedDisciplines }}
           filledLineupCount={filledLineupCount}
-          guestLinkActive={Boolean(tie.guestLineupToken)}
+          guestLinkActive={Boolean(
+            tie.guestLineupEnabled || activeGuestShareToken,
+          )}
           guestSubmitted={Boolean(guestLineup)}
           onOpenLineupWizard={() => setShowLineupWizard(true)}
           onOpenOpponentShare={() => void handleOpenOpponentShare()}
           onShareLiveLink={() => void handleShare()}
           onResetMatch={handleResetMatchTestData}
           onUpdateTie={async (next) => {
+            if (
+              next.status === 'completed' &&
+              (tie.guestLineupEnabled || activeGuestShareToken)
+            ) {
+              await publishGuestLineupToken(seasonId, tie.id, null);
+              await saveTie({
+                ...next,
+                guestLineupToken: null,
+                guestLineupEnabled: false,
+              });
+              return;
+            }
             await saveTie(next);
           }}
           onExportJson={exportTiesJson}
@@ -696,12 +737,12 @@ export function MatchDetailPage() {
 
       {/* Opponent Lineup-Only Share Modal */}
       <AnimatePresence>
-        {showOpponentShare && canEditScores && tie.guestLineupToken && (
+        {showOpponentShare && canEditScores && activeGuestShareToken && (
           <OpponentLineupShareModal
             key="opponent-share"
             tie={tie}
             seasonId={seasonId}
-            token={tie.guestLineupToken}
+            token={activeGuestShareToken}
             guestLineup={guestLineup}
             onClearGuestLineup={handleClearGuestLineup}
             onRevokeToken={handleRevokeGuestToken}

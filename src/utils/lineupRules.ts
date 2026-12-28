@@ -78,6 +78,7 @@ export function lookupRosterPlayerByName(
   rawName: string,
   currentTeamId: string,
   rostersByTeamId: Map<string, TeamRoster>,
+  preferredCategory?: 'senioren' | 'jugend',
 ): RankedRosterEntry | null {
   const target = normalizePlayerName(rawName);
   if (!target) return null;
@@ -99,8 +100,23 @@ export function lookupRosterPlayerByName(
   const ownMatch = findInRoster(rostersByTeamId.get(currentTeamId));
   if (ownMatch) return ownMatch;
 
-  for (const [teamId, roster] of rostersByTeamId.entries()) {
-    if (teamId === currentTeamId) continue;
+  const sortedOthers = Array.from(rostersByTeamId.entries())
+    .filter(([teamId]) => teamId !== currentTeamId)
+    .sort(([aId, aRoster], [bId, bRoster]) => {
+      if (preferredCategory) {
+        const aIsYouth = /-([jsm])\d+$/i.test(aId);
+        const bIsYouth = /-([jsm])\d+$/i.test(bId);
+        const aMatches = (preferredCategory === 'jugend') === aIsYouth;
+        const bMatches = (preferredCategory === 'jugend') === bIsYouth;
+        if (aMatches !== bMatches) return aMatches ? -1 : 1;
+      }
+      const aNum = aRoster.men[0]?.teamNumber ?? aRoster.women[0]?.teamNumber ?? 99;
+      const bNum = bRoster.men[0]?.teamNumber ?? bRoster.women[0]?.teamNumber ?? 99;
+      if (aNum !== bNum) return aNum - bNum;
+      return aId.localeCompare(bId);
+    });
+
+  for (const [, roster] of sortedOthers) {
     const match = findInRoster(roster);
     if (match) return match;
   }
@@ -296,11 +312,11 @@ export function validateLineup(
       });
     }
 
-    if (codes.length > 2) {
+    if (uniqueCodes.length > 2) {
       issues.push({
         code: 'max_matches_exceeded',
         severity: 'error',
-        message: `${player.name} ist für ${codes.length} Spiele eingetragen — maximal 2 Spiele pro Begegnung erlaubt.`,
+        message: `${player.name} ist für ${uniqueCodes.length} Spiele eingetragen — maximal 2 Spiele pro Begegnung erlaubt.`,
         disciplines: uniqueCodes,
         playerName: player.name,
       });

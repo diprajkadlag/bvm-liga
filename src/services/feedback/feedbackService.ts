@@ -2,10 +2,12 @@ import {
   FeedbackArraySchema,
   FeedbackEntrySchema,
 } from '../../domain/schemas';
+import { getStoredCaptainPinToken } from '../auth/pinAuth';
 import {
   getFirebaseEnvConfig,
   stripUndefined,
 } from '../data/firebaseAdapter';
+import { attachCaptainProofToBatch } from '../data/firestoreAuthProof';
 import type {
   FeedbackCategory,
   FeedbackEntry,
@@ -498,23 +500,40 @@ export async function updateFeedbackStatus(
   source: FeedbackSyncSource;
   syncError?: string;
 }> {
+  const previousLocal = readLocalFeedback();
   const updated: FeedbackEntry = {
     ...entry,
     status: nextStatus,
     updatedAt: new Date().toISOString(),
   };
 
-  const localNext = readLocalFeedback().map((e) =>
+  if (!getFirebaseEnvConfig()) {
+    const localNext = previousLocal.map((e) =>
+      e.id === entry.id ? updated : e,
+    );
+    if (!localNext.some((e) => e.id === entry.id)) {
+      localNext.unshift(updated);
+    }
+    writeLocalFeedback(localNext);
+    return { entry: updated, source: 'local' };
+  }
+
+  const pinToken = getStoredCaptainPinToken();
+  if (!pinToken) {
+    return {
+      entry,
+      source: 'rules_needed',
+      syncError: 'Kapitän-PIN erforderlich',
+    };
+  }
+
+  const localNext = previousLocal.map((e) =>
     e.id === entry.id ? updated : e,
   );
   if (!localNext.some((e) => e.id === entry.id)) {
     localNext.unshift(updated);
   }
   writeLocalFeedback(localNext);
-
-  if (!getFirebaseEnvConfig()) {
-    return { entry: updated, source: 'local' };
-  }
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     return {
@@ -533,21 +552,37 @@ export async function updateFeedbackStatus(
       return { entry: updated, source: 'local' };
     }
     const { db, fs } = client;
-    await withTimeout(
-      fs.updateDoc(
-        fs.doc(db, 'feedback', entry.id),
-        stripUndefined({
-          status: nextStatus,
-          updatedAt: updated.updatedAt,
-        }),
-      ),
-      FIRESTORE_FEEDBACK_TIMEOUT_MS,
+    const batch = fs.writeBatch(db);
+    const authNonce = attachCaptainProofToBatch(
+      fs,
+      db,
+      batch,
+      `feedback/${entry.id}`,
+      pinToken,
+      updated.updatedAt,
     );
+    batch.update(
+      fs.doc(db, 'feedback', entry.id),
+      stripUndefined({
+        status: nextStatus,
+        updatedAt: updated.updatedAt,
+        authNonce,
+      }),
+    );
+    await withTimeout(batch.commit(), FIRESTORE_FEEDBACK_TIMEOUT_MS);
     return { entry: updated, source: 'live' };
   } catch (err) {
+    if (isPermissionDenied(err)) {
+      writeLocalFeedback(previousLocal);
+      return {
+        entry,
+        source: 'rules_needed',
+        syncError: extractErrorReason(err),
+      };
+    }
     return {
       entry: updated,
-      source: isPermissionDenied(err) ? 'rules_needed' : 'offline',
+      source: 'offline',
       syncError: extractErrorReason(err),
     };
   }

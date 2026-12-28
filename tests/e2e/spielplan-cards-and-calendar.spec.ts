@@ -85,15 +85,22 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(m3819Card).toContainText('Arno Hohmann');
 
   // Verify local opponent club logos load cleanly inside circular white badges
+  // (off-screen crests use loading="lazy", so assert visible crests load & zero broken images)
   await expect
     .poll(() =>
       page.evaluate(() => {
         const imgs = Array.from(document.querySelectorAll('img')).filter((img) =>
           (img.getAttribute('src') || '').includes('logos/'),
         );
+        const visible = imgs.filter((img) => {
+          const rect = img.getBoundingClientRect();
+          return rect.width > 0 && rect.top < window.innerHeight && rect.bottom > 0;
+        });
+        const anyBroken = imgs.some((img) => img.complete && img.naturalWidth === 0);
         return (
-          imgs.length > 0 &&
-          imgs.every((img) => img.complete && img.naturalWidth > 0)
+          visible.length > 0 &&
+          visible.every((img) => img.complete && img.naturalWidth > 0) &&
+          !anyBroken
         );
       }),
     )

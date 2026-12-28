@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Check,
@@ -9,6 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   buildGuestLineupUrl,
   buildWhatsAppShareUrl,
@@ -38,14 +39,9 @@ export function OpponentLineupShareModal({
   const [copied, setCopied] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [revoking, setRevoking] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useDialogA11y(true, dialogRef, onClose);
 
   const guestUrl = buildGuestLineupUrl(tie.id, seasonId, token);
   const whatsAppMsg = [
@@ -97,6 +93,7 @@ export function OpponentLineupShareModal({
       onClick={onClose}
     >
       <motion.div
+        ref={dialogRef}
         initial={{ opacity: 0, y: 36, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 36, scale: 0.98 }}

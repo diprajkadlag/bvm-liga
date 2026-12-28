@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertCircle, Check, Minus, Plus, Users, X } from 'lucide-react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   canIncrementScore,
   findDuplicatePlayers,
@@ -88,7 +89,9 @@ export function CourtScorerDrawer({
     sets: discipline.sets.map((s) => ({ ...s })),
   }));
   const draftRef = useRef<DisciplineMatch>(draft);
-  const lastLocalSaveAtRef = useRef<number>(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const lastSavedSignatureRef = useRef<string>(JSON.stringify(draft));
+  const [rangeWarning, setRangeWarning] = useState<string | null>(null);
   const [remoteSyncNotice, setRemoteSyncNotice] = useState(false);
   const [activeSetIdx, setActiveSetIdx] = useState<number>(() => {
     if (discipline.sets.length === 0) return 0;
@@ -104,15 +107,7 @@ export function CourtScorerDrawer({
     return Math.min(idx, 2);
   });
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  useDialogA11y(true, dialogRef, onClose);
 
   const paddedSets = ensureThreeSetSlots(draft.sets);
   const currentSet = paddedSets[activeSetIdx] ?? { home: 0, away: 0 };
@@ -131,12 +126,6 @@ export function CourtScorerDrawer({
   const dupWarningAway = findDuplicatePlayers(draft.awayPlayers);
 
   useEffect(() => {
-    const incomingTime = discipline.updatedAt
-      ? new Date(discipline.updatedAt).getTime()
-      : 0;
-    if (incomingTime <= lastLocalSaveAtRef.current + 1500) {
-      return;
-    }
     const normalized: DisciplineMatch = {
       ...discipline,
       homePlayers: Array.from(
@@ -149,9 +138,15 @@ export function CourtScorerDrawer({
       ),
       sets: discipline.sets.map((s) => ({ ...s })),
     };
-    if (JSON.stringify(normalized) === JSON.stringify(draftRef.current)) {
+    const sig = JSON.stringify(normalized);
+    if (sig === lastSavedSignatureRef.current || sig === JSON.stringify(draftRef.current)) {
       return;
     }
+    // Preserve un-persisted invalid draft edits while user is correcting a typo
+    if (!validateDisciplineSets(draftRef.current.sets, draftRef.current.outcome).valid) {
+      return;
+    }
+    lastSavedSignatureRef.current = sig;
     draftRef.current = normalized;
     setDraft(normalized);
     setRemoteSyncNotice(true);
@@ -160,9 +155,13 @@ export function CourtScorerDrawer({
   }, [discipline, meta.playerSlots]);
 
   const persist = async (next: DisciplineMatch) => {
-    lastLocalSaveAtRef.current = Date.now();
     draftRef.current = next;
     setDraft(next);
+    const nextCheck = validateDisciplineSets(next.sets, next.outcome);
+    if (!nextCheck.valid) {
+      return;
+    }
+    lastSavedSignatureRef.current = JSON.stringify(next);
     await onSave(next);
   };
 
@@ -172,14 +171,19 @@ export function CourtScorerDrawer({
     nextVal: number,
   ) => {
     const latest = draftRef.current;
+    if (!Number.isFinite(nextVal) || nextVal < 0 || nextVal > 30) {
+      setRangeWarning('Punkte müssen zwischen 0 und 30 liegen.');
+    } else {
+      setRangeWarning(null);
+    }
     const bounded = Math.max(0, Math.min(30, Math.trunc(nextVal || 0)));
     const nextSets = ensureThreeSetSlots(latest.sets);
     nextSets[setIndex] = {
       ...nextSets[setIndex]!,
       [side]: bounded,
     };
-    // Auto-clear Set 3 when Sets 1 & 2 produce a 2:0 decision to prevent stale validation traps
-    if (getWinnerFromSets(nextSets.slice(0, 2)) !== null) {
+    // Clear Set 3 whenever Sets 1 & 2 do not allow a deciding 3rd set (2:0 or unfinished)
+    if (!isThirdSetAllowed(nextSets.slice(0, 2))) {
       nextSets[2] = { home: 0, away: 0 };
       setActiveSetIdx((prev) => Math.min(prev, 1));
     }
@@ -309,7 +313,9 @@ export function CourtScorerDrawer({
 
   const lowerTeamSubs = bvmTeam
     ? allTeams
-        .filter((t) => t.number > bvmTeam.number)
+        .filter(
+          (t) => t.category === bvmTeam.category && t.number > bvmTeam.number,
+        )
         .sort((a, b) => a.number - b.number)
         .flatMap((t) => {
           const r = rostersByTeamId?.get(t.id);
@@ -352,6 +358,7 @@ export function CourtScorerDrawer({
       onClick={onClose}
     >
       <motion.div
+        ref={dialogRef}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
@@ -574,6 +581,15 @@ export function CourtScorerDrawer({
                 Alle Satzergebnisse direkt eingeben (Standard 21 Punkte, min. 2
                 Punkte Vorsprung, maximal 30:29 / 30:28).
               </p>
+              {rangeWarning && (
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+                >
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{rangeWarning}</span>
+                </div>
+              )}
 
               {[0, 1, 2].map((idx) => {
                 const locked = idx === 2 && !thirdAllowed;

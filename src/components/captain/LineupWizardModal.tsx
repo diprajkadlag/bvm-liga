@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -10,6 +10,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   collectEnteredOpponentNames,
   countPlayerNominations,
@@ -120,6 +121,8 @@ export function LineupWizardModal({
     [disciplines, bvmTeam?.scoringFormat],
   );
   const isMiniFormat = disciplineOrder.length === 6;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(true, dialogRef, onClose);
 
   const [stepIdx, setStepIdx] = useState(0);
   const [draft, setDraft] = useState<DisciplineMatch[]>(() =>
@@ -360,6 +363,7 @@ export function LineupWizardModal({
       onClick={onClose}
     >
       <motion.div
+        ref={dialogRef}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}

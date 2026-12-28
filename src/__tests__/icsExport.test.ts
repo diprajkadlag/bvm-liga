@@ -124,4 +124,25 @@ describe('RFC 5545 ICS calendar export', () => {
     expect(ics).toContain('STATUS:CANCELLED\r\n');
     expect(ics).not.toContain('invalid-date-tie');
   });
+
+  it('strips CRLF injection from UID/URL and emits STATUS:TENTATIVE for postponed ties', () => {
+    const injectedPostponedTie: Tie = {
+      ...homeTie,
+      id: 'tie-9\r\nSUMMARY:INJECTED',
+      status: 'postponed',
+    };
+    const ics = buildSingleTieIcs(
+      {
+        tie: injectedPostponedTie,
+        team: sampleTeam,
+        venue: sampleVenue,
+        seasonId: '2026-27',
+        baseUrl: 'https://liga.1-bv-muelheim.de/',
+      },
+      new Date('2026-12-27T12:00:00Z'),
+    );
+    expect(ics).not.toContain('\r\nSUMMARY:INJECTED');
+    expect(ics).toContain('STATUS:TENTATIVE\r\n');
+    expect(ics).toContain('[Verlegt] [Heim]');
+  });
 });

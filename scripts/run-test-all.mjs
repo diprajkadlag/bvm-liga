@@ -1,15 +1,18 @@
 import { spawnSync } from 'node:child_process';
 
 const isWin = process.platform === 'win32';
-const npmCmd = isWin ? 'npm.cmd' : 'npm';
 
 function runStep(label, args, extraEnv = {}) {
   console.log(`\n=== ${label} ===`);
-  const res = spawnSync(npmCmd, args, {
-    stdio: 'inherit',
-    shell: isWin,
-    env: { ...process.env, ...extraEnv },
-  });
+  const res = isWin
+    ? spawnSync('cmd.exe', ['/d', '/s', '/c', 'npm', ...args], {
+        stdio: 'inherit',
+        env: { ...process.env, ...extraEnv },
+      })
+    : spawnSync('npm', args, {
+        stdio: 'inherit',
+        env: { ...process.env, ...extraEnv },
+      });
   if (res.status !== 0) {
     process.exit(res.status ?? 1);
   }

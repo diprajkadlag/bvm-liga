@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, Send, ShieldCheck } from 'lucide-react';
 import {
   DISCIPLINE_META,
@@ -51,11 +51,33 @@ export function OpponentLineupPanel({
     }
     return init;
   });
+  const dirtyRef = useRef(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{
     type: 'ok' | 'err';
     text: string;
   } | null>(null);
+
+  // Hydrate form inputs once async guest lineup or discipline data arrives
+  useEffect(() => {
+    if (dirtyRef.current) return;
+    if (existingGuestLineup?.submittedBy) {
+      setSubmittedBy(existingGuestLineup.submittedBy);
+    }
+    setLineup(() => {
+      const next: Partial<Record<DisciplineCode, string[]>> = {};
+      for (const code of disciplineOrder) {
+        const meta = DISCIPLINE_META[code];
+        const fromGuest = existingGuestLineup?.lineup[code];
+        const fromDisc = disciplines.find((d) => d.code === code)?.[oppKey];
+        next[code] = Array.from(
+          { length: meta.playerSlots },
+          (_, i) => fromGuest?.[i] ?? fromDisc?.[i] ?? '',
+        );
+      }
+      return next;
+    });
+  }, [existingGuestLineup, disciplines, disciplineOrder, oppKey]);
 
   const reuseNames = useMemo(() => {
     const seen = new Set<string>();
@@ -94,6 +116,7 @@ export function OpponentLineupPanel({
   }
 
   const updateSlot = (code: DisciplineCode, slotIdx: number, val: string) => {
+    dirtyRef.current = true;
     setLineup((prev) => {
       const next = [...(prev[code] ?? [])];
       next[slotIdx] = val;
@@ -102,6 +125,7 @@ export function OpponentLineupPanel({
   };
 
   const applyReuseChip = (code: DisciplineCode, name: string) => {
+    dirtyRef.current = true;
     setLineup((prev) => {
       const next = [...(prev[code] ?? [])];
       if (next.includes(name)) return prev;
@@ -152,6 +176,7 @@ export function OpponentLineupPanel({
       return;
     }
 
+    dirtyRef.current = false;
     onSubmitted(payload);
     setNotice({
       type: 'ok',
@@ -191,7 +216,10 @@ export function OpponentLineupPanel({
             type="text"
             maxLength={60}
             value={submittedBy}
-            onChange={(e) => setSubmittedBy(e.target.value)}
+            onChange={(e) => {
+              dirtyRef.current = true;
+              setSubmittedBy(e.target.value);
+            }}
             placeholder="z. B. Thomas Müller"
             className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />

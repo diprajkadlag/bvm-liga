@@ -106,6 +106,7 @@ export function computePlayerStats(
 
   for (const tie of ties) {
     if (teamId !== 'all' && tie.teamId !== teamId) continue;
+    if (tie.tieWalkover) continue;
 
     for (const d of tie.disciplines) {
       if (category !== 'overall' && getCategoryForDiscipline(d.code) !== category) {
@@ -134,10 +135,11 @@ export function computePlayerStats(
 
       const seenInMatch = new Set<string>();
       for (const name of bvmNames) {
-        if (seenInMatch.has(name)) continue;
-        seenInMatch.add(name);
+        const canonicalKey = name.toLocaleLowerCase('de-DE');
+        if (seenInMatch.has(canonicalKey)) continue;
+        seenInMatch.add(canonicalKey);
 
-        let acc = map.get(name);
+        let acc = map.get(canonicalKey);
         if (!acc) {
           acc = {
             playerName: name,
@@ -152,7 +154,7 @@ export function computePlayerStats(
             pointsAgainst: 0,
             teamSet: new Set<string>(),
           };
-          map.set(name, acc);
+          map.set(canonicalKey, acc);
         }
 
         acc.played += 1;

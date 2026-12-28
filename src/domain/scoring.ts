@@ -277,6 +277,13 @@ export function validateDisciplineSets(
     } else if (homeWins !== 2 && awayWins !== 2) {
       errors.push('Ein beendetes Spiel benötigt genau 2 Gewinnsätze.');
     }
+  } else if (
+    (outcome === 'home_retired' || outcome === 'away_retired') &&
+    (homeWins >= 2 || awayWins >= 2)
+  ) {
+    errors.push(
+      'Spiel war bereits nach 2 Sätzen entschieden — Aufgabe nicht zulässig.',
+    );
   }
 
   return {
@@ -381,14 +388,32 @@ export function evaluateDiscipline(
       }
     }
 
+    // Reject impossible retirement where the retiring side already won 2 valid sets
+    if (
+      (winner === 'away' && homeSets >= 2) ||
+      (winner === 'home' && awaySets >= 2)
+    ) {
+      return {
+        matchPoints: [0, 0],
+        setsWon: [0, 0],
+        points: [0, 0],
+        isDecided: false,
+        isLive: false,
+        winner: null,
+        displaySets: [],
+      };
+    }
+
     // Add remaining unplayed sets (21:0 / 0:21) so winner holds 2 official sets
     while ((winner === 'home' ? homeSets : awaySets) < 2) {
       if (winner === 'home') {
         homeSets++;
         homePoints += 21;
+        displaySets.push('21:0');
       } else {
         awaySets++;
         awayPoints += 21;
+        displaySets.push('0:21');
       }
     }
 
@@ -417,6 +442,27 @@ export function evaluateDiscipline(
     if (!s) continue;
     // Ignore illegal Set 3 pollution after a 2:0 decision
     if (homeSets === 2 || awaySets === 2) break;
+
+    if (match.outcome === 'completed') {
+      const check = validateSetScore(s, 'final');
+      if (!check.valid || !check.winner) {
+        return {
+          matchPoints: [0, 0],
+          setsWon: [0, 0],
+          points: [0, 0],
+          isDecided: false,
+          isLive: false,
+          winner: null,
+          displaySets: [...displaySets, `${s.home}:${s.away}`],
+        };
+      }
+      homePoints += s.home;
+      awayPoints += s.away;
+      if (check.winner === 'home') homeSets++;
+      else awaySets++;
+      displaySets.push(`${s.home}:${s.away}`);
+      continue;
+    }
 
     const validation = validateSetScore(s, 'live');
     if (!validation.valid) continue;

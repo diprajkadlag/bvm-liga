@@ -78,7 +78,8 @@ export function TeamClubCrest({
         <img
           src={assetUrl(spec.localLogoPath)}
           alt={`Vereinswappen ${spec.clubName}`}
-          loading="eager"
+          loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
           className="h-full w-full object-contain"
         />

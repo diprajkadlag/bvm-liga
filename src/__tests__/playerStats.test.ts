@@ -209,4 +209,44 @@ describe('computePlayerStats & buildPlayerRecordMap', () => {
     expect(computePlayerStats([miniTie], { category: 'doubles' })).toHaveLength(2);
     expect(computePlayerStats([miniTie], { category: 'mixed' })).toEqual([]);
   });
+
+  it('skips tieWalkover ties and merges case-variant player names', () => {
+    const walkoverTie: Tie = {
+      ...sampleTies[0]!,
+      id: 'tie-wo',
+      tieWalkover: 'home_walkover_win',
+    };
+    expect(computePlayerStats([walkoverTie])).toEqual([]);
+
+    const mixedCaseTie: Tie = {
+      ...sampleTies[0]!,
+      id: 'tie-case',
+      disciplines: [
+        {
+          code: '1HE',
+          homePlayers: ['Max Müller'],
+          awayPlayers: ['Opp 1'],
+          sets: [
+            { home: 21, away: 10 },
+            { home: 21, away: 12 },
+          ],
+          outcome: 'completed',
+        },
+        {
+          code: '2HE',
+          homePlayers: ['max müller'],
+          awayPlayers: ['Opp 2'],
+          sets: [
+            { home: 21, away: 15 },
+            { home: 21, away: 17 },
+          ],
+          outcome: 'completed',
+        },
+      ],
+    };
+    const rows = computePlayerStats([mixedCaseTie]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.played).toBe(2);
+    expect(rows[0]?.wins).toBe(2);
+  });
 });

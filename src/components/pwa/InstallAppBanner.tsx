@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { Download, PlusSquare, Share, Smartphone, X } from 'lucide-react';
 import { usePwaInstall } from '../../context/PwaInstallContext';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 export function InstallAppBanner() {
   const {
@@ -13,6 +15,9 @@ export function InstallAppBanner() {
     openIosHelp,
     closeIosHelp,
   } = usePwaInstall();
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(isIosHelpOpen, dialogRef, closeIosHelp);
 
   const shouldShowBanner =
     !isInstalled && !isBannerDismissed && (canPromptInstall || isIosSafari);
@@ -82,6 +87,7 @@ export function InstallAppBanner() {
           onClick={closeIosHelp}
         >
           <div
+            ref={dialogRef}
             className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#111827]"
             onClick={(e) => e.stopPropagation()}
           >

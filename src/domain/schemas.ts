@@ -1,4 +1,11 @@
 import { z } from 'zod';
+import { validateSetScore } from './scoring';
+
+const HttpUrlSchema = z
+  .url()
+  .refine((val) => /^https?:\/\//i.test(val), {
+    message: 'Nur http:// oder https:// URLs erlaubt.',
+  });
 
 export const TeamCategorySchema = z.enum(['senioren', 'jugend']);
 
@@ -62,7 +69,7 @@ export const TeamStandingsSchema = z.object({
   season: z.string().min(1),
   division: z.string().min(1),
   staffelCode: z.string().optional(),
-  sourceUrl: z.url().optional(),
+  sourceUrl: HttpUrlSchema.optional(),
   updatedAt: z.string().min(1),
   rows: z.array(StandingsRowSchema),
 });
@@ -114,13 +121,17 @@ export const TeamSchema = z.object({
   scoringFormat: ScoringFormatSchema,
   defaultVenueId: z.string().min(1),
   roster: z.array(RosterPlayerSchema),
-  externalUrl: z.url().optional(),
+  externalUrl: HttpUrlSchema.optional(),
 });
 
-export const SetScoreSchema = z.object({
-  home: z.number().int().min(0).max(30),
-  away: z.number().int().min(0).max(30),
-});
+export const SetScoreSchema = z
+  .object({
+    home: z.number().int().min(0).max(30),
+    away: z.number().int().min(0).max(30),
+  })
+  .refine((score) => validateSetScore(score, 'live').valid, {
+    message: 'Ungültiges Badminton-Satzergebnis.',
+  });
 
 export const DisciplineOutcomeSchema = z.enum([
   'pending',
@@ -181,13 +192,14 @@ export const TieSchema = z.object({
   updatedAt: z.string().min(1),
   lockedByCaptain: z.boolean().optional(),
   guestLineupToken: z.string().min(8).max(64).nullable().optional(),
+  guestLineupEnabled: z.boolean().optional(),
   syncSource: z.enum(['seed', 'local', 'firebase', 'github-sync']).optional(),
 });
 
 export const GuestLineupSchema = z.object({
   tieId: z.string().min(1),
   season: z.string().min(1),
-  guestToken: z.string().min(8).max(64),
+  guestToken: z.string().min(8).max(64).optional(),
   lineup: z.record(z.string(), z.array(z.string().max(60)).max(2)),
   submittedBy: z.string().max(60).optional(),
   updatedAt: z.string().min(1),
@@ -258,7 +270,12 @@ export const FeedbackEntrySchema = z.object({
     .min(3, 'Bitte mindestens 3 Zeichen schreiben.')
     .max(1200, 'Maximal 1200 Zeichen.'),
   status: FeedbackStatusSchema,
-  createdAt: z.string().min(1),
+  createdAt: z
+    .string()
+    .min(1)
+    .refine((val) => !Number.isNaN(Date.parse(val)), {
+      message: 'Ungültiger Zeitstempel.',
+    }),
   updatedAt: z.string().optional(),
 });
 

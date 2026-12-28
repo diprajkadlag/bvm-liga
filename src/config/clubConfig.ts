@@ -34,7 +34,7 @@ export const clubConfig: ClubBrandingConfig = {
   pdfLogoPath: 'club-logo-pdf.png',
   isPrototypeMode: true,
   prototypeNoticeText: 'Inoffizielle Testversion · Prototyp',
-  showSensitiveRosterFields: 'always',
+  showSensitiveRosterFields: 'captainOnly',
   colors: {
     primaryCrimson: '#930404',
     primaryCrimsonHover: '#780303',
