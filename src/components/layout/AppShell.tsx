@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[#F6F7F9] text-slate-900 transition-colors dark:bg-[#090D16] dark:text-slate-50">
       {/* Desktop & Mobile Top Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
+      <header className="doc-print-hide sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 lg:px-6">
           <Link
             to={withSeasonParam('/teams')}
@@ -271,11 +271,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-safe-nav sm:px-6 sm:pt-7 md:pb-8">
-        <InstallAppBanner />
+        <div className="doc-print-hide">
+          <InstallAppBanner />
+        </div>
         {children}
       </main>
 
-      <div className="pb-16 md:pb-0">
+      <div className="doc-print-hide pb-16 md:pb-0">
         <LegalFooter />
       </div>
 
@@ -283,7 +285,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <LayoutGroup id="mobile-nav">
         <nav
           aria-label="Mobile Navigation"
-          className="bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-[#090D16]/95"
+          className="doc-print-hide bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-[#090D16]/95"
         >
           <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 py-1">
             {navItems.map(({ id, to, label, icon: Icon }) => {

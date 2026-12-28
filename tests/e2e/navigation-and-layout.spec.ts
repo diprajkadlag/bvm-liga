@@ -138,12 +138,18 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
     page.getByRole('heading', { name: 'Dokumentation' }),
   ).toBeVisible();
   await expect(page.getByText(/Alle · Senioren · Jugend/).first()).toBeVisible();
-  await expect(page.getByText('Kapitän-Modus entsperren')).toBeVisible();
   await expect(
-    page.getByText('Aufstellungs-Planer & BLV-NRW Regelcheck'),
+    page.getByRole('heading', { name: 'Kapitän-Modus entsperren' }),
   ).toBeVisible();
   await expect(
-    page.getByText('Spielbericht als PDF, .ics & Teilen'),
+    page.getByRole('heading', {
+      name: 'Aufstellungs-Planer & BLV-NRW Regelcheck',
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: 'Spielbericht als PDF, .ics & Teilen',
+    }),
   ).toBeVisible();
   await assertNoHorizontalOverflow(page);
 

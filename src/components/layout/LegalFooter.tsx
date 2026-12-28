@@ -81,6 +81,12 @@ export function LegalFooter() {
               Feedback &amp; More
             </Link>
             <Link
+              to={withSeasonParam('/feedback?section=dokumentation')}
+              className="transition-colors hover:text-slate-900 dark:hover:text-white"
+            >
+              Anleitung
+            </Link>
+            <Link
               to="/impressum"
               className="transition-colors hover:text-slate-900 dark:hover:text-white"
             >

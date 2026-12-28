@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FeedbackEntrySchema } from '../domain/schemas';
 import { CaptainAuthProvider } from '../context/CaptainAuthContext';
 import { LeagueDataProvider } from '../context/LeagueDataContext';
+import { PwaInstallProvider } from '../context/PwaInstallContext';
 import { FeedbackPage } from '../pages/FeedbackPage';
 import {
   FEEDBACK_LOCAL_KEY,
@@ -134,11 +135,13 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
     );
 
     render(
-      <LeagueDataProvider>
-        <CaptainAuthProvider>
-          <FeedbackPage />
-        </CaptainAuthProvider>
-      </LeagueDataProvider>,
+      <PwaInstallProvider>
+        <LeagueDataProvider>
+          <CaptainAuthProvider>
+            <FeedbackPage />
+          </CaptainAuthProvider>
+        </LeagueDataProvider>
+      </PwaInstallProvider>,
     );
 
     expect(await screen.findByText('Sieht super aus!')).toBeInTheDocument();
@@ -196,7 +199,7 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
     expect(capturedMeta?.unsyncedIds).toEqual([]);
   });
 
-  it('renders the visual Dokumentation section and supports the jump button', async () => {
+  it('renders the visual Dokumentation section, TOC, quick-jump chips, and screenshot lightbox', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({
@@ -206,15 +209,20 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
     );
 
     render(
-      <LeagueDataProvider>
-        <CaptainAuthProvider>
-          <FeedbackPage />
-        </CaptainAuthProvider>
-      </LeagueDataProvider>,
+      <PwaInstallProvider>
+        <LeagueDataProvider>
+          <CaptainAuthProvider>
+            <FeedbackPage />
+          </CaptainAuthProvider>
+        </LeagueDataProvider>
+      </PwaInstallProvider>,
     );
 
     expect(
       await screen.findByRole('heading', { name: 'Dokumentation' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Als PDF speichern/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
@@ -236,6 +244,28 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
     ).toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /Dokumentation/i }));
+
+    // 8 chapter quick-jump chips & 13 TOC items
+    const quickNav = screen.getByRole('navigation', {
+      name: /Ablauf auf einen Blick/i,
+    });
+    expect(quickNav.querySelectorAll('button')).toHaveLength(8);
+    const tocNav = screen.getByRole('navigation', {
+      name: /Inhaltsverzeichnis/i,
+    });
+    expect(tocNav.querySelectorAll('button')).toHaveLength(13);
+
+    // Lightbox open & Escape close
+    const zoomBtn = screen.getAllByRole('button', {
+      name: /Bild vergrößern:/i,
+    })[0]!;
+    await user.click(zoomBtn);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /Dokumentation ↓/i }));
   });
 });

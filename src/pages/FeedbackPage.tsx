@@ -151,6 +151,23 @@ export function FeedbackPage() {
     return unsubscribe;
   }, []);
 
+  // Support deep link #/feedback?section=dokumentation without requiring a Router hook
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      !window.location.hash.includes('section=dokumentation')
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById('dokumentation');
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const handleManualSync = async () => {
     setRetryingSync(true);
     const res = await syncPendingFeedbackToCloud();
@@ -312,7 +329,7 @@ export function FeedbackPage() {
   return (
     <div className="space-y-6">
       {/* Submission Broadcast Card */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#111827]">
+      <section className="doc-print-hide overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#111827]">
         <div className="bg-slate-950 px-5 py-4 text-white sm:px-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -523,7 +540,7 @@ export function FeedbackPage() {
       </section>
 
       {/* Public Feedback Board */}
-      <section className="space-y-3">
+      <section className="doc-print-hide space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-sm font-extrabold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-200">
