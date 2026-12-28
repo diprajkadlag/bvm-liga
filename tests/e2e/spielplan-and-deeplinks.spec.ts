@@ -7,7 +7,16 @@ test('filters every team, venue, status, enforces latest-first order, and reload
   await expect(page.getByRole('heading', { name: 'Spielplan' })).toBeVisible();
 
   const teamGroup = page.getByRole('group', { name: 'Mannschaft filtern' });
-  for (const label of ['Alle Teams', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7']) {
+  for (const label of [
+    'Alle Teams',
+    'BVM 1',
+    'BVM 2',
+    'BVM 3',
+    'BVM 4',
+    'BVM 5',
+    'BVM 6',
+    'BVM 7',
+  ]) {
     await teamGroup.getByRole('button', { name: label, exact: true }).click();
   }
 
@@ -60,9 +69,9 @@ test('filters every team, venue, status, enforces latest-first order, and reload
     /März 2027/,
   ]);
 
-  // Select M7 for upcoming & completed verification
+  // Select BVM 7 for upcoming & completed verification
   await venueGroup.getByRole('button', { name: 'Alle', exact: true }).click();
-  await teamGroup.getByRole('button', { name: 'M7', exact: true }).click();
+  await teamGroup.getByRole('button', { name: 'BVM 7', exact: true }).click();
 
   // Anstehend: Januar -> Februar -> März (ascending)
   await statusGroup

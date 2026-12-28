@@ -4,7 +4,7 @@ import { formatPlayerPair } from '../../domain/privacy';
 import { evaluateDiscipline, getSetWinner } from '../../domain/scoring';
 import {
   DISCIPLINE_META,
-  DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type DisciplineCode,
   type DisciplineMatch,
   type PlayerNameMode,
@@ -31,7 +31,7 @@ export function ScorecardCardList({
 }: ScorecardCardListProps) {
   return (
     <div className="space-y-2.5">
-      {DISCIPLINE_ORDER.map((code, cardIdx) => {
+      {getDisciplineOrderForTie(disciplines).map((code, cardIdx) => {
         const meta = DISCIPLINE_META[code];
         const match = disciplines.find((d) => d.code === code) ?? {
           code,

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const TeamCategorySchema = z.enum(['senioren', 'jugend']);
 
-export const ScoringFormatSchema = z.enum(['nrw-8-21']);
+export const ScoringFormatSchema = z.enum(['nrw-8-21', 'nrw-6-21']);
 
 export const DisciplineCodeSchema = z.enum([
   '1HD',
@@ -13,6 +13,12 @@ export const DisciplineCodeSchema = z.enum([
   '3HE',
   'DE',
   'GD',
+  '1D',
+  '2D',
+  '1E',
+  '2E',
+  '3E',
+  '4E',
 ]);
 
 export const VenueSchema = z.object({
@@ -98,6 +104,8 @@ export const TeamSchema = z.object({
   number: z.number().int().positive(),
   name: z.string().min(1),
   shortName: z.string().min(1),
+  badgeCode: z.string().max(8).optional(),
+  ageGroup: z.string().max(8).optional(),
   category: TeamCategorySchema,
   isFeatured: z.boolean().optional(),
   season: z.string().min(1),

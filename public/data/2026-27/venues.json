@@ -1,5 +1,12 @@
 [
   {
+    "id": "46395-fildekenhalle-rheinstr-6",
+    "name": "Fildekenhalle",
+    "street": "Rheinstr. 6",
+    "postalCode": "46395",
+    "city": "Bocholt"
+  },
+  {
     "id": "44866-sph-maerkisches-gymn-wattenscheid-saarlandstr-44",
     "name": "SpH Märkisches Gymn. Wattenscheid",
     "street": "Saarlandstr. 44",
@@ -28,10 +35,24 @@
     "city": "Dinslaken"
   },
   {
+    "id": "46284-th-josefschule-hellweg-7",
+    "name": "TH Josefschule",
+    "street": "Hellweg 7",
+    "postalCode": "46284",
+    "city": "Dorsten-Hervest"
+  },
+  {
     "id": "47057-sph-berufskolleg-neudorf-carstanjenstr-10",
     "name": "SpH Berufskolleg Neudorf",
     "street": "Carstanjenstr. 10",
     "postalCode": "47057",
+    "city": "Duisburg"
+  },
+  {
+    "id": "47198-th-schule-am-lutherpark-schillerstrasse-124",
+    "name": "TH Schule am Lutherpark",
+    "street": "Schillerstraße 124",
+    "postalCode": "47198",
     "city": "Duisburg"
   },
   {
@@ -40,6 +61,20 @@
     "street": "Friesenplatz 1",
     "postalCode": "47198",
     "city": "Duisburg-Homberg"
+  },
+  {
+    "id": "47259-schulzentrum-biegerhof-sph-1-am-ziegelkamp-7",
+    "name": "Schulzentrum Biegerhof SpH 1",
+    "street": "Am Ziegelkamp 7",
+    "postalCode": "47259",
+    "city": "Duisburg-Huckingen"
+  },
+  {
+    "id": "47226-sporthalle-friedrich-ebert-str-106",
+    "name": "Sporthalle",
+    "street": "Friedrich-Ebert-Str. 106",
+    "postalCode": "47226",
+    "city": "Duisburg-Rheinhausen"
   },
   {
     "id": "46446-schulzentrum-hansastrasse-3",
@@ -60,6 +95,20 @@
     "name": "SpH Bergeborbeck",
     "street": "Friedrich-Lange-Str. 15",
     "postalCode": "45355",
+    "city": "Essen"
+  },
+  {
+    "id": "45355-th-schlosswiese-schlosswiese-79",
+    "name": "TH Schloßwiese",
+    "street": "Schloßwiese 79",
+    "postalCode": "45355",
+    "city": "Essen"
+  },
+  {
+    "id": "45239-sph-mariengymnasium-brueckstr-108",
+    "name": "SpH Mariengymnasium",
+    "street": "Brückstr. 108",
+    "postalCode": "45239",
     "city": "Essen"
   },
   {
@@ -98,6 +147,13 @@
     "city": "Hamm-Pelkum"
   },
   {
+    "id": "44625-sph-erich-fried-gesamtschule-grabenstr-14",
+    "name": "SpH Erich-Fried-Gesamtschule",
+    "street": "Grabenstr. 14",
+    "postalCode": "44625",
+    "city": "Herne"
+  },
+  {
     "id": "45699-th-staedt-gymnasium-gartenstr-40",
     "name": "TH Städt.Gymnasium",
     "street": "Gartenstr. 40",
@@ -110,6 +166,13 @@
     "street": "Sennestr. 144",
     "postalCode": "33161",
     "city": "Hövelhof"
+  },
+  {
+    "id": "47533-sph-konrad-adenauer-schule-kellen-postdeich-42a",
+    "name": "SpH Konrad-Adenauer-Schule Kellen",
+    "street": "Postdeich 42a",
+    "postalCode": "47533",
+    "city": "Kleve"
   },
   {
     "id": "59348-drei-burgen-arena-konrad-adenauer-strasse-7",
@@ -147,6 +210,20 @@
     "city": "Mülheim an der Ruhr"
   },
   {
+    "id": "45478-turnhalle-speldorf-saarnerstr-322-330",
+    "name": "Turnhalle Speldorf",
+    "street": "Saarnerstr. 322-330",
+    "postalCode": "45478",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
+    "id": "45468-sph-karl-ziegler-gymn-schulstr-2",
+    "name": "SpH Karl-Ziegler-Gymn.",
+    "street": "Schulstr. 2",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr"
+  },
+  {
     "id": "46049-sph-west-duisburger-str-241",
     "name": "SpH West",
     "street": "Duisburger Str. 241",
@@ -168,10 +245,31 @@
     "city": "Oberhausen-Schmachtendorf"
   },
   {
+    "id": "45661-sporthalle-sauerbruchstr-10",
+    "name": "Sporthalle",
+    "street": "Sauerbruchstr. 10",
+    "postalCode": "45661",
+    "city": "Recklinghausen"
+  },
+  {
     "id": "46459-neue-turnhalle-der-realschule-westring-4",
     "name": "Neue Turnhalle der Realschule",
     "street": "Westring 4",
     "postalCode": "46459",
     "city": "Rees"
+  },
+  {
+    "id": "47638-halle-i-der-hauptschule-fontanestr-1",
+    "name": "Halle I der Hauptschule",
+    "street": "Fontanestr. 1",
+    "postalCode": "47638",
+    "city": "Straelen"
+  },
+  {
+    "id": "46485-rundsporthalle-an-de-tent-11",
+    "name": "Rundsporthalle",
+    "street": "An de Tent 11",
+    "postalCode": "46485",
+    "city": "Wesel"
   }
 ]

@@ -132,7 +132,7 @@ export function LivePage() {
               Kompletter Spielplan
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              Alle Spiele von 1. BV Mülheim 1–7 filtern
+              Alle Spiele von Senioren (BVM 1–7) &amp; Jugend (J1–M5) filtern
             </div>
           </div>
         </Link>
@@ -149,7 +149,7 @@ export function LivePage() {
               Mannschaften & Kader
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              Bilanzen, Tabellenpunkte und Spielerlisten (M1–M7)
+              Kompakte Team-Banner, Tabellen &amp; Kader (BVM 1–7 &amp; Jugend)
             </div>
           </div>
         </Link>

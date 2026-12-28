@@ -174,4 +174,39 @@ describe('computePlayerStats & buildPlayerRecordMap', () => {
       winRate: 50,
     });
   });
+
+  it('categorizes 6-match Mini disciplines (1D/2D as doubles, 1E-4E as singles)', () => {
+    const miniTie: Tie = {
+      ...sampleTies[0]!,
+      id: 'tie-mini',
+      teamId: 'bvm-m2',
+      category: 'jugend',
+      disciplines: [
+        {
+          code: '1D',
+          homePlayers: ['Kid A', 'Kid B'],
+          awayPlayers: ['Opp 1', 'Opp 2'],
+          sets: [
+            { home: 21, away: 10 },
+            { home: 21, away: 12 },
+          ],
+          outcome: 'completed',
+        },
+        {
+          code: '1E',
+          homePlayers: ['Kid A'],
+          awayPlayers: ['Opp 1'],
+          sets: [
+            { home: 15, away: 21 },
+            { home: 18, away: 21 },
+          ],
+          outcome: 'completed',
+        },
+      ],
+    };
+
+    expect(computePlayerStats([miniTie], { category: 'singles' }).map((r) => r.playerName)).toEqual(['Kid A']);
+    expect(computePlayerStats([miniTie], { category: 'doubles' })).toHaveLength(2);
+    expect(computePlayerStats([miniTie], { category: 'mixed' })).toEqual([]);
+  });
 });

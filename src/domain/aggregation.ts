@@ -1,5 +1,5 @@
 import {
-  DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type TeamRecord,
   type Tie,
   type TieSummary,
@@ -7,20 +7,24 @@ import {
 import { evaluateDiscipline } from './scoring';
 
 /**
- * Purely aggregates a tie's 8 disciplines (or whole-tie walkover / headline fallback)
- * into Spiele, Sätze, Bälle, Tabellenpunkte, and winner/draw outcome.
+ * Purely aggregates a tie's disciplines (8-match standard or 6-match Mini,
+ * whole-tie walkover, or headline fallback) into Spiele, Sätze, Bälle,
+ * Tabellenpunkte, and winner/draw outcome.
  */
 export function summarizeTie(tie: Tie): TieSummary {
-  // Whole-tie walkover (Nichtantritt -> official 8:0 / 16:0 / 336:0)
+  const order = getDisciplineOrderForTie(tie);
+  const totalMatches = order.length;
+
+  // Whole-tie walkover (Nichtantritt -> official 8:0/16:0/336:0 or 6:0/12:0/252:0)
   if (tie.tieWalkover === 'home_walkover_win') {
     return {
-      homeMatches: 8,
+      homeMatches: totalMatches,
       awayMatches: 0,
-      homeSets: 16,
+      homeSets: totalMatches * 2,
       awaySets: 0,
-      homePoints: 336,
+      homePoints: totalMatches * 42,
       awayPoints: 0,
-      decidedDisciplines: 8,
+      decidedDisciplines: totalMatches,
       liveDisciplines: 0,
       winner: 'home',
       bvmOutcome: tie.isHome ? 'win' : 'loss',
@@ -32,12 +36,12 @@ export function summarizeTie(tie: Tie): TieSummary {
   if (tie.tieWalkover === 'away_walkover_win') {
     return {
       homeMatches: 0,
-      awayMatches: 8,
+      awayMatches: totalMatches,
       homeSets: 0,
-      awaySets: 16,
+      awaySets: totalMatches * 2,
       homePoints: 0,
-      awayPoints: 336,
-      decidedDisciplines: 8,
+      awayPoints: totalMatches * 42,
+      decidedDisciplines: totalMatches,
       liveDisciplines: 0,
       winner: 'away',
       bvmOutcome: tie.isHome ? 'loss' : 'win',
@@ -56,11 +60,9 @@ export function summarizeTie(tie: Tie): TieSummary {
   let liveDisciplines = 0;
 
   // Iterate in canonical order (safely handles partial arrays)
-  const seen = new Set<string>();
-  for (const code of DISCIPLINE_ORDER) {
+  for (const code of order) {
     const match = tie.disciplines.find((d) => d.code === code);
     if (!match) continue;
-    seen.add(code);
     const ev = evaluateDiscipline(match);
     homeMatches += ev.matchPoints[0];
     awayMatches += ev.matchPoints[1];
@@ -109,7 +111,7 @@ export function summarizeTie(tie: Tie): TieSummary {
     };
   }
 
-  const isFinal = tie.status === 'completed' || decidedDisciplines === 8;
+  const isFinal = tie.status === 'completed' || decidedDisciplines === totalMatches;
 
   if (!isFinal) {
     return {

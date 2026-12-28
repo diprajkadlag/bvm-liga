@@ -5,7 +5,12 @@ import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { computeTeamRecord } from '../../domain/aggregation';
 import { getTeamStandingRank } from '../../domain/standings';
-import type { Team, TeamStandings, Tie } from '../../types/domain';
+import {
+  sortTeamsCanonical,
+  type Team,
+  type TeamStandings,
+  type Tie,
+} from '../../types/domain';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
 
 interface ScheduleStandingsSidebarProps {
@@ -30,7 +35,7 @@ export function ScheduleStandingsSidebar({
   const { withSeasonParam } = useLeagueData();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const orderedTeams = [...teams].sort((a, b) => a.number - b.number);
+  const orderedTeams = sortTeamsCanonical(teams);
   const selectedTeamMeta =
     selectedTeam === 'all'
       ? undefined
@@ -170,47 +175,56 @@ export function ScheduleStandingsSidebar({
       </div>
 
       <div className="divide-y divide-slate-100 dark:divide-slate-800">
-        {orderedTeams.map((team) => {
+        {orderedTeams.map((team, idx) => {
+          const prev = orderedTeams[idx - 1];
+          const showCategoryDivider =
+            prev && prev.category !== team.category;
           const color = getTeamColor(team, undefined, undefined, colorMode);
           const rec = computeTeamRecord(team.id, ties);
           const rank = getTeamStandingRank(standings, team.id);
           const active = selectedTeam === team.id;
 
           return (
-            <button
-              key={team.id}
-              type="button"
-              onClick={() => onSelectTeam(active ? 'all' : team.id)}
-              className={`touch-manipulation flex w-full items-center justify-between gap-2.5 border-l-[3.5px] px-3 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
-                active ? color.softBgCls : ''
-              }`}
-              style={{ borderLeftColor: color.accentHex }}
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-black text-slate-950 dark:text-white">
-                    {team.shortName}
-                  </span>
-                  {rank && (
-                    <span className="tabular-nums rounded bg-slate-100 px-1 py-0.5 text-[9px] font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                      Pl. {rank}
+            <div key={team.id}>
+              {showCategoryDivider && (
+                <div className="bg-slate-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+                  Jugend &amp; Schüler
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => onSelectTeam(active ? 'all' : team.id)}
+                className={`touch-manipulation flex w-full items-center justify-between gap-2.5 border-l-[3.5px] px-3 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
+                  active ? color.softBgCls : ''
+                }`}
+                style={{ borderLeftColor: color.accentHex }}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-black text-slate-950 dark:text-white">
+                      {team.shortName}
                     </span>
-                  )}
+                    {rank && (
+                      <span className="tabular-nums rounded bg-slate-100 px-1 py-0.5 text-[9px] font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        Pl. {rank}
+                      </span>
+                    )}
+                  </div>
+                  <div className="truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                    {team.division}
+                  </div>
                 </div>
-                <div className="truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                  {team.division}
-                </div>
-              </div>
 
-              <div className="shrink-0 text-right">
-                <div className="tabular-nums text-[11px] font-extrabold text-slate-900 dark:text-slate-100">
-                  {rec.leaguePointsFor}:{rec.leaguePointsAgainst}
+                <div className="shrink-0 text-right">
+                  <div className="tabular-nums text-[11px] font-extrabold text-slate-900 dark:text-slate-100">
+                    {rec.leaguePointsFor}:{rec.leaguePointsAgainst}
+                  </div>
+                  <div className="tabular-nums text-[9px] font-semibold text-slate-400">
+                    {rec.wins}-{rec.draws}-{rec.losses}
+                  </div>
                 </div>
-                <div className="tabular-nums text-[9px] font-semibold text-slate-400">
-                  {rec.wins}-{rec.draws}-{rec.losses}
-                </div>
-              </div>
-            </button>
+              </button>
+            </div>
           );
         })}
       </div>

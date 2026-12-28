@@ -17,7 +17,13 @@ import {
   shiftYearMonth,
 } from '../../domain/calendarGrid';
 import { formatGermanDate, formatGermanTime } from '../../domain/timezone';
-import type { Team, Tie, Venue } from '../../types/domain';
+import {
+  getTeamChipLabel,
+  sortTeamsCanonical,
+  type Team,
+  type Tie,
+  type Venue,
+} from '../../types/domain';
 import { TieMatchCard } from './TieMatchCard';
 
 interface CalendarScheduleViewProps {
@@ -118,10 +124,11 @@ export function CalendarScheduleView({
         ids.add(tie.teamId);
       }
     }
-    return Array.from(ids)
-      .map((id) => teamsById.get(id))
-      .filter((t): t is Team => Boolean(t))
-      .sort((a, b) => a.number - b.number);
+    return sortTeamsCanonical(
+      Array.from(ids)
+        .map((id) => teamsById.get(id))
+        .filter((t): t is Team => Boolean(t)),
+    );
   }, [monthMatchDates, tiesByDate, teamsById]);
 
   const todayKey = useMemo(() => getBerlinDateKey(new Date().toISOString()), []);
@@ -311,7 +318,7 @@ export function CalendarScheduleView({
                           style={{ backgroundColor: color.accentHex }}
                         >
                           <span className="tabular-nums truncate">
-                            {team ? `M${team.number}` : 'BVM'} ·{' '}
+                            {team ? getTeamChipLabel(team) : 'BVM'} ·{' '}
                             {formatGermanTime(t.scheduledAt).replace(' Uhr', '')}
                           </span>
                           {showScore && (

@@ -1,20 +1,24 @@
 import { useMemo, useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus, Info } from 'lucide-react';
 import { TieListCard } from '../components/schedule/TieListCard';
 import { CategorySwitch } from '../components/teams/CategorySwitch';
 import { LineupPlannerPanel } from '../components/teams/LineupPlannerPanel';
 import { PlayerStatsPanel } from '../components/teams/PlayerStatsPanel';
 import { RosterPanel } from '../components/teams/RosterPanel';
 import { StandingsTable } from '../components/teams/StandingsTable';
-import { TeamOverviewCard } from '../components/teams/TeamOverviewCard';
+import { TeamBannerRow } from '../components/teams/TeamBannerRow';
 import { useCaptainAuth } from '../context/CaptainAuthContext';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { computeTeamRecord } from '../domain/aggregation';
 import { sortScheduleTies } from '../domain/scheduleSort';
 import { getTeamStandingRank } from '../domain/standings';
-import type { TeamCategory } from '../types/domain';
+import {
+  sortTeamsCanonical,
+  type CategoryFilter,
+  type Tie,
+} from '../types/domain';
 import { buildScheduleIcs, downloadIcsFile } from '../utils/icsExport';
 
 type TeamsTab =
@@ -59,18 +63,34 @@ export function TeamsPage() {
   } = useLeagueData();
   const { isUnlocked, openPinModal } = useCaptainAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [category, setCategory] = useState<TeamCategory>('senioren');
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [icsNotice, setIcsNotice] = useState<string | null>(null);
 
   const enableYouth = clubConfig?.enableYouthCategory ?? false;
   const playerNameMode = clubConfig?.privacy.playerNameMode ?? 'full';
-  const activeCategory: TeamCategory = enableYouth ? category : 'senioren';
+
+  const rawCat = searchParams.get('cat') || 'all';
+  const activeCategory: CategoryFilter = !enableYouth
+    ? 'senioren'
+    : rawCat === 'senioren' || rawCat === 'jugend'
+      ? rawCat
+      : 'all';
+
+  const allSortedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
+  const seniorTeams = useMemo(
+    () => allSortedTeams.filter((t) => t.category === 'senioren'),
+    [allSortedTeams],
+  );
+  const youthTeams = useMemo(
+    () => allSortedTeams.filter((t) => t.category === 'jugend'),
+    [allSortedTeams],
+  );
 
   const filteredTeams = useMemo(() => {
-    return teams
-      .filter((t) => t.category === activeCategory)
-      .sort((a, b) => a.number - b.number);
-  }, [teams, activeCategory]);
+    if (activeCategory === 'senioren') return seniorTeams;
+    if (activeCategory === 'jugend') return youthTeams;
+    return allSortedTeams;
+  }, [activeCategory, seniorTeams, youthTeams, allSortedTeams]);
 
   const rawTab = searchParams.get('tab') || 'overview';
   const activeTab: TeamsTab =
@@ -91,7 +111,6 @@ export function TeamsPage() {
     [filteredTeams, standingsByTeamId],
   );
 
-  // Neutral fallback team when a detail tab needs one specific team
   const resolvedTeamId = useMemo(() => {
     if (paramTeamId === 'all' && activeTab === 'bilanzen') return 'all';
     if (paramTeamId && filteredTeams.some((t) => t.id === paramTeamId)) {
@@ -111,38 +130,134 @@ export function TeamsPage() {
     setSearchParams(next, { replace: true });
   };
 
+  const handleCategoryChange = (nextCat: CategoryFilter) => {
+    const patch: Record<string, string> = { cat: nextCat };
+    if (
+      paramTeamId &&
+      paramTeamId !== 'all' &&
+      nextCat !== 'all' &&
+      teamsById.get(paramTeamId)?.category !== nextCat
+    ) {
+      patch.team = '';
+    }
+    const next = new URLSearchParams(searchParams);
+    next.set('cat', nextCat);
+    if ('team' in patch) next.delete('team');
+    setSearchParams(next, { replace: true });
+  };
+
+  const toggleBanner = (teamId: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(teamId)) next.delete(teamId);
+      else next.add(teamId);
+      return next;
+    });
+  };
+
+  // Precompute next upcoming and last completed tie per team
+  const { nextTieByTeam, lastTieByTeam } = useMemo(() => {
+    const nowMs = Date.now() - 3600_000;
+    const nextMap = new Map<string, Tie>();
+    const lastMap = new Map<string, Tie>();
+
+    const byTeam = new Map<string, Tie[]>();
+    for (const tie of ties) {
+      const arr = byTeam.get(tie.teamId);
+      if (arr) arr.push(tie);
+      else byTeam.set(tie.teamId, [tie]);
+    }
+
+    for (const [tid, list] of byTeam.entries()) {
+      const upcoming = list
+        .filter(
+          (t) =>
+            (t.status === 'scheduled' || t.status === 'postponed' || t.status === 'live') &&
+            new Date(t.scheduledAt).getTime() >= nowMs,
+        )
+        .sort(
+          (a, b) =>
+            new Date(a.scheduledAt).getTime() -
+            new Date(b.scheduledAt).getTime(),
+        )[0];
+      if (upcoming) nextMap.set(tid, upcoming);
+
+      const completed = list
+        .filter((t) => t.status === 'completed')
+        .sort(
+          (a, b) =>
+            new Date(b.scheduledAt).getTime() -
+            new Date(a.scheduledAt).getTime(),
+        )[0];
+      if (completed) lastMap.set(tid, completed);
+    }
+
+    return { nextTieByTeam: nextMap, lastTieByTeam: lastMap };
+  }, [ties]);
+
   const teamTies = useMemo(() => {
     const list =
       resolvedTeamId === 'all'
-        ? ties.filter((t) => enableYouth || t.category === 'senioren')
+        ? ties.filter(
+            (t) =>
+              activeCategory === 'all' || t.category === activeCategory,
+          )
         : ties.filter((t) => t.teamId === resolvedTeamId);
     return sortScheduleTies(list, 'all');
-  }, [ties, resolvedTeamId, enableYouth]);
+  }, [ties, resolvedTeamId, activeCategory]);
+
+  const sameCategoryTeams = useMemo(
+    () =>
+      activeTeam
+        ? allSortedTeams.filter((t) => t.category === activeTeam.category)
+        : filteredTeams,
+    [allSortedTeams, activeTeam, filteredTeams],
+  );
 
   const handleExportTeamIcs = () => {
-    const targetTies = teamTies;
     const label = activeTeam?.name ?? '1. BV Mülheim';
     const ics = buildScheduleIcs({
-      ties: targetTies,
+      ties: teamTies,
       teamsById,
       venuesById,
       seasonId,
       calendarName: `BVM Liga — ${label} (${currentSeason.shortLabel})`,
     });
-    const slug = activeTeam?.id ?? 'alle-teams';
+    const slug = activeTeam?.id ?? `alle-${activeCategory}`;
     const filename = `bvm-liga-${seasonId}-${slug}.ics`;
     downloadIcsFile(filename, ics);
-    setIcsNotice(`Kalender exportiert: ${filename} (${targetTies.length} Termine)`);
+    setIcsNotice(
+      `Kalender exportiert: ${filename} (${teamTies.length} Termine)`,
+    );
     window.setTimeout(() => setIcsNotice(null), 4000);
   };
 
+  const renderBannerList = (list: typeof filteredTeams) => (
+    <div className="space-y-2">
+      {list.map((team) => (
+        <TeamBannerRow
+          key={team.id}
+          team={team}
+          record={computeTeamRecord(team.id, ties)}
+          playerNameMode={playerNameMode}
+          rank={getTeamStandingRank(standings, team.id)}
+          nextTie={isArchivedSeason ? undefined : nextTieByTeam.get(team.id)}
+          lastTie={lastTieByTeam.get(team.id)}
+          expanded={expandedIds.has(team.id)}
+          onToggle={() => toggleBanner(team.id)}
+          onOpenTab={(tab, tid) => updateParams({ tab, team: tid })}
+        />
+      ))}
+    </div>
+  );
+
   if (loading) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-        {Array.from({ length: 6 }).map((_, i) => (
+      <div className="space-y-2" aria-hidden="true">
+        {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
-            className="h-[240px] animate-pulse rounded-2xl bg-white dark:bg-[#111827]"
+            className="h-[64px] animate-pulse rounded-xl bg-white dark:bg-[#111827]"
           />
         ))}
       </div>
@@ -150,7 +265,7 @@ export function TeamsPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
@@ -177,14 +292,21 @@ export function TeamsPage() {
               <span>Team .ics exportieren</span>
             </button>
           )}
-          {/* Hidden in Phase 1; appears automatically when enableYouthCategory: true */}
           {enableYouth && (
-            <CategorySwitch value={category} onChange={setCategory} />
+            <CategorySwitch
+              value={activeCategory}
+              onChange={handleCategoryChange}
+              counts={{
+                all: allSortedTeams.length,
+                senioren: seniorTeams.length,
+                jugend: youthTeams.length,
+              }}
+            />
           )}
         </div>
       </div>
 
-      {/* Sub-Tabs: Übersicht | Tabelle | Bilanzen | Meldeliste | Spielplan */}
+      {/* Sub-Tabs: Übersicht | Tabelle | Bilanzen | Meldeliste | Aufstellungs-Planer | Spielplan */}
       <LayoutGroup id="teams-subtabs">
         <div
           role="tablist"
@@ -274,21 +396,23 @@ export function TeamsPage() {
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-400">
             Für diese Kategorie sind aktuell noch keine Mannschaften hinterlegt.
           </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredTeams.map((team) => (
-              <TeamOverviewCard
-                key={team.id}
-                team={team}
-                record={computeTeamRecord(team.id, ties)}
-                playerNameMode={playerNameMode}
-                rank={getTeamStandingRank(standings, team.id)}
-                onOpenDetails={(tid) =>
-                  updateParams({ tab: 'tabelle', team: tid })
-                }
-              />
-            ))}
+        ) : activeCategory === 'all' && youthTeams.length > 0 ? (
+          <div className="space-y-5">
+            <section className="space-y-2">
+              <h2 className="px-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                Senioren ({seniorTeams.length})
+              </h2>
+              {renderBannerList(seniorTeams)}
+            </section>
+            <section className="space-y-2">
+              <h2 className="px-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                Jugend &amp; Schüler ({youthTeams.length})
+              </h2>
+              {renderBannerList(youthTeams)}
+            </section>
           </div>
+        ) : (
+          renderBannerList(filteredTeams)
         ))}
 
       {activeTab === 'tabelle' && (
@@ -322,21 +446,62 @@ export function TeamsPage() {
         />
       )}
 
-      {activeTab === 'planer' && (
-        <LineupPlannerPanel
-          team={activeTeam}
-          roster={rostersByTeamId.get(resolvedTeamId)}
-          allTeams={filteredTeams}
-          rostersByTeamId={rostersByTeamId}
-          teamTies={teamTies}
-          isArchivedSeason={isArchivedSeason}
-          isCaptainUnlocked={isUnlocked}
-          onUnlockCaptain={(tid) => openPinModal(tid)}
-          onApplyToTie={async (nextTie) => {
-            await saveTie(nextTie);
-          }}
-        />
-      )}
+      {activeTab === 'planer' &&
+        (activeTeam?.scoringFormat === 'nrw-6-21' ? (
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-5 text-sm text-sky-950 dark:border-sky-900/70 dark:bg-sky-950/35 dark:text-sky-100">
+            <div className="flex items-start gap-3">
+              <Info
+                className="mt-0.5 h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400"
+                aria-hidden="true"
+              />
+              <div className="space-y-2">
+                <h2 className="font-black">
+                  6er Mini-Mannschaft ({activeTeam.name})
+                </h2>
+                <p className="text-xs leading-relaxed text-sky-900/90 dark:text-sky-200">
+                  Mini-Mannschaften spielen 6 geschlechtsneutrale Disziplinen
+                  (<strong>1. D, 2. D, 1. E, 2. E, 3. E, 4. E</strong>). Die
+                  BLV-NRW HD-/HE-Platzziffernsummenregel gilt hier nicht —
+                  nutze direkt die Meldeliste oder den Spielplan.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({ tab: 'meldeliste', team: activeTeam.id })
+                    }
+                    className="press-scale rounded-lg bg-slate-950 px-3 py-1.5 text-xs font-bold text-white dark:bg-white dark:text-slate-950"
+                  >
+                    Zur Meldeliste
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({ tab: 'spielplan', team: activeTeam.id })
+                    }
+                    className="press-scale rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-bold text-sky-900 dark:border-sky-800 dark:bg-slate-900 dark:text-sky-200"
+                  >
+                    Zum Spielplan
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <LineupPlannerPanel
+            team={activeTeam}
+            roster={rostersByTeamId.get(resolvedTeamId)}
+            allTeams={sameCategoryTeams}
+            rostersByTeamId={rostersByTeamId}
+            teamTies={teamTies}
+            isArchivedSeason={isArchivedSeason}
+            isCaptainUnlocked={isUnlocked}
+            onUnlockCaptain={(tid) => openPinModal(tid)}
+            onApplyToTie={async (nextTie) => {
+              await saveTie(nextTie);
+            }}
+          />
+        ))}
 
       {activeTab === 'spielplan' &&
         (teamTies.length === 0 ? (

@@ -15,8 +15,8 @@ import { createEmptyDisciplines } from '../../domain/scoring';
 import {
   DISCIPLINE_META,
   DISCIPLINE_ORDER,
-  type DisciplineCode,
   type RankedRosterEntry,
+  type StandardDisciplineCode,
   type Team,
   type TeamRoster,
   type Tie,
@@ -186,7 +186,7 @@ export function LineupPlannerPanel({
   };
 
   const handleSlotChange = (
-    code: DisciplineCode,
+    code: StandardDisciplineCode,
     slotIdx: number,
     playerId: string,
   ) => {
@@ -337,7 +337,7 @@ export function LineupPlannerPanel({
           ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40'
           : 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50';
 
-  const getPoolForSlot = (code: DisciplineCode, slotIdx: number): RankedRosterEntry[] => {
+  const getPoolForSlot = (code: StandardDisciplineCode, slotIdx: number): RankedRosterEntry[] => {
     if (code === 'GD') {
       return slotIdx === 0 ? checkedInMen : checkedInWomen;
     }

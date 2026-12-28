@@ -22,6 +22,15 @@
     "notes": "Bundesliga-Heimhalle (1. BV Mülheim 1). Großer Parkplatz direkt an den Sportstätten."
   },
   {
+    "id": "46395-fildekenhalle-rheinstr-6",
+    "name": "Fildekenhalle",
+    "street": "Rheinstr. 6",
+    "postalCode": "46395",
+    "city": "Bocholt",
+    "clubAffiliation": "1. BC/TuB Bocholt",
+    "isHomeHall": false
+  },
+  {
     "id": "44866-sph-maerkisches-gymn-wattenscheid-saarlandstr-44",
     "name": "SpH Märkisches Gymn. Wattenscheid",
     "street": "Saarlandstr. 44",
@@ -58,6 +67,15 @@
     "isHomeHall": false
   },
   {
+    "id": "46284-th-josefschule-hellweg-7",
+    "name": "TH Josefschule",
+    "street": "Hellweg 7",
+    "postalCode": "46284",
+    "city": "Dorsten-Hervest",
+    "clubAffiliation": "BVH Dorsten",
+    "isHomeHall": false
+  },
+  {
     "id": "47057-sph-berufskolleg-neudorf-carstanjenstr-10",
     "name": "SpH Berufskolleg Neudorf",
     "street": "Carstanjenstr. 10",
@@ -67,12 +85,39 @@
     "isHomeHall": false
   },
   {
+    "id": "47198-th-schule-am-lutherpark-schillerstrasse-124",
+    "name": "TH Schule am Lutherpark",
+    "street": "Schillerstraße 124",
+    "postalCode": "47198",
+    "city": "Duisburg",
+    "clubAffiliation": "Homberger TV",
+    "isHomeHall": false
+  },
+  {
     "id": "47198-wilhelm-otto-sph-am-friesenplatz-friesenplatz-1",
     "name": "Wilhelm-Otto-SpH am Friesenplatz",
     "street": "Friesenplatz 1",
     "postalCode": "47198",
     "city": "Duisburg-Homberg",
     "clubAffiliation": "Homberger TV",
+    "isHomeHall": false
+  },
+  {
+    "id": "47259-schulzentrum-biegerhof-sph-1-am-ziegelkamp-7",
+    "name": "Schulzentrum Biegerhof SpH 1",
+    "street": "Am Ziegelkamp 7",
+    "postalCode": "47259",
+    "city": "Duisburg-Huckingen",
+    "clubAffiliation": "SG Duisburg-Süd",
+    "isHomeHall": false
+  },
+  {
+    "id": "47226-sporthalle-friedrich-ebert-str-106",
+    "name": "Sporthalle",
+    "street": "Friedrich-Ebert-Str. 106",
+    "postalCode": "47226",
+    "city": "Duisburg-Rheinhausen",
+    "clubAffiliation": "OSC Rheinhausen",
     "isHomeHall": false
   },
   {
@@ -94,12 +139,30 @@
     "isHomeHall": false
   },
   {
+    "id": "45239-sph-mariengymnasium-brueckstr-108",
+    "name": "SpH Mariengymnasium",
+    "street": "Brückstr. 108",
+    "postalCode": "45239",
+    "city": "Essen",
+    "clubAffiliation": "DJK BV Essen-Werden",
+    "isHomeHall": false
+  },
+  {
     "id": "45127-sph-schule-am-steeler-tor-gustav-hicking-strasse-9",
     "name": "SpH Schule am Steeler Tor",
     "street": "Gustav-Hicking-Straße 9",
     "postalCode": "45127",
     "city": "Essen",
     "clubAffiliation": "1. Essener BC",
+    "isHomeHall": false
+  },
+  {
+    "id": "45355-th-schlosswiese-schlosswiese-79",
+    "name": "TH Schloßwiese",
+    "street": "Schloßwiese 79",
+    "postalCode": "45355",
+    "city": "Essen",
+    "clubAffiliation": "BC RW Borbeck",
     "isHomeHall": false
   },
   {
@@ -148,6 +211,15 @@
     "isHomeHall": false
   },
   {
+    "id": "44625-sph-erich-fried-gesamtschule-grabenstr-14",
+    "name": "SpH Erich-Fried-Gesamtschule",
+    "street": "Grabenstr. 14",
+    "postalCode": "44625",
+    "city": "Herne",
+    "clubAffiliation": "BC Westfalia Herne",
+    "isHomeHall": false
+  },
+  {
     "id": "45699-th-staedt-gymnasium-gartenstr-40",
     "name": "TH Städt.Gymnasium",
     "street": "Gartenstr. 40",
@@ -163,6 +235,15 @@
     "postalCode": "33161",
     "city": "Hövelhof",
     "clubAffiliation": "BC Phönix Hövelhof",
+    "isHomeHall": false
+  },
+  {
+    "id": "47533-sph-konrad-adenauer-schule-kellen-postdeich-42a",
+    "name": "SpH Konrad-Adenauer-Schule Kellen",
+    "street": "Postdeich 42a",
+    "postalCode": "47533",
+    "city": "Kleve",
+    "clubAffiliation": "Badminton Club Kleve",
     "isHomeHall": false
   },
   {
@@ -184,12 +265,30 @@
     "isHomeHall": false
   },
   {
+    "id": "45468-sph-karl-ziegler-gymn-schulstr-2",
+    "name": "SpH Karl-Ziegler-Gymn.",
+    "street": "Schulstr. 2",
+    "postalCode": "45468",
+    "city": "Mülheim an der Ruhr",
+    "clubAffiliation": "1. BV Mülheim",
+    "isHomeHall": false
+  },
+  {
     "id": "45472-sph-schulzentrum-heimaterde-kleiststr-50",
     "name": "SpH Schulzentrum Heimaterde",
     "street": "Kleiststr. 50",
     "postalCode": "45472",
     "city": "Mülheim an der Ruhr",
     "clubAffiliation": "1. BV Mülheim",
+    "isHomeHall": false
+  },
+  {
+    "id": "45478-turnhalle-speldorf-saarnerstr-322-330",
+    "name": "Turnhalle Speldorf",
+    "street": "Saarnerstr. 322-330",
+    "postalCode": "45478",
+    "city": "Mülheim an der Ruhr",
+    "clubAffiliation": "TSV Viktoria Mülheim",
     "isHomeHall": false
   },
   {
@@ -220,12 +319,39 @@
     "isHomeHall": false
   },
   {
+    "id": "45661-sporthalle-sauerbruchstr-10",
+    "name": "Sporthalle",
+    "street": "Sauerbruchstr. 10",
+    "postalCode": "45661",
+    "city": "Recklinghausen",
+    "clubAffiliation": "1. BC Recklinghausen",
+    "isHomeHall": false
+  },
+  {
     "id": "46459-neue-turnhalle-der-realschule-westring-4",
     "name": "Neue Turnhalle der Realschule",
     "street": "Westring 4",
     "postalCode": "46459",
     "city": "Rees",
     "clubAffiliation": "SV Rees",
+    "isHomeHall": false
+  },
+  {
+    "id": "47638-halle-i-der-hauptschule-fontanestr-1",
+    "name": "Halle I der Hauptschule",
+    "street": "Fontanestr. 1",
+    "postalCode": "47638",
+    "city": "Straelen",
+    "clubAffiliation": "SV Straelen",
+    "isHomeHall": false
+  },
+  {
+    "id": "46485-rundsporthalle-an-de-tent-11",
+    "name": "Rundsporthalle",
+    "street": "An de Tent 11",
+    "postalCode": "46485",
+    "city": "Wesel",
+    "clubAffiliation": "BV RW Wesel",
     "isHomeHall": false
   }
 ]

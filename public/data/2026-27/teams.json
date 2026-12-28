@@ -4,6 +4,7 @@
     "number": 1,
     "name": "1. BV Mülheim 1",
     "shortName": "BVM 1",
+    "badgeCode": "1",
     "category": "senioren",
     "season": "2026/27",
     "division": "1. Bundesliga",
@@ -96,6 +97,7 @@
     "number": 2,
     "name": "1. BV Mülheim 2",
     "shortName": "BVM 2",
+    "badgeCode": "2",
     "category": "senioren",
     "season": "2026/27",
     "division": "2. Bundesliga Nord",
@@ -174,6 +176,7 @@
     "number": 3,
     "name": "1. BV Mülheim 3",
     "shortName": "BVM 3",
+    "badgeCode": "3",
     "category": "senioren",
     "season": "2026/27",
     "division": "NRW-Oberliga Nord",
@@ -243,34 +246,6 @@
         "lastName": "Timpeltey",
         "gender": "w",
         "rank": 4
-      },
-      {
-        "id": "bvm-3-m-18-1",
-        "firstName": "Timo",
-        "lastName": "Reichel",
-        "gender": "m",
-        "rank": 1
-      },
-      {
-        "id": "bvm-3-m-23-2",
-        "firstName": "Ole",
-        "lastName": "Sonnenberger",
-        "gender": "m",
-        "rank": 2
-      },
-      {
-        "id": "bvm-3-m-24-3",
-        "firstName": "Marius",
-        "lastName": "Heinrich",
-        "gender": "m",
-        "rank": 3
-      },
-      {
-        "id": "bvm-3-m-4-4",
-        "firstName": "Sebastian Yilong",
-        "lastName": "Baumann",
-        "gender": "m",
-        "rank": 4
       }
     ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=28"
@@ -280,6 +255,7 @@
     "number": 4,
     "name": "1. BV Mülheim 4",
     "shortName": "BVM 4",
+    "badgeCode": "4",
     "category": "senioren",
     "season": "2026/27",
     "division": "Bezirksliga Nord 1",
@@ -414,6 +390,7 @@
     "number": 5,
     "name": "1. BV Mülheim 5",
     "shortName": "BVM 5",
+    "badgeCode": "5",
     "category": "senioren",
     "season": "2026/27",
     "division": "Bezirksklasse Nord 1",
@@ -525,41 +502,6 @@
         "lastName": "Lubenau",
         "gender": "w",
         "rank": 4
-      },
-      {
-        "id": "bvm-5-m-42-1",
-        "firstName": "Sascha",
-        "lastName": "Vogel",
-        "gender": "m",
-        "rank": 1
-      },
-      {
-        "id": "bvm-5-m-43-2",
-        "firstName": "Aaron",
-        "lastName": "Pühler",
-        "gender": "m",
-        "rank": 2
-      },
-      {
-        "id": "bvm-5-m-61-3",
-        "firstName": "Kitti",
-        "lastName": "Yoosenat",
-        "gender": "m",
-        "rank": 3
-      },
-      {
-        "id": "bvm-5-w-23-1",
-        "firstName": "Ann-Sophie",
-        "lastName": "Möhrke",
-        "gender": "w",
-        "rank": 1
-      },
-      {
-        "id": "bvm-5-w-24-2",
-        "firstName": "Preethi",
-        "lastName": "Sankar",
-        "gender": "w",
-        "rank": 2
       }
     ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=678"
@@ -569,6 +511,7 @@
     "number": 6,
     "name": "1. BV Mülheim 6",
     "shortName": "BVM 6",
+    "badgeCode": "6",
     "category": "senioren",
     "season": "2026/27",
     "division": "Bezirksklasse Nord 1",
@@ -745,6 +688,7 @@
     "number": 7,
     "name": "1. BV Mülheim 7",
     "shortName": "BVM 7",
+    "badgeCode": "7",
     "category": "senioren",
     "season": "2026/27",
     "division": "Kreisliga Nord 1",
@@ -1118,5 +1062,708 @@
       }
     ],
     "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=729"
+  },
+  {
+    "id": "bvm-j1",
+    "number": 1,
+    "name": "1. BV Mülheim J1",
+    "shortName": "BVM J1",
+    "badgeCode": "J1",
+    "ageGroup": "U19",
+    "category": "jugend",
+    "season": "2026/27",
+    "division": "U19 Verbandsliga Nord 1",
+    "staffelCode": "N1 (J03)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-j1-m-1-1",
+        "firstName": "Hannes",
+        "lastName": "Figge",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-j1-m-2-2",
+        "firstName": "Julian",
+        "lastName": "Olthoff",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-j1-m-3-3",
+        "firstName": "Tom",
+        "lastName": "Soballa",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-j1-m-4-4",
+        "firstName": "Micha",
+        "lastName": "Vetter",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-j1-w-1-1",
+        "firstName": "Laura",
+        "lastName": "Brach",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-j1-w-2-2",
+        "firstName": "Constanze",
+        "lastName": "Thull",
+        "gender": "w",
+        "rank": 2
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=856"
+  },
+  {
+    "id": "bvm-j2",
+    "number": 2,
+    "name": "1. BV Mülheim J2",
+    "shortName": "BVM J2",
+    "badgeCode": "J2",
+    "ageGroup": "U19",
+    "category": "jugend",
+    "season": "2026/27",
+    "division": "U19 Verbandsliga Nord 1",
+    "staffelCode": "N1 (J02)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-j2-m-5-1",
+        "firstName": "Jakob",
+        "lastName": "Fein",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-j2-m-6-2",
+        "firstName": "Yuan",
+        "lastName": "Cai",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-j2-m-7-3",
+        "firstName": "Selmedin",
+        "lastName": "Gorcevic",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-j2-m-8-4",
+        "firstName": "Henry",
+        "lastName": "Lümmer",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-j2-m-9-5",
+        "firstName": "Mika Morrison",
+        "lastName": "Hofrath",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-j2-m-10-6",
+        "firstName": "Nick",
+        "lastName": "Lubenau",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-j2-m-11-7",
+        "firstName": "Levi",
+        "lastName": "Vetter",
+        "gender": "m",
+        "rank": 7
+      },
+      {
+        "id": "bvm-j2-m-12-8",
+        "firstName": "Tianlang Leo",
+        "lastName": "Gao",
+        "gender": "m",
+        "rank": 8
+      },
+      {
+        "id": "bvm-j2-m-13-9",
+        "firstName": "Oscar",
+        "lastName": "Ohlhoff",
+        "gender": "m",
+        "rank": 9
+      },
+      {
+        "id": "bvm-j2-m-14-10",
+        "firstName": "Fynn",
+        "lastName": "Erwin",
+        "gender": "m",
+        "rank": 10
+      },
+      {
+        "id": "bvm-j2-w-3-1",
+        "firstName": "Lorena",
+        "lastName": "Eckertz",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-j2-w-4-2",
+        "firstName": "Susann",
+        "lastName": "Adamek",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-j2-w-5-3",
+        "firstName": "Paulina",
+        "lastName": "Yoosenat",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-j2-w-6-4",
+        "firstName": "Anna",
+        "lastName": "Zeidler",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-j2-w-7-5",
+        "firstName": "Ilhana",
+        "lastName": "Gorcevic",
+        "gender": "w",
+        "rank": 5
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=848"
+  },
+  {
+    "id": "bvm-s1",
+    "number": 3,
+    "name": "1. BV Mülheim S1",
+    "shortName": "BVM S1",
+    "badgeCode": "S1",
+    "ageGroup": "U15",
+    "category": "jugend",
+    "season": "2026/27",
+    "division": "U15 NRW-Oberliga Nord",
+    "staffelCode": "GW (S001)",
+    "scoringFormat": "nrw-8-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-s1-m-32-1",
+        "firstName": "Leon",
+        "lastName": "Zhang",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-s1-m-33-2",
+        "firstName": "Tim",
+        "lastName": "Schymetzko",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-s1-m-34-3",
+        "firstName": "Aaron",
+        "lastName": "Gonsalves",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-s1-m-35-4",
+        "firstName": "Emil",
+        "lastName": "Bruckhoff",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-s1-m-36-5",
+        "firstName": "Finn Morten",
+        "lastName": "Hofrath",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-s1-m-37-6",
+        "firstName": "Theo",
+        "lastName": "Buch",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-s1-w-8-1",
+        "firstName": "Ina",
+        "lastName": "Kemper",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-s1-w-9-2",
+        "firstName": "Mathilda",
+        "lastName": "Figge",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-s1-w-10-3",
+        "firstName": "Laura Sophia",
+        "lastName": "Zeidler",
+        "gender": "w",
+        "rank": 3
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=828"
+  },
+  {
+    "id": "bvm-m1",
+    "number": 4,
+    "name": "1. BV Mülheim M1",
+    "shortName": "BVM M1",
+    "badgeCode": "M1",
+    "ageGroup": "U19",
+    "category": "jugend",
+    "season": "2026/27",
+    "division": "U19 Bezirksliga Nord 1",
+    "staffelCode": "N1 (M03)",
+    "scoringFormat": "nrw-6-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-m1-m-13-1",
+        "firstName": "Oscar",
+        "lastName": "Ohlhoff",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m1-m-14-2",
+        "firstName": "Felix",
+        "lastName": "Amberge",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-m1-m-15-3",
+        "firstName": "Fynn",
+        "lastName": "Erwin",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-m1-w-16-1",
+        "firstName": "Paulina",
+        "lastName": "Yoosenat",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m1-w-17-2",
+        "firstName": "Marlene",
+        "lastName": "Sufryd",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-m1-w-18-3",
+        "firstName": "Anna",
+        "lastName": "Zeidler",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-m1-w-19-4",
+        "firstName": "Ilhana",
+        "lastName": "Gorcevic",
+        "gender": "w",
+        "rank": 4
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=873"
+  },
+  {
+    "id": "bvm-m2",
+    "number": 5,
+    "name": "1. BV Mülheim M2",
+    "shortName": "BVM M2",
+    "badgeCode": "M2",
+    "ageGroup": "U17",
+    "category": "jugend",
+    "season": "2026/27",
+    "division": "U17 Bezirksliga Nord 1",
+    "staffelCode": "N1 (M07)",
+    "scoringFormat": "nrw-6-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-m2-m-15-1",
+        "firstName": "Felix",
+        "lastName": "Amberge",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m2-w-16-1",
+        "firstName": "Marlene",
+        "lastName": "Sufryd",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m2-w-17-2",
+        "firstName": "Jenelle",
+        "lastName": "Gonsalves",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-m2-w-18-3",
+        "firstName": "Selina",
+        "lastName": "Gorcevic",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-m2-w-19-4",
+        "firstName": "Lara",
+        "lastName": "Zwitkis",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-m2-w-20-5",
+        "firstName": "Jamie Sophie",
+        "lastName": "Passmann",
+        "gender": "w",
+        "rank": 5
+      },
+      {
+        "id": "bvm-m2-w-21-6",
+        "firstName": "Emma",
+        "lastName": "Vutov",
+        "gender": "w",
+        "rank": 6
+      },
+      {
+        "id": "bvm-m2-w-22-7",
+        "firstName": "Alina",
+        "lastName": "Florecki",
+        "gender": "w",
+        "rank": 7
+      },
+      {
+        "id": "bvm-m2-w-23-8",
+        "firstName": "Ida",
+        "lastName": "Heßberg",
+        "gender": "w",
+        "rank": 8
+      },
+      {
+        "id": "bvm-m2-w-24-9",
+        "firstName": "Johanna",
+        "lastName": "Erben",
+        "gender": "w",
+        "rank": 9
+      },
+      {
+        "id": "bvm-m2-w-25-10",
+        "firstName": "Lilly",
+        "lastName": "Philippsen",
+        "gender": "w",
+        "rank": 10
+      },
+      {
+        "id": "bvm-m2-w-26-11",
+        "firstName": "Lea",
+        "lastName": "Wassink",
+        "gender": "w",
+        "rank": 11
+      },
+      {
+        "id": "bvm-m2-w-27-12",
+        "firstName": "Melek",
+        "lastName": "Kahraman",
+        "gender": "w",
+        "rank": 12
+      },
+      {
+        "id": "bvm-m2-w-28-13",
+        "firstName": "Hanna",
+        "lastName": "Scholl",
+        "gender": "w",
+        "rank": 13
+      },
+      {
+        "id": "bvm-m2-w-29-14",
+        "firstName": "Carlotta",
+        "lastName": "Holzner",
+        "gender": "w",
+        "rank": 14
+      },
+      {
+        "id": "bvm-m2-w-30-15",
+        "firstName": "Janica",
+        "lastName": "Jöckel",
+        "gender": "w",
+        "rank": 15
+      },
+      {
+        "id": "bvm-m2-w-31-16",
+        "firstName": "Anne",
+        "lastName": "Pohl",
+        "gender": "w",
+        "rank": 16
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=1328"
+  },
+  {
+    "id": "bvm-m3",
+    "number": 6,
+    "name": "1. BV Mülheim M3",
+    "shortName": "BVM M3",
+    "badgeCode": "M3",
+    "ageGroup": "U15",
+    "category": "jugend",
+    "season": "2026/27",
+    "division": "U15 Bezirksliga Nord 1",
+    "staffelCode": "N1 (M11)",
+    "scoringFormat": "nrw-6-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-m3-m-38-1",
+        "firstName": "Fynn",
+        "lastName": "Killmann",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m3-m-39-2",
+        "firstName": "Willi",
+        "lastName": "Ohlhoff",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-m3-m-40-3",
+        "firstName": "Linus",
+        "lastName": "Mahnke",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-m3-m-41-4",
+        "firstName": "Jan",
+        "lastName": "Hufendiek",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-m3-m-43-5",
+        "firstName": "Til",
+        "lastName": "Schwarzer",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-m3-m-44-6",
+        "firstName": "Maximilian",
+        "lastName": "Wehr",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-m3-w-42-1",
+        "firstName": "Joana Leonie",
+        "lastName": "Passmann",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m3-w-45-2",
+        "firstName": "Marie",
+        "lastName": "Steppuhn",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-m3-w-46-3",
+        "firstName": "Pia",
+        "lastName": "Günster",
+        "gender": "w",
+        "rank": 3
+      },
+      {
+        "id": "bvm-m3-w-47-4",
+        "firstName": "Mara",
+        "lastName": "Drenk",
+        "gender": "w",
+        "rank": 4
+      },
+      {
+        "id": "bvm-m3-w-48-5",
+        "firstName": "Clara Marie",
+        "lastName": "Gerwe",
+        "gender": "w",
+        "rank": 5
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=932"
+  },
+  {
+    "id": "bvm-m4",
+    "number": 7,
+    "name": "1. BV Mülheim M4",
+    "shortName": "BVM M4",
+    "badgeCode": "M4",
+    "ageGroup": "U13",
+    "category": "jugend",
+    "season": "2026/27",
+    "division": "U13 Bezirksliga Nord 1",
+    "staffelCode": "N1 (M14)",
+    "scoringFormat": "nrw-6-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-m4-m-49-1",
+        "firstName": "Lasse",
+        "lastName": "Kottmann",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m4-m-50-2",
+        "firstName": "Louis",
+        "lastName": "Angerer",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-m4-m-51-3",
+        "firstName": "Ameen",
+        "lastName": "Ahammed",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-m4-m-52-4",
+        "firstName": "Benjamin",
+        "lastName": "Schild",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-m4-m-53-5",
+        "firstName": "Joel Phong",
+        "lastName": "Dang",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-m4-m-55-6",
+        "firstName": "Jona",
+        "lastName": "Kunz",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-m4-w-54-1",
+        "firstName": "Miroslava",
+        "lastName": "Volokhin",
+        "gender": "w",
+        "rank": 1
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=957"
+  },
+  {
+    "id": "bvm-m5",
+    "number": 8,
+    "name": "1. BV Mülheim M5",
+    "shortName": "BVM M5",
+    "badgeCode": "M5",
+    "ageGroup": "U11",
+    "category": "jugend",
+    "season": "2026/27",
+    "division": "U11 Bezirksliga Nord 1",
+    "staffelCode": "N1 (M16)",
+    "scoringFormat": "nrw-6-21",
+    "defaultVenueId": "ludwig-wolker",
+    "roster": [
+      {
+        "id": "bvm-m5-m-56-1",
+        "firstName": "Arne",
+        "lastName": "Soballa",
+        "gender": "m",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m5-m-57-2",
+        "firstName": "Tom",
+        "lastName": "Hufendiek",
+        "gender": "m",
+        "rank": 2
+      },
+      {
+        "id": "bvm-m5-m-58-3",
+        "firstName": "Leonard",
+        "lastName": "Radeck",
+        "gender": "m",
+        "rank": 3
+      },
+      {
+        "id": "bvm-m5-m-60-4",
+        "firstName": "Reyansh Vishwa",
+        "lastName": "Ashok Praasad",
+        "gender": "m",
+        "rank": 4
+      },
+      {
+        "id": "bvm-m5-m-61-5",
+        "firstName": "Aadhityan",
+        "lastName": "Kapilan",
+        "gender": "m",
+        "rank": 5
+      },
+      {
+        "id": "bvm-m5-m-63-6",
+        "firstName": "Adhiran",
+        "lastName": "Muthukkavinkumar",
+        "gender": "m",
+        "rank": 6
+      },
+      {
+        "id": "bvm-m5-w-59-1",
+        "firstName": "Ai-Vy Teresa",
+        "lastName": "Dang",
+        "gender": "w",
+        "rank": 1
+      },
+      {
+        "id": "bvm-m5-w-62-2",
+        "firstName": "Alexa",
+        "lastName": "Radeck",
+        "gender": "w",
+        "rank": 2
+      },
+      {
+        "id": "bvm-m5-w-64-3",
+        "firstName": "Lara",
+        "lastName": "Günster",
+        "gender": "w",
+        "rank": 3
+      }
+    ],
+    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=969"
   }
 ]

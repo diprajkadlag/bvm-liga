@@ -1,8 +1,7 @@
-import {
-  DISCIPLINE_ORDER,
-  type DisciplineCode,
-  type DisciplineMatch,
-  type GuestLineup,
+import type {
+  DisciplineCode,
+  DisciplineMatch,
+  GuestLineup,
 } from '../types/domain';
 
 const TOKEN_ALPHABET =
@@ -122,16 +121,14 @@ export function mergeGuestLineupIntoDisciplines(
 }
 
 /**
- * Counts how many of the 8 disciplines each BVM player is nominated for.
+ * Counts how many disciplines each BVM player is nominated for (supports 6 or 8 matches).
  */
 export function countPlayerNominations(
   disciplines: DisciplineMatch[],
   isHomeBvm: boolean,
 ): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const code of DISCIPLINE_ORDER) {
-    const d = disciplines.find((x) => x.code === code);
-    if (!d) continue;
+  for (const d of disciplines) {
     const players = isHomeBvm ? d.homePlayers : d.awayPlayers;
     for (const raw of players) {
       const name = raw.trim();
@@ -143,8 +140,8 @@ export function countPlayerNominations(
 }
 
 /**
- * Returns unique non-empty opponent names already entered across the 8 disciplines
- * so captains and opponents can reuse names with a single tap (e.g. from 1. HD to 1. HE).
+ * Returns unique non-empty opponent names already entered across the tie's
+ * disciplines so captains and opponents can reuse names with a single tap.
  */
 export function collectEnteredOpponentNames(
   disciplines: DisciplineMatch[],
@@ -152,9 +149,7 @@ export function collectEnteredOpponentNames(
 ): string[] {
   const seen = new Set<string>();
   const names: string[] = [];
-  for (const code of DISCIPLINE_ORDER) {
-    const d = disciplines.find((x) => x.code === code);
-    if (!d) continue;
+  for (const d of disciplines) {
     const players = isHomeBvm ? d.awayPlayers : d.homePlayers;
     for (const raw of players) {
       const name = raw.trim();

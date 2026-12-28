@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { computeTeamRecord, summarizeTie } from '../domain/aggregation';
-import { DISCIPLINE_ORDER, type DisciplineMatch, type Tie } from '../types/domain';
+import {
+  DISCIPLINE_ORDER,
+  MINI_DISCIPLINE_ORDER,
+  type DisciplineMatch,
+  type Tie,
+} from '../types/domain';
 
 function makeDisciplines(
   winners: Record<string, 'home' | 'away' | 'double_wo'>,
@@ -277,5 +282,58 @@ describe('Tie aggregation & team standings', () => {
     expect(rec.leaguePointsAgainst).toBe(3);
     expect(rec.matchesFor).toBe(13);
     expect(rec.matchesAgainst).toBe(11);
+  });
+
+  it('aggregates 6-match Mini ties (nrw-6-21) including 3:3 draws and 6:0/12:0/252:0 walkovers', () => {
+    const miniDisciplines: DisciplineMatch[] = MINI_DISCIPLINE_ORDER.map(
+      (code, idx) => ({
+        code,
+        homePlayers: ['H'],
+        awayPlayers: ['A'],
+        sets:
+          idx < 3
+            ? [
+                { home: 21, away: 10 },
+                { home: 21, away: 12 },
+              ]
+            : [
+                { home: 10, away: 21 },
+                { home: 12, away: 21 },
+              ],
+        outcome: 'completed',
+      }),
+    );
+
+    const draw = summarizeTie(
+      makeTie({
+        teamId: 'bvm-m2',
+        category: 'jugend',
+        disciplines: miniDisciplines,
+      }),
+    );
+    expect(draw.decidedDisciplines).toBe(6);
+    expect(draw.homeMatches).toBe(3);
+    expect(draw.awayMatches).toBe(3);
+    expect(draw.winner).toBe('draw');
+    expect(draw.leaguePoints).toEqual({ home: 1, away: 1 });
+
+    const wo = summarizeTie(
+      makeTie({
+        teamId: 'bvm-m2',
+        category: 'jugend',
+        disciplines: MINI_DISCIPLINE_ORDER.map((code) => ({
+          code,
+          homePlayers: [''],
+          awayPlayers: [''],
+          sets: [],
+          outcome: 'pending',
+        })),
+        tieWalkover: 'home_walkover_win',
+      }),
+    );
+    expect(wo.homeMatches).toBe(6);
+    expect(wo.homeSets).toBe(12);
+    expect(wo.homePoints).toBe(252);
+    expect(wo.decidedDisciplines).toBe(6);
   });
 });

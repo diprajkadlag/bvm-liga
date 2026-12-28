@@ -16,7 +16,7 @@ import {
 } from '../../domain/guestLineup';
 import {
   DISCIPLINE_META,
-  DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type DisciplineCode,
   type DisciplineMatch,
   type RankedRosterEntry,
@@ -115,9 +115,15 @@ export function LineupWizardModal({
   onSaveAll,
   onClose,
 }: LineupWizardModalProps) {
+  const disciplineOrder = useMemo(
+    () => getDisciplineOrderForTie(disciplines, bvmTeam?.scoringFormat),
+    [disciplines, bvmTeam?.scoringFormat],
+  );
+  const isMiniFormat = disciplineOrder.length === 6;
+
   const [stepIdx, setStepIdx] = useState(0);
   const [draft, setDraft] = useState<DisciplineMatch[]>(() =>
-    DISCIPLINE_ORDER.map((code) => {
+    disciplineOrder.map((code) => {
       const meta = DISCIPLINE_META[code];
       const existing = disciplines.find((d) => d.code === code);
       return {
@@ -150,7 +156,7 @@ export function LineupWizardModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const activeCode = DISCIPLINE_ORDER[stepIdx]!;
+  const activeCode = disciplineOrder[stepIdx]!;
   const activeMeta = DISCIPLINE_META[activeCode];
   const activeDisc = draft[stepIdx]!;
   const bvmKey = isHomeBvm ? 'homePlayers' : 'awayPlayers';
@@ -185,7 +191,7 @@ export function LineupWizardModal({
   const lowerTeamSubs = useMemo(() => {
     if (!bvmTeam) return [];
     return allTeams
-      .filter((t) => t.number > bvmTeam.number)
+      .filter((t) => t.category === bvmTeam.category && t.number > bvmTeam.number)
       .sort((a, b) => a.number - b.number)
       .flatMap((t) => {
         const r = getRosterEntries(t, rostersByTeamId);
@@ -200,7 +206,7 @@ export function LineupWizardModal({
   }, [bvmTeam, allTeams, rostersByTeamId, activeMeta.allowedGenders]);
 
   const wizardValidation = useMemo(() => {
-    if (!bvmTeam) return null;
+    if (!bvmTeam || isMiniFormat) return null;
     return validateDisciplineLineupFromNames(
       draft,
       isHomeBvm,
@@ -208,7 +214,7 @@ export function LineupWizardModal({
       bvmTeam.id,
       rostersByTeamId,
     );
-  }, [draft, isHomeBvm, bvmTeam, rostersByTeamId]);
+  }, [draft, isHomeBvm, bvmTeam, isMiniFormat, rostersByTeamId]);
 
   const updateActiveDisc = (
     updater: (d: DisciplineMatch) => DisciplineMatch,
@@ -370,10 +376,10 @@ export function LineupWizardModal({
                   id="lineup-wizard-title"
                   className="text-base font-black sm:text-lg"
                 >
-                  Aufstellung (alle 8 Spiele)
+                  Aufstellung (alle {disciplineOrder.length} Spiele)
                 </h2>
                 <span className="tabular-nums rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
-                  {filledBvmCount} von 8 besetzt
+                  {filledBvmCount} von {disciplineOrder.length} besetzt
                 </span>
                 {wizardValidation &&
                   (wizardValidation.errors.length === 0 ? (
@@ -404,7 +410,7 @@ export function LineupWizardModal({
                   ))}
               </div>
               <p className="mt-0.5 text-xs text-slate-300">
-                Schritt {stepIdx + 1} von 8 — einfach Spielernamen antippen.
+                Schritt {stepIdx + 1} von {disciplineOrder.length} — einfach Spielernamen antippen.
               </p>
             </div>
             <button
@@ -417,9 +423,9 @@ export function LineupWizardModal({
             </button>
           </div>
 
-          {/* 8 Discipline Step Pills */}
+          {/* Discipline Step Pills */}
           <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5">
-            {DISCIPLINE_ORDER.map((code, idx) => {
+            {disciplineOrder.map((code, idx) => {
               const disc = draft[idx]!;
               const done = disc[bvmKey].every((p) => p.trim().length > 0);
               const active = idx === stepIdx;
@@ -518,17 +524,17 @@ export function LineupWizardModal({
               )}
             </div>
 
-            {activeCode === 'GD' ? (
+            {activeCode === 'GD' || isMiniFormat ? (
               <div className="space-y-3">
                 <div>
                   <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Herren (1 wählen)
+                    {isMiniFormat ? 'Jungen / Herren' : 'Herren (1 wählen)'}
                   </div>
                   {renderRosterButtons(primaryRoster.men)}
                 </div>
                 <div>
                   <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Damen (1 wählen)
+                    {isMiniFormat ? 'Mädchen / Damen' : 'Damen (1 wählen)'}
                   </div>
                   {renderRosterButtons(primaryRoster.women)}
                 </div>
@@ -660,12 +666,12 @@ export function LineupWizardModal({
               <span>Zurück</span>
             </button>
 
-            {stepIdx < DISCIPLINE_ORDER.length - 1 && (
+            {stepIdx < disciplineOrder.length - 1 && (
               <button
                 type="button"
                 onClick={() => {
                   setStepIdx((i) =>
-                    Math.min(DISCIPLINE_ORDER.length - 1, i + 1),
+                    Math.min(disciplineOrder.length - 1, i + 1),
                   );
                   setCustomBvmName('');
                 }}

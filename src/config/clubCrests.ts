@@ -332,13 +332,13 @@ function hashString(input: string): number {
 }
 
 /**
- * Strips trailing team numbers (e.g. `"1. BV Mülheim 7"` -> `"1. BV Mülheim"`).
+ * Strips trailing team numbers or youth/schüler/mini codes
+ * (e.g. `"1. BV Mülheim 7"` or `"Tbd. Osterfeld M1"` -> `"1. BV Mülheim"` / `"Tbd. Osterfeld"`).
  */
 export function extractClubName(teamName: string): string {
   return teamName
     .trim()
-    .replace(/\s+\d+$/, '')
-    .replace(/\s+(I|II|III|IV|V|VI|VII)$/, '')
+    .replace(/\s+(?:[JSM]\d+|U\d+|\d{1,2}|I|II|III|IV|V|VI|VII)$/i, '')
     .trim();
 }
 

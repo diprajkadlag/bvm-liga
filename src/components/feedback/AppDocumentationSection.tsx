@@ -26,7 +26,7 @@ const APP_AREAS = [
     accentCls:
       'bg-red-50 text-bvm-crimson ring-1 ring-red-200/80 dark:bg-red-950/60 dark:text-bvm-crimson-accent dark:ring-red-900/70',
     description:
-      'Laufende Spieltage in Echtzeit mit Team-Filter (Alle, M1–M7), Countdown & Live-Link teilen für Zuschauer.',
+      'Laufende Spieltage in Echtzeit mit Filter (Alle, BVM 1–7 & Jugend J1–M5), Countdown & Live-Link teilen für Zuschauer.',
   },
   {
     title: 'Spielplan',
@@ -35,7 +35,7 @@ const APP_AREAS = [
     accentCls:
       'bg-sky-50 text-sky-700 ring-1 ring-sky-200/80 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-900/70',
     description:
-      'Karten (Vereinswappen, Sätze/Bälle & Hinweise), Liste, Monats-Kalender, Wochenende & Hallen plus Tabellen-Vorschau links und .ics Kalender-Export.',
+      'Filterbar nach Alle · Senioren · Jugend — Karten (Vereinswappen & Hinweise), Liste, Kalender, Wochenende & Hallen plus Tabellen-Sidebar und .ics Export.',
   },
   {
     title: 'Teams',
@@ -44,7 +44,7 @@ const APP_AREAS = [
     accentCls:
       'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-900/70',
     description:
-      'Startseite mit eigener Farbcodierung für BVM 1–7, Tabelle (Auf-/Abstiegszonen), Bilanzen, DBV-Meldeliste und Aufstellungs-Planer.',
+      'Startseite mit kompakten, aufklappbaren Team-Bannern (Alle · Senioren · Jugend) für BVM 1–7 sowie Jugend/Schüler/Mini (J1/J2, S1, M1–M5) inkl. 6er-Mini-Format.',
   },
   {
     title: 'Saison & App',
@@ -107,10 +107,10 @@ const CAPTAIN_UNLOCK_STEPS = [
 const SCORING_STEPS = [
   {
     step: '1',
-    chip: 'Assistent · 8 Spiele',
+    chip: 'Assistent · 6 / 8 Spiele',
     title: 'Aufstellung per Klick',
     detail:
-      'Über „Aufstellung (alle 8 Spiele)“ Namen aus der Meldeliste antippen — inkl. Live-BLV-NRW-Regelcheck & Auto-Sortieren.',
+      'Über „Aufstellung“ Namen aus der Meldeliste antippen — für 8-Spiele-Teams inkl. BLV-NRW-Regelcheck & für Mini-Teams (6 Spiele: 1D/2D, 1E–4E).',
   },
   {
     step: '2',
@@ -371,8 +371,8 @@ export function AppDocumentationSection() {
                 <strong className="text-slate-900 dark:text-white">
                   Spielbericht als PDF
                 </strong>{' '}
-                tippen — druckfertiges A4-PDF mit 1. BVM-Logo, allen 8
-                Disziplinen, Summen &amp; Unterschriftszeilen.
+                tippen — druckfertiges A4-PDF mit 1. BVM-Logo, allen
+                Disziplinen (8 Standard / 6 Mini), Summen &amp; Unterschriftszeilen.
               </span>
             </li>
             <li className="flex items-start gap-2.5">

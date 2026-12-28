@@ -14,6 +14,7 @@ import { ScheduleStandingsSidebar } from '../components/schedule/ScheduleStandin
 import { TieListCard } from '../components/schedule/TieListCard';
 import { TieMatchCard } from '../components/schedule/TieMatchCard';
 import { WeekendScheduleView } from '../components/schedule/WeekendScheduleView';
+import { CategorySwitch } from '../components/teams/CategorySwitch';
 import type { TeamColorMode } from '../config/teamColors';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { sortScheduleTies } from '../domain/scheduleSort';
@@ -21,7 +22,11 @@ import {
   formatGermanMonthYear,
   getBerlinMonthKey,
 } from '../domain/timezone';
-import type { Tie } from '../types/domain';
+import {
+  sortTeamsCanonical,
+  type CategoryFilter,
+  type Tie,
+} from '../types/domain';
 import { buildScheduleIcs, downloadIcsFile } from '../utils/icsExport';
 
 type ScheduleRow =
@@ -103,6 +108,14 @@ export function SchedulePage() {
     rawView === 'hallen'
       ? rawView
       : 'karten';
+  const enableYouth = clubConfig?.enableYouthCategory ?? false;
+  const rawCat = searchParams.get('cat') || 'all';
+  const selectedCategory: CategoryFilter = !enableYouth
+    ? 'senioren'
+    : rawCat === 'senioren' || rawCat === 'jugend'
+      ? rawCat
+      : 'all';
+
   const selectedTeam = searchParams.get('team') || 'all';
   const selectedVenue = (searchParams.get('venue') || 'all') as VenueFilter;
   const selectedStatus = (searchParams.get('status') || 'all') as StatusFilter;
@@ -113,18 +126,51 @@ export function SchedulePage() {
     setSearchParams(next, { replace: true });
   };
 
-  const visibleTeams = useMemo(() => {
-    const allowYouth = clubConfig?.enableYouthCategory ?? false;
-    return teams.filter((t) => allowYouth || t.category === 'senioren');
-  }, [teams, clubConfig]);
+  const handleCategoryChange = (nextCat: CategoryFilter) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('cat', nextCat);
+    if (
+      selectedTeam !== 'all' &&
+      nextCat !== 'all' &&
+      teamsById.get(selectedTeam)?.category !== nextCat
+    ) {
+      next.set('team', 'all');
+    }
+    setSearchParams(next, { replace: true });
+  };
 
-  const seniorTies = useMemo(() => {
-    const allowYouth = clubConfig?.enableYouthCategory ?? false;
-    return ties.filter((t) => allowYouth || t.category === 'senioren');
-  }, [ties, clubConfig]);
+  const allSortedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
+  const seniorCount = useMemo(
+    () => allSortedTeams.filter((t) => t.category === 'senioren').length,
+    [allSortedTeams],
+  );
+  const youthCount = useMemo(
+    () => allSortedTeams.filter((t) => t.category === 'jugend').length,
+    [allSortedTeams],
+  );
+
+  const visibleTeams = useMemo(() => {
+    if (selectedCategory === 'senioren') {
+      return allSortedTeams.filter((t) => t.category === 'senioren');
+    }
+    if (selectedCategory === 'jugend') {
+      return allSortedTeams.filter((t) => t.category === 'jugend');
+    }
+    return allSortedTeams;
+  }, [allSortedTeams, selectedCategory]);
+
+  const scopedTies = useMemo(() => {
+    if (selectedCategory === 'senioren') {
+      return ties.filter((t) => t.category === 'senioren');
+    }
+    if (selectedCategory === 'jugend') {
+      return ties.filter((t) => t.category === 'jugend');
+    }
+    return ties;
+  }, [ties, selectedCategory]);
 
   const filteredTies = useMemo(() => {
-    const filtered = seniorTies.filter((tie) => {
+    const filtered = scopedTies.filter((tie) => {
       if (selectedTeam !== 'all' && tie.teamId !== selectedTeam) return false;
       if (selectedVenue === 'home' && !tie.isHome) return false;
       if (selectedVenue === 'away' && tie.isHome) return false;
@@ -142,7 +188,7 @@ export function SchedulePage() {
       return true;
     });
     return sortScheduleTies(filtered, selectedStatus);
-  }, [seniorTies, selectedTeam, selectedVenue, selectedStatus]);
+  }, [scopedTies, selectedTeam, selectedVenue, selectedStatus]);
 
   // Flat list for Liste mode (@formkit/auto-animate)
   const rows = useMemo<ScheduleRow[]>(() => {
@@ -207,6 +253,7 @@ export function SchedulePage() {
   const resetFilters = () => {
     const next = new URLSearchParams();
     next.set('view', viewMode);
+    if (enableYouth) next.set('cat', selectedCategory);
     next.set('team', 'all');
     next.set('venue', 'all');
     next.set('status', 'all');
@@ -240,23 +287,36 @@ export function SchedulePage() {
             {viewMode === 'hallen'
               ? `${halls.length} Hallen`
               : viewMode === 'wochenende'
-                ? `${seniorTies.length} Vereinsbegegnungen`
+                ? `${scopedTies.length} Vereinsbegegnungen`
                 : `${filteredTies.length} ${filteredTies.length === 1 ? 'Begegnung' : 'Begegnungen'} angezeigt`}
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={filteredTies.length === 0}
-          onClick={handleExportIcs}
-          className="press-scale touch-manipulation inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          <CalendarPlus
-            className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent"
-            aria-hidden="true"
-          />
-          <span>Spielplan als .ics exportieren</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {enableYouth && (
+            <CategorySwitch
+              value={selectedCategory}
+              onChange={handleCategoryChange}
+              counts={{
+                all: allSortedTeams.length,
+                senioren: seniorCount,
+                jugend: youthCount,
+              }}
+            />
+          )}
+          <button
+            type="button"
+            disabled={filteredTies.length === 0}
+            onClick={handleExportIcs}
+            className="press-scale touch-manipulation inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <CalendarPlus
+              className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent"
+              aria-hidden="true"
+            />
+            <span>Spielplan als .ics exportieren</span>
+          </button>
+        </div>
       </div>
 
       {/* Segmented Sub-View Switch: Karten | Liste | Kalender | Wochenende | Hallen */}
@@ -306,7 +366,7 @@ export function SchedulePage() {
 
       {viewMode === 'wochenende' && (
         <WeekendScheduleView
-          ties={seniorTies}
+          ties={scopedTies}
           teamsById={teamsById}
           venuesById={venuesById}
           colorMode={colorMode}
@@ -316,7 +376,7 @@ export function SchedulePage() {
       {viewMode === 'hallen' && (
         <HallDirectoryView
           halls={halls}
-          ties={seniorTies}
+          ties={scopedTies}
           teamsById={teamsById}
           isArchivedSeason={isArchivedSeason}
         />
@@ -326,7 +386,7 @@ export function SchedulePage() {
         <div className="space-y-4 lg:grid lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
           <ScheduleStandingsSidebar
             teams={visibleTeams}
-            ties={seniorTies}
+            ties={scopedTies}
             standings={standings}
             standingsByTeamId={standingsByTeamId}
             selectedTeam={selectedTeam}

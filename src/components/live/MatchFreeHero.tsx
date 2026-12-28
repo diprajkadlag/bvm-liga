@@ -13,7 +13,13 @@ import {
   formatGermanDate,
   formatGermanTime,
 } from '../../domain/timezone';
-import type { Team, Tie, Venue } from '../../types/domain';
+import {
+  getTeamChipLabel,
+  sortTeamsCanonical,
+  type Team,
+  type Tie,
+  type Venue,
+} from '../../types/domain';
 import { ClubLogo } from '../brand/ClubLogo';
 import { CountdownClock } from './CountdownClock';
 
@@ -33,10 +39,7 @@ export function MatchFreeHero({
   const [selectedTeamId, setSelectedTeamId] = useState<string>('all');
   const nowMs = Date.now();
 
-  const orderedTeams = useMemo(
-    () => [...teams].sort((a, b) => a.number - b.number),
-    [teams],
-  );
+  const orderedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
 
   const scopedTies = useMemo(
     () =>
@@ -133,7 +136,7 @@ export function MatchFreeHero({
                     : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
-                M{team.number}
+                {getTeamChipLabel(team)}
               </button>
             ))}
           </div>

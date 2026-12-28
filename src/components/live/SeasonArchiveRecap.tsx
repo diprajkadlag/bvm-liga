@@ -4,7 +4,13 @@ import { Archive, ArrowRight, Trophy } from 'lucide-react';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { computeTeamRecord, summarizeTie } from '../../domain/aggregation';
 import { formatGermanDate } from '../../domain/timezone';
-import type { SeasonManifestEntry, Team, Tie } from '../../types/domain';
+import {
+  getTeamChipLabel,
+  sortTeamsCanonical,
+  type SeasonManifestEntry,
+  type Team,
+  type Tie,
+} from '../../types/domain';
 import { ClubLogo } from '../brand/ClubLogo';
 
 interface SeasonArchiveRecapProps {
@@ -28,10 +34,7 @@ export function SeasonArchiveRecap({
   const { withSeasonParam } = useLeagueData();
   const [selectedTeamId, setSelectedTeamId] = useState<string>('all');
 
-  const orderedTeams = useMemo(
-    () => [...teams].sort((a, b) => a.number - b.number),
-    [teams],
-  );
+  const orderedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
 
   const effectiveTeamId =
     selectedTeamId !== 'all' && orderedTeams.some((t) => t.id === selectedTeamId)
@@ -138,7 +141,7 @@ export function SeasonArchiveRecap({
                       : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
                   }`}
                 >
-                  M{team.number}
+                  {getTeamChipLabel(team)}
                 </button>
               ))}
             </div>

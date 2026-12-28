@@ -32,10 +32,11 @@ import {
 import { createEmptyDisciplines } from '../domain/scoring';
 import { subscribeGuestLineup } from '../services/data/guestLineupService';
 import { generateMatchReportPdf } from '../services/pdf/matchReportPdf';
-import type {
-  DisciplineCode,
-  DisciplineMatch,
-  GuestLineup,
+import {
+  getDisciplineOrderForTie,
+  type DisciplineCode,
+  type DisciplineMatch,
+  type GuestLineup,
 } from '../types/domain';
 import { buildSingleTieIcs, downloadIcsFile } from '../utils/icsExport';
 import {
@@ -93,14 +94,26 @@ export function MatchDetailPage() {
   const venue = tie ? venuesById.get(tie.venueId) : undefined;
   const playerNameMode = clubConfig?.privacy.playerNameMode ?? 'full';
 
+  const disciplineOrder = useMemo(
+    () =>
+      tie
+        ? getDisciplineOrderForTie(tie, team?.scoringFormat)
+        : getDisciplineOrderForTie([]),
+    [tie, team?.scoringFormat],
+  );
+  const scoringFormat =
+    team?.scoringFormat ??
+    (disciplineOrder.length === 6 ? 'nrw-6-21' : 'nrw-8-21');
+  const isMiniFormat = scoringFormat === 'nrw-6-21';
+
   const normalizedDisciplines = useMemo<DisciplineMatch[]>(() => {
     if (!tie) return [];
-    const base = createEmptyDisciplines();
+    const base = createEmptyDisciplines(scoringFormat);
     return base.map((empty) => {
       const found = tie.disciplines.find((d) => d.code === empty.code);
       return found ?? empty;
     });
-  }, [tie]);
+  }, [tie, scoringFormat]);
 
   const { disciplines: mergedDisciplines, opponentSlotsFromGuest } = useMemo(() => {
     if (!tie) {
@@ -125,7 +138,7 @@ export function MatchDetailPage() {
   }, [tie, mergedDisciplines]);
 
   const liveLineupValidation = useMemo(() => {
-    if (!tie || !team) return null;
+    if (!tie || !team || isMiniFormat) return null;
     return validateDisciplineLineupFromNames(
       mergedDisciplines,
       tie.isHome,
@@ -133,7 +146,7 @@ export function MatchDetailPage() {
       team.id,
       rostersByTeamId,
     );
-  }, [tie, team, mergedDisciplines, rostersByTeamId]);
+  }, [tie, team, isMiniFormat, mergedDisciplines, rostersByTeamId]);
 
   const hasEnteredDisciplineActivity = useMemo(
     () =>
@@ -537,11 +550,11 @@ export function MatchDetailPage() {
           </div>
         )}
 
-      {/* 8-Discipline Scorecard Section */}
+      {/* Discipline Scorecard Section */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-            Spielbericht · 8 Disziplinen
+            Spielbericht · {disciplineOrder.length} Disziplinen
           </h2>
           {canEditScores && (
             <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
@@ -618,7 +631,9 @@ export function MatchDetailPage() {
                 ...tie,
                 disciplines: nextDisciplines,
               });
-              setPdfFeedback('Aufstellung für alle 8 Disziplinen gespeichert.');
+              setPdfFeedback(
+                `Aufstellung für alle ${disciplineOrder.length} Disziplinen gespeichert.`,
+              );
               window.setTimeout(() => setPdfFeedback(null), 4000);
             }}
             onClose={() => setShowLineupWizard(false)}

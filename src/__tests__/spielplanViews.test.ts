@@ -22,7 +22,12 @@ import {
   pickInitialCalendarMonth,
   shiftYearMonth,
 } from '../domain/calendarGrid';
-import type { Tie } from '../types/domain';
+import {
+  getTeamChipLabel,
+  sortTeamsCanonical,
+  type Team,
+  type Tie,
+} from '../types/domain';
 
 function makeTie(id: string, scheduledAt: string, status: Tie['status'] = 'scheduled'): Tie {
   return {
@@ -46,11 +51,11 @@ function makeTie(id: string, scheduledAt: string, status: Tie['status'] = 'sched
 }
 
 describe('Unique team color palette (teamColors.ts)', () => {
-  it('assigns 7 distinct Senior colors and 6 distinct Phase-2 Jugend colors', () => {
+  it('assigns 7 distinct Senior colors and 8 distinct Jugend colors', () => {
     const seniorHexes = new Set(SENIOR_TEAM_COLORS.map((c) => c.accentHex));
     const jugendHexes = new Set(JUGEND_TEAM_COLORS.map((c) => c.accentHex));
     expect(seniorHexes.size).toBe(7);
-    expect(jugendHexes.size).toBe(6);
+    expect(jugendHexes.size).toBe(8);
 
     // Every senior team 1–7 maps deterministically by ID or team object
     for (let n = 1; n <= 7; n++) {
@@ -60,10 +65,12 @@ describe('Unique team color palette (teamColors.ts)', () => {
       ).toBe(SENIOR_TEAM_COLORS[n - 1]!.accentHex);
     }
 
-    // Youth teams receive the separate Jugend palette (wrapping cleanly past 6)
+    // Youth teams receive the separate Jugend palette (wrapping cleanly past 8)
     expect(getTeamColor('jugend-u15-1', 'jugend', 1).id).toBe('jugend-1');
-    expect(getTeamColor('jugend-u19-7', 'jugend', 7).id).toBe('jugend-1');
+    expect(getTeamColor('jugend-u19-9', 'jugend', 9).id).toBe('jugend-1');
     expect(getTeamColor('bvm-j2').id).toBe('jugend-2');
+    expect(getTeamColor('bvm-s1').id).toBe('jugend-1');
+    expect(getTeamColor('bvm-m3').id).toBe('jugend-3');
     expect(getTeamColor(undefined).id).toBe('bvm-1');
 
     // Club-wide Vereinsrot mode returns unified BVM Crimson for every team
@@ -76,12 +83,30 @@ describe('Unique team color palette (teamColors.ts)', () => {
 describe('Club crest specifications (clubCrests.ts)', () => {
   it('extracts club names, detects BVM teams, and provides unique specs for all 35 NRW clubs', () => {
     expect(extractClubName('1. BV Mülheim 7')).toBe('1. BV Mülheim');
+    expect(extractClubName('1. BV Mülheim J1')).toBe('1. BV Mülheim');
+    expect(extractClubName('Tbd. Osterfeld M1')).toBe('Tbd. Osterfeld');
+    expect(extractClubName('VfL Gladbeck 1921 S1')).toBe('VfL Gladbeck 1921');
     expect(extractClubName('Tbd. Osterfeld 2')).toBe('Tbd. Osterfeld');
     expect(extractClubName('DJK Adler Oberhausen II')).toBe(
       'DJK Adler Oberhausen',
     );
     expect(isBvmClub('1. BV Mülheim 3')).toBe(true);
+    expect(isBvmClub('1. BV Mülheim J1')).toBe(true);
     expect(isBvmClub('VfB GW Mülheim 6')).toBe(false);
+
+    const mockTeamList = [
+      { id: 'bvm-j1', category: 'jugend', number: 1, badgeCode: 'J1', shortName: 'BVM J1' },
+      { id: 'bvm-1', category: 'senioren', number: 1, badgeCode: '1', shortName: 'BVM 1' },
+      { id: 'bvm-m2', category: 'jugend', number: 5, badgeCode: 'M2', shortName: 'BVM M2' },
+    ] as Team[];
+    expect(sortTeamsCanonical(mockTeamList).map((t) => t.id)).toEqual([
+      'bvm-1',
+      'bvm-j1',
+      'bvm-m2',
+    ]);
+    expect(getTeamChipLabel(mockTeamList[1]!)).toBe('BVM 1');
+    expect(getTeamChipLabel(mockTeamList[0]!)).toBe('J1');
+    expect(getTeamChipLabel(mockTeamList[2]!)).toBe('M2');
 
     const bvm = getClubCrestSpec('1. BV Mülheim 7');
     expect(bvm.localLogoPath).toBe('club-logo.png');

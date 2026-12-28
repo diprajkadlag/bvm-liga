@@ -1,5 +1,9 @@
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
-import type { Team } from '../../types/domain';
+import {
+  getTeamChipLabel,
+  sortTeamsCanonical,
+  type Team,
+} from '../../types/domain';
 
 export type VenueFilter = 'all' | 'home' | 'away';
 export type StatusFilter = 'all' | 'upcoming' | 'completed';
@@ -27,7 +31,7 @@ export function ScheduleFilters({
   onStatusChange,
   onColorModeChange,
 }: ScheduleFiltersProps) {
-  const orderedTeams = [...teams].sort((a, b) => a.number - b.number);
+  const orderedTeams = sortTeamsCanonical(teams);
 
   const chipBase =
     'press-scale touch-manipulation inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors';
@@ -79,7 +83,7 @@ export function ScheduleFilters({
                 }}
                 aria-hidden="true"
               />
-              <span>M{team.number}</span>
+              <span>{getTeamChipLabel(team)}</span>
             </button>
           );
         })}

@@ -51,9 +51,13 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
     ).toBeVisible();
   }
 
-  // Filter to M7 -> sidebar switches to Kreisliga Nord 1 table, cards show details & m3819 comment note
+  // Filter to Senioren -> BVM 7 -> sidebar switches to Kreisliga Nord 1 table, cards show details & m3819 comment note
+  const catGroup = page.getByRole('group', { name: 'Kategorie wählen' });
+  await expect(catGroup.getByRole('button', { name: /Alle/ })).toBeVisible();
+  await catGroup.getByRole('button', { name: /Senioren/ }).click();
+
   const teamGroup = page.getByRole('group', { name: 'Mannschaft filtern' });
-  await teamGroup.getByRole('button', { name: 'M7', exact: true }).click();
+  await teamGroup.getByRole('button', { name: 'BVM 7', exact: true }).click();
   if (!isMobile) {
     await expect(
       sidebar.getByRole('heading', { name: 'Kreisliga Nord 1' }),
@@ -132,5 +136,15 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(page.getByRole('heading', { name: 'Januar 2027' })).toBeVisible();
   await page.locator('a[href="#/match/2026-27-bvm-7-m3800"]').first().click();
   await expect(page.getByText('Spielbericht · 8 Disziplinen')).toBeVisible();
+  await assertNoHorizontalOverflow(page);
+
+  // Verify Jugend filter & 6-match Mini scorecard on Spielplan
+  await page.goto('#/spielplan?cat=jugend');
+  await expect(
+    page.getByRole('group', { name: 'Mannschaft filtern' }).getByRole('button', { name: 'J1', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('group', { name: 'Mannschaft filtern' }).getByRole('button', { name: 'M2', exact: true }).click();
+  await page.locator('a[href*="/match/2026-27-bvm-m2-"]').first().click();
+  await expect(page.getByText('Spielbericht · 6 Disziplinen')).toBeVisible();
   await assertNoHorizontalOverflow(page);
 });

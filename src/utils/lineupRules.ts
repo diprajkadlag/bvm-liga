@@ -4,6 +4,7 @@ import {
   type DisciplineCode,
   type DisciplineMatch,
   type RankedRosterEntry,
+  type StandardDisciplineCode,
   type TeamRoster,
 } from '../types/domain';
 
@@ -30,7 +31,7 @@ export interface LineupIssue {
 }
 
 export type LineupAssignment = Record<
-  DisciplineCode,
+  StandardDisciplineCode,
   (RankedRosterEntry | null)[]
 >;
 
@@ -54,7 +55,7 @@ export interface LineupValidationResult {
   totalSlots: number;
 }
 
-const HE_ORDER: readonly DisciplineCode[] = ['1HE', '2HE', '3HE'] as const;
+const HE_ORDER: readonly StandardDisciplineCode[] = ['1HE', '2HE', '3HE'] as const;
 
 export function createEmptyLineupAssignment(): LineupAssignment {
   return {
@@ -282,8 +283,10 @@ export function validateLineup(
       });
     }
 
-    if (heCount >= 2 && new Set(codes.filter((c) => HE_ORDER.includes(c))).size >= 2) {
-      const heList = Array.from(new Set(codes.filter((c) => HE_ORDER.includes(c))));
+    const isHeCode = (c: DisciplineCode): c is StandardDisciplineCode =>
+      c === '1HE' || c === '2HE' || c === '3HE';
+    if (heCount >= 2 && new Set(codes.filter(isHeCode)).size >= 2) {
+      const heList = Array.from(new Set(codes.filter(isHeCode)));
       issues.push({
         code: 'duplicate_discipline_group',
         severity: 'error',

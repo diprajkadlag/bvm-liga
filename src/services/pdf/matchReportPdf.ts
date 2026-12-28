@@ -13,7 +13,7 @@ import {
 } from '../../domain/timezone';
 import {
   DISCIPLINE_META,
-  DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type ClubConfig,
   type Team,
   type Tie,
@@ -169,6 +169,8 @@ export async function generateMatchReportPdf({
   });
 
   const summary = summarizeTie(tie);
+  const disciplineOrder = getDisciplineOrderForTie(tie, team?.scoringFormat);
+  const totalMatches = disciplineOrder.length;
   const nameMode = clubConfig.privacy.playerNameMode;
   const pageWidth = doc.internal.pageSize.getWidth();
   const marginX = 14;
@@ -260,15 +262,17 @@ export async function generateMatchReportPdf({
     y += 6;
     doc.setTextColor(185, 28, 28);
     doc.setFont('helvetica', 'bold');
+    const setsTotal = totalMatches * 2;
+    const ptsTotal = totalMatches * 42;
     const woText =
       tie.tieWalkover === 'home_walkover_win'
-        ? 'Mannschaftskampf kampflos für Heim gewertet (8:0 / 16:0 / 336:0)'
-        : 'Mannschaftskampf kampflos für Gast gewertet (0:8 / 0:16 / 0:336)';
+        ? `Mannschaftskampf kampflos für Heim gewertet (${totalMatches}:0 / ${setsTotal}:0 / ${ptsTotal}:0)`
+        : `Mannschaftskampf kampflos für Gast gewertet (0:${totalMatches} / 0:${setsTotal} / 0:${ptsTotal})`;
     doc.text(sanitizeForPdf(woText), pageWidth / 2, y, { align: 'center' });
   }
 
-  // --- 8-Discipline Scorecard Table ---
-  const rows = DISCIPLINE_ORDER.map((code) => {
+  // --- Discipline Scorecard Table (8-match standard or 6-match Mini) ---
+  const rows = disciplineOrder.map((code) => {
     const meta = DISCIPLINE_META[code];
     const match = tie.disciplines.find((d) => d.code === code);
     if (!match) {
@@ -406,7 +410,7 @@ export async function generateMatchReportPdf({
   });
 
   // --- Notes Section (if any discipline has notes) ---
-  const disciplineNotes = DISCIPLINE_ORDER.map((code) => {
+  const disciplineNotes = disciplineOrder.map((code) => {
     const match = tie.disciplines.find((d) => d.code === code);
     if (!match?.note?.trim()) return null;
     return `${DISCIPLINE_META[code].shortLabel}: ${match.note.trim()}`;

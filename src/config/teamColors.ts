@@ -158,6 +158,28 @@ export const JUGEND_TEAM_COLORS: readonly TeamColorTheme[] = [
     ringCls: 'ring-indigo-200 dark:ring-indigo-900/70',
     textCls: 'text-[#4F46E5] dark:text-indigo-300',
   },
+  {
+    id: 'jugend-7',
+    label: 'Pink',
+    accentHex: '#DB2777',
+    softBgCls: 'bg-pink-50/80 dark:bg-pink-950/35',
+    pillCls:
+      'bg-pink-50 text-[#DB2777] ring-1 ring-pink-200/80 dark:bg-pink-950/60 dark:text-pink-300 dark:ring-pink-900/70',
+    activeChipCls: 'border-[#DB2777] bg-[#DB2777] text-white',
+    ringCls: 'ring-pink-200 dark:ring-pink-900/70',
+    textCls: 'text-[#DB2777] dark:text-pink-300',
+  },
+  {
+    id: 'jugend-8',
+    label: 'Teal',
+    accentHex: '#0D9488',
+    softBgCls: 'bg-teal-50/80 dark:bg-teal-950/35',
+    pillCls:
+      'bg-teal-50 text-[#0D9488] ring-1 ring-teal-200/80 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-900/70',
+    activeChipCls: 'border-[#0D9488] bg-[#0D9488] text-white',
+    ringCls: 'ring-teal-200 dark:ring-teal-900/70',
+    textCls: 'text-[#0D9488] dark:text-teal-300',
+  },
 ] as const;
 
 export type TeamColorMode = 'team' | 'club';
@@ -182,7 +204,9 @@ export function getTeamColor(
     category ??
     (typeof teamOrId === 'object' && teamOrId
       ? teamOrId.category
-      : id.startsWith('jugend') || id.startsWith('j') || id.includes('-j')
+      : id.startsWith('jugend') ||
+          id.startsWith('j') ||
+          /-([jsm])\d+$/i.test(id)
         ? 'jugend'
         : 'senioren');
 

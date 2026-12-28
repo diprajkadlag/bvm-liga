@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Check, Send, ShieldCheck } from 'lucide-react';
 import {
   DISCIPLINE_META,
-  DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type DisciplineCode,
   type DisciplineMatch,
   type GuestLineup,
@@ -30,13 +30,17 @@ export function OpponentLineupPanel({
   onSubmitted,
 }: OpponentLineupPanelProps) {
   const oppKey = tie.isHome ? 'awayPlayers' : 'homePlayers';
+  const disciplineOrder = useMemo(
+    () => getDisciplineOrderForTie(disciplines),
+    [disciplines],
+  );
 
   const [submittedBy, setSubmittedBy] = useState(
     existingGuestLineup?.submittedBy ?? '',
   );
-  const [lineup, setLineup] = useState<Record<DisciplineCode, string[]>>(() => {
-    const init = {} as Record<DisciplineCode, string[]>;
-    for (const code of DISCIPLINE_ORDER) {
+  const [lineup, setLineup] = useState<Partial<Record<DisciplineCode, string[]>>>(() => {
+    const init: Partial<Record<DisciplineCode, string[]>> = {};
+    for (const code of disciplineOrder) {
       const meta = DISCIPLINE_META[code];
       const fromGuest = existingGuestLineup?.lineup[code];
       const fromDisc = disciplines.find((d) => d.code === code)?.[oppKey];
@@ -56,8 +60,8 @@ export function OpponentLineupPanel({
   const reuseNames = useMemo(() => {
     const seen = new Set<string>();
     const out: string[] = [];
-    for (const code of DISCIPLINE_ORDER) {
-      for (const raw of lineup[code]) {
+    for (const code of disciplineOrder) {
+      for (const raw of lineup[code] ?? []) {
         const n = raw.trim();
         if (!n || seen.has(n)) continue;
         seen.add(n);
@@ -65,7 +69,7 @@ export function OpponentLineupPanel({
       }
     }
     return out;
-  }, [lineup]);
+  }, [lineup, disciplineOrder]);
 
   if (!isValidToken) {
     return (
@@ -91,7 +95,7 @@ export function OpponentLineupPanel({
 
   const updateSlot = (code: DisciplineCode, slotIdx: number, val: string) => {
     setLineup((prev) => {
-      const next = [...prev[code]];
+      const next = [...(prev[code] ?? [])];
       next[slotIdx] = val;
       return { ...prev, [code]: next };
     });
@@ -99,7 +103,7 @@ export function OpponentLineupPanel({
 
   const applyReuseChip = (code: DisciplineCode, name: string) => {
     setLineup((prev) => {
-      const next = [...prev[code]];
+      const next = [...(prev[code] ?? [])];
       if (next.includes(name)) return prev;
       const emptyIdx = next.findIndex((s) => !s.trim());
       if (emptyIdx !== -1) next[emptyIdx] = name;
@@ -111,8 +115,8 @@ export function OpponentLineupPanel({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setNotice(null);
-    const hasAny = DISCIPLINE_ORDER.some((code) =>
-      lineup[code].some((n) => n.trim().length > 0),
+    const hasAny = disciplineOrder.some((code) =>
+      (lineup[code] ?? []).some((n) => n.trim().length > 0),
     );
     if (!hasAny) {
       setNotice({
@@ -128,9 +132,9 @@ export function OpponentLineupPanel({
       season: tie.season,
       guestToken,
       lineup: Object.fromEntries(
-        DISCIPLINE_ORDER.map((code) => [
+        disciplineOrder.map((code) => [
           code,
-          lineup[code].map((s) => s.trim().slice(0, 60)),
+          (lineup[code] ?? []).map((s) => s.trim().slice(0, 60)),
         ]),
       ),
       ...(submittedBy.trim() ? { submittedBy: submittedBy.trim().slice(0, 60) } : {}),
@@ -169,8 +173,8 @@ export function OpponentLineupPanel({
           Gegner-Aufstellung · {tie.opponentName}
         </h2>
         <p className="mt-0.5 text-xs text-slate-300">
-          Tragen Sie hier bequem Ihre Spielerinnen und Spieler für die 8
-          Disziplinen ein.
+          Tragen Sie hier bequem Ihre Spielerinnen und Spieler für die{' '}
+          {disciplineOrder.length} Disziplinen ein.
         </p>
       </div>
 
@@ -194,9 +198,9 @@ export function OpponentLineupPanel({
         </div>
 
         <div className="space-y-3">
-          {DISCIPLINE_ORDER.map((code) => {
+          {disciplineOrder.map((code) => {
             const meta = DISCIPLINE_META[code];
-            const values = lineup[code];
+            const values = lineup[code] ?? [];
             return (
               <div
                 key={code}

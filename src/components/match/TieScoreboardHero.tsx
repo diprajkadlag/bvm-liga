@@ -6,7 +6,12 @@ import {
   formatGermanDate,
   formatGermanTime,
 } from '../../domain/timezone';
-import type { Hall, Team, Tie } from '../../types/domain';
+import {
+  getDisciplineOrderForTie,
+  type Hall,
+  type Team,
+  type Tie,
+} from '../../types/domain';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
 import { RollingNumber } from '../ui/RollingNumber';
 import { TieStatusBadge } from './OutcomeBadge';
@@ -25,6 +30,7 @@ export function TieScoreboardHero({
   const [showHallDetails, setShowHallDetails] = useState(false);
   const [copiedAddr, setCopiedAddr] = useState(false);
   const summary = summarizeTie(tie);
+  const totalMatches = getDisciplineOrderForTie(tie, team?.scoringFormat).length;
   const displayVenue: Hall | undefined = tie.venueOverride ?? venue;
 
   const handleCopyAddress = async () => {
@@ -180,8 +186,8 @@ export function TieScoreboardHero({
         {tie.tieWalkover && (
           <div className="mt-4 rounded-lg bg-amber-500/15 px-3.5 py-2 text-center text-xs font-semibold text-amber-200 ring-1 ring-amber-500/40">
             {tie.tieWalkover === 'home_walkover_win'
-              ? 'Gesamtbegegnung kampflos für Heim gewertet (8:0 / 16:0 / 336:0).'
-              : 'Gesamtbegegnung kampflos für Gast gewertet (0:8 / 0:16 / 0:336).'}
+              ? `Gesamtbegegnung kampflos für Heim gewertet (${totalMatches}:0 / ${totalMatches * 2}:0 / ${totalMatches * 42}:0).`
+              : `Gesamtbegegnung kampflos für Gast gewertet (0:${totalMatches} / 0:${totalMatches * 2} / 0:${totalMatches * 42}).`}
           </div>
         )}
 

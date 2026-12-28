@@ -104,10 +104,29 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
 
   await nav.getByRole('link', { name: 'Teams' }).click();
   await expect(page.getByRole('heading', { name: 'Mannschaften' })).toBeVisible();
-  // Confirm redundant home venue line was removed from Teams cards
+  // Confirm compact expandable flat banners & Alle / Senioren / Jugend filter
+  const catGroup = page.getByRole('group', { name: 'Kategorie wählen' });
+  await expect(catGroup.getByRole('button', { name: /Alle/ })).toBeVisible();
+  await expect(catGroup.getByRole('button', { name: /Senioren/ })).toBeVisible();
+  await expect(catGroup.getByRole('button', { name: /Jugend/ })).toBeVisible();
+  await expect(page.getByText('1. BV Mülheim 7')).toBeVisible();
+  await expect(page.getByText('1. BV Mülheim J1')).toBeVisible();
+  // Confirm redundant home venue line is hidden on collapsed Teams banners
   await expect(page.getByText('Westenergie Sporthalle')).toHaveCount(0);
   await expect(page.getByText('Sporthalle Ludwig-Wolker-Str. 35')).toHaveCount(0);
+  // Click banner to expand inline metrics & quick links
+  const bvm7Banner = page.getByRole('button', { name: /1\. BV Mülheim 7/ });
+  await expect(bvm7Banner).toHaveAttribute('aria-expanded', 'false');
+  await bvm7Banner.click();
+  await expect(bvm7Banner).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('S-U-N').first()).toBeVisible();
   await assertNoHorizontalOverflow(page);
+  // Switch category filter to Jugend -> Senioren hidden, Jugend shown
+  await catGroup.getByRole('button', { name: /Jugend/ }).click();
+  await expect(page.getByText('1. BV Mülheim 7')).toHaveCount(0);
+  await expect(page.getByText('1. BV Mülheim J1')).toBeVisible();
+  await assertNoHorizontalOverflow(page);
+  await catGroup.getByRole('button', { name: /Alle/ }).click();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Mannschaften' })).toBeVisible();
 
@@ -118,6 +137,7 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   await expect(
     page.getByRole('heading', { name: 'Dokumentation' }),
   ).toBeVisible();
+  await expect(page.getByText(/Alle · Senioren · Jugend/).first()).toBeVisible();
   await expect(page.getByText('Kapitän-Modus entsperren')).toBeVisible();
   await expect(
     page.getByText('Aufstellungs-Planer & BLV-NRW Regelcheck'),

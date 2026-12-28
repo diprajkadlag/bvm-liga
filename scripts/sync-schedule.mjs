@@ -173,6 +173,7 @@ function writeJsonAtomic(filePath, data) {
 }
 
 const DISCIPLINE_ORDER = ['1HD', '2HD', 'DD', '1HE', '2HE', '3HE', 'DE', 'GD'];
+const MINI_DISCIPLINE_ORDER = ['1D', '2D', '1E', '2E', '3E', '4E'];
 
 const DBV_CODE_MAP = {
   HD1: '1HD',
@@ -194,10 +195,39 @@ const DBV_CODE_MAP = {
   DE: 'DE',
   GD: 'GD',
   MX: 'GD',
+  DOPPEL1: '1D',
+  '1D': '1D',
+  '1.D': '1D',
+  D1: '1D',
+  DOPPEL2: '2D',
+  '2D': '2D',
+  '2.D': '2D',
+  D2: '2D',
+  EINZEL1: '1E',
+  '1E': '1E',
+  '1.E': '1E',
+  E1: '1E',
+  EINZEL2: '2E',
+  '2E': '2E',
+  '2.E': '2E',
+  E2: '2E',
+  EINZEL3: '3E',
+  '3E': '3E',
+  '3.E': '3E',
+  E3: '3E',
+  EINZEL4: '4E',
+  '4E': '4E',
+  '4.E': '4E',
+  E4: '4E',
 };
 
-function createEmptyDisciplines() {
-  return DISCIPLINE_ORDER.map((code) => ({
+function getDisciplineOrder(scoringFormat = 'nrw-8-21') {
+  return scoringFormat === 'nrw-6-21' ? MINI_DISCIPLINE_ORDER : DISCIPLINE_ORDER;
+}
+
+function createEmptyDisciplines(scoringFormat = 'nrw-8-21') {
+  const order = getDisciplineOrder(scoringFormat);
+  return order.map((code) => ({
     code,
     homePlayers: code.includes('E') ? [''] : ['', ''],
     awayPlayers: code.includes('E') ? [''] : ['', ''],
@@ -424,11 +454,14 @@ function parseVenueString(raw) {
 
 function parseDivisionLabel(raw) {
   const cleaned = String(raw || '').replace(/\s+/g, ' ').trim();
-  // e.g. "O19-N1 – O19-N1-KL – (065) Kreisliga Nord 1"
+  // e.g. "O19-N1 – O19-N1-KL – (065) Kreisliga Nord 1" or "U19-N1 – U17-N1-BL – (M07) U17 Bezirksliga Nord 1"
   const parts = cleaned.split(/\s*[–—-]\s*/).map((p) => p.trim()).filter(Boolean);
   const lastWithGroup = cleaned.match(/\((\w+)\)\s*(.+)$/);
   if (lastWithGroup) {
-    const codePart = parts.find((p) => /^O19-/i.test(p) && p.split('-').length >= 3) || parts[1] || '';
+    const codePart =
+      parts.find((p) => /^(?:O19|U\d+)-/i.test(p) && p.split('-').length >= 3) ||
+      parts[1] ||
+      '';
     return {
       division: lastWithGroup[2].trim(),
       staffelCode: codePart ? `${codePart} (${lastWithGroup[1]})` : lastWithGroup[1],
@@ -742,7 +775,7 @@ function buildEnrichedHalls(venues, ties) {
   for (const tie of ties) {
     if (!tie.venueId || homeClubByVenue.has(tie.venueId)) continue;
     const cleaned = String(tie.homeTeamName || '')
-      .replace(/\s+\d+$/, '')
+      .replace(/\s+(?:[JSM]\d+|\d+)$/i, '')
       .trim();
     if (cleaned) {
       homeClubByVenue.set(tie.venueId, cleaned);
@@ -913,14 +946,16 @@ async function syncFromDbvTurnier(
     return parsed;
   };
 
-  const seniorTeamsMeta = [];
+  const clubTeamsMeta = [];
+  const rawYouthMeta = [];
   $t('table.ruler tbody tr').each((_, tr) => {
     const tds = $t(tr).children('td');
     if (tds.length < 3) return;
     const name = $t(tds[0]).text().replace(/\s+/g, ' ').trim();
-    const match = name.match(/^1\.\s*BV\s*Mülheim\s+([1-7])$/i);
-    if (!match) return;
-    const teamNum = Number(match[1]);
+    const seniorMatch = name.match(/^1\.\s*BV\s*Mülheim\s+([1-7])$/i);
+    const youthMatch = name.match(/^1\.\s*BV\s*Mülheim\s+([JSM])(\d+)$/i);
+    if (!seniorMatch && !youthMatch) return;
+
     const teamHref = $t(tds[0]).find('a').first().attr('href') || '';
     const extIdMatch = teamHref.match(/team=(\d+)/);
     const extTeamId = extIdMatch ? extIdMatch[1] : null;
@@ -931,26 +966,75 @@ async function syncFromDbvTurnier(
     const venueRaw = $t(tds[2]).text().replace(/\s+/g, ' ').trim();
     const venue = registerVenue(venueRaw);
 
-    seniorTeamsMeta.push({
-      teamNum,
-      id: `bvm-${teamNum}`,
-      name: `1. BV Mülheim ${teamNum}`,
-      shortName: `BVM ${teamNum}`,
-      extTeamId,
-      division,
-      staffelCode,
-      defaultVenueId: venue?.id || 'westenergie',
-      externalUrl: `${baseUrl}/sport/team.aspx?id=${tournamentId}&team=${extTeamId}`,
-    });
+    if (seniorMatch) {
+      const teamNum = Number(seniorMatch[1]);
+      clubTeamsMeta.push({
+        teamNum,
+        id: `bvm-${teamNum}`,
+        name: `1. BV Mülheim ${teamNum}`,
+        shortName: `BVM ${teamNum}`,
+        badgeCode: String(teamNum),
+        category: 'senioren',
+        scoringFormat: 'nrw-8-21',
+        extTeamId,
+        division,
+        staffelCode,
+        defaultVenueId: venue?.id || 'westenergie',
+        externalUrl: `${baseUrl}/sport/team.aspx?id=${tournamentId}&team=${extTeamId}`,
+      });
+    } else if (youthMatch) {
+      const prefix = youthMatch[1].toUpperCase();
+      const suffixNum = Number(youthMatch[2]);
+      const ageMatch =
+        division.match(/\b(U19|U17|U15|U13|U11)\b/i) ||
+        (staffelCode || '').match(/\b(U19|U17|U15|U13|U11)\b/i);
+      const ageGroup = ageMatch
+        ? ageMatch[1].toUpperCase()
+        : prefix === 'J'
+          ? 'U19'
+          : prefix === 'S'
+            ? 'U15'
+            : 'U19';
+      const badgeCode = `${prefix}${suffixNum}`;
+      rawYouthMeta.push({
+        prefix,
+        suffixNum,
+        groupOrder: prefix === 'J' ? 0 : prefix === 'S' ? 1 : 2,
+        id: `bvm-${prefix.toLowerCase()}${suffixNum}`,
+        name: `1. BV Mülheim ${badgeCode}`,
+        shortName: `BVM ${badgeCode}`,
+        badgeCode,
+        ageGroup,
+        category: 'jugend',
+        scoringFormat: prefix === 'M' ? 'nrw-6-21' : 'nrw-8-21',
+        extTeamId,
+        division,
+        staffelCode,
+        defaultVenueId: venue?.id || 'ludwig-wolker',
+        externalUrl: `${baseUrl}/sport/team.aspx?id=${tournamentId}&team=${extTeamId}`,
+      });
+    }
   });
 
-  seniorTeamsMeta.sort((a, b) => a.teamNum - b.teamNum);
-  console.log(`[sync:dbv] ${seniorTeamsMeta.length} Senioren-Teams gefunden.`);
+  clubTeamsMeta.sort((a, b) => a.teamNum - b.teamNum);
+  rawYouthMeta.sort(
+    (a, b) => a.groupOrder - b.groupOrder || a.suffixNum - b.suffixNum,
+  );
+  rawYouthMeta.forEach((ym, idx) => {
+    const { prefix: _p, suffixNum: _s, groupOrder: _g, ...rest } = ym;
+    clubTeamsMeta.push({ ...rest, teamNum: idx + 1 });
+  });
+
+  const seniorCount = clubTeamsMeta.filter((t) => t.category === 'senioren').length;
+  const youthCount = clubTeamsMeta.filter((t) => t.category === 'jugend').length;
+  console.log(
+    `[sync:dbv] ${clubTeamsMeta.length} Teams gefunden (${seniorCount} Senioren, ${youthCount} Jugend).`,
+  );
 
   // 3. Fetch official VRL ranked rosters (teamrankingplayers.aspx) for each team
   const teams = [];
   const vrlByTeamId = new Map();
-  for (const meta of seniorTeamsMeta) {
+  for (const meta of clubTeamsMeta) {
     const playersHtml = await getHtml(
       `/sport/teamrankingplayers.aspx?id=${tournamentId}&tid=${meta.extTeamId}`,
     );
@@ -959,7 +1043,22 @@ async function syncFromDbvTurnier(
     const menEntries = [];
     const womenEntries = [];
 
-    $p('table.ruler').each((_, tbl) => {
+    // Stop before "Spieler aus anderen Mannschaften" so substitutes never pollute a team's own Meldeliste
+    const ownTables = [];
+    let reachedOtherPlayers = false;
+    $p('h2, h3, h4, table.ruler').each((_, el) => {
+      if (reachedOtherPlayers) return;
+      const tag = (el.tagName || '').toLowerCase();
+      if (tag === 'h2' || tag === 'h3' || tag === 'h4') {
+        if (/Spieler aus anderen Mannschaften/i.test($p(el).text())) {
+          reachedOtherPlayers = true;
+        }
+        return;
+      }
+      ownTables.push(el);
+    });
+
+    ownTables.forEach((tbl) => {
       const caption = $p(tbl).find('caption').text().trim().toLowerCase();
       const isWomen = caption.includes('frau') || caption.includes('dame');
       const vrlGender = isWomen ? 'F' : 'M';
@@ -1007,12 +1106,14 @@ async function syncFromDbvTurnier(
         if (!firstPart || !lastPart) continue;
 
         localRank++;
-        const rangMatch = rangRaw.match(/^(\d+)\s*-\s*(\d+)$/);
-        const teamNumber = rangMatch ? Number(rangMatch[1]) : meta.teamNum;
+        const rangMatch = rangRaw.match(/^([JSM]\d+|\d+)\s*-\s*(\d+)$/i);
+        const rawPrefix = rangMatch ? rangMatch[1].toUpperCase() : String(meta.badgeCode || meta.teamNum);
+        const teamNumber =
+          rangMatch && /^\d+$/.test(rawPrefix) ? Number(rawPrefix) : meta.teamNum;
         const vrlRank = rangMatch ? Number(rangMatch[2]) : localRank;
         const rangCode = rangMatch
-          ? `${teamNumber}-${vrlRank}`
-          : `${meta.teamNum}-${localRank}`;
+          ? `${rawPrefix}-${vrlRank}`
+          : `${meta.badgeCode || meta.teamNum}-${localRank}`;
 
         const spielerId = cells[4] || '';
         const yearMatch = (cells[5] || '').match(/^(\d{4})$/);
@@ -1065,11 +1166,13 @@ async function syncFromDbvTurnier(
       number: meta.teamNum,
       name: meta.name,
       shortName: meta.shortName,
-      category: 'senioren',
+      badgeCode: meta.badgeCode,
+      ...(meta.ageGroup ? { ageGroup: meta.ageGroup } : {}),
+      category: meta.category,
       season: seasonMeta.shortLabel,
       division: meta.division,
       ...(meta.staffelCode ? { staffelCode: meta.staffelCode } : {}),
-      scoringFormat: 'nrw-8-21',
+      scoringFormat: meta.scoringFormat,
       defaultVenueId: meta.defaultVenueId,
       roster,
       externalUrl: meta.externalUrl,
@@ -1080,11 +1183,11 @@ async function syncFromDbvTurnier(
     await sleep(100);
   }
 
-  // 4. Fetch schedules for each team (teams 1 & 2 are Bundesliga -> 0 draw matches here)
+  // 4. Fetch schedules for each team (teams 1 & 2 may be Bundesliga -> 0 draw matches here)
   const rawFixtures = [];
   const completedFixturesToFetch = [];
 
-  for (const meta of seniorTeamsMeta) {
+  for (const meta of clubTeamsMeta) {
     const matchesHtml = await getHtml(
       `/sport/teammatches.aspx?id=${tournamentId}&team=${meta.extTeamId}`,
     );
@@ -1124,9 +1227,10 @@ async function syncFromDbvTurnier(
         id: `${seasonMeta.id}-${meta.id}-m${matchId}`,
         extMatchId: matchId,
         extHref: href,
+        extScoringFormat: meta.scoringFormat,
         season: seasonMeta.shortLabel,
         teamId: meta.id,
-        category: 'senioren',
+        category: meta.category,
         matchday,
         scheduledAt,
         isHome,
@@ -1136,7 +1240,7 @@ async function syncFromDbvTurnier(
         venueId: venue?.id || meta.defaultVenueId,
         status: officialHeadlineScore ? 'completed' : 'scheduled',
         tieWalkover: null,
-        disciplines: createEmptyDisciplines(),
+        disciplines: createEmptyDisciplines(meta.scoringFormat),
         ...(officialHeadlineScore ? { officialHeadlineScore } : {}),
         revision: officialHeadlineScore ? 2 : 1,
         updatedAt: new Date().toISOString(),
@@ -1156,7 +1260,7 @@ async function syncFromDbvTurnier(
     await sleep(100);
   }
 
-  // 5. Fetch complete 8-discipline scorecards for all completed ties
+  // 5. Fetch complete scorecards for all completed ties (8-match standard & 6-match Mini)
   console.log(
     `[sync:dbv] Lade ${completedFixturesToFetch.length} vollständige Spielberichte…`,
   );
@@ -1233,6 +1337,12 @@ async function syncFromDbvTurnier(
           '3HE': /\b3\.\s*HE\b|\bHE\s*3\b/i,
           DE: /\bDE\b|Dameneinzel/i,
           GD: /\bGD\b|Mixed/i,
+          '1D': /\b1\.\s*D\b|Doppel\s*1/i,
+          '2D': /\b2\.\s*D\b|Doppel\s*2/i,
+          '1E': /\b1\.\s*E\b|Einzel\s*1/i,
+          '2E': /\b2\.\s*E\b|Einzel\s*2/i,
+          '3E': /\b3\.\s*E\b|Einzel\s*3/i,
+          '4E': /\b4\.\s*E\b|Einzel\s*4/i,
         };
         const matching = specialEntries.filter((d) =>
           labelPatterns[d.code]?.test(globalAufgabeNote),
@@ -1244,7 +1354,9 @@ async function syncFromDbvTurnier(
         }
       }
 
-      const disciplines = DISCIPLINE_ORDER.map(
+      const disciplineOrder = getDisciplineOrder(fixture.extScoringFormat);
+      const totalExpected = disciplineOrder.length;
+      const disciplines = disciplineOrder.map(
         (code) =>
           byCode.get(code) || {
             code,
@@ -1255,7 +1367,7 @@ async function syncFromDbvTurnier(
           },
       );
 
-      // Whole-tie walkover check (e.g. 8-0 / 0-8 with no entered player names/sets)
+      // Whole-tie walkover check (e.g. 8-0/0-8 standard or 6-0/0-6 Mini with no players/sets)
       const calc = summarizeParsedDisciplines(disciplines);
       const anyPlayers = disciplines.some(
         (d) => d.homePlayers.some(Boolean) || d.awayPlayers.some(Boolean),
@@ -1264,19 +1376,19 @@ async function syncFromDbvTurnier(
       if (
         !anyPlayers &&
         fixture.officialHeadlineScore &&
-        ((fixture.officialHeadlineScore.home === 8 &&
+        ((fixture.officialHeadlineScore.home === totalExpected &&
           fixture.officialHeadlineScore.away === 0) ||
           (fixture.officialHeadlineScore.home === 0 &&
-            fixture.officialHeadlineScore.away === 8))
+            fixture.officialHeadlineScore.away === totalExpected))
       ) {
         fixture.tieWalkover =
-          fixture.officialHeadlineScore.home === 8
+          fixture.officialHeadlineScore.home === totalExpected
             ? 'home_walkover_win'
             : 'away_walkover_win';
-        fixture.disciplines = createEmptyDisciplines();
+        fixture.disciplines = createEmptyDisciplines(fixture.extScoringFormat);
       } else if (calc.decided > 0) {
         fixture.disciplines = disciplines;
-        // Remove headline fallback only when calculated score matches official or all 8 decided
+        // Remove headline fallback only when calculated score matches official
         if (
           fixture.officialHeadlineScore &&
           calc.home === fixture.officialHeadlineScore.home &&
@@ -1293,7 +1405,9 @@ async function syncFromDbvTurnier(
   });
 
   // Clean internal helper properties before writing
-  const cleanTies = rawFixtures.map(({ extMatchId: _e, extHref: _h, ...rest }) => rest);
+  const cleanTies = rawFixtures.map(
+    ({ extMatchId: _e, extHref: _h, extScoringFormat: _f, ...rest }) => rest,
+  );
   const venues = Array.from(venuesMap.values()).sort((a, b) =>
     a.city.localeCompare(b.city, 'de'),
   );
@@ -1303,7 +1417,7 @@ async function syncFromDbvTurnier(
   // 6. Fetch official division standings (draw.aspx) for each team
   const standings = [];
   const nowIso = new Date().toISOString();
-  for (const meta of seniorTeamsMeta) {
+  for (const meta of clubTeamsMeta) {
     try {
       const teamPageHtml = await getHtml(
         `/sport/team.aspx?id=${tournamentId}&team=${meta.extTeamId}`,

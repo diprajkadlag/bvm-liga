@@ -14,6 +14,13 @@
     "city": "Bonn-Beuel"
   },
   {
+    "id": "46236-sph-a-d-berufsschule-gladbecker-str-81",
+    "name": "SpH a.d.Berufsschule",
+    "street": "Gladbecker Str. 81",
+    "postalCode": "46236",
+    "city": "Bottrop"
+  },
+  {
     "id": "46242-sph-august-everding-rs-gorch-fock-str-21",
     "name": "SpH August-Everding-RS",
     "street": "Gorch-Fock-Str. 21",
@@ -32,6 +39,13 @@
     "name": "SpH Friedrich-Althoff-Schule",
     "street": "Am Stadtbad 9",
     "postalCode": "46537",
+    "city": "Dinslaken"
+  },
+  {
+    "id": "46535-th-theodor-heuss-gymnasium-voerder-str-30",
+    "name": "TH Theodor-Heuss-Gymnasium",
+    "street": "Voerder Str. 30",
+    "postalCode": "46535",
     "city": "Dinslaken"
   },
   {
@@ -91,6 +105,20 @@
     "city": "Essen-Schonnebeck"
   },
   {
+    "id": "45894-sph-leibniz-gymn-breddestr-21",
+    "name": "SpH Leibniz Gymn.",
+    "street": "Breddestr. 21",
+    "postalCode": "45894",
+    "city": "Gelsenkirchen"
+  },
+  {
+    "id": "45891-sph-gs-berger-feld-adenauerallee-110",
+    "name": "SpH GS Berger Feld",
+    "street": "Adenauerallee 110",
+    "postalCode": "45891",
+    "city": "Gelsenkirchen-Buer"
+  },
+  {
     "id": "45968-sph-brauck-kortenkamp-19",
     "name": "SpH Brauck",
     "street": "Kortenkamp 19",
@@ -105,11 +133,25 @@
     "city": "Hagen-Hohenlimburg"
   },
   {
+    "id": "44625-sph-erich-fried-gesamtschule-grabenstr-14",
+    "name": "SpH Erich-Fried-Gesamtschule",
+    "street": "Grabenstr. 14",
+    "postalCode": "44625",
+    "city": "Herne"
+  },
+  {
     "id": "50676-sph-severinstrasse-severinstr-235-245",
     "name": "SpH Severinstraße",
     "street": "Severinstr. 235/245",
     "postalCode": "50676",
     "city": "Köln"
+  },
+  {
+    "id": "59348-drei-burgen-arena-konrad-adenauer-strasse-7",
+    "name": "Drei-Burgen-Arena",
+    "street": "Konrad-Adenauer-Straße 7",
+    "postalCode": "59348",
+    "city": "Lüdinghausen"
   },
   {
     "id": "westenergie",
@@ -154,6 +196,13 @@
     "city": "Münster-Ost"
   },
   {
+    "id": "47506-halle-h-tersteegenstr",
+    "name": "Halle H",
+    "street": "Tersteegenstr.",
+    "postalCode": "47506",
+    "city": "Neukirchen-Vluyn"
+  },
+  {
     "id": "46049-sph-west-duisburger-str-241",
     "name": "SpH West",
     "street": "Duisburger Str. 241",
@@ -173,6 +222,13 @@
     "street": "Oranienstr. 148",
     "postalCode": "46147",
     "city": "Oberhausen-Schmachtendorf"
+  },
+  {
+    "id": "45661-sporthalle-sauerbruchstr-10",
+    "name": "Sporthalle",
+    "street": "Sauerbruchstr. 10",
+    "postalCode": "45661",
+    "city": "Recklinghausen"
   },
   {
     "id": "46485-rundsporthalle-an-de-tent-11",

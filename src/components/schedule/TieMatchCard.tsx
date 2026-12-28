@@ -22,7 +22,7 @@ import {
 } from '../../domain/timezone';
 import {
   DISCIPLINE_META,
-  DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type Team,
   type Tie,
   type Venue,
@@ -39,11 +39,12 @@ interface TieMatchCardProps {
 }
 
 function collectTieComments(tie: Tie): string[] {
+  const totalMatches = getDisciplineOrderForTie(tie).length;
   const comments: string[] = [];
   if (tie.tieWalkover === 'home_walkover_win') {
-    comments.push(`Kampflos für ${tie.homeTeamName} (8:0)`);
+    comments.push(`Kampflos für ${tie.homeTeamName} (${totalMatches}:0)`);
   } else if (tie.tieWalkover === 'away_walkover_win') {
-    comments.push(`Kampflos für ${tie.awayTeamName} (0:8)`);
+    comments.push(`Kampflos für ${tie.awayTeamName} (0:${totalMatches})`);
   }
   for (const d of tie.disciplines) {
     const trimmed = d.note?.trim();
@@ -380,7 +381,7 @@ export function TieMatchCard({
           <div className="space-y-2.5 border-t border-slate-200 pt-3 dark:border-slate-800">
             {hasDisciplineDetails ? (
               <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/60 text-[11px] dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/50">
-                {DISCIPLINE_ORDER.map((code) => {
+                {getDisciplineOrderForTie(tie, team?.scoringFormat).map((code) => {
                   const disc = tie.disciplines.find((d) => d.code === code);
                   if (!disc) return null;
                   const ev = evaluateDiscipline(disc);

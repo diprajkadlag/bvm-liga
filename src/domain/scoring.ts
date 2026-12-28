@@ -1,8 +1,10 @@
 import {
   DISCIPLINE_META,
   DISCIPLINE_ORDER,
+  MINI_DISCIPLINE_ORDER,
   type DisciplineMatch,
   type DisciplineOutcome,
+  type ScoringFormat,
   type SetScore,
 } from '../types/domain';
 
@@ -445,10 +447,14 @@ export function evaluateDiscipline(
 }
 
 /**
- * Generates the canonical 8 empty disciplines in official BLV-NRW order.
+ * Generates empty disciplines in official BLV-NRW order (8-match standard or
+ * 6-match Mini-Mannschaft format).
  */
-export function createEmptyDisciplines(): DisciplineMatch[] {
-  return DISCIPLINE_ORDER.map((code) => {
+export function createEmptyDisciplines(
+  format: ScoringFormat = 'nrw-8-21',
+): DisciplineMatch[] {
+  const order = format === 'nrw-6-21' ? MINI_DISCIPLINE_ORDER : DISCIPLINE_ORDER;
+  return order.map((code) => {
     const slots = DISCIPLINE_META[code].playerSlots;
     return {
       code,

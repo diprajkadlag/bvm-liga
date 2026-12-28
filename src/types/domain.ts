@@ -1,8 +1,10 @@
 export type TeamCategory = 'senioren' | 'jugend';
 
-export type ScoringFormat = 'nrw-8-21';
+export type CategoryFilter = 'all' | 'senioren' | 'jugend';
 
-export type DisciplineCode =
+export type ScoringFormat = 'nrw-8-21' | 'nrw-6-21';
+
+export type StandardDisciplineCode =
   | '1HD'
   | '2HD'
   | 'DD'
@@ -12,7 +14,11 @@ export type DisciplineCode =
   | 'DE'
   | 'GD';
 
-export const DISCIPLINE_ORDER: readonly DisciplineCode[] = [
+export type MiniDisciplineCode = '1D' | '2D' | '1E' | '2E' | '3E' | '4E';
+
+export type DisciplineCode = StandardDisciplineCode | MiniDisciplineCode;
+
+export const DISCIPLINE_ORDER: readonly StandardDisciplineCode[] = [
   '1HD',
   '2HD',
   'DD',
@@ -22,6 +28,17 @@ export const DISCIPLINE_ORDER: readonly DisciplineCode[] = [
   'DE',
   'GD',
 ] as const;
+
+export const MINI_DISCIPLINE_ORDER: readonly MiniDisciplineCode[] = [
+  '1D',
+  '2D',
+  '1E',
+  '2E',
+  '3E',
+  '4E',
+] as const;
+
+const MINI_CODE_SET: ReadonlySet<DisciplineCode> = new Set(MINI_DISCIPLINE_ORDER);
 
 export interface DisciplineMeta {
   code: DisciplineCode;
@@ -97,7 +114,91 @@ export const DISCIPLINE_META: Record<DisciplineCode, DisciplineMeta> = {
     playerSlots: 2,
     allowedGenders: ['m', 'w'],
   },
+  '1D': {
+    code: '1D',
+    shortLabel: '1. D',
+    fullLabel: '1. Doppel',
+    type: 'doubles',
+    playerSlots: 2,
+    allowedGenders: ['m', 'w'],
+  },
+  '2D': {
+    code: '2D',
+    shortLabel: '2. D',
+    fullLabel: '2. Doppel',
+    type: 'doubles',
+    playerSlots: 2,
+    allowedGenders: ['m', 'w'],
+  },
+  '1E': {
+    code: '1E',
+    shortLabel: '1. E',
+    fullLabel: '1. Einzel',
+    type: 'singles',
+    playerSlots: 1,
+    allowedGenders: ['m', 'w'],
+  },
+  '2E': {
+    code: '2E',
+    shortLabel: '2. E',
+    fullLabel: '2. Einzel',
+    type: 'singles',
+    playerSlots: 1,
+    allowedGenders: ['m', 'w'],
+  },
+  '3E': {
+    code: '3E',
+    shortLabel: '3. E',
+    fullLabel: '3. Einzel',
+    type: 'singles',
+    playerSlots: 1,
+    allowedGenders: ['m', 'w'],
+  },
+  '4E': {
+    code: '4E',
+    shortLabel: '4. E',
+    fullLabel: '4. Einzel',
+    type: 'singles',
+    playerSlots: 1,
+    allowedGenders: ['m', 'w'],
+  },
 };
+
+export function getDisciplineOrderForTie(
+  tieOrDisciplines: Pick<Tie, 'disciplines'> | DisciplineMatch[],
+  format?: ScoringFormat,
+): readonly DisciplineCode[] {
+  if (format === 'nrw-6-21') return MINI_DISCIPLINE_ORDER;
+  const list = Array.isArray(tieOrDisciplines)
+    ? tieOrDisciplines
+    : tieOrDisciplines.disciplines;
+  if (list.some((d) => MINI_CODE_SET.has(d.code))) {
+    return MINI_DISCIPLINE_ORDER;
+  }
+  return DISCIPLINE_ORDER;
+}
+
+export function sortTeamsCanonical(teams: Team[]): Team[] {
+  return [...teams].sort((a, b) => {
+    if (a.category !== b.category) {
+      return a.category === 'senioren' ? -1 : 1;
+    }
+    return a.number - b.number;
+  });
+}
+
+export function getTeamChipLabel(
+  team: Pick<Team, 'category' | 'number' | 'badgeCode' | 'shortName'>,
+): string {
+  if (team.category === 'jugend') {
+    return (
+      team.badgeCode ||
+      team.shortName.replace(/^BVM\s+/i, '').trim() ||
+      `J${team.number}`
+    );
+  }
+  return `BVM ${team.number}`;
+}
 
 export interface Venue {
   id: string;
@@ -183,6 +284,8 @@ export interface Team {
   number: number;
   name: string;
   shortName: string;
+  badgeCode?: string;
+  ageGroup?: string;
   category: TeamCategory;
   isFeatured?: boolean;
   season: string;

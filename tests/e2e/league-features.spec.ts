@@ -66,8 +66,10 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   await page.getByRole('button', { name: 'In Kalender speichern (.ics)' }).click();
   const singleIcsDownload = await singleIcsPromise;
   const singleIcsContent = fs.readFileSync((await singleIcsDownload.path())!, 'utf8');
-  expect(singleIcsContent).toContain('BEGIN:VEVENT');
-  expect(singleIcsContent).toContain('season=2026-27');
+  // Unfold RFC 5545 75-octet continuation lines before checking URL substring
+  const unfoldedIcs = singleIcsContent.replace(/\r\n[ \t]/g, '');
+  expect(unfoldedIcs).toContain('BEGIN:VEVENT');
+  expect(unfoldedIcs).toContain('season=2026-27');
 
   // Click venue button to reveal hall info & Google Maps route
   const venueBtn = page.locator('section button[aria-expanded]').first();

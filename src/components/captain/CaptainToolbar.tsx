@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { summarizeTie } from '../../domain/aggregation';
 import { formatIsoDateForFilename } from '../../domain/timezone';
-import type { Tie, TieStatus } from '../../types/domain';
+import { getDisciplineOrderForTie, type Tie, type TieStatus } from '../../types/domain';
 import type { ImportResult } from '../../types/sync';
 
 interface CaptainToolbarProps {
@@ -58,13 +58,14 @@ export function CaptainToolbar({
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const summary = summarizeTie(tie);
+  const totalMatches = getDisciplineOrderForTie(tie).length;
 
   const handleStatusChange = async (nextStatus: TieStatus) => {
     if (nextStatus === tie.status) return;
     if (
       nextStatus === 'completed' &&
       !tie.tieWalkover &&
-      summary.decidedDisciplines < 8
+      summary.decidedDisciplines < totalMatches
     ) {
       setConfirmComplete(true);
       return;
@@ -92,8 +93,8 @@ export function CaptainToolbar({
         type: 'ok',
         text:
           value === 'home_walkover_win'
-            ? 'Gesamtspiel kampflos für Heim (8:0) gewertet.'
-            : 'Gesamtspiel kampflos für Gast (0:8) gewertet.',
+            ? `Gesamtspiel kampflos für Heim (${totalMatches}:0) gewertet.`
+            : `Gesamtspiel kampflos für Gast (0:${totalMatches}) gewertet.`,
       });
     }
   };
@@ -183,10 +184,10 @@ export function CaptainToolbar({
           >
             <span className="inline-flex items-center gap-2">
               <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Aufstellung (alle 8 Spiele)</span>
+              <span>Aufstellung (alle {totalMatches} Spiele)</span>
             </span>
             <span className="tabular-nums shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-extrabold dark:bg-slate-950/15">
-              {filledLineupCount}/8
+              {filledLineupCount}/{totalMatches}
             </span>
           </button>
         )}
@@ -227,7 +228,7 @@ export function CaptainToolbar({
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Erst {summary.decidedDisciplines} von 8 Disziplinen sind
+              Erst {summary.decidedDisciplines} von {totalMatches} Disziplinen sind
               entschieden. Trotzdem als <strong>Beendet</strong> markieren?
             </span>
           </div>
@@ -293,10 +294,10 @@ export function CaptainToolbar({
             >
               <option value="none">Gesamtspiel: Regulär</option>
               <option value="home_walkover_win">
-                Kampflos für Heim (8:0)
+                Kampflos für Heim ({totalMatches}:0)
               </option>
               <option value="away_walkover_win">
-                Kampflos für Gast (0:8)
+                Kampflos für Gast (0:{totalMatches})
               </option>
             </select>
 

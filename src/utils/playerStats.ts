@@ -33,7 +33,16 @@ function getCategoryForDiscipline(
   code: DisciplineCode,
 ): Exclude<PlayerStatCategory, 'overall'> {
   if (code === 'GD') return 'mixed';
-  if (code === '1HE' || code === '2HE' || code === '3HE' || code === 'DE') {
+  if (
+    code === '1HE' ||
+    code === '2HE' ||
+    code === '3HE' ||
+    code === 'DE' ||
+    code === '1E' ||
+    code === '2E' ||
+    code === '3E' ||
+    code === '4E'
+  ) {
     return 'singles';
   }
   return 'doubles';

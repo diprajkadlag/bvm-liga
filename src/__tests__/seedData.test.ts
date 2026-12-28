@@ -37,13 +37,18 @@ describe('Multi-season manifest & seed data integrity', () => {
     const teams25 = TeamArraySchema.parse(readJson('2025-26/teams.json'));
     const ties25 = TieArraySchema.parse(readJson('2025-26/ties.json'));
 
-    expect(teams25).toHaveLength(7);
+    expect(teams25).toHaveLength(13);
     for (let n = 1; n <= 7; n++) {
       expect(
-        teams25.some((t) => t.id === `bvm-${n}` && t.season === '2025/26'),
+        teams25.some((t) => t.id === `bvm-${n}` && t.season === '2025/26' && t.category === 'senioren'),
       ).toBe(true);
     }
-    expect(ties25.length).toBeGreaterThanOrEqual(40);
+    for (const id of ['bvm-j1', 'bvm-j2', 'bvm-s1', 'bvm-m1', 'bvm-m2', 'bvm-m3']) {
+      expect(
+        teams25.some((t) => t.id === id && t.season === '2025/26' && t.category === 'jugend'),
+      ).toBe(true);
+    }
+    expect(ties25.length).toBeGreaterThanOrEqual(120);
     const vIds25 = new Set(venues25.map((v) => v.id));
     const tIds25 = new Set(teams25.map((t) => t.id));
     for (const tie of ties25) {
@@ -58,17 +63,35 @@ describe('Multi-season manifest & seed data integrity', () => {
     expect(fullScorecards.length).toBeGreaterThanOrEqual(30);
   });
 
-  it('validates active 2026/27 club-config, venues, teams, and ties against Zod v4 schemas', () => {
+  it('validates active 2026/27 club-config, venues, teams (Senioren + Jugend), and ties against Zod v4 schemas', () => {
     const config = ClubConfigSchema.parse(readJson('club-config.json'));
     const venues = VenueArraySchema.parse(readJson('2026-27/venues.json'));
     const teams = TeamArraySchema.parse(readJson('2026-27/teams.json'));
     const ties = TieArraySchema.parse(readJson('2026-27/ties.json'));
 
     expect(config.featuredTeamId ?? null).toBeNull();
-    expect(teams).toHaveLength(7);
+    expect(config.enableYouthCategory).toBe(true);
+    expect(teams).toHaveLength(15);
+    expect(teams.filter((t) => t.category === 'senioren')).toHaveLength(7);
+    expect(teams.filter((t) => t.category === 'jugend')).toHaveLength(8);
     expect(teams.some((t) => t.isFeatured)).toBe(false);
+    expect(teams.find((t) => t.id === 'bvm-m2')?.scoringFormat).toBe('nrw-6-21');
+    expect(teams.find((t) => t.id === 'bvm-j1')?.scoringFormat).toBe('nrw-8-21');
     expect(venues.length).toBeGreaterThanOrEqual(10);
-    expect(ties.length).toBeGreaterThanOrEqual(60);
+    expect(ties.length).toBeGreaterThanOrEqual(150);
+
+    // Ensure 6-match Mini ties contain Mini discipline codes
+    const m2Completed = ties.find((t) => t.teamId === 'bvm-m2' && t.status === 'completed');
+    expect(m2Completed).toBeDefined();
+    expect(m2Completed?.disciplines).toHaveLength(6);
+    expect(m2Completed?.disciplines.map((d) => d.code)).toEqual([
+      '1D',
+      '2D',
+      '1E',
+      '2E',
+      '3E',
+      '4E',
+    ]);
 
     const venueIds = new Set(venues.map((v) => v.id));
     const teamIds = new Set(teams.map((t) => t.id));
@@ -103,6 +126,7 @@ describe('Multi-season manifest & seed data integrity', () => {
   });
 
   it('validates official standings.json, rosters.json, and halls.json for both 2026-27 and 2025-26', () => {
+    const expectedCounts = { '2026-27': 15, '2025-26': 13 } as const;
     for (const seasonId of ['2026-27', '2025-26'] as const) {
       const halls = HallArraySchema.parse(readJson(`${seasonId}/halls.json`));
       const rosters = TeamRosterArraySchema.parse(
@@ -114,8 +138,8 @@ describe('Multi-season manifest & seed data integrity', () => {
 
       expect(halls.length).toBeGreaterThanOrEqual(10);
       expect(halls.some((h) => h.isHomeHall)).toBe(true);
-      expect(rosters).toHaveLength(7);
-      expect(standings).toHaveLength(7);
+      expect(rosters).toHaveLength(expectedCounts[seasonId]);
+      expect(standings).toHaveLength(expectedCounts[seasonId]);
 
       const bvm7Table = standings.find((s) => s.teamId === 'bvm-7');
       expect(bvm7Table?.rows.length).toBeGreaterThanOrEqual(6);

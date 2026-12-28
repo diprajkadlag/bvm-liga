@@ -25,16 +25,19 @@ test('switches seasons, locks archived season read-only with PDF export, and per
   ).toBeVisible();
   await expect(page.getByText('Heute spielfrei')).toHaveCount(0);
 
-  // Confirm all 7 teams (M1–M7) are available in the archived Saisonrückblick
+  // Confirm all 7 Senioren + 6 Jugend teams are available in the archived Saisonrückblick
   const archiveTeamGroup = page.getByRole('group', {
     name: 'Mannschaft im Archiv wählen',
   });
   await expect(archiveTeamGroup).toBeVisible();
   for (let n = 1; n <= 7; n++) {
     await expect(
-      archiveTeamGroup.getByRole('button', { name: `M${n}`, exact: true }),
+      archiveTeamGroup.getByRole('button', { name: `BVM ${n}`, exact: true }),
     ).toBeVisible();
   }
+  await expect(
+    archiveTeamGroup.getByRole('button', { name: 'J1', exact: true }),
+  ).toBeVisible();
 
   // Open an archived match and reload the exact `?season=2025-26` deep link
   await page.locator('a[href*="/match/2025-26-"]').first().click();
