@@ -38,7 +38,7 @@ export function ScheduleFilters({
     <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-3.5 dark:border-slate-800 dark:bg-[#111827]">
       <div className="flex flex-wrap items-center gap-2">
         <div
-          className="inline-flex rounded-full bg-slate-100 p-1 dark:bg-slate-800"
+          className="inline-flex max-w-full flex-wrap rounded-full bg-slate-100 p-1 dark:bg-slate-800"
           role="group"
           aria-label="Spielort filtern"
         >
@@ -56,7 +56,7 @@ export function ScheduleFilters({
             onClick={() => onVenueChange('home')}
             className={segmentedClass(selectedVenue === 'home')}
           >
-            <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Home className="h-3.5 w-3.5 shrink-0 max-[309px]:hidden" aria-hidden="true" />
             <span>Heim</span>
           </button>
           <button
@@ -65,13 +65,13 @@ export function ScheduleFilters({
             onClick={() => onVenueChange('away')}
             className={segmentedClass(selectedVenue === 'away')}
           >
-            <Navigation className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Navigation className="h-3.5 w-3.5 shrink-0 max-[309px]:hidden" aria-hidden="true" />
             <span>Auswärts</span>
           </button>
         </div>
 
         <div
-          className="inline-flex rounded-full bg-slate-100 p-1 dark:bg-slate-800"
+          className="inline-flex max-w-full flex-wrap rounded-full bg-slate-100 p-1 dark:bg-slate-800"
           role="group"
           aria-label="Status filtern"
         >
@@ -89,7 +89,7 @@ export function ScheduleFilters({
             onClick={() => onStatusChange('upcoming')}
             className={segmentedClass(selectedStatus === 'upcoming')}
           >
-            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Clock className="h-3.5 w-3.5 shrink-0 max-[309px]:hidden" aria-hidden="true" />
             <span>Anstehend</span>
           </button>
           <button
@@ -98,7 +98,7 @@ export function ScheduleFilters({
             onClick={() => onStatusChange('completed')}
             className={segmentedClass(selectedStatus === 'completed')}
           >
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 max-[309px]:hidden" aria-hidden="true" />
             <span>Beendet</span>
           </button>
         </div>
@@ -106,7 +106,7 @@ export function ScheduleFilters({
 
       {onColorModeChange && (
         <div
-          className="inline-flex rounded-full bg-slate-100 p-1 dark:bg-slate-800"
+          className="inline-flex max-w-full flex-wrap rounded-full bg-slate-100 p-1 dark:bg-slate-800"
           role="group"
           aria-label="Farbschema wählen"
         >
@@ -116,7 +116,7 @@ export function ScheduleFilters({
             onClick={() => onColorModeChange('team')}
             className={segmentedClass(colorMode === 'team')}
           >
-            <Palette className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Palette className="h-3.5 w-3.5 shrink-0 max-[309px]:hidden" aria-hidden="true" />
             <span>Teamfarben</span>
           </button>
           <button

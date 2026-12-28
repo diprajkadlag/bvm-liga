@@ -59,7 +59,7 @@ for (const theme of ['light', 'dark']) {
           page.getByRole('main').getByText(text).filter({ visible: true }).first(),
           address,
         ).toBeVisible();
-        for (const width of isMobile ? [320, 375] : [1280]) {
+        for (const width of isMobile ? [280, 320, 375] : [1280]) {
           await page.setViewportSize({ width, height: 800 });
           await expectNoHorizontalScroll(page);
         }
@@ -81,7 +81,7 @@ test('wide font: no sideways scroll', async ({ page, isMobile }) => {
       page.getByRole('main').getByText(text).filter({ visible: true }).first(),
       address,
     ).toBeVisible();
-    for (const width of isMobile ? [320, 360] : [768, 1024]) {
+    for (const width of isMobile ? [280, 320, 360] : [768, 1024]) {
       await page.setViewportSize({ width, height: 800 });
       await expectNoHorizontalScroll(page);
     }

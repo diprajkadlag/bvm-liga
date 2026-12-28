@@ -102,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 md:max-[949px]:gap-2 md:max-[949px]:px-3 lg:px-6">
           <Link
             to={withSeasonParam('/teams')}
-            className="press-scale flex shrink-0 items-center gap-2 focus-visible:rounded-lg sm:gap-2.5"
+            className="press-scale flex h-8 min-w-8 flex-wrap content-start items-center gap-x-2 gap-y-2 overflow-hidden [overflow-clip-margin:3px] focus-visible:rounded-lg supports-[overflow:clip]:overflow-clip sm:h-10 sm:gap-x-2.5 md:shrink-0"
           >
             <ClubLogo
               size="md"
@@ -129,7 +129,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               on an upright tablet and on a phone that lies on its side.
               Each device has its own font. When a wide font needs more room,
               the icons step into a hidden second line first, and then the word
-              on the captain button does the same. */}
+              on the captain button does the same. On a phone below 310 px the
+              words "BVM Liga" do it, and the logo stays. */}
           <LayoutGroup id="desktop-nav">
             <nav
               aria-label="Hauptnavigation"
@@ -188,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </LayoutGroup>
 
           {/* Header Controls */}
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 md:min-w-0 md:shrink">
             <SeasonSwitcher />
 
             <div className="hidden shrink-0 xl:block">

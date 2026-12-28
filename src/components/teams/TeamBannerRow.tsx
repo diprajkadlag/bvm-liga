@@ -117,7 +117,7 @@ export function TeamBannerRow({
         {/* Center metadata: team name + division, in the archive also the season record */}
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <h3 className="truncate text-sm font-black tracking-tight text-slate-950 sm:text-[15px] dark:text-white">
+            <h3 className="truncate text-sm font-black max-[309px]:whitespace-normal tracking-tight text-slate-950 sm:text-[15px] dark:text-white">
               {team.name}
             </h3>
             {isMyTeam && (
