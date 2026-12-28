@@ -137,6 +137,16 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   ).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
+  // Switch to Wochenende view and verify completed vs. upcoming state attributes
+  await page.getByRole('tab', { name: 'Wochenende' }).click();
+  await expect(
+    page.locator('a[data-tie-state="completed"]').first(),
+  ).toBeVisible();
+  await expect(
+    page.locator('a[data-tie-state="upcoming"]').first(),
+  ).toBeVisible();
+  await assertNoHorizontalOverflow(page);
+
   // 3. Switch to Kalender month view and test month navigation, week strip collapse & day selection
   await page.getByRole('tab', { name: 'Kalender' }).click();
   await expect(page.getByRole('tab', { name: 'Kalender' })).toHaveAttribute(
@@ -198,5 +208,13 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
       page.getByRole('tab', { name: label }).locator('svg'),
     ).toBeAttached();
   }
+  // Verify Teams -> Spielplan also renders distinct completed vs. upcoming rows
+  await page.goto('#/teams?tab=spielplan&team=bvm-7');
+  await expect(
+    page.locator('a[data-tie-state="completed"]').first(),
+  ).toBeVisible();
+  await expect(
+    page.locator('a[data-tie-state="upcoming"]').first(),
+  ).toBeVisible();
   await assertNoHorizontalOverflow(page);
 });

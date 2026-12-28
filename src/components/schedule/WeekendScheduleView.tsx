@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Home, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, Home, Sparkles } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
@@ -113,47 +113,81 @@ export function WeekendScheduleView({
               );
               const venue = tie.venueOverride ?? venuesById.get(tie.venueId);
               const summary = summarizeTie(tie);
+              const isLive = tie.status === 'live';
               const hasScore =
                 tie.status === 'completed' ||
-                tie.status === 'live' ||
+                isLive ||
                 summary.decidedDisciplines > 0 ||
                 summary.usesHeadlineFallback;
+              const isUpcomingUnplayed =
+                (tie.status === 'scheduled' || tie.status === 'postponed') &&
+                !hasScore;
+              const tieState = isLive
+                ? 'live'
+                : isUpcomingUnplayed
+                  ? 'upcoming'
+                  : 'completed';
+              const upcomingEdgeClass = isUpcomingUnplayed
+                ? tie.isHome
+                  ? 'border-l-slate-400 dark:border-l-slate-600'
+                  : 'border-r-slate-400 dark:border-r-slate-600'
+                : '';
+              const crestWrapCls = isUpcomingUnplayed
+                ? 'inline-flex shrink-0 grayscale-[60%] opacity-75 transition-all group-hover:grayscale-0 group-hover:opacity-100'
+                : 'inline-flex shrink-0';
 
               return (
                 <Link
                   key={tie.id}
                   to={withSeasonParam(`/match/${tie.id}`)}
+                  data-tie-state={tieState}
                   style={
                     tie.isHome
                       ? {
                           borderLeftWidth: '4px',
-                          borderLeftColor: teamColor.accentHex,
+                          borderLeftStyle: 'solid',
+                          ...(isUpcomingUnplayed
+                            ? {}
+                            : { borderLeftColor: teamColor.accentHex }),
                         }
                       : {
                           borderRightWidth: '4px',
-                          borderRightColor: teamColor.accentHex,
+                          borderRightStyle: 'solid',
+                          ...(isUpcomingUnplayed
+                            ? {}
+                            : { borderRightColor: teamColor.accentHex }),
                         }
                   }
-                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40"
+                  className={`group flex items-center justify-between gap-3 px-4 py-3 transition-colors sm:px-5 ${
+                    isUpcomingUnplayed
+                      ? 'upcoming-card-surface'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                  } ${upcomingEdgeClass}`}
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      <span className="tabular-nums text-slate-700 dark:text-slate-200">
+                      <span className="tabular-nums text-slate-700 dark:text-slate-300">
                         {formatGermanDate(tie.scheduledAt)} ·{' '}
                         {formatGermanTime(tie.scheduledAt)}
                       </span>
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                          tie.isHome
-                            ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
-                            : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                          isUpcomingUnplayed
+                            ? 'bg-slate-300/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            : tie.isHome
+                              ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
+                              : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                         }`}
                       >
                         {tie.isHome ? 'Heim' : 'Auswärts'}
                       </span>
                       {tMeta && (
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${teamColor.pillCls}`}
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                            isUpcomingUnplayed
+                              ? 'bg-slate-300/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                              : teamColor.pillCls
+                          }`}
                         >
                           <span
                             className="h-1.5 w-1.5 rounded-full"
@@ -164,16 +198,26 @@ export function WeekendScheduleView({
                         </span>
                       )}
                       {venue && (
-                        <span className="truncate text-slate-400">
+                        <span className="truncate text-slate-500 dark:text-slate-400">
                           {venue.city}
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-bold text-slate-950 dark:text-white">
-                      <TeamClubCrest teamName={tie.homeTeamName} size="xs" />
+                    <div
+                      className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-bold ${
+                        isUpcomingUnplayed
+                          ? 'text-slate-700 dark:text-slate-300'
+                          : 'text-slate-950 dark:text-white'
+                      }`}
+                    >
+                      <span className={crestWrapCls}>
+                        <TeamClubCrest teamName={tie.homeTeamName} size="xs" />
+                      </span>
                       <span className="truncate">{tie.homeTeamName}</span>
                       <span className="font-normal text-slate-400">vs.</span>
-                      <TeamClubCrest teamName={tie.awayTeamName} size="xs" />
+                      <span className={crestWrapCls}>
+                        <TeamClubCrest teamName={tie.awayTeamName} size="xs" />
+                      </span>
                       <span className="truncate">{tie.awayTeamName}</span>
                     </div>
                   </div>
@@ -183,13 +227,33 @@ export function WeekendScheduleView({
                       <span className="tabular-nums text-base font-black text-slate-950 dark:text-white">
                         {summary.homeMatches}:{summary.awayMatches}
                       </span>
+                    ) : isUpcomingUnplayed ? (
+                      <span
+                        className={`inline-flex flex-col items-end rounded-lg px-2 py-1 text-right ring-1 ${
+                          tie.status === 'postponed'
+                            ? 'bg-amber-100/90 text-amber-900 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-800/80'
+                            : 'bg-slate-100/90 text-slate-700 ring-slate-400/80 dark:bg-slate-900/85 dark:text-slate-300 dark:ring-slate-600'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider">
+                          <Clock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          <span>
+                            {tie.status === 'postponed'
+                              ? 'Verlegt'
+                              : 'Anstehend'}
+                          </span>
+                        </span>
+                        <span className="tabular-nums text-[10px] font-semibold opacity-80">
+                          ST {tie.matchday}
+                        </span>
+                      </span>
                     ) : (
                       <span className="text-[11px] font-semibold text-slate-400">
                         ST {tie.matchday}
                       </span>
                     )}
                     <ArrowRight
-                      className="hidden h-4 w-4 text-slate-300 sm:block dark:text-slate-600"
+                      className="hidden h-4 w-4 text-slate-400 sm:block dark:text-slate-500"
                       aria-hidden="true"
                     />
                   </div>

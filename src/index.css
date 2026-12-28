@@ -136,6 +136,34 @@
   }
 }
 
+/* Unmistakable recessed hatched surface for upcoming/unplayed matches (Light & Dark) */
+.upcoming-card-surface {
+  background-color: #e2e8f0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(100, 116, 139, 0.065) 6px,
+    rgba(100, 116, 139, 0.065) 12px
+  );
+}
+.upcoming-card-surface:hover {
+  background-color: #dbe4ef;
+}
+html.dark .upcoming-card-surface {
+  background-color: #0b101b;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(148, 163, 184, 0.075) 6px,
+    rgba(148, 163, 184, 0.075) 12px
+  );
+}
+html.dark .upcoming-card-surface:hover {
+  background-color: #101727;
+}
+
 @media print {
   .doc-print-hide {
     display: none !important;

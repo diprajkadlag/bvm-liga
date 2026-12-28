@@ -138,12 +138,12 @@ export function TieMatchCard({
     if (tie.status === 'postponed') {
       return {
         label: 'Verlegt',
-        cls: 'bg-amber-100/80 text-amber-900 ring-1 ring-amber-300/70 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-800/70',
+        cls: 'bg-amber-100/90 text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-800/80',
       };
     }
     return {
       label: 'Anstehend',
-      cls: 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+      cls: 'bg-slate-300/85 text-slate-700 dark:bg-slate-700/85 dark:text-slate-200',
     };
   })();
 
@@ -165,21 +165,30 @@ export function TieMatchCard({
     downloadIcsFile(`bvm-liga-${tie.id}.ics`, ics);
   };
 
-  // Directional edge bar: left edge = Home, right edge = Away (muted for upcoming ties)
-  const edgeAccent = isUpcomingUnplayed
-    ? `${teamColor.accentHex}70`
-    : teamColor.accentHex;
+  // Directional edge bar: left edge = Home, right edge = Away (neutral slate for upcoming ties)
   const edgeStyle = tie.isHome
     ? {
         borderLeftWidth: '4px',
         borderLeftStyle: 'solid' as const,
-        borderLeftColor: edgeAccent,
+        ...(isUpcomingUnplayed ? {} : { borderLeftColor: teamColor.accentHex }),
       }
     : {
         borderRightWidth: '4px',
         borderRightStyle: 'solid' as const,
-        borderRightColor: edgeAccent,
+        ...(isUpcomingUnplayed
+          ? {}
+          : { borderRightColor: teamColor.accentHex }),
       };
+
+  const upcomingEdgeClass = isUpcomingUnplayed
+    ? tie.isHome
+      ? 'border-l-slate-400 dark:border-l-slate-600'
+      : 'border-r-slate-400 dark:border-r-slate-600'
+    : '';
+
+  const crestWrapCls = isUpcomingUnplayed
+    ? 'grayscale-[60%] opacity-75 transition-all group-hover:grayscale-0 group-hover:opacity-100'
+    : '';
 
   const renderTeamPill = (name: string, isHomeSide: boolean) => {
     const isBvmSide = tie.isHome === isHomeSide;
@@ -193,30 +202,56 @@ export function TieMatchCard({
           type="button"
           onClick={() => onFilterTeam(tie.teamId)}
           title={`Nur ${name} anzeigen`}
-          className={`press-scale touch-manipulation max-w-full truncate rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-2xs transition-opacity hover:opacity-100 ${
-            isUpcomingUnplayed ? 'opacity-90' : ''
+          className={`press-scale touch-manipulation inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold shadow-2xs transition-colors ${
+            isUpcomingUnplayed
+              ? 'bg-slate-600 text-slate-50 hover:bg-slate-700 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600'
+              : 'text-white hover:opacity-90'
           }`}
-          style={{ backgroundColor: teamColor.accentHex }}
+          style={
+            isUpcomingUnplayed
+              ? undefined
+              : { backgroundColor: teamColor.accentHex }
+          }
         >
-          {name}
+          {isUpcomingUnplayed && (
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: teamColor.accentHex }}
+              aria-hidden="true"
+            />
+          )}
+          <span className="truncate">{name}</span>
         </button>
       );
     }
 
     return (
       <span
-        className={`max-w-full truncate rounded-full px-2.5 py-0.5 text-[11px] ${
+        className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] ${
           isBvmSide
-            ? `font-extrabold text-white ${isUpcomingUnplayed ? 'opacity-90' : ''}`
+            ? isUpcomingUnplayed
+              ? 'bg-slate-600 font-extrabold text-slate-50 dark:bg-slate-700 dark:text-slate-200'
+              : 'font-extrabold text-white'
             : isWinner
               ? 'bg-slate-900 font-black text-white dark:bg-slate-200 dark:text-slate-950'
               : isUpcomingUnplayed
-                ? 'bg-white/80 font-bold text-slate-600 ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:text-slate-300 dark:ring-slate-700/70'
+                ? 'bg-slate-100/90 font-bold text-slate-600 ring-1 ring-slate-300/90 dark:bg-slate-900/80 dark:text-slate-400 dark:ring-slate-700'
                 : 'bg-slate-100 font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200'
         }`}
-        style={isBvmSide ? { backgroundColor: teamColor.accentHex } : undefined}
+        style={
+          isBvmSide && !isUpcomingUnplayed
+            ? { backgroundColor: teamColor.accentHex }
+            : undefined
+        }
       >
-        {name}
+        {isBvmSide && isUpcomingUnplayed && (
+          <span
+            className="h-1.5 w-1.5 shrink-0 rounded-full"
+            style={{ backgroundColor: teamColor.accentHex }}
+            aria-hidden="true"
+          />
+        )}
+        <span className="truncate">{name}</span>
       </span>
     );
   };
@@ -233,24 +268,24 @@ export function TieMatchCard({
     <article
       data-tie-state={tieState}
       style={edgeStyle}
-      className={`flex flex-col overflow-hidden rounded-2xl border transition-all ${
+      className={`group flex flex-col overflow-hidden rounded-2xl border transition-all ${
         isUpcomingUnplayed
-          ? 'border-dashed bg-slate-100/85 shadow-none hover:bg-slate-100 dark:bg-slate-900/50 dark:hover:bg-slate-900/80'
+          ? 'upcoming-card-surface border-dashed shadow-none'
           : 'bg-white shadow-xs hover:border-slate-300 hover:shadow-sm dark:bg-[#111827] dark:hover:border-slate-700'
       } ${
         isMyTeam
-          ? 'border-amber-300 ring-2 ring-amber-400/65 dark:border-amber-600/80 dark:ring-amber-500/50'
+          ? 'border-amber-400 ring-2 ring-amber-400/65 dark:border-amber-500/80 dark:ring-amber-500/50'
           : isUpcomingUnplayed
-            ? 'border-slate-300/90 dark:border-slate-700/90'
+            ? 'border-slate-400/90 dark:border-slate-600'
             : 'border-slate-200 dark:border-slate-800'
-      }`}
+      } ${upcomingEdgeClass}`}
     >
       {/* Top-Center Kickoff Notch: neutral slate + clock for upcoming, team tint for played/live */}
       <div className="flex items-center justify-center gap-1.5">
         <span
           className={`tabular-nums inline-flex items-center gap-1.5 rounded-b-xl px-3.5 py-1 text-[11px] font-extrabold ${
             isUpcomingUnplayed
-              ? 'bg-slate-200/85 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+              ? 'bg-slate-300/90 text-slate-800 dark:bg-slate-800 dark:text-slate-200'
               : ''
           }`}
           style={
@@ -264,7 +299,7 @@ export function TieMatchCard({
         >
           {isUpcomingUnplayed && (
             <Clock
-              className="h-3 w-3 shrink-0 text-slate-500 dark:text-slate-400"
+              className="h-3 w-3 shrink-0 text-slate-600 dark:text-slate-300"
               aria-hidden="true"
             />
           )}
@@ -287,7 +322,9 @@ export function TieMatchCard({
         {/* 3-Column Matchup: Circular White-Backed Crests + Pills | Score / vs. */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5">
           <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-            <TeamClubCrest teamName={tie.homeTeamName} size="md" />
+            <div className={crestWrapCls}>
+              <TeamClubCrest teamName={tie.homeTeamName} size="md" />
+            </div>
             {renderTeamPill(tie.homeTeamName, true)}
           </div>
 
@@ -295,7 +332,7 @@ export function TieMatchCard({
             to={withSeasonParam(`/match/${tie.id}`)}
             className={`press-scale flex min-w-[74px] flex-col items-center justify-center rounded-xl px-2.5 py-2 text-center ring-1 transition-colors ${
               isUpcomingUnplayed
-                ? 'bg-white/85 ring-slate-300/80 hover:bg-white dark:bg-slate-950/60 dark:ring-slate-700/80 dark:hover:bg-slate-950/90'
+                ? 'bg-slate-100/90 ring-slate-300 hover:bg-white dark:bg-slate-900/80 dark:ring-slate-700 dark:hover:bg-slate-900'
                 : 'bg-slate-50 ring-slate-200/80 hover:bg-slate-100 dark:bg-slate-900 dark:ring-slate-800 dark:hover:bg-slate-800/80'
             }`}
             aria-label={`Spielbericht ${tie.homeTeamName} gegen ${tie.awayTeamName}`}
@@ -307,7 +344,7 @@ export function TieMatchCard({
                 {summary.homeMatches}:{summary.awayMatches}
               </div>
             ) : (
-              <div className="text-sm font-black leading-none text-slate-500 dark:text-slate-400">
+              <div className="text-sm font-black leading-none text-slate-600 dark:text-slate-300">
                 vs.
               </div>
             )}
@@ -322,7 +359,9 @@ export function TieMatchCard({
           </Link>
 
           <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-            <TeamClubCrest teamName={tie.awayTeamName} size="md" />
+            <div className={crestWrapCls}>
+              <TeamClubCrest teamName={tie.awayTeamName} size="md" />
+            </div>
             {renderTeamPill(tie.awayTeamName, false)}
           </div>
         </div>
@@ -375,27 +414,54 @@ export function TieMatchCard({
 
         {/* Footer Metadata & Zero-Navigation Quick Actions */}
         <div
-          className={`mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-[11px] dark:border-slate-800 ${
-            isUpcomingUnplayed ? 'border-slate-200/80' : 'border-slate-100'
+          className={`mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-[11px] ${
+            isUpcomingUnplayed
+              ? 'border-slate-300/80 dark:border-slate-700/80'
+              : 'border-slate-100 dark:border-slate-800'
           }`}
         >
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 dark:text-slate-400">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-slate-600 dark:text-slate-400">
             <span className="tabular-nums font-semibold">
               {tie.matchday}. ST
             </span>
             {team && (
               <Link
                 to={withSeasonParam(`/teams?tab=tabelle&team=${team.id}`)}
-                className="inline-flex max-w-[150px] items-center gap-1 truncate font-bold hover:underline"
-                style={{ color: teamColor.accentHex }}
+                className={`inline-flex max-w-[150px] items-center gap-1 truncate font-bold hover:underline ${
+                  isUpcomingUnplayed
+                    ? 'text-slate-600 dark:text-slate-400'
+                    : ''
+                }`}
+                style={
+                  isUpcomingUnplayed
+                    ? undefined
+                    : { color: teamColor.accentHex }
+                }
                 title={`Tabelle ${team.division} öffnen`}
               >
-                <TableProperties className="h-3 w-3 shrink-0" aria-hidden="true" />
+                {isUpcomingUnplayed ? (
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: teamColor.accentHex }}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <TableProperties
+                    className="h-3 w-3 shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
                 <span className="truncate">{team.division}</span>
               </Link>
             )}
             {!tie.isHome && (
-              <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-900/70">
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ring-1 ${
+                  isUpcomingUnplayed
+                    ? 'bg-slate-300/75 text-slate-700 ring-slate-400/50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
+                    : 'bg-amber-50 text-amber-800 ring-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-900/70'
+                }`}
+              >
                 Auswärts
               </span>
             )}
@@ -440,7 +506,11 @@ export function TieMatchCard({
             </button>
             <Link
               to={withSeasonParam(`/match/${tie.id}`)}
-              className="inline-flex h-7 items-center gap-0.5 rounded-lg bg-slate-950 px-2.5 text-[11px] font-bold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+              className={`inline-flex h-7 items-center gap-0.5 rounded-lg px-2.5 text-[11px] font-bold transition-colors ${
+                isUpcomingUnplayed
+                  ? 'border border-slate-400/80 bg-white/80 text-slate-700 hover:bg-slate-900 hover:text-white dark:border-slate-600 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-200 dark:hover:text-slate-950'
+                  : 'bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200'
+              }`}
             >
               <span>Spielbericht</span>
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
