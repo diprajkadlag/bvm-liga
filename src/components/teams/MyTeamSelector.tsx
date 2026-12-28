@@ -98,16 +98,16 @@ export function MyTeamSelector() {
   return (
     <div
       ref={rootRef}
-      className="relative flex flex-wrap items-center gap-2"
+      className="relative flex w-full min-w-0 flex-wrap items-center gap-2"
     >
-      <div className="inline-flex max-w-full items-center gap-1.5">
+      <div className="flex max-w-full min-w-0 items-center gap-1.5">
         <button
           type="button"
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label="Meine Mannschaft wählen"
           onClick={() => setOpen((prev) => !prev)}
-          className={`press-scale touch-manipulation inline-flex min-h-[38px] max-w-full items-center gap-2 rounded-full border px-3.5 text-xs font-bold shadow-2xs transition-colors ${
+          className={`press-scale touch-manipulation inline-flex min-h-[38px] min-w-0 flex-1 items-center gap-2 rounded-full border px-3.5 text-xs font-bold shadow-2xs transition-colors ${
             myTeam
               ? 'border-amber-300 bg-amber-50/90 text-slate-950 hover:bg-amber-100/80 dark:border-amber-700/80 dark:bg-amber-950/40 dark:text-amber-100 dark:hover:bg-amber-950/60'
               : 'border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
@@ -128,15 +128,15 @@ export function MyTeamSelector() {
                 style={{ backgroundColor: myTeamColor.accentHex }}
                 aria-hidden="true"
               />
-              <span className="truncate">
-                <span className="font-semibold text-amber-800 dark:text-amber-300">
+              <span className="min-w-0 truncate">
+                <span className="hidden font-semibold text-amber-800 sm:inline dark:text-amber-300">
                   Meine Mannschaft:{' '}
                 </span>
                 <span className="font-extrabold">{myTeam.name}</span>
               </span>
             </>
           ) : (
-            <span>Meine Mannschaft wählen</span>
+            <span className="truncate">Meine Mannschaft wählen</span>
           )}
           <ChevronDown
             className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-200 ${

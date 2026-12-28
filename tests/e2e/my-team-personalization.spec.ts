@@ -52,6 +52,7 @@ test('Meine Mannschaft wählen persists and auto-selects & highlights the team a
       .first()
       .getByText('Mein Team'),
   ).toBeVisible();
+  await assertNoHorizontalOverflow(page);
 
   // 2. Navigate to Spielplan -> Senioren + 1. BV Mülheim 7 auto-selected & highlighted
   await nav.getByRole('link', { name: 'Spielplan' }).click();
