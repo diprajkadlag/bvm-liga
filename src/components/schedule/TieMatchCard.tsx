@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -9,14 +9,18 @@ import {
   ExternalLink,
   MapPin,
   MessageSquareText,
+  MessagesSquare,
   Star,
   TableProperties,
 } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
+import { useOfficialComments } from '../../context/OfficialCommentsContext';
 import { summarizeTie } from '../../domain/aggregation';
 import { formatPlayerPair } from '../../domain/privacy';
 import { evaluateDiscipline } from '../../domain/scoring';
+import { collectTieNotes } from '../../domain/tieNotes';
+import { isAwaitingResult } from '../../domain/tieStatus';
 import {
   buildGoogleMapsUrl,
   formatGermanShortDate,
@@ -31,6 +35,7 @@ import {
 } from '../../types/domain';
 import { buildSingleTieIcs, downloadIcsFile } from '../../utils/icsExport';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
+import { OfficialCommentList } from '../match/OfficialCommentList';
 
 interface TieMatchCardProps {
   tie: Tie;
@@ -40,23 +45,8 @@ interface TieMatchCardProps {
   onFilterTeam?: (teamId: string) => void;
 }
 
-function collectTieComments(tie: Tie): string[] {
-  const totalMatches = getDisciplineOrderForTie(tie).length;
-  const comments: string[] = [];
-  if (tie.tieWalkover === 'home_walkover_win') {
-    comments.push(`Kampflos für ${tie.homeTeamName} (${totalMatches}:0)`);
-  } else if (tie.tieWalkover === 'away_walkover_win') {
-    comments.push(`Kampflos für ${tie.awayTeamName} (0:${totalMatches})`);
-  }
-  for (const d of tie.disciplines) {
-    const trimmed = d.note?.trim();
-    if (!trimmed) continue;
-    comments.push(`${DISCIPLINE_META[d.code].shortLabel}: ${trimmed}`);
-  }
-  return comments;
-}
-
-export function TieMatchCard({
+// `memo`: a list that grows does not draw its first cards again
+export const TieMatchCard = memo(function TieMatchCard({
   tie,
   team,
   venue,
@@ -64,7 +54,9 @@ export function TieMatchCard({
   onFilterTeam,
 }: TieMatchCardProps) {
   const { clubConfig, seasonId, myTeamId, withSeasonParam } = useLeagueData();
+  const { comments } = useOfficialComments();
   const [expanded, setExpanded] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const isMyTeam = Boolean(myTeamId && tie.teamId === myTeamId);
 
   const summary = summarizeTie(tie);
@@ -78,20 +70,23 @@ export function TieMatchCard({
   const isLive = tie.status === 'live';
   const hasScore =
     isLive ||
-    tie.status === 'completed' ||
     summary.decidedDisciplines > 0 ||
-    summary.usesHeadlineFallback;
+    summary.bvmOutcome !== 'pending';
   const isUpcoming =
     tie.status === 'scheduled' || tie.status === 'postponed';
   const isUpcomingUnplayed = isUpcoming && !hasScore;
+  const isCancelled = tie.status === 'cancelled';
   const tieState = isLive
     ? 'live'
     : isUpcomingUnplayed
       ? 'upcoming'
-      : 'completed';
+      : isCancelled
+        ? 'cancelled'
+        : 'completed';
   const playerNameMode = clubConfig?.privacy.playerNameMode ?? 'full';
 
-  const comments = collectTieComments(tie);
+  const notes = collectTieNotes(tie);
+  const commentCount = comments[tie.id]?.length ?? 0;
 
   const scoreTone = (() => {
     if (isLive) return 'text-red-600 dark:text-red-400';
@@ -142,7 +137,10 @@ export function TieMatchCard({
       };
     }
     return {
-      label: 'Anstehend',
+      label:
+        tie.status === 'completed' || isAwaitingResult(tie)
+          ? 'Offen'
+          : 'Anstehend',
       cls: 'bg-slate-300/85 text-slate-700 dark:bg-slate-700/85 dark:text-slate-200',
     };
   })();
@@ -202,7 +200,7 @@ export function TieMatchCard({
           type="button"
           onClick={() => onFilterTeam(tie.teamId)}
           title={`Nur ${name} anzeigen`}
-          className={`press-scale touch-manipulation inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold shadow-2xs transition-colors ${
+          className={`press-scale touch-manipulation inline-flex max-w-full items-center gap-1 rounded-[11px] px-1.5 py-0.5 text-[11px] font-extrabold shadow-2xs sm:gap-1.5 sm:px-2.5 transition-colors ${
             isUpcomingUnplayed
               ? 'bg-slate-600 text-slate-50 hover:bg-slate-700 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600'
               : 'text-white hover:opacity-90'
@@ -220,14 +218,16 @@ export function TieMatchCard({
               aria-hidden="true"
             />
           )}
-          <span className="truncate">{name}</span>
+          <span className="hyphens-auto text-balance break-words leading-tight [hyphenate-limit-chars:9]">
+            {name}
+          </span>
         </button>
       );
     }
 
     return (
       <span
-        className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] ${
+        className={`inline-flex max-w-full items-center gap-1 rounded-[11px] px-1.5 py-0.5 text-[11px] sm:gap-1.5 sm:px-2.5 ${
           isBvmSide
             ? isUpcomingUnplayed
               ? 'bg-slate-600 font-extrabold text-slate-50 dark:bg-slate-700 dark:text-slate-200'
@@ -251,7 +251,9 @@ export function TieMatchCard({
             aria-hidden="true"
           />
         )}
-        <span className="truncate">{name}</span>
+        <span className="hyphens-auto text-balance break-words leading-tight [hyphenate-limit-chars:9]">
+          {name}
+        </span>
       </span>
     );
   };
@@ -286,15 +288,12 @@ export function TieMatchCard({
           className={`tabular-nums inline-flex items-center gap-1.5 rounded-b-xl px-3.5 py-1 text-[11px] font-extrabold ${
             isUpcomingUnplayed
               ? 'bg-slate-300/90 text-slate-800 dark:bg-slate-800 dark:text-slate-200'
-              : ''
+              : teamColor.textCls
           }`}
           style={
             isUpcomingUnplayed
               ? undefined
-              : {
-                  backgroundColor: `${teamColor.accentHex}18`,
-                  color: teamColor.accentHex,
-                }
+              : { backgroundColor: `${teamColor.accentHex}18` }
           }
         >
           {isUpcomingUnplayed && (
@@ -303,9 +302,13 @@ export function TieMatchCard({
               aria-hidden="true"
             />
           )}
-          <span>{formatGermanShortDate(tie.scheduledAt)}</span>
+          <span className={isCancelled ? 'line-through' : undefined}>
+            {formatGermanShortDate(tie.scheduledAt)}
+          </span>
           <span aria-hidden="true">·</span>
-          <span>{formatGermanTime(tie.scheduledAt)}</span>
+          <span className={isCancelled ? 'line-through' : undefined}>
+            {formatGermanTime(tie.scheduledAt)}
+          </span>
         </span>
         {isMyTeam && (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-700/70">
@@ -320,7 +323,7 @@ export function TieMatchCard({
 
       <div className="flex flex-1 flex-col gap-3 px-4 pb-3.5 pt-2.5">
         {/* 3-Column Matchup: Circular White-Backed Crests + Pills | Score / vs. */}
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-2.5">
           <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
             <div className={crestWrapCls}>
               <TeamClubCrest teamName={tie.homeTeamName} size="md" />
@@ -391,24 +394,47 @@ export function TieMatchCard({
         )}
 
         {/* Inline Comments / Notes Preview */}
-        {comments.length > 0 && (
+        {notes.length > 0 && (
           <div className="flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-100">
             <MessageSquareText
               className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300"
               aria-hidden="true"
             />
             <div className="min-w-0 space-y-0.5">
-              {comments.slice(0, 2).map((line, i) => (
-                <p key={i} className="truncate font-medium">
+              {notes.map((line) => (
+                <p key={line} className="break-words font-medium">
                   {line}
                 </p>
               ))}
-              {comments.length > 2 && (
-                <p className="text-[10px] font-bold text-amber-800 dark:text-amber-300">
-                  +{comments.length - 2} weitere Hinweise
-                </p>
-              )}
             </div>
+          </div>
+        )}
+
+        {/* Comments of the clubs and officials on turnier.de */}
+        {commentCount > 0 && (
+          <div className="space-y-2">
+            <button
+              type="button"
+              aria-expanded={commentsOpen}
+              onClick={() => setCommentsOpen((prev) => !prev)}
+              className="touch-manipulation inline-flex min-h-[36px] w-full items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 text-[11px] font-bold text-slate-700 hover:bg-slate-100 sm:min-h-[32px] dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <MessagesSquare
+                className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400"
+                aria-hidden="true"
+              />
+              <span className="flex-1 text-left">
+                {commentCount === 1
+                  ? '1 Kommentar auf turnier.de'
+                  : `${commentCount} Kommentare auf turnier.de`}
+              </span>
+              {commentsOpen ? (
+                <ChevronUp className="h-3 w-3" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3 w-3" aria-hidden="true" />
+              )}
+            </button>
+            {commentsOpen && <OfficialCommentList tieId={tie.id} />}
           </div>
         )}
 
@@ -430,13 +456,8 @@ export function TieMatchCard({
                 className={`inline-flex max-w-[150px] items-center gap-1 truncate font-bold hover:underline ${
                   isUpcomingUnplayed
                     ? 'text-slate-600 dark:text-slate-400'
-                    : ''
+                    : teamColor.textCls
                 }`}
-                style={
-                  isUpcomingUnplayed
-                    ? undefined
-                    : { color: teamColor.accentHex }
-                }
                 title={`Tabelle ${team.division} öffnen`}
               >
                 {isUpcomingUnplayed ? (
@@ -494,7 +515,10 @@ export function TieMatchCard({
             <button
               type="button"
               aria-expanded={expanded}
-              onClick={() => setExpanded((prev) => !prev)}
+              onClick={() => {
+                setExpanded(!expanded);
+                setCommentsOpen(!expanded);
+              }}
               className="touch-manipulation inline-flex min-h-[36px] items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 sm:min-h-[32px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <span>{expanded ? 'Weniger' : 'Details'}</span>
@@ -528,19 +552,20 @@ export function TieMatchCard({
                   if (!disc) return null;
                   const ev = evaluateDiscipline(disc);
                   const setsText = ev.displaySets.join(' · ') || '–';
+                  const emptyText = ev.isDecided ? '–' : 'Offen';
                   return (
                     <div
                       key={code}
                       className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-2.5 py-1.5"
                     >
                       <span
-                        className={`truncate ${
+                        className={`min-w-0 break-words ${
                           ev.winner === 'home'
                             ? 'font-black text-slate-950 dark:text-white'
                             : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
-                        {formatPlayerPair(disc.homePlayers, playerNameMode)}
+                        {formatPlayerPair(disc.homePlayers, playerNameMode, emptyText)}
                       </span>
                       <div className="flex flex-col items-center text-center">
                         <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -551,13 +576,13 @@ export function TieMatchCard({
                         </span>
                       </div>
                       <span
-                        className={`truncate text-right ${
+                        className={`min-w-0 break-words text-right ${
                           ev.winner === 'away'
                             ? 'font-black text-slate-950 dark:text-white'
                             : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
-                        {formatPlayerPair(disc.awayPlayers, playerNameMode)}
+                        {formatPlayerPair(disc.awayPlayers, playerNameMode, emptyText)}
                       </span>
                     </div>
                   );
@@ -600,4 +625,4 @@ export function TieMatchCard({
       </div>
     </article>
   );
-}
+});

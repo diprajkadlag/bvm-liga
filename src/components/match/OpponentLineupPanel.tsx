@@ -106,8 +106,8 @@ export function OpponentLineupPanel({
               Dieser Gegner-Link ist nicht mehr aktiv
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
-              Der Link wurde vom Gastgeber gesperrt oder ist ungültig. Unten
-              können Sie weiterhin den Live-Spielstand verfolgen.
+              Der BVM hat den Link gesperrt, oder er ist ungültig. Unten könnt
+              ihr weiterhin den Live-Spielstand verfolgen.
             </p>
           </div>
         </div>
@@ -182,8 +182,8 @@ export function OpponentLineupPanel({
       type: 'ok',
       text:
         res.source === 'live'
-          ? 'Vielen Dank! Ihre Aufstellung ist jetzt live beim Gastgeber sichtbar.'
-          : 'Vielen Dank! Ihre Aufstellung wurde gespeichert.',
+          ? 'Vielen Dank! Eure Aufstellung ist jetzt live beim BVM sichtbar.'
+          : 'Vielen Dank! Eure Aufstellung wurde gespeichert.',
     });
   };
 
@@ -192,13 +192,13 @@ export function OpponentLineupPanel({
       <div className="bg-slate-950 px-5 py-4 text-white sm:px-6">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          Nur Aufstellung · Spielstände trägt der Gastgeber ein
+          Nur Aufstellung · Spielstände trägt der BVM ein
         </span>
         <h2 className="mt-2 text-lg font-black tracking-tight sm:text-xl">
-          Gegner-Aufstellung · {tie.opponentName}
+          Eure Aufstellung · {tie.opponentName}
         </h2>
         <p className="mt-0.5 text-xs text-slate-300">
-          Tragen Sie hier bequem Ihre Spielerinnen und Spieler für die{' '}
+          Tragt hier eure Spielerinnen und Spieler für die{' '}
           {disciplineOrder.length} Disziplinen ein.
         </p>
       </div>
@@ -209,7 +209,7 @@ export function OpponentLineupPanel({
             htmlFor="guest-submitted-by"
             className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300"
           >
-            Ihr Name (optional, z. B. Mannschaftsführer)
+            Dein Name (optional, z. B. Mannschaftsführer)
           </label>
           <input
             id="guest-submitted-by"

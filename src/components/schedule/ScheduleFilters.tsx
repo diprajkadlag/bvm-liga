@@ -44,6 +44,7 @@ export function ScheduleFilters({
         >
           <button
             type="button"
+            aria-pressed={selectedVenue === 'all'}
             onClick={() => onVenueChange('all')}
             className={segmentedClass(selectedVenue === 'all')}
           >
@@ -51,6 +52,7 @@ export function ScheduleFilters({
           </button>
           <button
             type="button"
+            aria-pressed={selectedVenue === 'home'}
             onClick={() => onVenueChange('home')}
             className={segmentedClass(selectedVenue === 'home')}
           >
@@ -59,6 +61,7 @@ export function ScheduleFilters({
           </button>
           <button
             type="button"
+            aria-pressed={selectedVenue === 'away'}
             onClick={() => onVenueChange('away')}
             className={segmentedClass(selectedVenue === 'away')}
           >
@@ -74,6 +77,7 @@ export function ScheduleFilters({
         >
           <button
             type="button"
+            aria-pressed={selectedStatus === 'all'}
             onClick={() => onStatusChange('all')}
             className={segmentedClass(selectedStatus === 'all')}
           >
@@ -81,6 +85,7 @@ export function ScheduleFilters({
           </button>
           <button
             type="button"
+            aria-pressed={selectedStatus === 'upcoming'}
             onClick={() => onStatusChange('upcoming')}
             className={segmentedClass(selectedStatus === 'upcoming')}
           >
@@ -89,6 +94,7 @@ export function ScheduleFilters({
           </button>
           <button
             type="button"
+            aria-pressed={selectedStatus === 'completed'}
             onClick={() => onStatusChange('completed')}
             className={segmentedClass(selectedStatus === 'completed')}
           >

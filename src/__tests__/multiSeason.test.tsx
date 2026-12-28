@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import {
   getStoredCaptainPinToken,
-  hashPin,
   isCaptainSessionUnlocked,
   setCaptainSessionUnlocked,
+  verifyCaptainPinWithToken,
 } from '../services/auth/pinAuth';
 import {
   LocalStorageAdapter,
@@ -14,6 +14,7 @@ import {
 } from '../services/data/localAdapter';
 import type { Tie } from '../types/domain';
 import { assetUrl, resolveFetchUrl } from '../utils/assetUrl';
+import { DEMO_CLUB_CONFIG } from './helpers/leagueFixtures';
 
 const seasonsManifest = [
   { id: '2026-27', label: 'Saison 2026/27', shortLabel: '2026/27', status: 'active' },
@@ -26,12 +27,7 @@ const clubConfig = {
   season: '2026/27',
   enableYouthCategory: false,
   privacy: { playerNameMode: 'full' },
-  pinAuth: {
-    algorithm: 'sha256',
-    salt: 'bvm-liga-2026-27',
-    defaultPinHash:
-      'd0e175843f2b4744041a9b70a7969ac4687235e3335a884080a8503190321965',
-  },
+  pinAuth: DEMO_CLUB_CONFIG.pinAuth,
 };
 
 const venues = [
@@ -150,6 +146,7 @@ function stubMultiSeasonFetch() {
 
 describe('Multi-season archive, assetUrl portability & remembered PIN', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     window.location.hash = '';
   });
@@ -185,8 +182,8 @@ describe('Multi-season archive, assetUrl portability & remembered PIN', () => {
     expect(impRes.result.error).toMatch(/schreibgeschützt/i);
   });
 
-  it('persists hashed pinToken across sessionStorage clear when rememberDevice is enabled', async () => {
-    const token = await hashPin('2026', 'bvm-liga-2026-27');
+  it('keeps the captain token over a browser restart when rememberDevice is enabled', async () => {
+    const token = (await verifyCaptainPinWithToken('2026', DEMO_CLUB_CONFIG))!;
     setCaptainSessionUnlocked(true, { rememberDevice: true, pinToken: token });
     expect(isCaptainSessionUnlocked()).toBe(true);
     expect(getStoredCaptainPinToken()).toBe(token);
@@ -203,6 +200,11 @@ describe('Multi-season archive, assetUrl portability & remembered PIN', () => {
   });
 
   it('switches between active 2026/27 and archived 2025/26, showing Saisonrückblick and read-only lock', async () => {
+    // The live page shows the next match only while it is still to come
+    vi.useFakeTimers({
+      toFake: ['Date'],
+      now: new Date('2027-01-20T12:00:00+01:00'),
+    });
     stubMultiSeasonFetch();
     window.location.hash = '#/live';
     render(<App />);

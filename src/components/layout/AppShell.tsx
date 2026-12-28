@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
@@ -21,12 +21,23 @@ import { InstallAppBanner } from '../pwa/InstallAppBanner';
 import { LegalFooter } from './LegalFooter';
 import { SeasonSwitcher } from './SeasonSwitcher';
 import { SyncStatusBadge } from './SyncStatusBadge';
+import { useIsPageSlow, usePageChange } from './usePageChange';
 
 const NAV_SPRING = {
   type: 'spring' as const,
   stiffness: 520,
   damping: 38,
   mass: 0.7,
+};
+
+/** Name of each page for the window title and for the screen reader */
+const PAGE_NAMES: Record<string, string> = {
+  live: 'Live',
+  spielplan: 'Spielplan',
+  match: 'Spielbericht',
+  feedback: 'Feedback & More',
+  impressum: 'Impressum',
+  datenschutz: 'Datenschutz',
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -57,6 +68,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return null;
   }, [location.pathname]);
 
+  const [, section = '', tieId = ''] = location.pathname.split('/');
+  const openedTie =
+    section === 'match' ? ties.find((t) => t.id === tieId) : undefined;
+  const pageName = openedTie
+    ? `${openedTie.homeTeamName} – ${openedTie.awayTeamName}`
+    : (PAGE_NAMES[section] ?? 'Mannschaften');
+  const mainRef = useRef<HTMLElement>(null);
+  usePageChange(mainRef, pageName);
+  const isPageSlow = useIsPageSlow();
+
   const navItems = [
     { id: 'teams' as const, to: '/teams', label: 'Teams', icon: Users },
     { id: 'live' as const, to: '/live', label: 'Live', icon: Radio },
@@ -77,8 +98,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[#F6F7F9] text-slate-900 transition-colors dark:bg-[#090D16] dark:text-slate-50">
       {/* Desktop & Mobile Top Header */}
-      <header className="doc-print-hide sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 lg:px-6">
+      <header className="doc-print-hide sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 md:max-[949px]:gap-2 md:max-[949px]:px-3 lg:px-6">
           <Link
             to={withSeasonParam('/teams')}
             className="press-scale flex shrink-0 items-center gap-2 focus-visible:rounded-lg sm:gap-2.5"
@@ -103,7 +124,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </Link>
 
-          {/* Desktop Segmented Navigation with Spring Active Pill */}
+          {/* Desktop Segmented Navigation with Spring Active Pill. Below 950 px
+              the small icons give their room to the words, so the header fits
+              on an upright tablet and on a phone that lies on its side. */}
           <LayoutGroup id="desktop-nav">
             <nav
               aria-label="Hauptnavigation"
@@ -111,12 +134,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {navItems.map(({ id, to, label, icon: Icon }) => {
                 const isActive = activeTab === id;
+                const showsLiveDot = id === 'live' && liveCount > 0;
                 return (
                   <NavLink
                     key={id}
                     to={withSeasonParam(to)}
                     aria-label={label}
-                    className={`relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition-colors lg:px-3 lg:text-sm ${
+                    className={`relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[13px] font-semibold transition-colors min-[950px]:px-2.5 lg:px-3 lg:text-sm ${
                       isActive
                         ? 'text-white dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -130,9 +154,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       />
                     )}
                     <span className="relative z-10 inline-flex items-center gap-1.5">
-                      <span className="relative inline-flex items-center">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                        {id === 'live' && liveCount > 0 && (
+                      <span
+                        className={`relative inline-flex items-center ${
+                          showsLiveDot ? '' : 'max-[949px]:hidden'
+                        }`}
+                      >
+                        <Icon
+                          className="h-4 w-4 max-[949px]:hidden"
+                          aria-hidden="true"
+                        />
+                        {showsLiveDot && (
                           <span
                             className="animate-bvm-pulse absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-950"
                             aria-label={`${liveCount} Live-Begegnungen`}
@@ -210,7 +241,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {isUnlocked ? (
                   <>
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    <span>Kapitän aktiv</span>
+                    <span>
+                      Kapitän<span className="max-lg:sr-only"> aktiv</span>
+                    </span>
                   </>
                 ) : (
                   <>
@@ -253,24 +286,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:px-2">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  Kapitän-Modus aktiv · Disziplin antippen zum Zählen.
+                {/* On a phone the sign for "no internet" has no word */}
+                <span role="status">
+                  {syncStatus === 'offline_queued' && pendingCount > 0
+                    ? `Kein Internet: ${
+                        pendingCount === 1
+                          ? '1 Eintrag wartet hier und wird'
+                          : `${pendingCount} Einträge warten hier und werden`
+                      } später gesendet.`
+                    : 'Kapitän-Modus aktiv · Disziplin antippen zum Zählen.'}
                 </span>
               </span>
               <button
                 type="button"
                 onClick={lock}
-                className="touch-manipulation shrink-0 rounded px-2 py-0.5 font-semibold underline hover:no-underline"
+                className="touch-manipulation -my-1 shrink-0 rounded px-2 py-1.5 font-semibold underline hover:no-underline"
               >
                 Sperren
               </button>
             </div>
           </div>
         )}
+
+        {isPageSlow && (
+          <div
+            role="status"
+            className="absolute inset-x-0 top-full border-y border-slate-200 bg-slate-50/95 px-4 py-1.5 text-center text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900/95 dark:text-slate-200"
+          >
+            Seite wird geladen …
+          </div>
+        )}
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-safe-nav sm:px-6 sm:pt-7 md:pb-8">
+      <main
+        ref={mainRef}
+        tabIndex={-1}
+        aria-label={pageName}
+        className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-safe-nav outline-none sm:px-6 sm:pt-7 md:pb-8"
+      >
         <div className="doc-print-hide">
           <InstallAppBanner />
         </div>

@@ -16,11 +16,14 @@ import {
 } from '../../domain/guestLineup';
 import { formatGermanDate, formatGermanTimestamp } from '../../domain/timezone';
 import type { GuestLineup, Tie } from '../../types/domain';
+import { copyText } from '../../utils/shareLink';
 
 interface OpponentLineupShareModalProps {
   tie: Tie;
   seasonId: string;
   token: string;
+  /** The database does not know this link yet */
+  isWaiting?: boolean;
   guestLineup: GuestLineup | null;
   onClearGuestLineup?: () => Promise<void>;
   onRevokeToken: () => Promise<void>;
@@ -31,6 +34,7 @@ export function OpponentLineupShareModal({
   tie,
   seasonId,
   token,
+  isWaiting = false,
   guestLineup,
   onClearGuestLineup,
   onRevokeToken,
@@ -51,11 +55,7 @@ export function OpponentLineupShareModal({
   ].join('\n\n');
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(guestUrl);
-    } catch {
-      window.prompt('Gegner-Link kopieren:', guestUrl);
-    }
+    if (!(await copyText(guestUrl, 'Gegner-Link kopieren:'))) return;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2500);
   };
@@ -98,7 +98,7 @@ export function OpponentLineupShareModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 36, scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-        className="bottom-nav-safe w-full max-w-md rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:rounded-2xl dark:border-slate-800 dark:bg-[#111827]"
+        className="max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl sm:rounded-2xl dark:border-slate-800 dark:bg-[#111827]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -135,7 +135,15 @@ export function OpponentLineupShareModal({
 
         {/* Submission Status */}
         <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300">
-          {submittedCount > 0 && guestLineup ? (
+          {isWaiting ? (
+            <span>
+              <strong className="text-amber-800 dark:text-amber-300">
+                Link ist noch nicht aktiv.
+              </strong>{' '}
+              Er funktioniert, sobald dieses Handy senden kann (Internet und
+              richtige Team-PIN nötig).
+            </span>
+          ) : submittedCount > 0 && guestLineup ? (
             <span>
               <strong className="text-emerald-700 dark:text-emerald-400">
                 ✓ Aufstellung eingegangen

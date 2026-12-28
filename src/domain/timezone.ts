@@ -47,6 +47,17 @@ const germanTimestampFormatter = new Intl.DateTimeFormat('de-DE', {
   hour12: false,
 });
 
+const germanSecondsFormatter = new Intl.DateTimeFormat('de-DE', {
+  timeZone: BERLIN_TZ,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
 const germanSyncStampFormatter = new Intl.DateTimeFormat('de-DE', {
   timeZone: BERLIN_TZ,
   weekday: 'short',
@@ -107,6 +118,21 @@ export function formatGermanTimestamp(date: Date | string = new Date()): string 
   const d = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return '';
   return `${germanTimestampFormatter.format(d)} Uhr`;
+}
+
+/** Date and start time in the header of the match report: `Sa 19.12.2026 17:00`. */
+export function formatReportDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const date = germanDateFormatter.format(d).replace(/[.,]+ /, ' ');
+  return `${date} ${germanTimeFormatter.format(d)}`;
+}
+
+/** Moment of a signature, to the second: `19.12.2026, 19:41:37`. */
+export function formatGermanTimestampWithSeconds(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return '';
+  return germanSecondsFormatter.format(d);
 }
 
 /**

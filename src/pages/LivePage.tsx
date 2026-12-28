@@ -1,19 +1,20 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, RotateCcw, Star, Users } from 'lucide-react';
+import { DataErrorCard } from '../components/layout/DataErrorCard';
 import { LiveDateStrip } from '../components/live/LiveDateStrip';
 import { LiveTieHeroCard } from '../components/live/LiveTieHeroCard';
 import { MatchFreeHero } from '../components/live/MatchFreeHero';
 import { SeasonArchiveRecap } from '../components/live/SeasonArchiveRecap';
+import { useTodayKey } from '../components/live/useTodayKey';
 import { TieMatchCard } from '../components/schedule/TieMatchCard';
 import type { TeamColorMode } from '../config/teamColors';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { buildLiveDateStrip, filterTiesForDate } from '../domain/liveDateStrip';
-import { getBerlinDateKey } from '../domain/timezone';
 
 function LiveSkeleton() {
   return (
-    <div className="space-y-5" aria-hidden="true">
+    <div className="min-h-[100dvh] space-y-5" aria-hidden="true">
       <div className="h-[52px] animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]" />
       <div className="h-[280px] animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]" />
       <div className="h-[180px] animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]" />
@@ -51,7 +52,7 @@ export function LivePage() {
     }
   }, []);
 
-  const todayKey = getBerlinDateKey(new Date());
+  const todayKey = useTodayKey();
 
   const dateEntries = useMemo(
     () => buildLiveDateStrip(ties, todayKey, myTeamId),
@@ -101,29 +102,19 @@ export function LivePage() {
   }
 
   if (error) {
-    return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center dark:border-rose-900 dark:bg-rose-950/40">
-        <h1 className="text-base font-bold text-rose-800 dark:text-rose-200">
-          Spieldaten konnten nicht geladen werden
-        </h1>
-        <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">{error}</p>
-        <button
-          type="button"
-          onClick={() => void reload()}
-          className="mt-4 rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
-        >
-          Erneut versuchen
-        </button>
-      </div>
-    );
+    return <DataErrorCard message={error} onRetry={() => void reload()} />;
   }
 
-  const liveTiesForSelectedDate = displayedDayTies.filter(
-    (t) => t.status === 'live',
+  // Big card: live matches, and today also the matches that are still to come.
+  // Compact card: everything else.
+  const heroTies = displayedDayTies.filter(
+    (t) =>
+      t.status === 'live' || (isViewingToday && t.status !== 'completed'),
   );
-  const cardTiesForSelectedDate = displayedDayTies.filter(
-    (t) => t.status !== 'live',
-  );
+  const compactTies = displayedDayTies.filter((t) => !heroTies.includes(t));
+  const openTodayCount = dayTies.filter((t) => t.status !== 'completed').length;
+  const finishedTodayCount = dayTies.length - openTodayCount;
+  const liveCount = dayTies.filter((t) => t.status === 'live').length;
 
   return (
     <div className="space-y-5">
@@ -148,11 +139,36 @@ export function LivePage() {
             <div className="flex flex-wrap items-end justify-between gap-2.5">
               <div>
                 <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
-                  Live-Spieltag
+                  {liveCount > 0
+                    ? 'Live-Spieltag'
+                    : openTodayCount > 0
+                      ? 'Heutiger Spieltag'
+                      : 'Ergebnisse von heute'}
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {dayTies.length} aktive{' '}
-                  {dayTies.length === 1 ? 'Begegnung' : 'Begegnungen'} heute
+                  {liveCount > 0 ? (
+                    <>
+                      {liveCount} aktive{' '}
+                      {liveCount === 1 ? 'Begegnung' : 'Begegnungen'} heute
+                      {openTodayCount > liveCount &&
+                        ` · ${openTodayCount - liveCount} weitere`}
+                      {finishedTodayCount > 0 &&
+                        ` · ${finishedTodayCount} beendet`}
+                    </>
+                  ) : openTodayCount > 0 ? (
+                    <>
+                      {openTodayCount}{' '}
+                      {openTodayCount === 1 ? 'Begegnung' : 'Begegnungen'} heute
+                      {finishedTodayCount > 0 &&
+                        ` · ${finishedTodayCount} beendet`}
+                    </>
+                  ) : (
+                    <>
+                      {finishedTodayCount}{' '}
+                      {finishedTodayCount === 1 ? 'Begegnung' : 'Begegnungen'}{' '}
+                      beendet
+                    </>
+                  )}
                 </p>
               </div>
 
@@ -196,17 +212,33 @@ export function LivePage() {
                 )}
             </div>
 
-            <div className="space-y-5">
-              {displayedDayTies.map((tie) => (
-                <LiveTieHeroCard
-                  key={tie.id}
-                  tie={tie}
-                  team={teamsById.get(tie.teamId)}
-                  venue={venuesById.get(tie.venueId)}
-                  playerNameMode={playerNameMode}
-                />
-              ))}
-            </div>
+            {heroTies.length > 0 && (
+              <div className="space-y-5">
+                {heroTies.map((tie) => (
+                  <LiveTieHeroCard
+                    key={tie.id}
+                    tie={tie}
+                    team={teamsById.get(tie.teamId)}
+                    venue={venuesById.get(tie.venueId)}
+                    playerNameMode={playerNameMode}
+                  />
+                ))}
+              </div>
+            )}
+
+            {compactTies.length > 0 && (
+              <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+                {compactTies.map((tie) => (
+                  <TieMatchCard
+                    key={tie.id}
+                    tie={tie}
+                    team={teamsById.get(tie.teamId)}
+                    venue={venuesById.get(tie.venueId)}
+                    colorMode={colorMode}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         ) : (
           <MatchFreeHero
@@ -284,9 +316,9 @@ export function LivePage() {
             </div>
           </div>
 
-          {liveTiesForSelectedDate.length > 0 && (
+          {heroTies.length > 0 && (
             <div className="space-y-4">
-              {liveTiesForSelectedDate.map((tie) => (
+              {heroTies.map((tie) => (
                 <LiveTieHeroCard
                   key={tie.id}
                   tie={tie}
@@ -298,9 +330,9 @@ export function LivePage() {
             </div>
           )}
 
-          {cardTiesForSelectedDate.length > 0 && (
+          {compactTies.length > 0 && (
             <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-              {cardTiesForSelectedDate.map((tie) => (
+              {compactTies.map((tie) => (
                 <TieMatchCard
                   key={tie.id}
                   tie={tie}

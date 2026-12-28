@@ -118,7 +118,9 @@ export function ScheduleStandingsSidebar({
                   >
                     <span className="flex min-w-0 items-center gap-1.5">
                       <TeamClubCrest teamName={row.teamName} size="xs" />
-                      <span className="truncate">{row.teamName}</span>
+                      <span className="min-w-0 hyphens-auto break-words leading-tight [hyphenate-limit-chars:9]">
+                        {row.teamName}
+                      </span>
                     </span>
                   </td>
                   <td className="tabular-nums px-1 py-1.5 text-center text-slate-500 dark:text-slate-400">

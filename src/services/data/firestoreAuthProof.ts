@@ -1,4 +1,4 @@
-import type { Firestore } from 'firebase/firestore';
+import type { DocumentReference, Firestore } from 'firebase/firestore';
 
 type FirestoreModule = typeof import('firebase/firestore');
 
@@ -22,13 +22,13 @@ export function generateWriteNonce(): string {
 
 /**
  * Adds a write-only Captain auth proof document (`private_auth/{nonce}`) into
- * the given atomic Firestore `writeBatch`. Because `private_auth` has
- * `allow read: if false`, `pinToken` is NEVER stored on publicly readable docs.
+ * the given atomic Firestore `writeBatch` or transaction. Because `private_auth`
+ * has `allow read: if false`, `pinToken` is NEVER stored on publicly readable docs.
  */
 export function attachCaptainProofToBatch(
   fs: FirestoreModule,
   db: Firestore,
-  batch: ReturnType<FirestoreModule['writeBatch']>,
+  batch: { set(ref: DocumentReference, data: Record<string, string>): unknown },
   targetPath: string,
   pinToken: string,
   nowIso: string = new Date().toISOString(),

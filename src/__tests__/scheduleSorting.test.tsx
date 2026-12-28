@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { sortScheduleTies } from '../domain/scheduleSort';
 import type { Tie } from '../types/domain';
+import { DEMO_CLUB_CONFIG } from './helpers/leagueFixtures';
 
 const mockConfig = {
   clubName: '1. BV Mülheim',
@@ -10,12 +11,7 @@ const mockConfig = {
   season: '2026/27',
   enableYouthCategory: false,
   privacy: { playerNameMode: 'full' },
-  pinAuth: {
-    algorithm: 'sha256',
-    salt: 'bvm-liga-2026-27',
-    defaultPinHash:
-      'd0e175843f2b4744041a9b70a7969ac4687235e3335a884080a8503190321965',
-  },
+  pinAuth: DEMO_CLUB_CONFIG.pinAuth,
 };
 
 const mockVenues = [

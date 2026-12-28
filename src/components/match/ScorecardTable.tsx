@@ -97,6 +97,8 @@ export function ScorecardTable({
               );
             };
 
+            const emptyText = ev.isDecided ? '–' : 'Offen';
+
             return (
               <motion.tr
                 key={code}
@@ -137,7 +139,7 @@ export function ScorecardTable({
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span>{formatPlayerPair(match.homePlayers, playerNameMode)}</span>
+                    <span>{formatPlayerPair(match.homePlayers, playerNameMode, emptyText)}</span>
                     {!isHomeBvm && opponentSlotsFromGuest?.has(code) && (
                       <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
                         Gegner
@@ -160,7 +162,7 @@ export function ScorecardTable({
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span>{formatPlayerPair(match.awayPlayers, playerNameMode)}</span>
+                    <span>{formatPlayerPair(match.awayPlayers, playerNameMode, emptyText)}</span>
                     {isHomeBvm && opponentSlotsFromGuest?.has(code) && (
                       <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
                         Gegner

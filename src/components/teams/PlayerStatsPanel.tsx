@@ -59,6 +59,7 @@ export function PlayerStatsPanel({
             <button
               key={c.key}
               type="button"
+              aria-pressed={category === c.key}
               onClick={() => setCategory(c.key)}
               className={`press-scale touch-manipulation min-h-[34px] shrink-0 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
                 category === c.key
@@ -81,6 +82,7 @@ export function PlayerStatsPanel({
             <button
               key={s.key}
               type="button"
+              aria-pressed={sortBy === s.key}
               onClick={() => setSortBy(s.key)}
               className={`touch-manipulation min-h-[30px] rounded-md border px-2 py-0.5 font-bold transition-colors ${
                 sortBy === s.key

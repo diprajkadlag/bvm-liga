@@ -75,7 +75,9 @@ describe('liveDateStrip pure helpers', () => {
       dateKey: '2026-12-28',
       label: 'Heute',
       isToday: true,
-      tieCount: 0,
+      // The live match of another date is in the list of today, too
+      tieCount: 1,
+      hasLive: true,
     });
     expect(entries[2]).toMatchObject({
       dateKey: '2027-01-16',
@@ -162,5 +164,62 @@ describe('liveDateStrip pure helpers', () => {
       teamsById,
     );
     expect(todayLive.map((t) => t.id)).toEqual(['t-bvm3-live-other-day']);
+  });
+});
+
+describe('A matchday on the Live page', () => {
+  const TODAY = '2027-01-16';
+  const at = (time: string, date = TODAY) => `${date}T${time}:00+01:00`;
+  const ids = (ties: Tie[]) => ties.map((t) => t.id);
+
+  it('keeps the finished matches of today in the list', () => {
+    const ties = [
+      makeTie({ id: 'done', scheduledAt: at('11:00'), status: 'completed' }),
+      makeTie({ id: 'open', scheduledAt: at('17:00') }),
+      makeTie({ id: 'off', scheduledAt: at('12:00'), status: 'cancelled' }),
+    ];
+    expect(ids(filterTiesForDate(ties, TODAY, TODAY))).toEqual(['done', 'open']);
+    const allDone = ties.map((t) => ({ ...t, status: 'completed' as const }));
+    expect(filterTiesForDate(allDone, TODAY, TODAY)).toHaveLength(3);
+    const today = buildLiveDateStrip(ties, TODAY).find((e) => e.isToday);
+    expect(today?.tieCount).toBe(2);
+  });
+
+  it('shows a live match of yesterday today, and also on its own day', () => {
+    const late = makeTie({
+      id: 'late',
+      scheduledAt: at('20:30', '2027-01-15'),
+      status: 'live',
+    });
+    expect(ids(filterTiesForDate([late], TODAY, TODAY))).toEqual(['late']);
+    expect(ids(filterTiesForDate([late], '2027-01-15', TODAY))).toEqual(['late']);
+    expect(filterTiesForDate([late], '2027-01-17', TODAY)).toEqual([]);
+  });
+
+  it('shows both matches of a team on one day in the order of their start', () => {
+    const ties = [
+      makeTie({ id: 'second', scheduledAt: at('17:00') }),
+      makeTie({ id: 'first', scheduledAt: at('11:00') }),
+    ];
+    expect(ids(filterTiesForDate(ties, TODAY, TODAY, 'bvm-7'))).toEqual([
+      'first',
+      'second',
+    ]);
+  });
+
+  it('puts a match at midnight on the day that begins', () => {
+    const midnight = makeTie({ id: 'midnight', scheduledAt: at('00:00') });
+    expect(ids(filterTiesForDate([midnight], TODAY, TODAY))).toEqual(['midnight']);
+    expect(filterTiesForDate([midnight], '2027-01-15', TODAY)).toEqual([]);
+    expect(
+      buildLiveDateStrip([midnight], '2027-01-15').map((e) => e.dateKey),
+    ).toEqual(['2027-01-15', TODAY]);
+  });
+
+  it('has only today when there is no match at all', () => {
+    expect(buildLiveDateStrip([], TODAY)).toEqual([
+      expect.objectContaining({ dateKey: TODAY, isToday: true, tieCount: 0 }),
+    ]);
+    expect(filterTiesForDate([], TODAY, TODAY)).toEqual([]);
   });
 });

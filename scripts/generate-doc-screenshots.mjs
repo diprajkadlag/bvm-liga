@@ -53,7 +53,11 @@ async function waitReady(page) {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
-    const imgs = Array.from(document.querySelectorAll('img'));
+    // The browser loads a crest only when it is near the screen, so do not wait for the others
+    const imgs = Array.from(document.querySelectorAll('img')).filter((img) => {
+      const box = img.getBoundingClientRect();
+      return box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;
+    });
     await Promise.all(
       imgs.map((img) => {
         if (img.complete) return Promise.resolve();

@@ -1,26 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  deriveCaptainToken,
+  hashCaptainToken,
+} from '../services/auth/captainCode';
+import {
   hasStoredCaptainPinToken,
-  hashPin,
   isCaptainSessionUnlocked,
   setCaptainSessionUnlocked,
   verifyCaptainPin,
 } from '../services/auth/pinAuth';
 import { createDataAdapter } from '../services/data/dataAdapter';
-import { stripUndefined } from '../services/data/firebaseAdapter';
+import {
+  getFirebaseEnvConfig,
+  stripUndefined,
+} from '../services/data/firebaseAdapter';
 import {
   LocalStorageAdapter,
   TIE_OVERRIDES_STORAGE_KEY,
   mergeTiesWithOverrides,
   readLocalOverrides,
 } from '../services/data/localAdapter';
-import {
-  clearPendingQueue,
-  dequeuePendingMutation,
-  enqueuePendingMutation,
-  getPendingQueueCount,
-  readPendingQueue,
-} from '../services/data/offlineQueue';
 import type { ClubConfig, Tie } from '../types/domain';
 
 const seedTie: Tie = {
@@ -54,6 +53,10 @@ const seedTie: Tie = {
 describe('LocalStorageAdapter & override resilience', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it('gives no unit test the keys of the live database (see setup.ts)', () => {
+    expect(getFirebaseEnvConfig()).toBeNull();
   });
 
   it('falls back to LocalStorageAdapter when Firebase env vars are missing', () => {
@@ -116,33 +119,11 @@ describe('LocalStorageAdapter & override resilience', () => {
     );
   });
 
-  it('persists, dequeues, clears, and recovers offlineQueue safely', () => {
-    clearPendingQueue();
-    expect(getPendingQueueCount()).toBe(0);
-
-    enqueuePendingMutation(seedTie, '1HD');
-    const q1 = enqueuePendingMutation({ ...seedTie, revision: 2 }, '1HD');
-    expect(getPendingQueueCount()).toBe(1); // deduped by tieId + disciplineCode
-    expect(q1[0]?.tieSnapshot.revision).toBe(2);
-
-    const q2 = enqueuePendingMutation({ ...seedTie, id: 'tie-2' });
-    expect(getPendingQueueCount()).toBe(2);
-
-    dequeuePendingMutation(q1[0]!.id);
-    expect(getPendingQueueCount()).toBe(1);
-    expect(readPendingQueue()[0]?.id).toBe(q2[1]?.id);
-
-    clearPendingQueue();
-    expect(getPendingQueueCount()).toBe(0);
-
-    localStorage.setItem('bvm_liga_pending_queue_2026-27', '{bad-json');
-    expect(readPendingQueue()).toEqual([]);
-  });
-
   it('hashes and verifies Captain PINs including per-team override hashes and session state', async () => {
     const salt = 'bvm-test-salt';
-    const defaultPinHash = await hashPin('2026', salt);
-    const team7Hash = await hashPin('7777', salt);
+    const iterations = 10;
+    const defaultToken = await deriveCaptainToken('2026', salt, iterations);
+    const team7Token = await deriveCaptainToken('7777', salt, iterations);
     const cfg: ClubConfig = {
       clubName: '1. BV Mülheim',
       clubFullName: '1. BV Mülheim e. V.',
@@ -152,8 +133,9 @@ describe('LocalStorageAdapter & override resilience', () => {
       pinAuth: {
         algorithm: 'sha256',
         salt,
-        defaultPinHash,
-        teamPinHashes: { 'bvm-7': team7Hash },
+        iterations,
+        defaultPinHash: hashCaptainToken(defaultToken),
+        teamPinHashes: { 'bvm-7': hashCaptainToken(team7Token) },
       },
     };
 
@@ -170,7 +152,7 @@ describe('LocalStorageAdapter & override resilience', () => {
     expect(hasStoredCaptainPinToken()).toBe(false);
     setCaptainSessionUnlocked(true, {
       rememberDevice: true,
-      pinToken: defaultPinHash,
+      pinToken: defaultToken,
     });
     expect(isCaptainSessionUnlocked()).toBe(true);
     expect(hasStoredCaptainPinToken()).toBe(true);
@@ -191,10 +173,55 @@ describe('LocalStorageAdapter & override resilience', () => {
     expect(merged[0]?.revision).toBe(3);
   });
 
+  it('deletes on a reset only the entries of this season and keeps all other data', async () => {
+    const adapter = new LocalStorageAdapter();
+    await adapter.saveTie(seedTie, '2026-27');
+    await adapter.saveTie({ ...seedTie, id: 'old' }, '2025-26');
+    const guestKeys = ['md01', 'md02', 'md03'].map(
+      (md) => `bvm_liga_guest_lineup_2026-27_${md}`,
+    );
+    for (const key of guestKeys) localStorage.setItem(key, '{}');
+    localStorage.setItem('bvm_liga_guest_lineup_2025-26_md01', '{}');
+    localStorage.setItem('other-app', 'stays');
+
+    const seen: number[] = [];
+    adapter.subscribeTies(
+      [seedTie],
+      (ties) => seen.push(ties[0]!.revision),
+      undefined,
+      '2026-27',
+    );
+    await adapter.resetLocalOverrides('2026-27');
+
+    expect(readLocalOverrides('2026-27')).toEqual({});
+    expect(guestKeys.map((key) => localStorage.getItem(key))).toEqual([null, null, null]);
+    expect(Object.keys(readLocalOverrides('2025-26'))).toEqual(['old']);
+    expect(localStorage.getItem('bvm_liga_guest_lineup_2025-26_md01')).toBe('{}');
+    expect(localStorage.getItem('other-app')).toBe('stays');
+    // The open page shows the official version again
+    expect(seen).toEqual([2, 1]);
+  });
+
+  it('adds a discipline that the match does not have yet', async () => {
+    const adapter = new LocalStorageAdapter();
+    const { tie } = await adapter.saveDiscipline(seedTie, 'DD', {
+      code: 'DD',
+      homePlayers: ['Anna Klein', 'Mia Klein'],
+      awayPlayers: ['', ''],
+      sets: [],
+      outcome: 'pending',
+    });
+    expect(tie.disciplines.map((d) => d.code)).toEqual(['1HD', 'DD']);
+    expect(readLocalOverrides()[seedTie.id]?.disciplines).toHaveLength(2);
+  });
+
   it('recovers gracefully from corrupted localStorage JSON', () => {
     localStorage.setItem(TIE_OVERRIDES_STORAGE_KEY, '{not-valid-json');
     expect(readLocalOverrides()).toEqual({});
-    expect(localStorage.getItem(TIE_OVERRIDES_STORAGE_KEY)).toBeNull();
+    // Reading never deletes what is stored
+    expect(localStorage.getItem(TIE_OVERRIDES_STORAGE_KEY)).toBe(
+      '{not-valid-json',
+    );
   });
 
   it('exports valid JSON and rejects malformed imports via Zod', async () => {

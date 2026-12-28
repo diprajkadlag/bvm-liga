@@ -1,17 +1,21 @@
 import {
   ClubConfigSchema,
   HallArraySchema,
+  SeasonCommentsSchema,
   SeasonManifestArraySchema,
   TeamArraySchema,
   TeamRosterArraySchema,
   TeamStandingsArraySchema,
   TieArraySchema,
+  TolerantTieSchema,
   VenueArraySchema,
 } from '../../domain/schemas';
+import { mergeEdit, reconcileTie } from '../../domain/tieReconcile';
 import type {
   DisciplineCode,
   DisciplineMatch,
   Hall,
+  SeasonComments,
   SeasonManifestEntry,
   SeasonStatus,
   Team,
@@ -47,41 +51,83 @@ export const DEFAULT_SEASON_MANIFEST: SeasonManifestEntry[] = [
   },
 ];
 
+// Longer than the 6 seconds of the service worker (DATA_TIMEOUT_MS in sw.js)
+const ANSWER_TIMEOUT_MS = 20_000;
+
 async function fetchJsonValidated<T>(
   relativePath: string,
   parser: { parse: (input: unknown) => T },
 ): Promise<T> {
-  const response = await fetch(resolveFetchUrl(relativePath), {
-    cache: 'no-cache',
-  });
-  if (!response.ok) {
-    throw new Error(
-      `Konnte ${relativePath} nicht laden (HTTP ${response.status}).`,
-    );
-  }
-  const json: unknown = await response.json();
-  return parser.parse(json);
-}
-
-async function fetchOptionalJsonValidated<T>(
-  relativePath: string,
-  parser: { parse: (input: unknown) => T },
-): Promise<T | null> {
+  let reason = 'keine Verbindung';
+  // The limit ends with the first answer: a slow download can take longer
+  const request = new AbortController();
+  const timer = setTimeout(() => {
+    reason = 'der Server antwortet nicht';
+    request.abort();
+  }, ANSWER_TIMEOUT_MS);
   try {
     const response = await fetch(resolveFetchUrl(relativePath), {
       cache: 'no-cache',
+      signal: request.signal,
     });
-    if (!response.ok) return null;
-    const json: unknown = await response.json();
-    return parser.parse(json);
-  } catch {
-    return null;
+    clearTimeout(timer);
+    reason = `HTTP ${response.status}`;
+    if (response.ok) {
+      reason = 'die Datei ist unvollständig oder fehlerhaft';
+      return parser.parse(await response.json());
+    }
+  } catch (err) {
+    // The technical text is for the console, the page shows the reason
+    console.warn(`[data] ${relativePath}:`, err);
+  } finally {
+    clearTimeout(timer);
   }
+  throw new Error(`Konnte ${relativePath} nicht laden (${reason}).`);
 }
 
+const fetchOptionalJsonValidated = <T>(
+  relativePath: string,
+  parser: { parse: (input: unknown) => T },
+): Promise<T | null> =>
+  fetchJsonValidated(relativePath, parser).catch(() => null);
+
+function loadSeasonFiles(seasonId: string) {
+  const folder = `data/${encodeURIComponent(seasonId)}`;
+  return Promise.all([
+    fetchJsonValidated(`${folder}/venues.json`, VenueArraySchema),
+    fetchJsonValidated(`${folder}/teams.json`, TeamArraySchema),
+    fetchJsonValidated(`${folder}/ties.json`, TolerantTieSchema.array()),
+    fetchOptionalJsonValidated(
+      `${folder}/standings.json`,
+      TeamStandingsArraySchema,
+    ),
+    fetchOptionalJsonValidated(`${folder}/rosters.json`, TeamRosterArraySchema),
+    fetchOptionalJsonValidated(`${folder}/halls.json`, HallArraySchema),
+  ]);
+}
+
+/** `null` when a season has no comments or when they are not reachable. */
+export function loadSeasonComments(
+  seasonId: string,
+): Promise<SeasonComments | null> {
+  return fetchOptionalJsonValidated(
+    `data/${seasonId}/comments.json`,
+    SeasonCommentsSchema,
+  );
+}
+
+/**
+ * Entries that the browser could not store, because the storage is full or
+ * blocked. They stay on the screen until the page closes.
+ */
+const notStoredBySeason = new Map<string, Record<string, Tie>>();
+
+/** The entries on this device. An invalid part is left out, the rest stays. */
 export function readLocalOverrides(
   seasonId: string = DEFAULT_SEASON_ID,
 ): Record<string, Tie> {
+  const notStored = notStoredBySeason.get(seasonId);
+  if (notStored) return { ...notStored };
   try {
     const key = getSeasonStorageKey(seasonId);
     let raw = localStorage.getItem(key);
@@ -96,38 +142,25 @@ export function readLocalOverrides(
       }
     }
 
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      localStorage.removeItem(key);
-      return {};
+    const stored: unknown = raw ? JSON.parse(raw) : null;
+    if (!stored || typeof stored !== 'object') return {};
+    const overrides: Record<string, Tie> = {};
+    for (const entry of Object.values(stored)) {
+      const parsed = TolerantTieSchema.safeParse(entry);
+      if (parsed.success) overrides[parsed.data.id] = parsed.data;
     }
-    const entries = Object.values(parsed as Record<string, unknown>);
-    const validTies = TieArraySchema.safeParse(entries);
-    if (!validTies.success) {
-      // Recover gracefully from corrupted overrides without crashing
-      localStorage.removeItem(key);
-      return {};
-    }
-    const map: Record<string, Tie> = {};
-    for (const tie of validTies.data) {
-      map[tie.id] = tie;
-    }
-    return map;
+    return overrides;
   } catch {
-    try {
-      localStorage.removeItem(getSeasonStorageKey(seasonId));
-    } catch {
-      // Ignore storage access failure
-    }
+    // The app also works when the storage is blocked or its text is broken
     return {};
   }
 }
 
+/** `false` when the browser could not store the entries (storage full or blocked). */
 export function writeLocalOverrides(
   overrides: Record<string, Tie>,
   seasonId: string = DEFAULT_SEASON_ID,
-): void {
+): boolean {
   try {
     const key = getSeasonStorageKey(seasonId);
     if (Object.keys(overrides).length === 0) {
@@ -135,15 +168,17 @@ export function writeLocalOverrides(
     } else {
       localStorage.setItem(key, JSON.stringify(overrides));
     }
+    notStoredBySeason.delete(seasonId);
+    return true;
   } catch {
-    // Ignore storage quota / private mode failures
+    notStoredBySeason.set(seasonId, overrides);
+    return false;
   }
 }
 
 /**
- * Merges baseline seed ties with local overrides.
- * An override wins when its `revision` is greater than or equal to the seed's
- * revision (or its `updatedAt` timestamp is newer).
+ * Merges baseline seed ties with local overrides (see `reconcileTie` for the
+ * rules that decide which version of a match wins).
  */
 export function mergeTiesWithOverrides(
   seedTies: Tie[],
@@ -152,20 +187,7 @@ export function mergeTiesWithOverrides(
   const merged = new Map<string, Tie>();
   for (const seed of seedTies) {
     const override = overrides[seed.id];
-    if (!override) {
-      merged.set(seed.id, seed);
-      continue;
-    }
-    const overrideTime = new Date(override.updatedAt).getTime();
-    const seedTime = new Date(seed.updatedAt).getTime();
-    if (
-      override.revision > seed.revision ||
-      (override.revision === seed.revision && overrideTime >= seedTime)
-    ) {
-      merged.set(seed.id, override);
-    } else {
-      merged.set(seed.id, seed);
-    }
+    merged.set(seed.id, override ? reconcileTie(seed, override) : seed);
   }
 
   // Also include custom ties imported locally that don't exist in seed
@@ -179,6 +201,27 @@ export function mergeTiesWithOverrides(
     (a, b) =>
       new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
   );
+}
+
+/** The matches of an exported file, or the reason why the file does not work. */
+export function readTiesFile(rawJson: string): { ties: Tie[]; error?: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return {
+      ties: [],
+      error: 'Ungültige JSON-Datei: Syntax konnte nicht gelesen werden.',
+    };
+  }
+  const validation = TieArraySchema.safeParse(parsed);
+  if (validation.success) return { ties: validation.data };
+  const firstIssue = validation.error.issues[0];
+  const pathStr = firstIssue?.path.join('.') ?? 'root';
+  return {
+    ties: [],
+    error: `Schema-Fehler (${pathStr}): ${firstIssue?.message ?? 'Ungültige Struktur.'}`,
+  };
 }
 
 function assertEditableSeason(seasonStatus: SeasonStatus): void {
@@ -207,8 +250,6 @@ function deriveRostersFromTeams(teams: Team[]): TeamRoster[] {
           name: `${p.firstName} ${p.lastName}`,
           firstName: p.firstName,
           lastName: p.lastName,
-          spielerId: '',
-          geburtsjahr: null,
           aktiv: true,
           bemerkungen: '',
         };
@@ -229,8 +270,6 @@ function deriveRostersFromTeams(teams: Team[]): TeamRoster[] {
           name: `${p.firstName} ${p.lastName}`,
           firstName: p.firstName,
           lastName: p.lastName,
-          spielerId: '',
-          geburtsjahr: null,
           aktiv: true,
           bemerkungen: '',
         };
@@ -253,21 +292,24 @@ function mergeVenuesAndHalls(
   return Array.from(byId.values());
 }
 
+const versionOf = (tie: Tie) => `${tie.id}|${tie.revision}|${tie.updatedAt}`;
+
 export class LocalStorageAdapter implements DataAdapter {
   readonly mode = 'local' as const;
   private listeners = new Set<(ties: Tie[], status: SyncStatus) => void>();
   private latestSeedBySeason = new Map<string, Tie[]>();
+  /** Each state of a match that the page got, to find what a person changed. */
+  private versions = new Map<string, Tie>();
   private activeSeasonId: string = DEFAULT_SEASON_ID;
   private cachedSeasons: SeasonManifestEntry[] | null = null;
 
   async loadSeasons(): Promise<SeasonManifestEntry[]> {
-    const loaded = await fetchOptionalJsonValidated(
+    // After a failed request the next load asks again
+    this.cachedSeasons = await fetchOptionalJsonValidated(
       'data/seasons.json',
       SeasonManifestArraySchema,
     );
-    const seasons = loaded ?? DEFAULT_SEASON_MANIFEST;
-    this.cachedSeasons = seasons;
-    return seasons;
+    return this.cachedSeasons ?? DEFAULT_SEASON_MANIFEST;
   }
 
   private resolveSeasonEntry(
@@ -277,38 +319,31 @@ export class LocalStorageAdapter implements DataAdapter {
     if (requestedId) {
       const found = seasons.find((s) => s.id === requestedId);
       if (found) return found;
+      // Without the list nobody knows this season. Another one would be wrong.
+      if (!this.cachedSeasons) {
+        throw new Error('Konnte data/seasons.json nicht laden.');
+      }
     }
     return seasons.find((s) => s.status === 'active') ?? seasons[0]!;
   }
 
   async loadDataset(seasonId?: string): Promise<LeagueDataset> {
-    const seasons = this.cachedSeasons ?? (await this.loadSeasons());
+    // All files at the same time: each file that waits for another one costs
+    // one more round trip
+    const expectedId = seasonId ?? DEFAULT_SEASON_ID;
+    const expectedFiles = loadSeasonFiles(expectedId);
+    // Nobody waits for these files when the season does not exist
+    expectedFiles.catch(() => undefined);
+    const [seasons, clubConfig] = await Promise.all([
+      this.cachedSeasons ?? this.loadSeasons(),
+      fetchJsonValidated('data/club-config.json', ClubConfigSchema),
+    ]);
     const season = this.resolveSeasonEntry(seasons, seasonId);
     const targetId = season.id;
-
-    const clubConfig = await fetchJsonValidated(
-      'data/club-config.json',
-      ClubConfigSchema,
-    );
-
     const [rawVenues, teams, seedTies, rawStandings, rawRosters, rawHalls] =
-      await Promise.all([
-        fetchJsonValidated(`data/${targetId}/venues.json`, VenueArraySchema),
-        fetchJsonValidated(`data/${targetId}/teams.json`, TeamArraySchema),
-        fetchJsonValidated(`data/${targetId}/ties.json`, TieArraySchema),
-        fetchOptionalJsonValidated(
-          `data/${targetId}/standings.json`,
-          TeamStandingsArraySchema,
-        ),
-        fetchOptionalJsonValidated(
-          `data/${targetId}/rosters.json`,
-          TeamRosterArraySchema,
-        ),
-        fetchOptionalJsonValidated(
-          `data/${targetId}/halls.json`,
-          HallArraySchema,
-        ),
-      ]);
+      await (targetId === expectedId
+        ? expectedFiles
+        : loadSeasonFiles(targetId));
 
     const halls = mergeVenuesAndHalls(rawVenues, rawHalls);
     const rosters = rawRosters ?? deriveRostersFromTeams(teams);
@@ -316,10 +351,6 @@ export class LocalStorageAdapter implements DataAdapter {
 
     this.activeSeasonId = targetId;
     this.latestSeedBySeason.set(targetId, seedTies);
-
-    const overrides =
-      season.status === 'archived' ? {} : readLocalOverrides(targetId);
-    const ties = mergeTiesWithOverrides(seedTies, overrides);
     return {
       clubConfig,
       seasons,
@@ -328,7 +359,7 @@ export class LocalStorageAdapter implements DataAdapter {
       venues: halls,
       halls,
       teams,
-      ties,
+      ties: seedTies,
       standings,
       rosters,
     };
@@ -344,25 +375,55 @@ export class LocalStorageAdapter implements DataAdapter {
     this.activeSeasonId = seasonId;
     this.latestSeedBySeason.set(seasonId, seedTies);
     this.listeners.add(onUpdate);
-    const overrides =
-      seasonStatus === 'archived' ? {} : readLocalOverrides(seasonId);
-    const hasOverrides = Object.keys(overrides).length > 0;
-    onUpdate(
-      mergeTiesWithOverrides(seedTies, overrides),
-      hasOverrides ? 'saved_local' : 'idle',
-    );
+    const sendStored = () => {
+      const overrides =
+        seasonStatus === 'archived' ? {} : readLocalOverrides(seasonId);
+      const hasOverrides = Object.keys(overrides).length > 0;
+      onUpdate(
+        this.putTogether(seedTies, overrides),
+        hasOverrides ? 'saved_local' : 'idle',
+      );
+    };
+    sendStored();
+
+    // The app can be open in two tabs: show what the other tab stored
+    const handleOtherTab = (event: StorageEvent) => {
+      const isOurs =
+        event.key === getSeasonStorageKey(seasonId) || event.key === null;
+      if (isOurs) sendStored();
+    };
+    window.addEventListener('storage', handleOtherTab);
     return () => {
       this.listeners.delete(onUpdate);
+      window.removeEventListener('storage', handleOtherTab);
     };
   }
 
   private emit(status: SyncStatus, seasonId: string): void {
     const seed = this.latestSeedBySeason.get(seasonId) ?? [];
-    const overrides = readLocalOverrides(seasonId);
-    const merged = mergeTiesWithOverrides(seed, overrides);
+    const ties = this.putTogether(seed, readLocalOverrides(seasonId));
     for (const listener of this.listeners) {
-      listener(merged, status);
+      listener(ties, status);
     }
+  }
+
+  private putTogether(seedTies: Tie[], overrides: Record<string, Tie>): Tie[] {
+    const ties = mergeTiesWithOverrides(seedTies, overrides);
+    for (const tie of ties) this.versions.set(versionOf(tie), tie);
+    return ties;
+  }
+
+  private findOfficial(tieId: string, seasonId: string): Tie | undefined {
+    return this.latestSeedBySeason.get(seasonId)?.find((t) => t.id === tieId);
+  }
+
+  /** Stores the entries and shows the result. */
+  private store(overrides: Record<string, Tie>, seasonId: string): SyncStatus {
+    const status = writeLocalOverrides(overrides, seasonId)
+      ? 'saved_local'
+      : 'sync_error';
+    this.emit(status, seasonId);
+    return status;
   }
 
   async saveTie(
@@ -371,18 +432,28 @@ export class LocalStorageAdapter implements DataAdapter {
     seasonStatus: SeasonStatus = 'active',
   ): Promise<{ tie: Tie; status: SyncStatus }> {
     assertEditableSeason(seasonStatus);
+    const overrides = readLocalOverrides(seasonId);
+    const official = this.findOfficial(tie.id, seasonId);
+    const merged = mergeEdit({
+      official,
+      stored: overrides[tie.id],
+      // The page can hold an old state, e.g. after it waited for the network
+      before: this.versions.get(versionOf(tie)),
+      after: tie,
+    });
     const nextTie: Tie = {
-      ...tie,
-      revision: tie.revision + 1,
+      ...merged,
+      revision: Math.max(merged.revision, tie.revision) + 1,
       updatedAt: new Date().toISOString(),
       lockedByCaptain: true,
       syncSource: 'local',
     };
-    const overrides = readLocalOverrides(seasonId);
-    overrides[nextTie.id] = nextTie;
-    writeLocalOverrides(overrides, seasonId);
-    this.emit('saved_local', seasonId);
-    return { tie: nextTie, status: 'saved_local' };
+    overrides[tie.id] = nextTie;
+    const status = this.store(overrides, seasonId);
+    return {
+      tie: official ? reconcileTie(official, nextTie) : nextTie,
+      status,
+    };
   }
 
   async saveDiscipline(
@@ -433,32 +504,10 @@ export class LocalStorageAdapter implements DataAdapter {
       };
     }
 
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(rawJson);
-    } catch {
+    const { ties: incomingTies, error } = readTiesFile(rawJson);
+    if (error) {
       return {
-        result: {
-          ok: false,
-          importedCount: 0,
-          skippedCount: 0,
-          error: 'Ungültige JSON-Datei: Syntax konnte nicht gelesen werden.',
-        },
-        ties: existingTies,
-      };
-    }
-
-    const validation = TieArraySchema.safeParse(parsed);
-    if (!validation.success) {
-      const firstIssue = validation.error.issues[0];
-      const pathStr = firstIssue?.path.join('.') ?? 'root';
-      return {
-        result: {
-          ok: false,
-          importedCount: 0,
-          skippedCount: 0,
-          error: `Schema-Fehler (${pathStr}): ${firstIssue?.message ?? 'Ungültige Struktur.'}`,
-        },
+        result: { ok: false, importedCount: 0, skippedCount: 0, error },
         ties: existingTies,
       };
     }
@@ -467,7 +516,7 @@ export class LocalStorageAdapter implements DataAdapter {
     let importedCount = 0;
     const skippedCount = 0;
 
-    for (const incoming of validation.data) {
+    for (const incoming of incomingTies) {
       // Preserve 100% of validated ties (including scheduled and walkover ties)
       overrides[incoming.id] = {
         ...incoming,
@@ -477,15 +526,27 @@ export class LocalStorageAdapter implements DataAdapter {
       importedCount++;
     }
 
-    writeLocalOverrides(overrides, seasonId);
+    const isStored = this.store(overrides, seasonId) !== 'sync_error';
     const seed = this.latestSeedBySeason.get(seasonId) ?? [];
     const baseline = seed.length > 0 ? seed : existingTies;
     const merged = mergeTiesWithOverrides(baseline, overrides);
-    this.emit('saved_local', seasonId);
     return {
-      result: { ok: true, importedCount, skippedCount },
+      result: {
+        ok: isStored,
+        importedCount,
+        skippedCount,
+        ...(isStored
+          ? {}
+          : { error: 'Der Speicher dieses Browsers ist voll oder gesperrt.' }),
+      },
       ties: merged,
     };
+  }
+
+  async resetTie(tieId: string): Promise<SyncStatus> {
+    const overrides = readLocalOverrides(this.activeSeasonId);
+    delete overrides[tieId];
+    return this.store(overrides, this.activeSeasonId);
   }
 
   async resetLocalOverrides(

@@ -33,11 +33,12 @@ export function formatPlayerName(
 
 /**
  * Formats a singles or doubles player list into a display string.
- * Joins non-empty names with " / ", returning "Offen" if none are filled.
+ * Joins non-empty names with " / ", returning `emptyText` if none are filled.
  */
 export function formatPlayerPair(
   players: string[],
   mode: PlayerNameMode,
+  emptyText = 'Offen',
 ): string {
   const filled = players
     .map((p) => p.trim())
@@ -45,7 +46,7 @@ export function formatPlayerPair(
     .map((p) => formatPlayerName(p, mode));
 
   if (filled.length === 0) {
-    return 'Offen';
+    return emptyText;
   }
   return filled.join(' / ');
 }

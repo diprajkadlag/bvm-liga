@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { validateSetScore } from './scoring';
 
+// zod can also build faster parsers with "eval", but the security rules of the
+// page do not allow it (see vite.config.ts)
+z.config({ jitless: true });
+
 const HttpUrlSchema = z
   .url()
   .refine((val) => /^https?:\/\//i.test(val), {
@@ -78,6 +82,7 @@ export const RankedRosterEntrySchema = z.object({
   id: z.string().min(1),
   teamNumber: z.number().int().positive(),
   vrlRank: z.number().int().positive(),
+  doublesRank: z.number().int().positive().optional(),
   rangCode: z.string().min(1),
   teamLocalRank: z.number().int().positive(),
   rank: z.number().int().positive(),
@@ -85,8 +90,6 @@ export const RankedRosterEntrySchema = z.object({
   name: z.string().min(1),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
-  spielerId: z.string(),
-  geburtsjahr: z.number().int().min(1900).max(2030).nullable(),
   aktiv: z.boolean(),
   bemerkungen: z.string(),
 });
@@ -96,6 +99,12 @@ export const TeamRosterSchema = z.object({
   season: z.string().min(1),
   men: z.array(RankedRosterEntrySchema),
   women: z.array(RankedRosterEntrySchema),
+  fromOtherTeams: z
+    .object({
+      men: z.array(RankedRosterEntrySchema),
+      women: z.array(RankedRosterEntrySchema),
+    })
+    .optional(),
 });
 
 export const RosterPlayerSchema = z.object({
@@ -118,6 +127,8 @@ export const TeamSchema = z.object({
   season: z.string().min(1),
   division: z.string().min(1),
   staffelCode: z.string().optional(),
+  groupCode: z.string().max(20).optional(),
+  groupNumber: z.string().max(10).optional(),
   scoringFormat: ScoringFormatSchema,
   defaultVenueId: z.string().min(1),
   roster: z.array(RosterPlayerSchema),
@@ -144,6 +155,9 @@ export const DisciplineOutcomeSchema = z.enum([
   'away_retired',
 ]);
 
+/** Longest note of a discipline, for the input field and for the stored data. */
+export const MAX_NOTE_LENGTH = 300;
+
 export const DisciplineMatchSchema = z.object({
   code: DisciplineCodeSchema,
   court: z.number().int().min(1).max(16).optional(),
@@ -151,7 +165,7 @@ export const DisciplineMatchSchema = z.object({
   awayPlayers: z.array(z.string()).max(2),
   sets: z.array(SetScoreSchema).max(3),
   outcome: DisciplineOutcomeSchema,
-  note: z.string().max(300).optional(),
+  note: z.string().max(MAX_NOTE_LENGTH).optional(),
   updatedAt: z.string().optional(),
 });
 
@@ -196,6 +210,73 @@ export const TieSchema = z.object({
   syncSource: z.enum(['seed', 'local', 'firebase', 'github-sync']).optional(),
 });
 
+/** Leaves out the invalid items of a list, so that they do not cost the others. */
+function listOfValid<T>(item: z.ZodType<T>, maxLength: number) {
+  return z
+    .array(z.unknown())
+    .catch([])
+    .transform((list) =>
+      list
+        .flatMap((raw) => {
+          const parsed = item.safeParse(raw);
+          return parsed.success ? [parsed.data] : [];
+        })
+        .slice(0, maxLength),
+    );
+}
+
+const tieShape = TieSchema.shape;
+const disciplineShape = DisciplineMatchSchema.shape;
+
+/**
+ * For reading matches: an invalid part is left out and the rest stays. One
+ * broken value must not cost a captain all entries of the season.
+ */
+export const TolerantTieSchema = TieSchema.extend({
+  venueOverride: tieShape.venueOverride.catch(undefined),
+  status: tieShape.status.catch('scheduled'),
+  tieWalkover: tieShape.tieWalkover.catch(null),
+  disciplines: listOfValid(
+    DisciplineMatchSchema.extend({
+      court: disciplineShape.court.catch(undefined),
+      homePlayers: listOfValid(z.string(), 2),
+      awayPlayers: listOfValid(z.string(), 2),
+      sets: listOfValid(SetScoreSchema, 3),
+      outcome: disciplineShape.outcome.catch('pending'),
+      note: z
+        .string()
+        .transform((note) => note.slice(0, MAX_NOTE_LENGTH))
+        .optional()
+        .catch(undefined),
+      updatedAt: disciplineShape.updatedAt.catch(undefined),
+    }),
+    8,
+  ),
+  officialHeadlineScore: tieShape.officialHeadlineScore.catch(undefined),
+  revision: tieShape.revision.catch(0),
+  updatedAt: tieShape.updatedAt.catch(new Date(0).toISOString()),
+  lockedByCaptain: tieShape.lockedByCaptain.catch(undefined),
+  guestLineupToken: tieShape.guestLineupToken.catch(undefined),
+  guestLineupEnabled: tieShape.guestLineupEnabled.catch(undefined),
+  syncSource: tieShape.syncSource.catch(undefined),
+});
+
+export const SeasonCommentsSchema = z.object({
+  matchUrl: HttpUrlSchema,
+  comments: z.record(
+    z.string(),
+    z
+      .array(
+        z.object({
+          text: z.string().min(1),
+          author: z.string(),
+          postedAt: z.string().min(1),
+        }),
+      )
+      .min(1),
+  ),
+});
+
 export const GuestLineupSchema = z.object({
   tieId: z.string().min(1),
   season: z.string().min(1),
@@ -217,10 +298,12 @@ export const ClubConfigSchema = z.object({
   pinAuth: z.object({
     algorithm: z.literal('sha256'),
     salt: z.string().min(1),
+    iterations: z.number().int().positive().optional(),
     defaultPinHash: z.string().regex(/^[a-f0-9]{64}$/i),
     teamPinHashes: z
       .record(z.string(), z.string().regex(/^[a-f0-9]{64}$/i))
       .optional(),
+    digitsOnly: z.boolean().optional(),
   }),
 });
 

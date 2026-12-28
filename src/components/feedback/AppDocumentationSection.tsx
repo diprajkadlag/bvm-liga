@@ -7,6 +7,7 @@ import {
   FileDown,
   List,
   MessageSquarePlus,
+  PenLine,
   Printer,
   RefreshCw,
   Share2,
@@ -230,7 +231,7 @@ export function AppDocumentationSection() {
         <div className="space-y-4 px-5 py-5 sm:px-7">
           <p className="max-w-3xl text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
             BVM Liga zeigt alle Spielpläne, Tabellen, Bilanzen, Meldelisten und
-            Live-Spielstände von <strong>1. BV Mülheim</strong> (
+            Live-Spielstände des <strong>1. BV Mülheim</strong> (
             <span className="font-semibold text-slate-900 dark:text-white">
               Alle · Senioren · Jugend
             </span>
@@ -421,7 +422,7 @@ export function AppDocumentationSection() {
                 </DocStep>
                 <DocStep num="3">
                   Starte <strong>BVM Liga</strong> künftig einfach über das neue
-                  App-Symbol — sie öffnet im Vollbildmodus ohne störende
+                  App-Symbol — sie öffnet sich im Vollbildmodus ohne störende
                   Browserleiste.
                 </DocStep>
               </ol>
@@ -449,7 +450,7 @@ export function AppDocumentationSection() {
               <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Die Startseite <strong>Teams</strong> listet alle
-                  Mannschaften von 1. BV Mülheim kompakt und übersichtlich auf —
+                  Mannschaften des 1. BV Mülheim kompakt und übersichtlich auf —
                   ohne überladene Karten.
                 </p>
                 <ol className="space-y-2.5">
@@ -541,8 +542,8 @@ export function AppDocumentationSection() {
                   <li>
                     <strong>• Meldeliste:</strong> Herren &amp; Damen nach
                     offizieller Vereinsrangliste (z. B. <code>7-53</code>),
-                    Spieler-ID, Geburtsjahr, Aktiv-Status, Bemerkungen und
-                    Saison-Bilanz (inkl. Schalter{' '}
+                    Aktiv-Status, Bemerkungen und Saison-Bilanz (inkl.
+                    Schalter{' '}
                     <em>„Nur aktive Spieler“</em>).
                   </li>
                 </ul>
@@ -575,7 +576,7 @@ export function AppDocumentationSection() {
                 </p>
                 <ol className="space-y-2.5">
                   <DocStep num="1">
-                    Wähle über das Dropdown <strong>„Mannschaft filtern“</strong>{' '}
+                    Wähle über die Auswahl <strong>„Mannschaften“</strong>{' '}
                     ein einzelnes Team (z. B. <em>1. BV Mülheim 7</em>) oder alle
                     Teams der gewählten Kategorie (<strong>Alle · Senioren · Jugend</strong>).
                   </DocStep>
@@ -605,9 +606,24 @@ export function AppDocumentationSection() {
                         • <strong>Anstehend / Verlegt:</strong> Dezente graue
                         Karte mit gestricheltem Rahmen und{' '}
                         <strong>Uhrensymbol</strong> — sofort erkennbar, was
-                        noch offen ist.
+                        noch kommt.
+                      </li>
+                      <li>
+                        • <strong>Offen:</strong> Das Spiel ist vorbei, aber auf
+                        dbv.turnier.de fehlt noch das Ergebnis.
+                      </li>
+                      <li>
+                        • <strong>Abgesagt:</strong> Das Spiel findet nicht
+                        statt, zum Beispiel weil eine Mannschaft zurückgezogen
+                        wurde. Es zählt nicht für die Tabelle.
                       </li>
                     </ul>
+                  </DocStep>
+                  <DocStep num="5">
+                    <strong>Kommentare auf turnier.de:</strong> Ein Tipp auf
+                    diese Zeile zeigt alle Kommentare der Vereine und der
+                    Staffelbetreuer in voller Länge. In der Liste zeigt eine
+                    kleine Zahl, wie viele Kommentare und Hinweise es gibt.
                   </DocStep>
                 </ol>
                 <DocTippBox>
@@ -655,7 +671,7 @@ export function AppDocumentationSection() {
                   <DocStep num="3">
                     Direkt <strong>unter dem Kalender</strong> erscheinen alle
                     Begegnungen des ausgewählten Tages als vollwertige Karten
-                    (offene Spiele wieder im grauen, gestrichelten Stil).
+                    (anstehende Spiele wieder im grauen, gestrichelten Stil).
                   </DocStep>
                 </ol>
                 <ul className="space-y-1.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-900/50">
@@ -702,9 +718,10 @@ export function AppDocumentationSection() {
                 </p>
                 <ol className="space-y-2.5">
                   <DocStep num="1">
-                    <strong>Teilen:</strong> Kopiert den schreibgeschützten{' '}
-                    <em>Live-Link</em> für Mitspieler, Fans oder die
-                    WhatsApp-Gruppe.
+                    <strong>Teilen:</strong> Öffnet das Teilen-Menü deines
+                    Handys mit dem schreibgeschützten <em>Live-Link</em> für
+                    Mitspieler, Fans oder die WhatsApp-Gruppe. Ein Gerät ohne
+                    Teilen-Menü kopiert den Link.
                   </DocStep>
                   <DocStep num="2">
                     <strong>In Kalender speichern (.ics):</strong> Legt genau
@@ -713,8 +730,8 @@ export function AppDocumentationSection() {
                   </DocStep>
                   <DocStep num="3">
                     <strong>Spielbericht als PDF:</strong> Erstellt ein
-                    druckfertiges A4-PDF mit 1. BVM-Wappen, allen Disziplinen,
-                    Summen und Unterschriftszeilen.
+                    A4-PDF, das aufgebaut ist wie der offizielle
+                    Spielberichtsbogen. Mehr dazu steht in Abschnitt 5.
                   </DocStep>
                   <DocStep num="4">
                     Die dunkle <strong>Spielstand-Kopfzeile</strong> zeigt live{' '}
@@ -750,10 +767,10 @@ export function AppDocumentationSection() {
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
               <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
-                  Der Tab <strong>Live</strong> bündelt laufende Spiele in
-                  Echtzeit. Wenn gerade keine Begegnung läuft, siehst du{' '}
-                  <strong>„Heute spielfrei“</strong> mit Countdown zum nächsten
-                  Aufschlag und einem Rückblick auf den letzten Spieltag.
+                  Der Tab <strong>Live</strong> zeigt alle Spiele von heute,
+                  laufende Spiele in Echtzeit und ganz oben. Ist heute kein
+                  Spiel, siehst du <strong>„Heute spielfrei“</strong> mit
+                  Countdown zum nächsten Aufschlag und den letzten Ergebnissen.
                 </p>
                 <ol className="space-y-2.5">
                   <DocStep num="1">
@@ -787,7 +804,7 @@ export function AppDocumentationSection() {
             </div>
           </article>
 
-          {/* 4.2 Aufstellungs-Planer & BLV-NRW Regelcheck */}
+          {/* 4.2 Aufstellungs-Planer & BLV-NRW-Regelcheck */}
           <article
             id="doc-4-2"
             aria-labelledby="doc-4-2-heading"
@@ -795,7 +812,7 @@ export function AppDocumentationSection() {
           >
             <DocSectionHeading
               num="4.2"
-              title="Aufstellungs-Planer & BLV-NRW Regelcheck"
+              title="Aufstellungs-Planer & BLV-NRW-Regelcheck"
               id="doc-4-2"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
@@ -803,21 +820,23 @@ export function AppDocumentationSection() {
                 <p>
                   Unter <strong>Teams → Aufstellungs-Planer</strong> planst du
                   vor dem Spieltag die komplette 8-Spiele-Aufstellung mit
-                  sofortiger Prüfung aller BLV-NRW-Regeln.
+                  sofortiger Prüfung der wichtigsten BLV-NRW-Regeln. Einsätze in
+                  anderen Mannschaften und Spielberechtigungen prüft die App
+                  nicht.
                 </p>
                 <ol className="space-y-2.5">
                   <DocStep num="1">
                     Der <strong>HD-Summenvergleich</strong> rechnet live die
                     echte Vereinsranglisten-Summe beider Herrendoppel aus (z. B.{' '}
                     <code>55+56=111</code> muss vor <code>53+60=113</code> als{' '}
-                    <strong>1. HD</strong> spielen; gleiche Summe ist frei
-                    wählbar).
+                    <strong>1. HD</strong> spielen; bei gleicher Summe spielt
+                    der bestplatzierte Herr im 1. HD).
                   </DocStep>
                   <DocStep num="2">
                     Ein Tipp auf <strong>„Auto-Sortieren (HD &amp; HE)“</strong>{' '}
                     bringt Herrendoppel und Herreneinzel (
                     <code>1. HE &lt; 2. HE &lt; 3. HE</code>) sofort in
-                    regelkonforme Reihenfolge.
+                    die Reihenfolge der Rangliste.
                   </DocStep>
                   <DocStep num="3">
                     Weise in den <strong>Disziplin-Feldern</strong> die
@@ -881,11 +900,27 @@ export function AppDocumentationSection() {
                     aria-hidden="true"
                   />
                   <span>
-                    <strong>Kompaktes A4-PDF (~23 KB, offline):</strong> Funktioniert
-                    für laufende, beendete und archivierte Begegnungen — direkt
-                    auf dem Gerät erzeugt (kein Server nötig), mit offiziellem
-                    1. BVM-Wappen, allen Disziplinen (8 Standard / 6 Mini),
-                    Summen und Unterschriftszeilen für Heim &amp; Gast.
+                    <strong>Spielbericht wie der offizielle Bogen:</strong> Das
+                    A4-PDF hat den Aufbau des Spielberichtsbogens vom
+                    Badminton-Landesverband NRW, für 8 Spiele und für Mini-Teams
+                    mit 6 Spielen. Die Sieger, die gewonnenen Sätze und das
+                    Endergebnis stehen fett. Es klappt für jede Begegnung, auch
+                    im Archiv und ohne Internet.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <PenLine
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <strong>Unterschriften beider Mannschaftsführer:</strong>{' '}
+                    Nach dem letzten Spiel tippt der Kapitän (mit PIN) auf{' '}
+                    <strong>„Zum Spielbericht“</strong> und dann auf{' '}
+                    <strong>„Unterschreiben“</strong>. Das Feld füllt den ganzen
+                    Bildschirm. Erst unterschreibt die eine Seite mit dem
+                    Finger, dann die andere auf demselben Handy. Beide
+                    Unterschriften stehen danach im PDF.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -956,7 +991,11 @@ export function AppDocumentationSection() {
                   Offizielle Ergebnisse &amp; Tabellen stammen von{' '}
                   <strong>dbv.turnier.de</strong>. Im Fußbereich steht immer
                   der letzte Aktualisierungsstand (automatischer Abgleich:{' '}
-                  <strong>Sa 22:30, So 20:30 &amp; Mo 07:00 Uhr</strong>;
+                  <strong>
+                    täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30
+                    Uhr
+                  </strong>
+                  ;
                   Live-Spiele in Echtzeit).
                 </div>
               </div>
@@ -1103,8 +1142,8 @@ export function AppDocumentationSection() {
                   </DocStep>
                   <DocStep num="3">
                     <strong>Gegner-Link (nur Aufstellung):</strong> Sende dem
-                    Gastkapitän einen eigenen Link, damit er nur seine eigenen
-                    Spielernamen eintragen kann (ohne Zugriff auf Ergebnisse,
+                    Kapitän der Gegner einen eigenen Link, damit er nur die
+                    Namen seines Teams eintragen kann (ohne Zugriff auf Ergebnisse,
                     jederzeit sperr- oder leerbar).
                   </DocStep>
                   <DocStep num="4">
@@ -1117,9 +1156,10 @@ export function AppDocumentationSection() {
                   </DocStep>
                 </ol>
                 <DocTippBox>
-                  Unter <strong>Erweitert</strong> in der Kapitän-Steuerung
-                  findest du Gesamt-Kampflos, JSON-Backup,{' '}
-                  <em>Begegnung zurücksetzen (Testdaten)</em> und{' '}
+                  Unter{' '}
+                  <strong>„Weitere Optionen (Backup / Kampflos)“</strong> in der
+                  Kapitän-Steuerung findest du Gesamt-Kampflos, JSON-Backup,{' '}
+                  <em>Begegnung zurücksetzen</em> und{' '}
                   <em>Browser-Cache leeren</em>.
                 </DocTippBox>
               </div>

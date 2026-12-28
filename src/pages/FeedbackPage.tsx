@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import {
   AlertTriangle,
@@ -22,6 +22,7 @@ import { RollingNumber } from '../components/ui/RollingNumber';
 import { useCaptainAuth } from '../context/CaptainAuthContext';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { formatGermanTimestamp } from '../domain/timezone';
+import { sortTeamsCanonical } from '../types/domain';
 import {
   formatOpenFeedbackForChat,
   readSavedAuthorName,
@@ -111,7 +112,17 @@ const AREA_OPTIONS = [
 
 const COOLDOWN_MS = 5000;
 
-export function FeedbackPage() {
+/** The visitor gets plain words, the technical reason goes to the console. */
+function logReason(reason?: string) {
+  if (reason) console.warn('[feedback] Nicht gesendet:', reason);
+}
+
+interface FeedbackPageProps {
+  /** Changes with each visit, also when the page is already open */
+  visit?: string;
+}
+
+export function FeedbackPage({ visit }: FeedbackPageProps) {
   const { isUnlocked } = useCaptainAuth();
   const { teams, adapterMode } = useLeagueData();
   const isCloudMode = adapterMode === 'firebase';
@@ -123,7 +134,6 @@ export function FeedbackPage() {
   const [entries, setEntries] = useState<FeedbackEntry[]>([]);
   const [syncSource, setSyncSource] = useState<FeedbackSyncSource>('local');
   const [unsyncedIds, setUnsyncedIds] = useState<Set<string>>(() => new Set());
-  const [syncError, setSyncError] = useState<string | null>(null);
   const [retryingSync, setRetryingSync] = useState(false);
   const [filter, setFilter] = useState<FilterMode>('all');
 
@@ -145,28 +155,27 @@ export function FeedbackPage() {
       setSyncSource(nextSource);
       if (meta) {
         setUnsyncedIds(new Set(meta.unsyncedIds));
-        setSyncError(meta.lastError ?? null);
+        logReason(meta.lastError);
       }
     });
     return unsubscribe;
   }, []);
 
   // Support deep link #/feedback?section=dokumentation without requiring a Router hook
+  const wasOpenRef = useRef(false);
   useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      !window.location.hash.includes('section=dokumentation')
-    ) {
-      return;
-    }
+    const wasOpen = wasOpenRef.current;
+    wasOpenRef.current = true;
+    if (!window.location.hash.includes('section=dokumentation')) return;
     const timer = window.setTimeout(() => {
-      const el = document.getElementById('dokumentation');
-      if (el && typeof el.scrollIntoView === 'function') {
-        el.scrollIntoView({ behavior: 'auto', block: 'start' });
-      }
+      // After "back" the page is already at its old position
+      if (!wasOpen && window.scrollY > 0) return;
+      document
+        .getElementById('dokumentation')
+        ?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
     }, 60);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [visit]);
 
   const handleManualSync = async () => {
     setRetryingSync(true);
@@ -174,16 +183,16 @@ export function FeedbackPage() {
     setRetryingSync(false);
     setSyncSource(res.source);
     setUnsyncedIds(new Set(res.unsyncedIds));
-    setSyncError(res.lastError ?? null);
+    logReason(res.lastError);
     if (res.failedCount === 0 && res.syncedCount > 0) {
       setFormNotice({
         type: 'ok',
-        text: `${res.syncedCount} lokaler Eintrag / Einträge erfolgreich in die Cloud synchronisiert.`,
+        text: `${res.syncedCount === 1 ? '1 Eintrag' : `${res.syncedCount} Einträge`} gesendet.`,
       });
     } else if (res.failedCount > 0) {
       setFormNotice({
         type: 'err',
-        text: `Sync fehlgeschlagen (${res.lastError ?? 'unbekannt'}). Bitte Werbeblocker / Firewall / Internet prüfen.`,
+        text: 'Senden nicht möglich. Bitte Internet oder Werbeblocker prüfen und noch einmal versuchen.',
       });
     }
   };
@@ -198,9 +207,7 @@ export function FeedbackPage() {
       'Live-Scoring',
       'Teams',
     ];
-    const teamLabels = [...teams]
-      .sort((a, b) => a.number - b.number)
-      .map((t) => t.name);
+    const teamLabels = sortTeamsCanonical(teams).map((t) => t.name);
     return [...base, ...teamLabels];
   }, [teams]);
 
@@ -285,10 +292,9 @@ export function FeedbackPage() {
         next.delete(result.entry!.id);
         return next;
       });
-      setSyncError(null);
     } else if (isCloudMode) {
       setUnsyncedIds((prev) => new Set(prev).add(result.entry!.id));
-      setSyncError(result.syncError ?? null);
+      logReason(result.syncError);
     }
     setMessage('');
     setCooldownUntil(Date.now() + COOLDOWN_MS);
@@ -299,9 +305,9 @@ export function FeedbackPage() {
         result.source === 'live'
           ? 'Vielen Dank! Dein Feedback ist jetzt für alle sichtbar.'
           : result.source === 'rules_needed'
-            ? 'Nur lokal gespeichert. Für globale Live-Anzeige bitte einmalig firestore.rules veröffentlichen.'
+            ? 'Nur auf diesem Gerät gespeichert. Das Feedback-Board nimmt gerade keine Einträge an.'
             : isCloudMode
-              ? `Nur lokal auf diesem Gerät gespeichert (Cloud-Sync fehlgeschlagen: ${result.syncError ?? 'unbekannt'}). Bitte Internet oder Werbeblocker prüfen.`
+              ? 'Nur auf diesem Gerät gespeichert. Bitte Internet oder Werbeblocker prüfen und dann „Jetzt synchronisieren“ antippen.'
               : 'Vielen Dank! Dein Feedback wurde lokal gespeichert.',
     });
   };
@@ -380,7 +386,7 @@ export function FeedbackPage() {
                   {syncSource === 'live'
                     ? 'Live für alle'
                     : syncSource === 'rules_needed'
-                      ? 'Rules ausstehend'
+                      ? 'Nicht verbunden'
                       : syncSource === 'offline'
                         ? 'Offline gepuffert'
                         : 'Lokal'}
@@ -399,10 +405,10 @@ export function FeedbackPage() {
                 aria-hidden="true"
               />
               <span>
-                Die Firebase-Regeln für <code>/feedback</code> müssen einmalig
-                in der Firebase Console unter{' '}
-                <strong>Firestore Database → Rules</strong> veröffentlicht
-                werden, damit alle Einträge live auf jedem Handy erscheinen.
+                Das Feedback-Board nimmt gerade keine Einträge an. Neue Einträge
+                bleiben so lange auf diesem Gerät.
+                {isUnlocked &&
+                  ' Für den Betreiber: Bitte die Datei firestore.rules in der Firebase Console veröffentlichen.'}
               </span>
             </div>
           )}
@@ -427,6 +433,7 @@ export function FeedbackPage() {
                   <button
                     key={key}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setCategory(key)}
                     className={`press-scale touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold transition-colors ${
                       active
@@ -599,6 +606,7 @@ export function FeedbackPage() {
             <button
               key={key}
               type="button"
+              aria-pressed={filter === key}
               onClick={() => setFilter(key)}
               className={`press-scale touch-manipulation min-h-[36px] shrink-0 rounded-full border px-3.5 py-1 text-xs font-bold transition-colors ${
                 filter === key
@@ -628,11 +636,6 @@ export function FeedbackPage() {
                   noch nur lokal auf diesem Gerät gespeichert
                 </strong>{' '}
                 (noch nicht auf anderen Geräten sichtbar).
-                {syncError && (
-                  <div className="mt-0.5 text-[11px] text-amber-800 dark:text-amber-300">
-                    Grund: <code>{syncError}</code>
-                  </div>
-                )}
               </div>
             </div>
             <button

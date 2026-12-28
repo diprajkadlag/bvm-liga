@@ -14,8 +14,6 @@
         "name": "Dimitar Yanakiev",
         "firstName": "Dimitar",
         "lastName": "Yanakiev",
-        "spielerId": "01-166104",
-        "geburtsjahr": 1998,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -30,8 +28,6 @@
         "name": "Danylo Bosniuk",
         "firstName": "Danylo",
         "lastName": "Bosniuk",
-        "spielerId": "01-163915",
-        "geburtsjahr": 2000,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -46,8 +42,6 @@
         "name": "Ciar Pringle",
         "firstName": "Ciar",
         "lastName": "Pringle",
-        "spielerId": "06-153913",
-        "geburtsjahr": 1999,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -62,8 +56,6 @@
         "name": "Jarne Schlevoigt",
         "firstName": "Jarne",
         "lastName": "Schlevoigt",
-        "spielerId": "01-135952",
-        "geburtsjahr": 2004,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -78,8 +70,6 @@
         "name": "Florian Reinhold",
         "firstName": "Florian",
         "lastName": "Reinhold",
-        "spielerId": "01-132244",
-        "geburtsjahr": 1998,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -94,8 +84,6 @@
         "name": "Nikolaj Stupplich",
         "firstName": "Nikolaj",
         "lastName": "Stupplich",
-        "spielerId": "01-136351",
-        "geburtsjahr": 2004,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -112,8 +100,6 @@
         "name": "Novi Amy Joëlle Wieland",
         "firstName": "Novi Amy Joëlle",
         "lastName": "Wieland",
-        "spielerId": "01-161909",
-        "geburtsjahr": 2003,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -128,8 +114,6 @@
         "name": "Annie Lado",
         "firstName": "Annie",
         "lastName": "Lado",
-        "spielerId": "05-068552",
-        "geburtsjahr": 2002,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -144,8 +128,6 @@
         "name": "Kirsten de Wit",
         "firstName": "Kirsten",
         "lastName": "de Wit",
-        "spielerId": "01-165837",
-        "geburtsjahr": 2004,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -160,8 +142,6 @@
         "name": "Yevheniia Paksiutova",
         "firstName": "Yevheniia",
         "lastName": "Paksiutova",
-        "spielerId": "01-163916",
-        "geburtsjahr": 1999,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -176,8 +156,6 @@
         "name": "Cara Siebrecht",
         "firstName": "Cara",
         "lastName": "Siebrecht",
-        "spielerId": "01-140730",
-        "geburtsjahr": 2005,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -198,8 +176,6 @@
         "name": "Karl Sufryd",
         "firstName": "Karl",
         "lastName": "Sufryd",
-        "spielerId": "01-136412",
-        "geburtsjahr": 2004,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -214,8 +190,6 @@
         "name": "Julian Strack",
         "firstName": "Julian",
         "lastName": "Strack",
-        "spielerId": "01-145075",
-        "geburtsjahr": 2005,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -230,8 +204,6 @@
         "name": "Mykola Dmytryshyn",
         "firstName": "Mykola",
         "lastName": "Dmytryshyn",
-        "spielerId": "01-166107",
-        "geburtsjahr": 1990,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -246,8 +218,6 @@
         "name": "Thijs van den Berg",
         "firstName": "Thijs",
         "lastName": "van den Berg",
-        "spielerId": "01-169063",
-        "geburtsjahr": 1999,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -262,8 +232,6 @@
         "name": "Marc Hoffschulz",
         "firstName": "Marc",
         "lastName": "Hoffschulz",
-        "spielerId": "01-134321",
-        "geburtsjahr": 1999,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -278,8 +246,6 @@
         "name": "Christian Böhmer",
         "firstName": "Christian",
         "lastName": "Böhmer",
-        "spielerId": "01-061904",
-        "geburtsjahr": 1982,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -296,8 +262,6 @@
         "name": "Yuliia Fomina",
         "firstName": "Yuliia",
         "lastName": "Fomina",
-        "spielerId": "01-160769",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -312,8 +276,6 @@
         "name": "Janina Kreuzburg",
         "firstName": "Janina",
         "lastName": "Kreuzburg",
-        "spielerId": "01-134525",
-        "geburtsjahr": 1999,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -328,8 +290,6 @@
         "name": "Amra Bourakkadi",
         "firstName": "Amra",
         "lastName": "Bourakkadi",
-        "spielerId": "01-142218",
-        "geburtsjahr": 2006,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -340,82 +300,77 @@
     "season": "2026/27",
     "men": [
       {
-        "id": "bvm-3-m-1-1",
+        "id": "bvm-3-m-13-1",
         "teamNumber": 3,
-        "vrlRank": 1,
-        "rangCode": "3-1",
+        "vrlRank": 13,
+        "doublesRank": 14,
+        "rangCode": "3-13-D14",
         "teamLocalRank": 1,
         "rank": 1,
         "gender": "M",
         "name": "Paul Sufryd",
         "firstName": "Paul",
         "lastName": "Sufryd",
-        "spielerId": "01-132595",
-        "geburtsjahr": 2000,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-3-m-2-2",
+        "id": "bvm-3-m-14-2",
         "teamNumber": 3,
-        "vrlRank": 2,
-        "rangCode": "3-2",
+        "vrlRank": 14,
+        "doublesRank": 15,
+        "rangCode": "3-14-D15",
         "teamLocalRank": 2,
         "rank": 2,
         "gender": "M",
         "name": "Johann Sufryd",
         "firstName": "Johann",
         "lastName": "Sufryd",
-        "spielerId": "01-141117",
-        "geburtsjahr": 2005,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-3-m-3-3",
+        "id": "bvm-3-m-15-3",
         "teamNumber": 3,
-        "vrlRank": 3,
-        "rangCode": "3-3",
+        "vrlRank": 15,
+        "doublesRank": 16,
+        "rangCode": "3-15-D16",
         "teamLocalRank": 3,
         "rank": 3,
         "gender": "M",
         "name": "Lars Dubrau",
         "firstName": "Lars",
         "lastName": "Dubrau",
-        "spielerId": "01-127291",
-        "geburtsjahr": 2000,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-3-m-4-4",
+        "id": "bvm-3-m-16-4",
         "teamNumber": 3,
-        "vrlRank": 4,
-        "rangCode": "3-4",
+        "vrlRank": 16,
+        "doublesRank": 17,
+        "rangCode": "3-16-D17",
         "teamLocalRank": 4,
         "rank": 4,
         "gender": "M",
         "name": "Nils Dubrau",
         "firstName": "Nils",
         "lastName": "Dubrau",
-        "spielerId": "01-134848",
-        "geburtsjahr": 2003,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-3-m-5-5",
+        "id": "bvm-3-m-17-5",
         "teamNumber": 3,
-        "vrlRank": 5,
-        "rangCode": "3-5",
+        "vrlRank": 17,
+        "doublesRank": 13,
+        "rangCode": "3-17-D13",
         "teamLocalRank": 5,
         "rank": 5,
         "gender": "M",
         "name": "Jonathan Rathke",
         "firstName": "Jonathan",
         "lastName": "Rathke",
-        "spielerId": "01-103096",
-        "geburtsjahr": 1990,
         "aktiv": true,
         "bemerkungen": "Änderung durch STB"
       }
@@ -432,8 +387,6 @@
         "name": "Katharina Rathke",
         "firstName": "Katharina",
         "lastName": "Rathke",
-        "spielerId": "01-087405",
-        "geburtsjahr": 1990,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -448,8 +401,6 @@
         "name": "Silke Becker",
         "firstName": "Silke",
         "lastName": "Becker",
-        "spielerId": "01-102062",
-        "geburtsjahr": 1990,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -464,8 +415,6 @@
         "name": "Annika Weis",
         "firstName": "Annika",
         "lastName": "Weis",
-        "spielerId": "01-137654",
-        "geburtsjahr": 2002,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -480,12 +429,72 @@
         "name": "Lea Timpeltey",
         "firstName": "Lea",
         "lastName": "Timpeltey",
-        "spielerId": "01-135334",
-        "geburtsjahr": 2000,
         "aktiv": true,
         "bemerkungen": ""
       }
-    ]
+    ],
+    "fromOtherTeams": {
+      "men": [
+        {
+          "id": "bvm-3-aus-4-m-18-1",
+          "teamNumber": 4,
+          "vrlRank": 18,
+          "rangCode": "4-18",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "M",
+          "name": "Timo Reichel",
+          "firstName": "Timo",
+          "lastName": "Reichel",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-3-aus-4-m-23-2",
+          "teamNumber": 4,
+          "vrlRank": 23,
+          "rangCode": "4-23",
+          "teamLocalRank": 2,
+          "rank": 2,
+          "gender": "M",
+          "name": "Ole Sonnenberger",
+          "firstName": "Ole",
+          "lastName": "Sonnenberger",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-3-aus-4-m-24-3",
+          "teamNumber": 4,
+          "vrlRank": 24,
+          "rangCode": "4-24",
+          "teamLocalRank": 3,
+          "rank": 3,
+          "gender": "M",
+          "name": "Marius Heinrich",
+          "firstName": "Marius",
+          "lastName": "Heinrich",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-3-aus-4-m-26-4",
+          "teamNumber": 4,
+          "vrlRank": 26,
+          "doublesRank": 27,
+          "rangCode": "4-26-D27",
+          "teamLocalRank": 4,
+          "rank": 4,
+          "gender": "M",
+          "name": "Sebastian Yilong Baumann",
+          "firstName": "Sebastian Yilong",
+          "lastName": "Baumann",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ],
+      "women": []
+    }
   },
   {
     "teamId": "bvm-4",
@@ -502,8 +511,6 @@
         "name": "Timo Reichel",
         "firstName": "Timo",
         "lastName": "Reichel",
-        "spielerId": "01-156493",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -518,8 +525,6 @@
         "name": "Wehan Luan",
         "firstName": "Wehan",
         "lastName": "Luan",
-        "spielerId": "01-109877",
-        "geburtsjahr": 1995,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -534,8 +539,6 @@
         "name": "Detlef Poste",
         "firstName": "Detlef",
         "lastName": "Poste",
-        "spielerId": "01-058197",
-        "geburtsjahr": 1966,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -550,8 +553,6 @@
         "name": "Robert Nysten",
         "firstName": "Robert",
         "lastName": "Nysten",
-        "spielerId": "01-081550",
-        "geburtsjahr": 1986,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -566,8 +567,6 @@
         "name": "Ivan Dzhus",
         "firstName": "Ivan",
         "lastName": "Dzhus",
-        "spielerId": "01-163287",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -582,8 +581,6 @@
         "name": "Ole Sonnenberger",
         "firstName": "Ole",
         "lastName": "Sonnenberger",
-        "spielerId": "01-154639",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -598,104 +595,96 @@
         "name": "Marius Heinrich",
         "firstName": "Marius",
         "lastName": "Heinrich",
-        "spielerId": "01-139921",
-        "geburtsjahr": 2003,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-4-m-8-8",
+        "id": "bvm-4-m-25-8",
         "teamNumber": 4,
-        "vrlRank": 8,
-        "rangCode": "4-8",
+        "vrlRank": 25,
+        "doublesRank": 30,
+        "rangCode": "4-25-D30",
         "teamLocalRank": 8,
         "rank": 8,
         "gender": "M",
         "name": "Hannes Figge",
         "firstName": "Hannes",
         "lastName": "Figge",
-        "spielerId": "01-154390",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-4-m-9-9",
+        "id": "bvm-4-m-26-9",
         "teamNumber": 4,
-        "vrlRank": 9,
-        "rangCode": "4-9",
+        "vrlRank": 26,
+        "doublesRank": 27,
+        "rangCode": "4-26-D27",
         "teamLocalRank": 9,
         "rank": 9,
         "gender": "M",
         "name": "Sebastian Yilong Baumann",
         "firstName": "Sebastian Yilong",
         "lastName": "Baumann",
-        "spielerId": "01-158553",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-4-m-10-10",
+        "id": "bvm-4-m-27-10",
         "teamNumber": 4,
-        "vrlRank": 10,
-        "rangCode": "4-10",
+        "vrlRank": 27,
+        "doublesRank": 29,
+        "rangCode": "4-27-D29",
         "teamLocalRank": 10,
         "rank": 10,
         "gender": "M",
         "name": "Alexander Collenburg",
         "firstName": "Alexander",
         "lastName": "Collenburg",
-        "spielerId": "01-135471",
-        "geburtsjahr": 2001,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-4-m-11-11",
+        "id": "bvm-4-m-28-11",
         "teamNumber": 4,
-        "vrlRank": 11,
-        "rangCode": "4-11",
+        "vrlRank": 28,
+        "doublesRank": 26,
+        "rangCode": "4-28-D26",
         "teamLocalRank": 11,
         "rank": 11,
         "gender": "M",
         "name": "Benedikt Angst",
         "firstName": "Benedikt",
         "lastName": "Angst",
-        "spielerId": "01-132596",
-        "geburtsjahr": 2000,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-4-m-12-12",
+        "id": "bvm-4-m-29-12",
         "teamNumber": 4,
-        "vrlRank": 12,
-        "rangCode": "4-12",
+        "vrlRank": 29,
+        "doublesRank": 28,
+        "rangCode": "4-29-D28",
         "teamLocalRank": 12,
         "rank": 12,
         "gender": "M",
         "name": "Daniel Adamek",
         "firstName": "Daniel",
         "lastName": "Adamek",
-        "spielerId": "01-159565",
-        "geburtsjahr": 2007,
         "aktiv": true,
         "bemerkungen": ""
       },
       {
-        "id": "bvm-4-m-13-13",
+        "id": "bvm-4-m-30-13",
         "teamNumber": 4,
-        "vrlRank": 13,
-        "rangCode": "4-13",
+        "vrlRank": 30,
+        "doublesRank": 25,
+        "rangCode": "4-30-D25",
         "teamLocalRank": 13,
         "rank": 13,
         "gender": "M",
         "name": "Achim Figge",
         "firstName": "Achim",
         "lastName": "Figge",
-        "spielerId": "01-054780",
-        "geburtsjahr": 1976,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -712,8 +701,6 @@
         "name": "Lea Meike Strünkmann",
         "firstName": "Lea Meike",
         "lastName": "Strünkmann",
-        "spielerId": "01-152442",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -728,8 +715,6 @@
         "name": "Susann Adamek",
         "firstName": "Susann",
         "lastName": "Adamek",
-        "spielerId": "01-159566",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -744,8 +729,6 @@
         "name": "Lorena Eckertz",
         "firstName": "Lorena",
         "lastName": "Eckertz",
-        "spielerId": "01-156768",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -760,8 +743,6 @@
         "name": "Constanze Thull",
         "firstName": "Constanze",
         "lastName": "Thull",
-        "spielerId": "01-158506",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -782,8 +763,6 @@
         "name": "Marcel Zöllner",
         "firstName": "Marcel",
         "lastName": "Zöllner",
-        "spielerId": "01-116036",
-        "geburtsjahr": 1993,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -798,8 +777,6 @@
         "name": "Leon Ney",
         "firstName": "Leon",
         "lastName": "Ney",
-        "spielerId": "01-144343",
-        "geburtsjahr": 1996,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -814,8 +791,6 @@
         "name": "Armand Tarjono",
         "firstName": "Armand",
         "lastName": "Tarjono",
-        "spielerId": "01-119992",
-        "geburtsjahr": 1983,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -830,8 +805,6 @@
         "name": "Henk Kaspers",
         "firstName": "Henk",
         "lastName": "Kaspers",
-        "spielerId": "01-046655",
-        "geburtsjahr": 1975,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -846,8 +819,6 @@
         "name": "Lars Erwin",
         "firstName": "Lars",
         "lastName": "Erwin",
-        "spielerId": "01-045753",
-        "geburtsjahr": 1974,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -862,8 +833,6 @@
         "name": "Edin Sodilo",
         "firstName": "Edin",
         "lastName": "Sodilo",
-        "spielerId": "01-166455",
-        "geburtsjahr": 1992,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -878,8 +847,6 @@
         "name": "Sharath Nattoji",
         "firstName": "Sharath",
         "lastName": "Nattoji",
-        "spielerId": "01-166456",
-        "geburtsjahr": 1993,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -894,8 +861,6 @@
         "name": "Hüseyin Kocak",
         "firstName": "Hüseyin",
         "lastName": "Kocak",
-        "spielerId": "01-054783",
-        "geburtsjahr": 1974,
         "aktiv": true,
         "bemerkungen": "nachgemeldet"
       },
@@ -910,8 +875,6 @@
         "name": "Finn Wistuba",
         "firstName": "Finn",
         "lastName": "Wistuba",
-        "spielerId": "01-134849",
-        "geburtsjahr": 2001,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -926,8 +889,6 @@
         "name": "Levi Vetter",
         "firstName": "Levi",
         "lastName": "Vetter",
-        "spielerId": "01-154423",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -942,8 +903,6 @@
         "name": "Nick Lubenau",
         "firstName": "Nick",
         "lastName": "Lubenau",
-        "spielerId": "01-150053",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -960,8 +919,6 @@
         "name": "Nicole Angerstein",
         "firstName": "Nicole",
         "lastName": "Angerstein",
-        "spielerId": "01-119693",
-        "geburtsjahr": 1997,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -976,8 +933,6 @@
         "name": "Jule Friedemann",
         "firstName": "Jule",
         "lastName": "Friedemann",
-        "spielerId": "01-150973",
-        "geburtsjahr": 2001,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -992,8 +947,6 @@
         "name": "Zoe Müller",
         "firstName": "Zoe",
         "lastName": "Müller",
-        "spielerId": "01-139454",
-        "geburtsjahr": 2004,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1008,12 +961,86 @@
         "name": "Claudia Lubenau",
         "firstName": "Claudia",
         "lastName": "Lubenau",
-        "spielerId": "01-151655",
-        "geburtsjahr": 1974,
         "aktiv": true,
         "bemerkungen": ""
       }
-    ]
+    ],
+    "fromOtherTeams": {
+      "men": [
+        {
+          "id": "bvm-5-aus-6-m-42-1",
+          "teamNumber": 6,
+          "vrlRank": 42,
+          "rangCode": "6-42",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "M",
+          "name": "Sascha Vogel",
+          "firstName": "Sascha",
+          "lastName": "Vogel",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-5-aus-6-m-43-2",
+          "teamNumber": 6,
+          "vrlRank": 43,
+          "rangCode": "6-43",
+          "teamLocalRank": 2,
+          "rank": 2,
+          "gender": "M",
+          "name": "Aaron Pühler",
+          "firstName": "Aaron",
+          "lastName": "Pühler",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-5-aus-7-m-61-3",
+          "teamNumber": 7,
+          "vrlRank": 61,
+          "rangCode": "7-61",
+          "teamLocalRank": 3,
+          "rank": 3,
+          "gender": "M",
+          "name": "Kitti Yoosenat",
+          "firstName": "Kitti",
+          "lastName": "Yoosenat",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ],
+      "women": [
+        {
+          "id": "bvm-5-aus-6-w-23-1",
+          "teamNumber": 6,
+          "vrlRank": 23,
+          "rangCode": "6-23",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "F",
+          "name": "Ann-Sophie Möhrke",
+          "firstName": "Ann-Sophie",
+          "lastName": "Möhrke",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-5-aus-6-w-24-2",
+          "teamNumber": 6,
+          "vrlRank": 24,
+          "rangCode": "6-24",
+          "teamLocalRank": 2,
+          "rank": 2,
+          "gender": "F",
+          "name": "Preethi Sankar",
+          "firstName": "Preethi",
+          "lastName": "Sankar",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ]
+    }
   },
   {
     "teamId": "bvm-6",
@@ -1030,8 +1057,6 @@
         "name": "Sascha Vogel",
         "firstName": "Sascha",
         "lastName": "Vogel",
-        "spielerId": "01-156834",
-        "geburtsjahr": 2006,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1046,8 +1071,6 @@
         "name": "Aaron Pühler",
         "firstName": "Aaron",
         "lastName": "Pühler",
-        "spielerId": "01-152366",
-        "geburtsjahr": 2005,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1062,8 +1085,6 @@
         "name": "Florian Schmidt",
         "firstName": "Florian",
         "lastName": "Schmidt",
-        "spielerId": "01-153943",
-        "geburtsjahr": 2007,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1078,8 +1099,6 @@
         "name": "Andreas Prowlozki",
         "firstName": "Andreas",
         "lastName": "Prowlozki",
-        "spielerId": "01-135153",
-        "geburtsjahr": 2000,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1094,8 +1113,6 @@
         "name": "Maxim Vutov",
         "firstName": "Maxim",
         "lastName": "Vutov",
-        "spielerId": "01-166098",
-        "geburtsjahr": 2003,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1110,8 +1127,6 @@
         "name": "Lars Nagel",
         "firstName": "Lars",
         "lastName": "Nagel",
-        "spielerId": "01-160121",
-        "geburtsjahr": 2007,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1126,8 +1141,6 @@
         "name": "Tim Pfannenmüller",
         "firstName": "Tim",
         "lastName": "Pfannenmüller",
-        "spielerId": "01-160447",
-        "geburtsjahr": 2001,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1142,8 +1155,6 @@
         "name": "Tianlang Leo Gao",
         "firstName": "Tianlang Leo",
         "lastName": "Gao",
-        "spielerId": "01-154454",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1158,8 +1169,6 @@
         "name": "Mika Morrison Hofrath",
         "firstName": "Mika Morrison",
         "lastName": "Hofrath",
-        "spielerId": "01-160344",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1174,8 +1183,6 @@
         "name": "Henry Lümmer",
         "firstName": "Henry",
         "lastName": "Lümmer",
-        "spielerId": "01-154455",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1190,8 +1197,6 @@
         "name": "Micha Vetter",
         "firstName": "Micha",
         "lastName": "Vetter",
-        "spielerId": "01-158188",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -1208,8 +1213,6 @@
         "name": "Michelle Mayzenshteyn",
         "firstName": "Michelle",
         "lastName": "Mayzenshteyn",
-        "spielerId": "01-147890",
-        "geburtsjahr": 2005,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1224,8 +1227,6 @@
         "name": "Diana Artjuch",
         "firstName": "Diana",
         "lastName": "Artjuch",
-        "spielerId": "01-147891",
-        "geburtsjahr": 2005,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1240,8 +1241,6 @@
         "name": "Ann-Sophie Möhrke",
         "firstName": "Ann-Sophie",
         "lastName": "Möhrke",
-        "spielerId": "04-095979",
-        "geburtsjahr": 1991,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1256,8 +1255,6 @@
         "name": "Preethi Sankar",
         "firstName": "Preethi",
         "lastName": "Sankar",
-        "spielerId": "01-168793",
-        "geburtsjahr": 1997,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1272,8 +1269,6 @@
         "name": "Tanja Heuer",
         "firstName": "Tanja",
         "lastName": "Heuer",
-        "spielerId": "01-077306",
-        "geburtsjahr": 1985,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1288,8 +1283,6 @@
         "name": "Sagana Jeyarajan",
         "firstName": "Sagana",
         "lastName": "Jeyarajan",
-        "spielerId": "01-151316",
-        "geburtsjahr": 2004,
         "aktiv": false,
         "bemerkungen": ""
       },
@@ -1304,8 +1297,6 @@
         "name": "Lilly Friedemann",
         "firstName": "Lilly",
         "lastName": "Friedemann",
-        "spielerId": "01-150974",
-        "geburtsjahr": 2002,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1320,8 +1311,6 @@
         "name": "Hanna Kalo",
         "firstName": "Hanna",
         "lastName": "Kalo",
-        "spielerId": "01-151777",
-        "geburtsjahr": 2006,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1336,8 +1325,6 @@
         "name": "Ilhana Gorcevic",
         "firstName": "Ilhana",
         "lastName": "Gorcevic",
-        "spielerId": "01-159353",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1352,8 +1339,6 @@
         "name": "Paulina Yoosenat",
         "firstName": "Paulina",
         "lastName": "Yoosenat",
-        "spielerId": "01-159503",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1368,8 +1353,6 @@
         "name": "Jenelle Gonsalves",
         "firstName": "Jenelle",
         "lastName": "Gonsalves",
-        "spielerId": "01-160210",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1384,8 +1367,6 @@
         "name": "Marlene Sufryd",
         "firstName": "Marlene",
         "lastName": "Sufryd",
-        "spielerId": "01-154505",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -1406,8 +1387,6 @@
         "name": "Peter McNeice",
         "firstName": "Peter",
         "lastName": "McNeice",
-        "spielerId": "01-168126",
-        "geburtsjahr": 1993,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1422,8 +1401,6 @@
         "name": "Thomas Ponczek",
         "firstName": "Thomas",
         "lastName": "Ponczek",
-        "spielerId": "01-163943",
-        "geburtsjahr": 1978,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1438,8 +1415,6 @@
         "name": "Henrik Köhler",
         "firstName": "Henrik",
         "lastName": "Köhler",
-        "spielerId": "05-055621",
-        "geburtsjahr": 1980,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1454,8 +1429,6 @@
         "name": "Niklas Windhuis",
         "firstName": "Niklas",
         "lastName": "Windhuis",
-        "spielerId": "01-149990",
-        "geburtsjahr": 1999,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1470,8 +1443,6 @@
         "name": "Heiko Riedel",
         "firstName": "Heiko",
         "lastName": "Riedel",
-        "spielerId": "01-154046",
-        "geburtsjahr": 1979,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1486,8 +1457,6 @@
         "name": "Helge Stempniak",
         "firstName": "Helge",
         "lastName": "Stempniak",
-        "spielerId": "01-144561",
-        "geburtsjahr": 1968,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1502,8 +1471,6 @@
         "name": "Ralf Humbeck",
         "firstName": "Ralf",
         "lastName": "Humbeck",
-        "spielerId": "01-051840",
-        "geburtsjahr": 1963,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1518,8 +1485,6 @@
         "name": "Kadlag Dipraj",
         "firstName": "Kadlag",
         "lastName": "Dipraj",
-        "spielerId": "01-169854",
-        "geburtsjahr": 1996,
         "aktiv": true,
         "bemerkungen": "nachgemeldet"
       },
@@ -1534,8 +1499,6 @@
         "name": "Kitti Yoosenat",
         "firstName": "Kitti",
         "lastName": "Yoosenat",
-        "spielerId": "01-161349",
-        "geburtsjahr": 1979,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1550,8 +1513,6 @@
         "name": "Florian Lotz",
         "firstName": "Florian",
         "lastName": "Lotz",
-        "spielerId": "01-161350",
-        "geburtsjahr": 1979,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1566,8 +1527,6 @@
         "name": "Oscar Ohlhoff",
         "firstName": "Oscar",
         "lastName": "Ohlhoff",
-        "spielerId": "01-160549",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1582,8 +1541,6 @@
         "name": "Fynn Erwin",
         "firstName": "Fynn",
         "lastName": "Erwin",
-        "spielerId": "01-154638",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1598,8 +1555,6 @@
         "name": "Oliver Keiper",
         "firstName": "Oliver",
         "lastName": "Keiper",
-        "spielerId": "01-148588",
-        "geburtsjahr": 1969,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1614,8 +1569,6 @@
         "name": "Harald Matuszowicz",
         "firstName": "Harald",
         "lastName": "Matuszowicz",
-        "spielerId": "01-139325",
-        "geburtsjahr": 1962,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1630,8 +1583,6 @@
         "name": "Martin Mecklenbeck",
         "firstName": "Martin",
         "lastName": "Mecklenbeck",
-        "spielerId": "01-094785",
-        "geburtsjahr": 1973,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1646,8 +1597,6 @@
         "name": "Joachim Grunewald",
         "firstName": "Joachim",
         "lastName": "Grunewald",
-        "spielerId": "01-118871",
-        "geburtsjahr": 1961,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1662,8 +1611,6 @@
         "name": "Thorsten Jansen",
         "firstName": "Thorsten",
         "lastName": "Jansen",
-        "spielerId": "01-135698",
-        "geburtsjahr": 1973,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1678,8 +1625,6 @@
         "name": "Timo Stache",
         "firstName": "Timo",
         "lastName": "Stache",
-        "spielerId": "01-157379",
-        "geburtsjahr": 1995,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1694,8 +1639,6 @@
         "name": "Christian Schmidt",
         "firstName": "Christian",
         "lastName": "Schmidt",
-        "spielerId": "01-158314",
-        "geburtsjahr": 1973,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1710,8 +1653,6 @@
         "name": "Robert Tyborski",
         "firstName": "Robert",
         "lastName": "Tyborski",
-        "spielerId": "01-158369",
-        "geburtsjahr": 1978,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1726,8 +1667,6 @@
         "name": "Berthold Altenbeck",
         "firstName": "Berthold",
         "lastName": "Altenbeck",
-        "spielerId": "01-013181",
-        "geburtsjahr": 1957,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1742,8 +1681,6 @@
         "name": "Karsten Knühmann",
         "firstName": "Karsten",
         "lastName": "Knühmann",
-        "spielerId": "01-119990",
-        "geburtsjahr": 1971,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1758,8 +1695,6 @@
         "name": "Felix Amberge",
         "firstName": "Felix",
         "lastName": "Amberge",
-        "spielerId": "01-166178",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -1776,8 +1711,6 @@
         "name": "Anna Zeidler",
         "firstName": "Anna",
         "lastName": "Zeidler",
-        "spielerId": "01-154459",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1792,8 +1725,6 @@
         "name": "Pauline Holla",
         "firstName": "Pauline",
         "lastName": "Holla",
-        "spielerId": "01-150597",
-        "geburtsjahr": 2000,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1808,8 +1739,6 @@
         "name": "Irene Stempniak",
         "firstName": "Irene",
         "lastName": "Stempniak",
-        "spielerId": "01-144320",
-        "geburtsjahr": 1968,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1824,8 +1753,6 @@
         "name": "Eva Adamek",
         "firstName": "Eva",
         "lastName": "Adamek",
-        "spielerId": "01-162832",
-        "geburtsjahr": 1977,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1840,8 +1767,6 @@
         "name": "Birgit Humbeck",
         "firstName": "Birgit",
         "lastName": "Humbeck",
-        "spielerId": "01-051842",
-        "geburtsjahr": 1964,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1856,8 +1781,6 @@
         "name": "Mona Steinbeck",
         "firstName": "Mona",
         "lastName": "Steinbeck",
-        "spielerId": "01-145488",
-        "geburtsjahr": 1994,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1872,8 +1795,6 @@
         "name": "Jamie Sophie Passmann",
         "firstName": "Jamie Sophie",
         "lastName": "Passmann",
-        "spielerId": "01-159430",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1888,8 +1809,6 @@
         "name": "Carlota Zurawka",
         "firstName": "Carlota",
         "lastName": "Zurawka",
-        "spielerId": "01-158323",
-        "geburtsjahr": 2007,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1904,8 +1823,6 @@
         "name": "Sophia Elisabeth Zwitkis",
         "firstName": "Sophia Elisabeth",
         "lastName": "Zwitkis",
-        "spielerId": "01-158117",
-        "geburtsjahr": 2007,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1920,8 +1837,6 @@
         "name": "Alina Florecki",
         "firstName": "Alina",
         "lastName": "Florecki",
-        "spielerId": "01-154635",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1936,8 +1851,6 @@
         "name": "Lara Zwitkis",
         "firstName": "Lara",
         "lastName": "Zwitkis",
-        "spielerId": "01-160840",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1952,8 +1865,6 @@
         "name": "Helga Nottebohm",
         "firstName": "Helga",
         "lastName": "Nottebohm",
-        "spielerId": "01-118869",
-        "geburtsjahr": 1960,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1968,8 +1879,6 @@
         "name": "Raffaela Ferraro",
         "firstName": "Raffaela",
         "lastName": "Ferraro",
-        "spielerId": "01-081277",
-        "geburtsjahr": 1984,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -1984,8 +1893,6 @@
         "name": "Monika Volk",
         "firstName": "Monika",
         "lastName": "Volk",
-        "spielerId": "01-118868",
-        "geburtsjahr": 1965,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2000,8 +1907,6 @@
         "name": "Claudia Angst",
         "firstName": "Claudia",
         "lastName": "Angst",
-        "spielerId": "01-157354",
-        "geburtsjahr": 1968,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2016,8 +1921,6 @@
         "name": "Sandra Hufendiek",
         "firstName": "Sandra",
         "lastName": "Hufendiek",
-        "spielerId": "01-163925",
-        "geburtsjahr": 1973,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2032,8 +1935,6 @@
         "name": "Sonja Mai",
         "firstName": "Sonja",
         "lastName": "Mai",
-        "spielerId": "01-039819",
-        "geburtsjahr": 1972,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2048,8 +1949,6 @@
         "name": "Angela Altenbeck",
         "firstName": "Angela",
         "lastName": "Altenbeck",
-        "spielerId": "01-088272",
-        "geburtsjahr": 1962,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2064,8 +1963,6 @@
         "name": "Selina Gorcevic",
         "firstName": "Selina",
         "lastName": "Gorcevic",
-        "spielerId": "01-159354",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2080,8 +1977,6 @@
         "name": "Emma Vutov",
         "firstName": "Emma",
         "lastName": "Vutov",
-        "spielerId": "01-163024",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2096,8 +1991,6 @@
         "name": "Ida Heßberg",
         "firstName": "Ida",
         "lastName": "Heßberg",
-        "spielerId": "01-169687",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2112,8 +2005,6 @@
         "name": "Lilly Philippsen",
         "firstName": "Lilly",
         "lastName": "Philippsen",
-        "spielerId": "01-169685",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2128,8 +2019,6 @@
         "name": "Johanna Erben",
         "firstName": "Johanna",
         "lastName": "Erben",
-        "spielerId": "01-169686",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2144,8 +2033,6 @@
         "name": "Lea Wassink",
         "firstName": "Lea",
         "lastName": "Wassink",
-        "spielerId": "01-168514",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2160,8 +2047,6 @@
         "name": "Melek Kahraman",
         "firstName": "Melek",
         "lastName": "Kahraman",
-        "spielerId": "01-168513",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2176,8 +2061,6 @@
         "name": "Hanna Scholl",
         "firstName": "Hanna",
         "lastName": "Scholl",
-        "spielerId": "01-169693",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2192,8 +2075,6 @@
         "name": "Carlotta Holzner",
         "firstName": "Carlotta",
         "lastName": "Holzner",
-        "spielerId": "01-168569",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2208,8 +2089,6 @@
         "name": "Janica Jöckel",
         "firstName": "Janica",
         "lastName": "Jöckel",
-        "spielerId": "01-169689",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2224,8 +2103,6 @@
         "name": "Anne Pohl",
         "firstName": "Anne",
         "lastName": "Pohl",
-        "spielerId": "01-169688",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -2246,8 +2123,6 @@
         "name": "Hannes Figge",
         "firstName": "Hannes",
         "lastName": "Figge",
-        "spielerId": "01-154390",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2262,8 +2137,6 @@
         "name": "Julian Olthoff",
         "firstName": "Julian",
         "lastName": "Olthoff",
-        "spielerId": "01-158475",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2278,8 +2151,6 @@
         "name": "Tom Soballa",
         "firstName": "Tom",
         "lastName": "Soballa",
-        "spielerId": "01-159356",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2294,8 +2165,6 @@
         "name": "Micha Vetter",
         "firstName": "Micha",
         "lastName": "Vetter",
-        "spielerId": "01-158188",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -2312,8 +2181,6 @@
         "name": "Laura Brach",
         "firstName": "Laura",
         "lastName": "Brach",
-        "spielerId": "01-154633",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2328,12 +2195,128 @@
         "name": "Constanze Thull",
         "firstName": "Constanze",
         "lastName": "Thull",
-        "spielerId": "01-158506",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       }
-    ]
+    ],
+    "fromOtherTeams": {
+      "men": [
+        {
+          "id": "bvm-j1-aus-J2-m-5-1",
+          "teamNumber": 2,
+          "vrlRank": 5,
+          "rangCode": "J2-5",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "M",
+          "name": "Jakob Fein",
+          "firstName": "Jakob",
+          "lastName": "Fein",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j1-aus-J2-m-6-2",
+          "teamNumber": 2,
+          "vrlRank": 6,
+          "rangCode": "J2-6",
+          "teamLocalRank": 2,
+          "rank": 2,
+          "gender": "M",
+          "name": "Yuan Cai",
+          "firstName": "Yuan",
+          "lastName": "Cai",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j1-aus-J2-m-7-3",
+          "teamNumber": 2,
+          "vrlRank": 7,
+          "rangCode": "J2-7",
+          "teamLocalRank": 3,
+          "rank": 3,
+          "gender": "M",
+          "name": "Selmedin Gorcevic",
+          "firstName": "Selmedin",
+          "lastName": "Gorcevic",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j1-aus-J2-m-13-4",
+          "teamNumber": 2,
+          "vrlRank": 13,
+          "rangCode": "J2-13",
+          "teamLocalRank": 4,
+          "rank": 4,
+          "gender": "M",
+          "name": "Oscar Ohlhoff",
+          "firstName": "Oscar",
+          "lastName": "Ohlhoff",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j1-aus-M3-m-38-5",
+          "teamNumber": 6,
+          "vrlRank": 38,
+          "rangCode": "M3-38",
+          "teamLocalRank": 5,
+          "rank": 5,
+          "gender": "M",
+          "name": "Fynn Killmann",
+          "firstName": "Fynn",
+          "lastName": "Killmann",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ],
+      "women": [
+        {
+          "id": "bvm-j1-aus-J2-w-6-1",
+          "teamNumber": 2,
+          "vrlRank": 6,
+          "rangCode": "J2-6",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "F",
+          "name": "Anna Zeidler",
+          "firstName": "Anna",
+          "lastName": "Zeidler",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j1-aus-J2-w-7-2",
+          "teamNumber": 2,
+          "vrlRank": 7,
+          "rangCode": "J2-7",
+          "teamLocalRank": 2,
+          "rank": 2,
+          "gender": "F",
+          "name": "Ilhana Gorcevic",
+          "firstName": "Ilhana",
+          "lastName": "Gorcevic",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j1-aus-S1-w-10-3",
+          "teamNumber": 3,
+          "vrlRank": 10,
+          "rangCode": "S1-10",
+          "teamLocalRank": 3,
+          "rank": 3,
+          "gender": "F",
+          "name": "Laura Sophia Zeidler",
+          "firstName": "Laura Sophia",
+          "lastName": "Zeidler",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ]
+    }
   },
   {
     "teamId": "bvm-j2",
@@ -2350,8 +2333,6 @@
         "name": "Jakob Fein",
         "firstName": "Jakob",
         "lastName": "Fein",
-        "spielerId": "01-157952",
-        "geburtsjahr": 2013,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2366,8 +2347,6 @@
         "name": "Yuan Cai",
         "firstName": "Yuan",
         "lastName": "Cai",
-        "spielerId": "01-160621",
-        "geburtsjahr": 2013,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2382,8 +2361,6 @@
         "name": "Selmedin Gorcevic",
         "firstName": "Selmedin",
         "lastName": "Gorcevic",
-        "spielerId": "01-159355",
-        "geburtsjahr": 2013,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2398,8 +2375,6 @@
         "name": "Henry Lümmer",
         "firstName": "Henry",
         "lastName": "Lümmer",
-        "spielerId": "01-154455",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2414,8 +2389,6 @@
         "name": "Mika Morrison Hofrath",
         "firstName": "Mika Morrison",
         "lastName": "Hofrath",
-        "spielerId": "01-160344",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2430,8 +2403,6 @@
         "name": "Nick Lubenau",
         "firstName": "Nick",
         "lastName": "Lubenau",
-        "spielerId": "01-150053",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2446,8 +2417,6 @@
         "name": "Levi Vetter",
         "firstName": "Levi",
         "lastName": "Vetter",
-        "spielerId": "01-154423",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2462,8 +2431,6 @@
         "name": "Tianlang Leo Gao",
         "firstName": "Tianlang Leo",
         "lastName": "Gao",
-        "spielerId": "01-154454",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2478,8 +2445,6 @@
         "name": "Oscar Ohlhoff",
         "firstName": "Oscar",
         "lastName": "Ohlhoff",
-        "spielerId": "01-160549",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2494,8 +2459,6 @@
         "name": "Fynn Erwin",
         "firstName": "Fynn",
         "lastName": "Erwin",
-        "spielerId": "01-154638",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -2512,8 +2475,6 @@
         "name": "Lorena Eckertz",
         "firstName": "Lorena",
         "lastName": "Eckertz",
-        "spielerId": "01-156768",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2528,8 +2489,6 @@
         "name": "Susann Adamek",
         "firstName": "Susann",
         "lastName": "Adamek",
-        "spielerId": "01-159566",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2544,8 +2503,6 @@
         "name": "Paulina Yoosenat",
         "firstName": "Paulina",
         "lastName": "Yoosenat",
-        "spielerId": "01-159503",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2560,8 +2517,6 @@
         "name": "Anna Zeidler",
         "firstName": "Anna",
         "lastName": "Zeidler",
-        "spielerId": "01-154459",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2576,12 +2531,86 @@
         "name": "Ilhana Gorcevic",
         "firstName": "Ilhana",
         "lastName": "Gorcevic",
-        "spielerId": "01-159353",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       }
-    ]
+    ],
+    "fromOtherTeams": {
+      "men": [
+        {
+          "id": "bvm-j2-aus-M2-m-15-1",
+          "teamNumber": 5,
+          "vrlRank": 15,
+          "rangCode": "M2-15",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "M",
+          "name": "Felix Amberge",
+          "firstName": "Felix",
+          "lastName": "Amberge",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j2-aus-M3-m-38-2",
+          "teamNumber": 6,
+          "vrlRank": 38,
+          "rangCode": "M3-38",
+          "teamLocalRank": 2,
+          "rank": 2,
+          "gender": "M",
+          "name": "Fynn Killmann",
+          "firstName": "Fynn",
+          "lastName": "Killmann",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j2-aus-M3-m-39-3",
+          "teamNumber": 6,
+          "vrlRank": 39,
+          "rangCode": "M3-39",
+          "teamLocalRank": 3,
+          "rank": 3,
+          "gender": "M",
+          "name": "Willi Ohlhoff",
+          "firstName": "Willi",
+          "lastName": "Ohlhoff",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ],
+      "women": [
+        {
+          "id": "bvm-j2-aus-M2-w-16-1",
+          "teamNumber": 5,
+          "vrlRank": 16,
+          "rangCode": "M2-16",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "F",
+          "name": "Marlene Sufryd",
+          "firstName": "Marlene",
+          "lastName": "Sufryd",
+          "aktiv": true,
+          "bemerkungen": ""
+        },
+        {
+          "id": "bvm-j2-aus-M2-w-17-2",
+          "teamNumber": 5,
+          "vrlRank": 17,
+          "rangCode": "M2-17",
+          "teamLocalRank": 2,
+          "rank": 2,
+          "gender": "F",
+          "name": "Jenelle Gonsalves",
+          "firstName": "Jenelle",
+          "lastName": "Gonsalves",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ]
+    }
   },
   {
     "teamId": "bvm-s1",
@@ -2598,8 +2627,6 @@
         "name": "Leon Zhang",
         "firstName": "Leon",
         "lastName": "Zhang",
-        "spielerId": "01-162504",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2614,8 +2641,6 @@
         "name": "Tim Schymetzko",
         "firstName": "Tim",
         "lastName": "Schymetzko",
-        "spielerId": "01-160494",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2630,8 +2655,6 @@
         "name": "Aaron Gonsalves",
         "firstName": "Aaron",
         "lastName": "Gonsalves",
-        "spielerId": "01-162261",
-        "geburtsjahr": 2015,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2646,8 +2669,6 @@
         "name": "Emil Bruckhoff",
         "firstName": "Emil",
         "lastName": "Bruckhoff",
-        "spielerId": "01-161926",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2662,8 +2683,6 @@
         "name": "Finn Morten Hofrath",
         "firstName": "Finn Morten",
         "lastName": "Hofrath",
-        "spielerId": "01-160345",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2678,8 +2697,6 @@
         "name": "Theo Buch",
         "firstName": "Theo",
         "lastName": "Buch",
-        "spielerId": "01-166166",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -2696,8 +2713,6 @@
         "name": "Ina Kemper",
         "firstName": "Ina",
         "lastName": "Kemper",
-        "spielerId": "01-163618",
-        "geburtsjahr": 2015,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2712,8 +2727,6 @@
         "name": "Mathilda Figge",
         "firstName": "Mathilda",
         "lastName": "Figge",
-        "spielerId": "01-163603",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2728,8 +2741,6 @@
         "name": "Laura Sophia Zeidler",
         "firstName": "Laura Sophia",
         "lastName": "Zeidler",
-        "spielerId": "01-154634",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -2750,8 +2761,6 @@
         "name": "Oscar Ohlhoff",
         "firstName": "Oscar",
         "lastName": "Ohlhoff",
-        "spielerId": "01-160549",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2766,8 +2775,6 @@
         "name": "Felix Amberge",
         "firstName": "Felix",
         "lastName": "Amberge",
-        "spielerId": "01-166178",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2782,8 +2789,6 @@
         "name": "Fynn Erwin",
         "firstName": "Fynn",
         "lastName": "Erwin",
-        "spielerId": "01-154638",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -2800,8 +2805,6 @@
         "name": "Paulina Yoosenat",
         "firstName": "Paulina",
         "lastName": "Yoosenat",
-        "spielerId": "01-159503",
-        "geburtsjahr": 2008,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2816,8 +2819,6 @@
         "name": "Marlene Sufryd",
         "firstName": "Marlene",
         "lastName": "Sufryd",
-        "spielerId": "01-154505",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2832,8 +2833,6 @@
         "name": "Anna Zeidler",
         "firstName": "Anna",
         "lastName": "Zeidler",
-        "spielerId": "01-154459",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2848,8 +2847,6 @@
         "name": "Ilhana Gorcevic",
         "firstName": "Ilhana",
         "lastName": "Gorcevic",
-        "spielerId": "01-159353",
-        "geburtsjahr": 2009,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -2870,8 +2867,6 @@
         "name": "Felix Amberge",
         "firstName": "Felix",
         "lastName": "Amberge",
-        "spielerId": "01-166178",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -2888,8 +2883,6 @@
         "name": "Marlene Sufryd",
         "firstName": "Marlene",
         "lastName": "Sufryd",
-        "spielerId": "01-154505",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2904,8 +2897,6 @@
         "name": "Jenelle Gonsalves",
         "firstName": "Jenelle",
         "lastName": "Gonsalves",
-        "spielerId": "01-160210",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2920,8 +2911,6 @@
         "name": "Selina Gorcevic",
         "firstName": "Selina",
         "lastName": "Gorcevic",
-        "spielerId": "01-159354",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2936,8 +2925,6 @@
         "name": "Lara Zwitkis",
         "firstName": "Lara",
         "lastName": "Zwitkis",
-        "spielerId": "01-160840",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2952,8 +2939,6 @@
         "name": "Jamie Sophie Passmann",
         "firstName": "Jamie Sophie",
         "lastName": "Passmann",
-        "spielerId": "01-159430",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2968,8 +2953,6 @@
         "name": "Emma Vutov",
         "firstName": "Emma",
         "lastName": "Vutov",
-        "spielerId": "01-163024",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -2984,8 +2967,6 @@
         "name": "Alina Florecki",
         "firstName": "Alina",
         "lastName": "Florecki",
-        "spielerId": "01-154635",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3000,8 +2981,6 @@
         "name": "Ida Heßberg",
         "firstName": "Ida",
         "lastName": "Heßberg",
-        "spielerId": "01-169687",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3016,8 +2995,6 @@
         "name": "Johanna Erben",
         "firstName": "Johanna",
         "lastName": "Erben",
-        "spielerId": "01-169686",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3032,8 +3009,6 @@
         "name": "Lilly Philippsen",
         "firstName": "Lilly",
         "lastName": "Philippsen",
-        "spielerId": "01-169685",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3048,8 +3023,6 @@
         "name": "Lea Wassink",
         "firstName": "Lea",
         "lastName": "Wassink",
-        "spielerId": "01-168514",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3064,8 +3037,6 @@
         "name": "Melek Kahraman",
         "firstName": "Melek",
         "lastName": "Kahraman",
-        "spielerId": "01-168513",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3080,8 +3051,6 @@
         "name": "Hanna Scholl",
         "firstName": "Hanna",
         "lastName": "Scholl",
-        "spielerId": "01-169693",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3096,8 +3065,6 @@
         "name": "Carlotta Holzner",
         "firstName": "Carlotta",
         "lastName": "Holzner",
-        "spielerId": "01-168569",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3112,8 +3079,6 @@
         "name": "Janica Jöckel",
         "firstName": "Janica",
         "lastName": "Jöckel",
-        "spielerId": "01-169689",
-        "geburtsjahr": 2010,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3128,12 +3093,44 @@
         "name": "Anne Pohl",
         "firstName": "Anne",
         "lastName": "Pohl",
-        "spielerId": "01-169688",
-        "geburtsjahr": 2011,
         "aktiv": true,
         "bemerkungen": ""
       }
-    ]
+    ],
+    "fromOtherTeams": {
+      "men": [
+        {
+          "id": "bvm-m2-aus-M3-m-40-1",
+          "teamNumber": 6,
+          "vrlRank": 40,
+          "rangCode": "M3-40",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "M",
+          "name": "Linus Mahnke",
+          "firstName": "Linus",
+          "lastName": "Mahnke",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ],
+      "women": [
+        {
+          "id": "bvm-m2-aus-M3-w-47-1",
+          "teamNumber": 6,
+          "vrlRank": 47,
+          "rangCode": "M3-47",
+          "teamLocalRank": 1,
+          "rank": 1,
+          "gender": "F",
+          "name": "Mara Drenk",
+          "firstName": "Mara",
+          "lastName": "Drenk",
+          "aktiv": true,
+          "bemerkungen": ""
+        }
+      ]
+    }
   },
   {
     "teamId": "bvm-m3",
@@ -3150,8 +3147,6 @@
         "name": "Fynn Killmann",
         "firstName": "Fynn",
         "lastName": "Killmann",
-        "spielerId": "01-160863",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3166,8 +3161,6 @@
         "name": "Willi Ohlhoff",
         "firstName": "Willi",
         "lastName": "Ohlhoff",
-        "spielerId": "01-160493",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3182,8 +3175,6 @@
         "name": "Linus Mahnke",
         "firstName": "Linus",
         "lastName": "Mahnke",
-        "spielerId": "01-165766",
-        "geburtsjahr": 2013,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3198,8 +3189,6 @@
         "name": "Jan Hufendiek",
         "firstName": "Jan",
         "lastName": "Hufendiek",
-        "spielerId": "01-159532",
-        "geburtsjahr": 2013,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3214,8 +3203,6 @@
         "name": "Til Schwarzer",
         "firstName": "Til",
         "lastName": "Schwarzer",
-        "spielerId": "01-166541",
-        "geburtsjahr": 2013,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3230,8 +3217,6 @@
         "name": "Maximilian Wehr",
         "firstName": "Maximilian",
         "lastName": "Wehr",
-        "spielerId": "01-169484",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -3248,8 +3233,6 @@
         "name": "Joana Leonie Passmann",
         "firstName": "Joana Leonie",
         "lastName": "Passmann",
-        "spielerId": "01-159431",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3264,8 +3247,6 @@
         "name": "Marie Steppuhn",
         "firstName": "Marie",
         "lastName": "Steppuhn",
-        "spielerId": "01-169692",
-        "geburtsjahr": 2013,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3280,8 +3261,6 @@
         "name": "Pia Günster",
         "firstName": "Pia",
         "lastName": "Günster",
-        "spielerId": "01-168485",
-        "geburtsjahr": 2013,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3296,8 +3275,6 @@
         "name": "Mara Drenk",
         "firstName": "Mara",
         "lastName": "Drenk",
-        "spielerId": "01-169690",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3312,8 +3289,6 @@
         "name": "Clara Marie Gerwe",
         "firstName": "Clara Marie",
         "lastName": "Gerwe",
-        "spielerId": "01-169691",
-        "geburtsjahr": 2012,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -3334,8 +3309,6 @@
         "name": "Lasse Kottmann",
         "firstName": "Lasse",
         "lastName": "Kottmann",
-        "spielerId": "01-163608",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3350,8 +3323,6 @@
         "name": "Louis Angerer",
         "firstName": "Louis",
         "lastName": "Angerer",
-        "spielerId": "01-162030",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3366,8 +3337,6 @@
         "name": "Ameen Ahammed",
         "firstName": "Ameen",
         "lastName": "Ahammed",
-        "spielerId": "01-163947",
-        "geburtsjahr": 2015,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3382,8 +3351,6 @@
         "name": "Benjamin Schild",
         "firstName": "Benjamin",
         "lastName": "Schild",
-        "spielerId": "01-165768",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3398,8 +3365,6 @@
         "name": "Joel Phong Dang",
         "firstName": "Joel Phong",
         "lastName": "Dang",
-        "spielerId": "01-170109",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3414,8 +3379,6 @@
         "name": "Jona Kunz",
         "firstName": "Jona",
         "lastName": "Kunz",
-        "spielerId": "01-170221",
-        "geburtsjahr": 2014,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -3432,8 +3395,6 @@
         "name": "Miroslava Volokhin",
         "firstName": "Miroslava",
         "lastName": "Volokhin",
-        "spielerId": "01-168794",
-        "geburtsjahr": 2015,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -3454,8 +3415,6 @@
         "name": "Arne Soballa",
         "firstName": "Arne",
         "lastName": "Soballa",
-        "spielerId": "01-162207",
-        "geburtsjahr": 2017,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3470,8 +3429,6 @@
         "name": "Tom Hufendiek",
         "firstName": "Tom",
         "lastName": "Hufendiek",
-        "spielerId": "01-168313",
-        "geburtsjahr": 2017,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3486,8 +3443,6 @@
         "name": "Leonard Radeck",
         "firstName": "Leonard",
         "lastName": "Radeck",
-        "spielerId": "01-168541",
-        "geburtsjahr": 2016,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3502,8 +3457,6 @@
         "name": "Reyansh Vishwa Ashok Praasad",
         "firstName": "Reyansh Vishwa",
         "lastName": "Ashok Praasad",
-        "spielerId": "01-170222",
-        "geburtsjahr": 2017,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3518,8 +3471,6 @@
         "name": "Aadhityan Kapilan",
         "firstName": "Aadhityan",
         "lastName": "Kapilan",
-        "spielerId": "01-169903",
-        "geburtsjahr": 2018,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3534,8 +3485,6 @@
         "name": "Adhiran Muthukkavinkumar",
         "firstName": "Adhiran",
         "lastName": "Muthukkavinkumar",
-        "spielerId": "01-170637",
-        "geburtsjahr": 2017,
         "aktiv": true,
         "bemerkungen": ""
       }
@@ -3552,8 +3501,6 @@
         "name": "Ai-Vy Teresa Dang",
         "firstName": "Ai-Vy Teresa",
         "lastName": "Dang",
-        "spielerId": "01-170111",
-        "geburtsjahr": 2017,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3568,8 +3515,6 @@
         "name": "Alexa Radeck",
         "firstName": "Alexa",
         "lastName": "Radeck",
-        "spielerId": "01-168540",
-        "geburtsjahr": 2016,
         "aktiv": true,
         "bemerkungen": ""
       },
@@ -3584,8 +3529,6 @@
         "name": "Lara Günster",
         "firstName": "Lara",
         "lastName": "Günster",
-        "spielerId": "01-170730",
-        "geburtsjahr": 2016,
         "aktiv": true,
         "bemerkungen": ""
       }

@@ -97,8 +97,34 @@ export function buildMonthGrid(year: number, month: number): CalendarCell[] {
 }
 
 /**
+ * Returns the Berlin date (`YYYY-MM-DD`) of the next matchday: the earliest day
+ * from today on with a match that is planned, moved or live. Returns null when
+ * the season has no such day.
+ */
+export function findNextMatchDateKey(
+  ties: Tie[],
+  nowIso: string = new Date().toISOString(),
+): string | null {
+  const todayKey = getBerlinDateKey(nowIso);
+  let nextKey: string | null = null;
+  for (const tie of ties) {
+    if (
+      tie.status !== 'scheduled' &&
+      tie.status !== 'live' &&
+      tie.status !== 'postponed'
+    ) {
+      continue;
+    }
+    const key = getBerlinDateKey(tie.scheduledAt);
+    if (key < todayKey) continue;
+    if (nextKey === null || key < nextKey) nextKey = key;
+  }
+  return nextKey;
+}
+
+/**
  * Picks the most useful initial calendar month:
- * 1. Month of the earliest upcoming tie (`>= now - 1h`)
+ * 1. Month of the next matchday (see `findNextMatchDateKey`)
  * 2. Else month of the latest tie (for archived / completed seasons)
  * 3. Else current Europe/Berlin month
  */
@@ -110,24 +136,15 @@ export function pickInitialCalendarMonth(
     return getBerlinYearMonth(nowIso);
   }
 
-  const nowMs = new Date(nowIso).getTime();
-  const sortedAsc = [...ties].sort(
-    (a, b) =>
-      new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
-  );
-
-  const nextUpcoming = sortedAsc.find(
-    (t) =>
-      (t.status === 'scheduled' ||
-        t.status === 'live' ||
-        t.status === 'postponed') &&
-      new Date(t.scheduledAt).getTime() >= nowMs - 3600_000,
-  );
-
-  if (nextUpcoming) {
-    return getBerlinYearMonth(nextUpcoming.scheduledAt);
+  const nextKey = findNextMatchDateKey(ties, nowIso);
+  if (nextKey) {
+    return getBerlinYearMonth(`${nextKey}T12:00:00Z`);
   }
 
-  const last = sortedAsc[sortedAsc.length - 1]!;
+  const last = ties.reduce((latest, tie) =>
+    new Date(tie.scheduledAt).getTime() > new Date(latest.scheduledAt).getTime()
+      ? tie
+      : latest,
+  );
   return getBerlinYearMonth(last.scheduledAt);
 }

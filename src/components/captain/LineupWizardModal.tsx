@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   Sparkles,
   Users,
   X,
@@ -26,6 +27,9 @@ import {
 } from '../../types/domain';
 import {
   applyAutoSortToDisciplines,
+  describeLineupCheck,
+  lowerTeamsOf,
+  UNCHECKED_RULES_NOTE,
   validateDisciplineLineupFromNames,
 } from '../../utils/lineupRules';
 
@@ -39,7 +43,10 @@ interface LineupWizardModalProps {
   allTeams: Team[];
   rostersByTeamId: Map<string, TeamRoster>;
   opponentSlotsFromGuest: Set<DisciplineCode>;
-  onSaveAll: (nextDisciplines: DisciplineMatch[]) => Promise<void>;
+  /** Off after the end of a match: nobody can change its lineup any more */
+  checkRules?: boolean;
+  /** Gives back `false` when nothing was saved. Then the wizard stays open. */
+  onSaveAll: (nextDisciplines: DisciplineMatch[]) => Promise<boolean | void>;
   onClose: () => void;
 }
 
@@ -49,6 +56,27 @@ const SHEET_SPRING = {
   damping: 38,
   mass: 0.8,
 };
+
+const CHECK_BADGE = {
+  error: 'bg-rose-500/30 text-rose-100 hover:bg-rose-500/45',
+  warning: 'bg-amber-500/25 text-amber-100 hover:bg-amber-500/40',
+  ok: 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/40',
+};
+
+const CHECK_BOX = {
+  error:
+    'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200',
+  warning:
+    'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200',
+  ok: 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200',
+};
+
+/** Compares two player lists slot by slot; missing slots count as empty. */
+function hasSameNames(a: string[], b: string[]): boolean {
+  return Array.from({ length: Math.max(a.length, b.length) }).every(
+    (_, i) => (a[i] ?? '').trim() === (b[i] ?? '').trim(),
+  );
+}
 
 function getRosterEntries(
   team: Team | undefined,
@@ -73,8 +101,6 @@ function getRosterEntries(
           name: `${p.firstName} ${p.lastName}`,
           firstName: p.firstName,
           lastName: p.lastName,
-          spielerId: '',
-          geburtsjahr: null,
           aktiv: true,
           bemerkungen: '',
         };
@@ -94,8 +120,6 @@ function getRosterEntries(
           name: `${p.firstName} ${p.lastName}`,
           firstName: p.firstName,
           lastName: p.lastName,
-          spielerId: '',
-          geburtsjahr: null,
           aktiv: true,
           bemerkungen: '',
         };
@@ -113,6 +137,7 @@ export function LineupWizardModal({
   allTeams,
   rostersByTeamId,
   opponentSlotsFromGuest,
+  checkRules = true,
   onSaveAll,
   onClose,
 }: LineupWizardModalProps) {
@@ -122,7 +147,9 @@ export function LineupWizardModal({
   );
   const isMiniFormat = disciplineOrder.length === 6;
   const dialogRef = useRef<HTMLDivElement>(null);
-  useDialogA11y(true, dialogRef, onClose);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const stepTitleRef = useRef<HTMLHeadingElement>(null);
+  const customNameRef = useRef<HTMLInputElement>(null);
 
   const [stepIdx, setStepIdx] = useState(0);
   const [draft, setDraft] = useState<DisciplineMatch[]>(() =>
@@ -147,17 +174,43 @@ export function LineupWizardModal({
       };
     }),
   );
+  // Lineup at the moment the wizard opened: tells apart what the captain changed
+  // here from what another device changed in the meantime.
+  const [initialDraft] = useState(draft);
   const [customBvmName, setCustomBvmName] = useState('');
+  const [showNoPlaceHint, setShowNoPlaceHint] = useState(false);
   const [showSubs, setShowSubs] = useState(false);
+  const [showCheck, setShowCheck] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const isUnsaved =
+    customBvmName.trim() !== '' ||
+    draft.some(
+      (d, idx) =>
+        !hasSameNames(d.homePlayers, initialDraft[idx]!.homePlayers) ||
+        !hasSameNames(d.awayPlayers, initialDraft[idx]!.awayPlayers),
+    );
+  const requestClose = () => {
+    if (
+      isUnsaved &&
+      !window.confirm(
+        'Die Aufstellung ist noch nicht gespeichert. Änderungen verwerfen?',
+      )
+    ) {
+      return;
+    }
+    onClose();
+  };
+  useDialogA11y(true, dialogRef, requestClose);
+
+  // A new step starts at its top, and a screen reader reads its name
+  const shownStepRef = useRef(stepIdx);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    if (shownStepRef.current === stepIdx) return;
+    shownStepRef.current = stepIdx;
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+    stepTitleRef.current?.focus({ preventScroll: true });
+  }, [stepIdx]);
 
   const activeCode = disciplineOrder[stepIdx]!;
   const activeMeta = DISCIPLINE_META[activeCode];
@@ -193,31 +246,55 @@ export function LineupWizardModal({
 
   const lowerTeamSubs = useMemo(() => {
     if (!bvmTeam) return [];
-    return allTeams
-      .filter((t) => t.category === bvmTeam.category && t.number > bvmTeam.number)
-      .sort((a, b) => a.number - b.number)
-      .flatMap((t) => {
-        const r = getRosterEntries(t, rostersByTeamId);
-        return [...r.men, ...r.women]
-          .filter((p) =>
-            activeMeta.allowedGenders.includes(
-              p.gender.toLowerCase() as 'm' | 'w',
-            ),
-          )
-          .map((p) => ({ ...p, teamShort: t.shortName }));
-      });
+    return lowerTeamsOf(bvmTeam, allTeams).flatMap((t) => {
+      const r = getRosterEntries(t, rostersByTeamId);
+      return [...r.men, ...r.women]
+        .filter((p) =>
+          activeMeta.allowedGenders.includes(p.gender.toLowerCase() as 'm' | 'w'),
+        )
+        .map((p) => ({ ...p, teamShort: t.shortName }));
+    });
   }, [bvmTeam, allTeams, rostersByTeamId, activeMeta.allowedGenders]);
 
-  const wizardValidation = useMemo(() => {
-    if (!bvmTeam || isMiniFormat) return null;
-    return validateDisciplineLineupFromNames(
+  const ruleCheck = useMemo(() => {
+    if (!bvmTeam || !checkRules) return null;
+    const validation = validateDisciplineLineupFromNames(
       draft,
       isHomeBvm,
       bvmTeam.number,
       bvmTeam.id,
       rostersByTeamId,
+      allTeams,
     );
-  }, [draft, isHomeBvm, bvmTeam, isMiniFormat, rostersByTeamId]);
+    const { tone, title } = describeLineupCheck(validation);
+    if (tone === 'empty') return null;
+    // A game can start on another phone while the wizard is open
+    const current = draft.map((d) => {
+      const latest = disciplines.find((o) => o.code === d.code);
+      return latest ? { ...d, sets: latest.sets, outcome: latest.outcome } : d;
+    });
+    const sorted = applyAutoSortToDisciplines(
+      current,
+      isHomeBvm,
+      bvmTeam.id,
+      rostersByTeamId,
+      allTeams,
+    );
+    return {
+      tone,
+      title,
+      issues: validation.issues,
+      sortedDraft: sorted === current ? null : sorted,
+    };
+  }, [
+    draft,
+    disciplines,
+    isHomeBvm,
+    bvmTeam,
+    checkRules,
+    rostersByTeamId,
+    allTeams,
+  ]);
 
   const updateActiveDisc = (
     updater: (d: DisciplineMatch) => DisciplineMatch,
@@ -270,26 +347,75 @@ export function LineupWizardModal({
     });
   };
 
+  const typeCustomBvmName = (name: string) => {
+    setCustomBvmName(name);
+    setShowNoPlaceHint(false);
+  };
+
   const handleAddCustomBvm = () => {
-    const trimmed = customBvmName.trim();
-    if (!trimmed) return;
-    toggleBvmPlayer(trimmed);
-    setCustomBvmName('');
+    const name = customBvmName.trim();
+    if (!name) return;
+    if (!bvmPlayers.includes(name)) toggleBvmPlayer(name);
+    typeCustomBvmName('');
+  };
+
+  /**
+   * Puts a typed name into a free place, so that nobody loses it who does not tap
+   * "Übernehmen". Gives back null, with a hint on the screen, when no place is free.
+   */
+  const takeTypedName = (): DisciplineMatch[] | null => {
+    const name = customBvmName.trim();
+    let next = draft;
+    if (name && !bvmPlayers.includes(name)) {
+      const freeIdx = bvmPlayers.findIndex((p) => !p.trim());
+      if (freeIdx === -1) {
+        setShowNoPlaceHint(true);
+        customNameRef.current?.focus();
+        return null;
+      }
+      next = draft.map((d, i) =>
+        i === stepIdx
+          ? { ...d, [bvmKey]: d[bvmKey].map((p, j) => (j === freeIdx ? name : p)) }
+          : d,
+      );
+      setDraft(next);
+    }
+    typeCustomBvmName('');
+    return next;
+  };
+
+  const goToStep = (nextIdx: number) => {
+    if (takeTypedName()) setStepIdx(nextIdx);
   };
 
   const handleSave = async () => {
+    const complete = takeTypedName();
+    if (!complete) return;
     setSaving(true);
     const nowIso = new Date().toISOString();
-    const stamped = draft.map((d, idx) => {
-      const orig = disciplines.find((o) => o.code === d.code);
+    // Save names only. Scores, court and notes come from the current match, so
+    // points counted while the wizard was open are not lost.
+    const stamped = complete.map((d, idx) => {
+      const latest = disciplines.find((o) => o.code === d.code) ?? d;
+      const initial = initialDraft[idx]!;
+      const homePlayers = hasSameNames(d.homePlayers, initial.homePlayers)
+        ? latest.homePlayers
+        : d.homePlayers;
+      const awayPlayers = hasSameNames(d.awayPlayers, initial.awayPlayers)
+        ? latest.awayPlayers
+        : d.awayPlayers;
       const changed =
-        JSON.stringify(d.homePlayers) !== JSON.stringify(orig?.homePlayers ?? []) ||
-        JSON.stringify(d.awayPlayers) !== JSON.stringify(orig?.awayPlayers ?? []);
-      return changed ? { ...draft[idx]!, updatedAt: nowIso } : draft[idx]!;
+        !hasSameNames(homePlayers, latest.homePlayers) ||
+        !hasSameNames(awayPlayers, latest.awayPlayers);
+      return changed
+        ? { ...latest, homePlayers, awayPlayers, updatedAt: nowIso }
+        : latest;
     });
-    await onSaveAll(stamped);
-    setSaving(false);
-    onClose();
+    try {
+      if ((await onSaveAll(stamped)) !== false) onClose();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const renderRosterButtons = (entries: RankedRosterEntry[]) => (
@@ -303,6 +429,7 @@ export function LineupWizardModal({
           <button
             key={p.id}
             type="button"
+            aria-pressed={selected}
             onClick={() => toggleBvmPlayer(fullName)}
             className={`press-scale touch-manipulation flex min-h-[50px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left text-sm font-bold transition-colors ${
               selected
@@ -360,7 +487,7 @@ export function LineupWizardModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="lineup-wizard-title"
-      onClick={onClose}
+      onClick={requestClose}
     >
       <motion.div
         ref={dialogRef}
@@ -385,33 +512,28 @@ export function LineupWizardModal({
                 <span className="tabular-nums rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
                   {filledBvmCount} von {disciplineOrder.length} besetzt
                 </span>
-                {wizardValidation &&
-                  (wizardValidation.errors.length === 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
+                {ruleCheck && (
+                  <button
+                    type="button"
+                    aria-expanded={showCheck}
+                    onClick={() => {
+                      setShowCheck((prev) => !prev);
+                      if (bodyRef.current) bodyRef.current.scrollTop = 0;
+                    }}
+                    className={`touch-manipulation inline-flex min-h-6 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold focus-visible:outline-white ${CHECK_BADGE[ruleCheck.tone]}`}
+                  >
+                    {ruleCheck.tone === 'ok' ? (
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      BLV-NRW ✓
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!bvmTeam) return;
-                        setDraft((prev) =>
-                          applyAutoSortToDisciplines(
-                            prev,
-                            isHomeBvm,
-                            bvmTeam.id,
-                            rostersByTeamId,
-                          ),
-                        );
-                      }}
-                      className="inline-flex items-center gap-1 rounded-full bg-rose-500/30 px-2.5 py-0.5 text-[11px] font-bold text-rose-100 hover:bg-rose-500/45"
-                    >
+                    ) : (
                       <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                      <span>{wizardValidation.errors.length} Fehler</span>
-                      <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    </button>
-                  ))}
+                    )}
+                    <span>{ruleCheck.title}</span>
+                    <ChevronDown
+                      className={`h-3 w-3 ${showCheck ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
               </div>
               <p className="mt-0.5 text-xs text-slate-300">
                 Schritt {stepIdx + 1} von {disciplineOrder.length} — einfach Spielernamen antippen.
@@ -419,9 +541,9 @@ export function LineupWizardModal({
             </div>
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               aria-label="Aufstellungs-Assistent schließen"
-              className="touch-manipulation inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="touch-manipulation inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline-white"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -437,11 +559,9 @@ export function LineupWizardModal({
                 <button
                   key={code}
                   type="button"
-                  onClick={() => {
-                    setStepIdx(idx);
-                    setCustomBvmName('');
-                  }}
-                  className={`touch-manipulation inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-extrabold transition-colors ${
+                  aria-current={active ? 'step' : undefined}
+                  onClick={() => goToStep(idx)}
+                  className={`touch-manipulation inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-extrabold transition-colors focus-visible:outline-white ${
                     active
                       ? 'bg-bvm-crimson text-white ring-2 ring-white/60'
                       : done
@@ -460,12 +580,43 @@ export function LineupWizardModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
+        <div
+          ref={bodyRef}
+          className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6"
+        >
+          {ruleCheck && showCheck && (
+            <div
+              className={`space-y-2 rounded-2xl border px-4 py-3 text-xs ${CHECK_BOX[ruleCheck.tone]}`}
+            >
+              {ruleCheck.issues.length > 0 && (
+                <ul className="space-y-0.5 break-words font-medium">
+                  {ruleCheck.issues.map((issue, idx) => (
+                    <li key={`${issue.code}-${idx}`}>{issue.message}</li>
+                  ))}
+                </ul>
+              )}
+              <p>{UNCHECKED_RULES_NOTE}</p>
+              {ruleCheck.sortedDraft && (
+                <button
+                  type="button"
+                  onClick={() => setDraft(ruleCheck.sortedDraft!)}
+                  className="press-scale touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-slate-950 px-3 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Auto-Sortieren</span>
+                </button>
+              )}
+            </div>
+          )}
           <div>
             <span className="rounded-md bg-slate-950 px-2.5 py-1 text-xs font-extrabold text-white dark:bg-slate-800">
               {activeMeta.shortLabel}
             </span>
-            <h3 className="mt-2 text-lg font-black text-slate-950 sm:text-xl dark:text-white">
+            <h3
+              ref={stepTitleRef}
+              tabIndex={-1}
+              className="mt-2 text-lg font-black text-slate-950 outline-none sm:text-xl dark:text-white"
+            >
               {activeMeta.fullLabel}
             </h3>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -562,6 +713,7 @@ export function LineupWizardModal({
                       <button
                         key={`${p.teamShort}-${p.id}`}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => toggleBvmPlayer(fullName)}
                         className={`touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
                           selected
@@ -581,10 +733,11 @@ export function LineupWizardModal({
             {/* Simple custom name input */}
             <div className="flex gap-2">
               <input
+                ref={customNameRef}
                 type="text"
                 aria-label="Anderen BVM-Spielernamen eingeben"
                 value={customBvmName}
-                onChange={(e) => setCustomBvmName(e.target.value)}
+                onChange={(e) => typeCustomBvmName(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -592,7 +745,7 @@ export function LineupWizardModal({
                   }
                 }}
                 placeholder="Anderen Namen eintippen (z. B. Jugend-Ersatz)…"
-                className="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
               <button
                 type="button"
@@ -602,6 +755,15 @@ export function LineupWizardModal({
                 Übernehmen
               </button>
             </div>
+            {showNoPlaceHint && (
+              <p
+                role="alert"
+                className="text-xs font-semibold text-rose-700 dark:text-rose-300"
+              >
+                „{customBvmName.trim()}“ ist noch nicht eingetragen, weil kein
+                Platz frei ist. „Übernehmen“ ersetzt {bvmPlayers.at(-1)}.
+              </p>
+            )}
           </div>
 
           {/* Opponent Section */}
@@ -655,15 +817,12 @@ export function LineupWizardModal({
         </div>
 
         {/* Sticky Wizard Footer */}
-        <div className="bottom-nav-safe relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-6 dark:border-slate-800 dark:bg-slate-900/80">
+        <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-6 dark:border-slate-800 dark:bg-slate-900/80">
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={stepIdx === 0}
-              onClick={() => {
-                setStepIdx((i) => Math.max(0, i - 1));
-                setCustomBvmName('');
-              }}
+              onClick={() => goToStep(stepIdx - 1)}
               className="press-scale touch-manipulation inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -673,12 +832,7 @@ export function LineupWizardModal({
             {stepIdx < disciplineOrder.length - 1 && (
               <button
                 type="button"
-                onClick={() => {
-                  setStepIdx((i) =>
-                    Math.min(disciplineOrder.length - 1, i + 1),
-                  );
-                  setCustomBvmName('');
-                }}
+                onClick={() => goToStep(stepIdx + 1)}
                 className="press-scale touch-manipulation inline-flex min-h-[46px] items-center gap-1.5 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
               >
                 <span>Weiter</span>

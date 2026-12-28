@@ -13,6 +13,8 @@ import {
   DEFAULT_SEASON_ID,
   DEFAULT_SEASON_MANIFEST,
 } from '../services/data/localAdapter';
+import { onWorkerMessage } from '../services/pwa/workerMessages';
+import { removeReport } from '../services/report/reportStorage';
 import type {
   ClubConfig,
   DisciplineCode,
@@ -24,9 +26,18 @@ import type {
   TeamStandings,
   Tie,
 } from '../types/domain';
-import type { AdapterMode, ImportResult, SyncStatus } from '../types/sync';
+import type {
+  AdapterMode,
+  ImportResult,
+  LeagueDataset,
+  SyncStatus,
+} from '../types/sync';
 
 const MY_TEAM_STORAGE_KEY = 'bvm_liga_my_team_v1';
+
+// An installed app can stay open for days and must still show new results
+const REFRESH_AFTER_MS = 10 * 60_000;
+const REFRESH_CHECK_MS = 5 * 60_000;
 
 function readStoredMyTeamId(): string | null {
   try {
@@ -35,6 +46,15 @@ function readStoredMyTeamId(): string | null {
   } catch {
     return null;
   }
+}
+
+/** The lineup planner starts again for a new roster object, so keep equal ones. */
+function keepEqualRosters(
+  shown: TeamRoster[],
+  loaded: TeamRoster[],
+): TeamRoster[] {
+  const known = new Map(shown.map((r) => [JSON.stringify(r), r]));
+  return loaded.map((r) => known.get(JSON.stringify(r)) ?? r);
 }
 
 interface LeagueDataContextValue {
@@ -72,11 +92,19 @@ interface LeagueDataContextValue {
   ) => Promise<{ tie: Tie; status: SyncStatus }>;
   exportTiesJson: () => string;
   importTiesJson: (rawJson: string) => Promise<ImportResult>;
+  /** Removes the own entry of a match, so that the official state shows again. */
+  resetTie: (tieId: string) => Promise<SyncStatus>;
   resetLocalOverrides: () => Promise<void>;
   reload: () => Promise<void>;
 }
 
 const LeagueDataContext = createContext<LeagueDataContextValue | null>(null);
+
+/** The season in the address, e.g. `#/spielplan?season=2025-26`. */
+function getSeasonOfAddress(): string | null {
+  const [, query] = window.location.hash.split('?');
+  return new URLSearchParams(query).get('season');
+}
 
 function appendSeasonQuery(
   to: string,
@@ -155,7 +183,10 @@ export function LeagueDataProvider({
   const [rosters, setRosters] = useState<TeamRoster[]>([]);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [pendingCount, setPendingCount] = useState(0);
-  const seedTiesRef = useRef<Tie[]>([]);
+  const datasetRef = useRef<LeagueDataset | null>(null);
+  const loadedAtRef = useRef(0);
+  const hasStoredDataRef = useRef(false);
+  const refreshingRef = useRef(false);
   const tiesRef = useRef<Tie[]>([]);
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const mountedRef = useRef(true);
@@ -222,8 +253,70 @@ export function LeagueDataProvider({
     }
   }, [urlSeasonHint, seasons]);
 
+  /** `null` when the answer is too late, e.g. another season was chosen since. */
+  const fetchDataset = useCallback(async (requestedSeasonId?: string) => {
+    const seq = loadSeqRef.current;
+    hasStoredDataRef.current = false;
+    const dataset = await adapterRef.current.loadDataset(requestedSeasonId);
+    if (!mountedRef.current || seq !== loadSeqRef.current) return null;
+    loadedAtRef.current = Date.now();
+    return dataset;
+  }, []);
+
+  /** Puts the loaded data on the screen and connects the live results to it. */
+  const showDataset = useCallback(
+    (dataset: LeagueDataset) => {
+      datasetRef.current = dataset;
+      setSeasons(dataset.seasons);
+      setClubConfig(dataset.clubConfig);
+      setVenues(dataset.venues);
+      setHalls(dataset.halls);
+      setTeams(dataset.teams);
+      setStandings(dataset.standings);
+      setRosters((shown) => keepEqualRosters(shown, dataset.rosters));
+
+      let active = true;
+      // After a refresh the new connection starts with "idle". The badge keeps
+      // the old status until the new connection knows more.
+      let keepStatus = unsubscribeRef.current !== null;
+      unsubscribeRef.current?.();
+      const stop = adapterRef.current.subscribeTies(
+        dataset.ties,
+        (nextTies, status) => {
+          if (!active) return;
+          commitTies(nextTies);
+          keepStatus &&= status === 'idle';
+          if (!keepStatus) setSyncStatus(status);
+          setPendingCount(adapterRef.current.getPendingCount(dataset.seasonId));
+        },
+        (err) => {
+          if (!active) return;
+          const code =
+            err && typeof err === 'object' && 'code' in err
+              ? String((err as { code: unknown }).code)
+              : '';
+          setSyncStatus(
+            code.includes('permission-denied') ||
+              code.includes('invalid-argument')
+              ? 'sync_error'
+              : 'offline_queued',
+          );
+          setPendingCount(adapterRef.current.getPendingCount(dataset.seasonId));
+        },
+        dataset.seasonId,
+        dataset.season.status,
+      );
+      unsubscribeRef.current = () => {
+        active = false;
+        stop();
+      };
+    },
+    [commitTies],
+  );
+
+  const lastLoadedSeasonRef = useRef<string | null>(null);
   const load = useCallback(
-    async (requestedSeasonId?: string) => {
+    async (requestedSeasonId: string = selectedSeasonId) => {
       const seq = ++loadSeqRef.current;
       setLoading(true);
       setError(null);
@@ -231,48 +324,17 @@ export function LeagueDataProvider({
       unsubscribeRef.current = null;
 
       try {
-        const targetSeasonId = requestedSeasonId ?? selectedSeasonId;
-        const dataset = await adapterRef.current.loadDataset(targetSeasonId);
-        if (!mountedRef.current || seq !== loadSeqRef.current) return;
-        setSeasons(dataset.seasons);
-        setClubConfig(dataset.clubConfig);
-        setVenues(dataset.venues);
-        setHalls(dataset.halls);
-        setTeams(dataset.teams);
-        setStandings(dataset.standings);
-        setRosters(dataset.rosters);
-        commitTies(dataset.ties);
-        seedTiesRef.current = dataset.ties;
-
+        // At the start only seasons.json knows which season is active
+        const isStart = !datasetRef.current && !getSeasonOfAddress();
+        const dataset = await fetchDataset(
+          isStart ? undefined : requestedSeasonId,
+        );
+        if (!dataset) return;
+        showDataset(dataset);
         if (dataset.seasonId !== selectedSeasonId) {
+          lastLoadedSeasonRef.current = dataset.seasonId;
           setSelectedSeasonId(dataset.seasonId);
         }
-
-        unsubscribeRef.current = adapterRef.current.subscribeTies(
-          dataset.ties,
-          (nextTies, status) => {
-            if (!mountedRef.current || seq !== loadSeqRef.current) return;
-            commitTies(nextTies);
-            setSyncStatus(status);
-            setPendingCount(adapterRef.current.getPendingCount(dataset.seasonId));
-          },
-          (err) => {
-            if (!mountedRef.current || seq !== loadSeqRef.current) return;
-            const code =
-              err && typeof err === 'object' && 'code' in err
-                ? String((err as { code: unknown }).code)
-                : '';
-            setSyncStatus(
-              code.includes('permission-denied') ||
-                code.includes('invalid-argument')
-                ? 'sync_error'
-                : 'offline_queued',
-            );
-            setPendingCount(adapterRef.current.getPendingCount(dataset.seasonId));
-          },
-          dataset.seasonId,
-          dataset.season.status,
-        );
       } catch (err) {
         if (!mountedRef.current || seq !== loadSeqRef.current) return;
         setError(
@@ -287,23 +349,32 @@ export function LeagueDataProvider({
         }
       }
     },
-    [commitTies, selectedSeasonId],
+    [fetchDataset, showDataset, selectedSeasonId],
   );
+
+  /** Same data again in the background: nobody sees a failed attempt. */
+  const refresh = useCallback(async () => {
+    if (refreshingRef.current) return;
+    refreshingRef.current = true;
+    try {
+      const dataset = await fetchDataset(seasonIdRef.current);
+      if (!dataset || !datasetRef.current) return;
+      const isNew =
+        JSON.stringify(dataset) !== JSON.stringify(datasetRef.current);
+      if (isNew) showDataset(dataset);
+    } catch {
+      // The next event tries again
+    } finally {
+      refreshingRef.current = false;
+    }
+  }, [fetchDataset, showDataset]);
 
   // Initial load picks up URL `?season=` directly so archived deep links never flash 2026-27 first
   const initialLoadedRef = useRef(false);
-  const lastLoadedSeasonRef = useRef<string | null>(null);
   useEffect(() => {
     if (!initialLoadedRef.current) {
       initialLoadedRef.current = true;
-      const hashQueryIdx =
-        typeof window !== 'undefined' ? window.location.hash.indexOf('?') : -1;
-      const initialUrlSeason =
-        hashQueryIdx >= 0
-          ? new URLSearchParams(window.location.hash.slice(hashQueryIdx + 1)).get(
-              'season',
-            )
-          : null;
+      const initialUrlSeason = getSeasonOfAddress();
       const target = initialUrlSeason || DEFAULT_SEASON_ID;
       if (initialUrlSeason && initialUrlSeason !== selectedSeasonId) {
         setSelectedSeasonId(initialUrlSeason);
@@ -341,6 +412,36 @@ export function LeagueDataProvider({
       window.removeEventListener('online', handleOnline);
     };
   }, []);
+
+  useEffect(
+    () =>
+      onWorkerMessage((message) => {
+        if (message.type === 'STORED_DATA') hasStoredDataRef.current = true;
+      }),
+    [],
+  );
+
+  // Look for new data when a person comes back to the app, and from time to time
+  useEffect(() => {
+    if (loading) return;
+    const check = () => {
+      if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+      if (error) {
+        void load();
+        return;
+      }
+      const isFresh = Date.now() - loadedAtRef.current < REFRESH_AFTER_MS;
+      if (!isFresh || hasStoredDataRef.current) void refresh();
+    };
+    const timer = window.setInterval(check, REFRESH_CHECK_MS);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('online', check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('online', check);
+    };
+  }, [loading, error, load, refresh]);
 
   const selectSeason = useCallback(
     (nextSeasonId: string) => {
@@ -421,12 +522,14 @@ export function LeagueDataProvider({
         throw new Error('Archivierte Saisons sind schreibgeschützt.');
       }
       const latestBase = tiesRef.current.find((t) => t.id === tie.id);
-      const merged: Tie = latestBase
+      const shown: Tie = latestBase
         ? { ...tie, revision: Math.max(tie.revision, latestBase.revision) }
         : tie;
-      commitTies(tiesRef.current.map((t) => (t.id === merged.id ? merged : t)));
+      commitTies(tiesRef.current.map((t) => (t.id === shown.id ? shown : t)));
+      // With revision and time of `tie` the adapter finds the state that the
+      // page had, and stores only what the person changed in it
       const result = await adapterRef.current.saveTie(
-        merged,
+        tie,
         seasonIdRef.current,
         seasonStatusRef.current,
       );
@@ -503,6 +606,25 @@ export function LeagueDataProvider({
     [commitTies],
   );
 
+  const resetTie = useCallback(async (tieId: string) => {
+    if (seasonStatusRef.current === 'archived') {
+      throw new Error('Archivierte Saisons sind schreibgeschützt.');
+    }
+    const status = await adapterRef.current.resetTie(tieId);
+    if (status !== 'sync_error') {
+      removeReport(tieId);
+      const official = datasetRef.current?.ties.find((t) => t.id === tieId);
+      commitTies(
+        tiesRef.current.flatMap((t) =>
+          t.id !== tieId ? [t] : official ? [official] : [],
+        ),
+      );
+    }
+    setSyncStatus(status);
+    setPendingCount(adapterRef.current.getPendingCount(seasonIdRef.current));
+    return status;
+  }, [commitTies]);
+
   const resetLocalOverrides = useCallback(async () => {
     await adapterRef.current.resetLocalOverrides(seasonIdRef.current);
     setPendingCount(adapterRef.current.getPendingCount(seasonIdRef.current));
@@ -510,7 +632,9 @@ export function LeagueDataProvider({
     await load(seasonIdRef.current);
   }, [load]);
 
-  const reload = useCallback(() => load(seasonIdRef.current), [load]);
+  // Not `seasonIdRef`: after a failed start it is the active season, although
+  // the person opened a link to an archived one.
+  const reload = useCallback(() => load(), [load]);
 
   const value = useMemo<LeagueDataContextValue>(
     () => ({
@@ -544,6 +668,7 @@ export function LeagueDataProvider({
       saveDiscipline,
       exportTiesJson,
       importTiesJson,
+      resetTie,
       resetLocalOverrides,
       reload,
     }),
@@ -577,6 +702,7 @@ export function LeagueDataProvider({
       saveDiscipline,
       exportTiesJson,
       importTiesJson,
+      resetTie,
       resetLocalOverrides,
       reload,
     ],

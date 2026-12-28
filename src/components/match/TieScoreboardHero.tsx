@@ -12,6 +12,7 @@ import {
   type Team,
   type Tie,
 } from '../../types/domain';
+import { copyText } from '../../utils/shareLink';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
 import { RollingNumber } from '../ui/RollingNumber';
 import { TieStatusBadge } from './OutcomeBadge';
@@ -42,11 +43,7 @@ export function TieScoreboardHero({
     ]
       .filter(Boolean)
       .join(', ');
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // Ignore clipboard failures
-    }
+    if (!(await copyText(text, 'Adresse kopieren:'))) return;
     setCopiedAddr(true);
     window.setTimeout(() => setCopiedAddr(false), 2000);
   };
@@ -80,7 +77,7 @@ export function TieScoreboardHero({
         {/* Top Meta Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <TieStatusBadge status={tie.status} />
+            <TieStatusBadge tie={tie} />
             <span className="font-medium text-slate-300">
               {team?.division ?? 'BLV-NRW'} · Spieltag {tie.matchday} · Saison{' '}
               {tie.season}
@@ -96,25 +93,24 @@ export function TieScoreboardHero({
         </div>
 
         {/* Center Scoreboard with @number-flow rolling digits & dual club crests */}
-        <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
-          <div className="flex min-w-0 items-center gap-2.5 text-left sm:gap-3.5">
-            <TeamClubCrest
-              teamName={tie.homeTeamName}
-              size="lg"
-              surface="dark"
-              className="hidden sm:inline-flex"
-            />
-            <div className="min-w-0">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:items-center sm:gap-6">
+          {/* On a phone (upright or on its side) the crest stands above the
+              name. Side by side, the name has no room and breaks inside a
+              word. Words with up to 10 letters fit into one line, only longer
+              ones get a hyphen. */}
+          <div className="flex min-w-0 flex-col items-start gap-2 text-left md:flex-row md:items-center md:gap-3.5">
+            <TeamClubCrest teamName={tie.homeTeamName} size="lg" surface="dark" />
+            <div className="w-full min-w-0 md:w-auto">
               <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 Heim
               </span>
-              <h1 className="mt-1 text-base font-black leading-tight sm:text-2xl lg:text-3xl">
+              <h1 className="mt-1 hyphens-auto text-balance break-words text-sm font-black leading-tight [hyphenate-limit-chars:9] min-[350px]:[hyphenate-limit-chars:11] min-[375px]:text-[15px] sm:text-2xl lg:text-3xl">
                 {tie.homeTeamName}
               </h1>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white/[0.06] px-4 py-3 text-center ring-1 ring-white/10 sm:px-8 sm:py-4">
+          <div className="self-center rounded-2xl bg-white/[0.06] px-4 py-3 text-center ring-1 ring-white/10 sm:px-8 sm:py-4">
             <div className="flex items-center justify-center gap-2 text-3xl font-black tracking-tight sm:text-5xl">
               <RollingNumber value={summary.homeMatches} />
               <span className="text-slate-500">:</span>
@@ -125,21 +121,16 @@ export function TieScoreboardHero({
             </div>
           </div>
 
-          <div className="flex min-w-0 items-center justify-end gap-2.5 text-right sm:gap-3.5">
-            <div className="min-w-0">
+          <div className="flex min-w-0 flex-col-reverse items-end justify-end gap-2 text-right md:flex-row md:items-center md:gap-3.5">
+            <div className="w-full min-w-0 md:w-auto">
               <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 Gast
               </span>
-              <div className="mt-1 text-base font-black leading-tight sm:text-2xl lg:text-3xl">
+              <div className="mt-1 hyphens-auto text-balance break-words text-sm font-black leading-tight [hyphenate-limit-chars:9] min-[350px]:[hyphenate-limit-chars:11] min-[375px]:text-[15px] sm:text-2xl lg:text-3xl">
                 {tie.awayTeamName}
               </div>
             </div>
-            <TeamClubCrest
-              teamName={tie.awayTeamName}
-              size="lg"
-              surface="dark"
-              className="hidden sm:inline-flex"
-            />
+            <TeamClubCrest teamName={tie.awayTeamName} size="lg" surface="dark" />
           </div>
         </div>
 
@@ -183,6 +174,12 @@ export function TieScoreboardHero({
           </div>
         </div>
 
+        {tie.status === 'cancelled' && (
+          <div className="mt-4 rounded-lg bg-white/10 px-3.5 py-2 text-center text-xs font-semibold text-slate-200 ring-1 ring-white/15">
+            Diese Begegnung ist abgesagt und zählt nicht für die Tabelle.
+          </div>
+        )}
+
         {tie.tieWalkover && (
           <div className="mt-4 rounded-lg bg-amber-500/15 px-3.5 py-2 text-center text-xs font-semibold text-amber-200 ring-1 ring-amber-500/40">
             {tie.tieWalkover === 'home_walkover_win'
@@ -193,8 +190,9 @@ export function TieScoreboardHero({
 
         {summary.usesHeadlineFallback && (
           <div className="mt-4 rounded-lg bg-sky-500/10 px-3.5 py-2 text-center text-xs text-sky-200 ring-1 ring-sky-500/30">
-            Offizielles Endergebnis übernommen – Einzelergebnisse noch nicht
-            eingetragen.
+            {summary.decidedDisciplines === 0
+              ? 'Offizielles Endergebnis übernommen – Einzelergebnisse noch nicht eingetragen.'
+              : 'Offizielles Endergebnis von turnier.de. Die Einzelergebnisse sind nicht vollständig oder ergeben eine andere Summe.'}
           </div>
         )}
 

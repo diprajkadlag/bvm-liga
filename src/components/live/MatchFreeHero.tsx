@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
+import { isCurrentOrAhead } from '../../domain/tieStatus';
 import {
   buildGoogleMapsUrl,
   formatGermanDate,
@@ -24,6 +25,7 @@ import {
 } from '../../types/domain';
 import { ClubLogo } from '../brand/ClubLogo';
 import { CountdownClock } from './CountdownClock';
+import { RESULT_LOOK } from './resultLook';
 
 interface MatchFreeHeroProps {
   teams: Team[];
@@ -60,11 +62,7 @@ export function MatchFreeHero({
   const nextTie = useMemo(
     () =>
       scopedTies
-        .filter(
-          (t) =>
-            (t.status === 'scheduled' || t.status === 'postponed') &&
-            new Date(t.scheduledAt).getTime() >= nowMs - 3600_000,
-        )
+        .filter((t) => isCurrentOrAhead(t, nowMs))
         .sort(
           (a, b) =>
             new Date(a.scheduledAt).getTime() -
@@ -124,6 +122,7 @@ export function MatchFreeHero({
           >
             <button
               type="button"
+              aria-pressed={selectedTeamId === 'all'}
               onClick={() => setManualTeamId('all')}
               className={`touch-manipulation min-h-[34px] shrink-0 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
                 selectedTeamId === 'all'
@@ -140,6 +139,7 @@ export function MatchFreeHero({
                 <button
                   key={team.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setManualTeamId(team.id)}
                   className={`touch-manipulation inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
                     active
@@ -183,11 +183,11 @@ export function MatchFreeHero({
 
                 <div>
                   <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
-                    {nextTie.homeTeamName}
+                    <span className="inline-block">{nextTie.homeTeamName}</span>
                     <span className="mx-2 text-base font-medium text-slate-400">
                       vs.
                     </span>
-                    {nextTie.awayTeamName}
+                    <span className="inline-block">{nextTie.awayTeamName}</span>
                   </h2>
                   <p className="tabular-nums mt-1.5 text-sm font-medium text-slate-600 dark:text-slate-300">
                     {formatGermanDate(nextTie.scheduledAt)} ·{' '}
@@ -246,8 +246,9 @@ export function MatchFreeHero({
             </div>
           ) : (
             <div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-              Für diese Mannschaft sind in dieser Staffel aktuell keine offenen
-              Termine hinterlegt.
+              {selectedTeamId === 'all'
+                ? 'In dieser Saison sind aktuell keine offenen Termine hinterlegt.'
+                : 'Für diese Mannschaft sind in dieser Staffel aktuell keine offenen Termine hinterlegt.'}
             </div>
           )}
         </div>
@@ -264,7 +265,7 @@ export function MatchFreeHero({
             <Link
               to={
                 selectedTeamId === 'all'
-                  ? '/spielplan?status=completed'
+                  ? '/spielplan?cat=all&team=all&status=completed'
                   : `/spielplan?team=${selectedTeamId}&status=completed`
               }
               className="text-xs font-semibold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent"
@@ -277,24 +278,13 @@ export function MatchFreeHero({
             {recentCompleted.map((tie) => {
               const summary = summarizeTie(tie);
               const tMeta = teamsById.get(tie.teamId);
-              const stripe =
-                summary.bvmOutcome === 'win'
-                  ? 'border-l-emerald-500'
-                  : summary.bvmOutcome === 'draw'
-                    ? 'border-l-amber-500'
-                    : 'border-l-rose-500';
-              const badgeCls =
-                summary.bvmOutcome === 'win'
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : summary.bvmOutcome === 'draw'
-                    ? 'text-amber-700 dark:text-amber-400'
-                    : 'text-rose-700 dark:text-rose-400';
+              const look = RESULT_LOOK[summary.bvmOutcome];
 
               return (
                 <Link
                   key={tie.id}
                   to={`/match/${tie.id}`}
-                  className={`flex items-center justify-between gap-3 border-l-4 ${stripe} px-4 py-3.5 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40`}
+                  className={`flex items-center justify-between gap-3 border-l-4 ${look.stripe} px-4 py-3.5 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40`}
                 >
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
@@ -316,26 +306,24 @@ export function MatchFreeHero({
                         {tie.isHome ? 'Heim' : 'Auswärts'}
                       </span>
                     </div>
-                    <div className="truncate text-sm font-bold text-slate-950 dark:text-white">
-                      {tie.homeTeamName}{' '}
+                    <div className="text-sm font-bold text-slate-950 dark:text-white">
+                      <span className="inline-block">{tie.homeTeamName}</span>{' '}
                       <span className="font-normal text-slate-400">vs.</span>{' '}
-                      {tie.awayTeamName}
+                      <span className="inline-block">{tie.awayTeamName}</span>
                     </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-3">
                     <div className="text-right">
                       <div className="tabular-nums text-base font-black text-slate-950 dark:text-white">
-                        {summary.homeMatches} : {summary.awayMatches}
+                        {summary.bvmOutcome === 'pending'
+                          ? '– : –'
+                          : `${summary.homeMatches} : ${summary.awayMatches}`}
                       </div>
                       <div
-                        className={`text-[10px] font-bold uppercase tracking-wider ${badgeCls}`}
+                        className={`text-[10px] font-bold uppercase tracking-wider ${look.text}`}
                       >
-                        {summary.bvmOutcome === 'win'
-                          ? 'Sieg'
-                          : summary.bvmOutcome === 'draw'
-                            ? 'Remis'
-                            : 'Niederlage'}
+                        {look.label}
                       </div>
                     </div>
                     <ArrowRight

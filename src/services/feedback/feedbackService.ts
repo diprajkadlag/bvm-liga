@@ -8,6 +8,7 @@ import {
   stripUndefined,
 } from '../data/firebaseAdapter';
 import { attachCaptainProofToBatch } from '../data/firestoreAuthProof';
+import { getFirestoreClient as connectToFirestore } from '../data/firestoreClient';
 import type {
   FeedbackCategory,
   FeedbackEntry,
@@ -124,11 +125,6 @@ function mergeFeedbackLists(
   );
 }
 
-let firestoreClientPromise: Promise<{
-  db: import('firebase/firestore').Firestore;
-  fs: typeof import('firebase/firestore');
-}> | null = null;
-
 // Tracks latest confirmed Firestore document IDs so unsynced local entries can be retried cleanly
 let lastKnownCloudIds = new Set<string>();
 let autoFlushInFlight = false;
@@ -136,31 +132,7 @@ const attemptedAutoFlushIds = new Set<string>();
 
 async function getFirestoreClient() {
   const cfg = getFirebaseEnvConfig();
-  if (!cfg) return null;
-  if (!firestoreClientPromise) {
-    firestoreClientPromise = (async () => {
-      const [appMod, fs] = await Promise.all([
-        import('firebase/app'),
-        import('firebase/firestore'),
-      ]);
-      const app =
-        appMod.getApps().length > 0
-          ? appMod.getApp()
-          : appMod.initializeApp(cfg);
-      let db: import('firebase/firestore').Firestore;
-      try {
-        db = fs.initializeFirestore(app, {
-          localCache: fs.persistentLocalCache({
-            tabManager: fs.persistentMultipleTabManager(),
-          }),
-        });
-      } catch {
-        db = fs.getFirestore(app);
-      }
-      return { db, fs };
-    })();
-  }
-  return firestoreClientPromise;
+  return cfg ? connectToFirestore(cfg) : null;
 }
 
 function isPermissionDenied(err: unknown): boolean {

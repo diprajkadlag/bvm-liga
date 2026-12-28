@@ -1,22 +1,10 @@
 import { expect, test } from './fixtures';
-
-async function assertNoHorizontalOverflow(
-  page: import('@playwright/test').Page,
-) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(
-    scrollWidth,
-    `Expected zero horizontal overflow (${scrollWidth} <= ${clientWidth})`,
-  ).toBeLessThanOrEqual(clientWidth);
-}
+import { expectNoHorizontalScroll } from './helpers';
 
 test('Meine Mannschaft wählen persists and auto-selects & highlights the team across Teams, Spielplan, and Live', async ({
   page,
-}, testInfo) => {
-  const isMobile = testInfo.project.name.includes('mobile');
+  isMobile,
+}) => {
   const nav = page.getByRole('navigation', {
     name: isMobile ? 'Mobile Navigation' : 'Hauptnavigation',
   });
@@ -24,14 +12,14 @@ test('Meine Mannschaft wählen persists and auto-selects & highlights the team a
   // 1. Open Teams landing page and pick 1. BV Mülheim 7 via "Meine Mannschaft wählen"
   await page.goto('#/teams');
   await expect(page.getByRole('heading', { name: 'Mannschaften' })).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await page.getByRole('button', { name: 'Meine Mannschaft wählen' }).click();
   const listbox = page.getByRole('listbox', {
     name: 'Meine Mannschaft auswählen',
   });
   await expect(listbox).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await listbox.getByRole('option', { name: /1\. BV Mülheim 7\b/ }).click();
 
   const bvm7Banner = page
@@ -52,7 +40,7 @@ test('Meine Mannschaft wählen persists and auto-selects & highlights the team a
       .first()
       .getByText('Mein Team'),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 2. Navigate to Spielplan -> Senioren + 1. BV Mülheim 7 auto-selected & highlighted
   await nav.getByRole('link', { name: 'Spielplan' }).click();
@@ -66,7 +54,7 @@ test('Meine Mannschaft wählen persists and auto-selects & highlights the team a
     page.getByRole('button', { name: 'Mannschaft filtern' }),
   ).toContainText('1. BV Mülheim 7');
   await expect(page.getByText('Mein Team').first()).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 3. Navigate to Live -> BVM 7 auto-selected in MatchFreeHero & shows its fixture
   await nav.getByRole('link', { name: 'Live' }).click();
@@ -76,7 +64,7 @@ test('Meine Mannschaft wählen persists and auto-selects & highlights the team a
   await expect(
     page.getByText('1. BV Mülheim 7').locator('visible=true').first(),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 4. Reset selection on Teams -> Spielplan reverts to Alle
   await nav.getByRole('link', { name: 'Teams' }).click();

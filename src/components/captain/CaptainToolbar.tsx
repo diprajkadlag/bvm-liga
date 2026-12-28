@@ -16,6 +16,7 @@ import { summarizeTie } from '../../domain/aggregation';
 import { formatIsoDateForFilename } from '../../domain/timezone';
 import { getDisciplineOrderForTie, type Tie, type TieStatus } from '../../types/domain';
 import type { ImportResult } from '../../types/sync';
+import { downloadFile } from '../../utils/downloadFile';
 
 interface CaptainToolbarProps {
   tie: Tie;
@@ -25,7 +26,8 @@ interface CaptainToolbarProps {
   onOpenLineupWizard?: () => void;
   onOpenOpponentShare?: () => void;
   onShareLiveLink?: () => void;
-  onResetMatch?: () => Promise<void>;
+  /** Gives back `false` when the entries are still there */
+  onResetMatch?: () => Promise<boolean>;
   onUpdateTie: (next: Tie) => Promise<void>;
   onExportJson: () => string;
   onImportJson: (raw: string) => Promise<ImportResult>;
@@ -37,6 +39,9 @@ const STATUS_OPTIONS: { value: TieStatus; label: string }[] = [
   { value: 'live', label: 'Live' },
   { value: 'completed', label: 'Beendet' },
 ];
+
+const labelOf = (status: TieStatus) =>
+  STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status;
 
 export function CaptainToolbar({
   tie,
@@ -52,7 +57,7 @@ export function CaptainToolbar({
   onImportJson,
   onResetLocal,
 }: CaptainToolbarProps) {
-  const { adapterMode } = useLeagueData();
+  const { adapterMode, pendingCount } = useLeagueData();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{
     type: 'ok' | 'err';
@@ -64,8 +69,22 @@ export function CaptainToolbar({
   const summary = summarizeTie(tie);
   const totalMatches = getDisciplineOrderForTie(tie).length;
 
+  // The app never hides a result or a cancellation of turnier.de
+  const isFixedByLeague =
+    tie.syncSource === 'github-sync' &&
+    (tie.status === 'completed' || tie.status === 'cancelled');
+  const refuseChange = () =>
+    setMessage({
+      type: 'err',
+      text: 'Status und Wertung kommen von turnier.de. Sie lassen sich hier nicht ändern.',
+    });
+
   const handleStatusChange = async (nextStatus: TieStatus) => {
     if (nextStatus === tie.status) return;
+    if (isFixedByLeague) {
+      refuseChange();
+      return;
+    }
     if (
       nextStatus === 'completed' &&
       !tie.tieWalkover &&
@@ -77,16 +96,33 @@ export function CaptainToolbar({
     await onUpdateTie({ ...tie, status: nextStatus });
     setMessage({
       type: 'ok',
-      text: `Status auf „${STATUS_OPTIONS.find((s) => s.value === nextStatus)?.label ?? nextStatus}“ gesetzt.`,
+      text: `Status auf „${labelOf(nextStatus)}“ gesetzt.`,
     });
   };
 
   const handleTieWalkover = async (
     value: 'none' | 'home_walkover_win' | 'away_walkover_win',
   ) => {
-    if (value === 'none') {
-      await onUpdateTie({ ...tie, tieWalkover: null });
-      setMessage({ type: 'ok', text: 'Gesamt-Kampflos zurückgesetzt.' });
+    if (isFixedByLeague) {
+      refuseChange();
+    } else if (value === 'none') {
+      const regular: Tie = { ...tie, tieWalkover: null };
+      const hasStarted = tie.disciplines.some(
+        (d) => d.sets.length > 0 || d.outcome !== 'pending',
+      );
+      // "Kampflos" had set "Beendet". Without it the results say how far the match is.
+      const status: TieStatus =
+        tie.officialHeadlineScore ||
+        summarizeTie(regular).decidedDisciplines === totalMatches
+          ? 'completed'
+          : hasStarted
+            ? 'live'
+            : 'scheduled';
+      await onUpdateTie({ ...regular, status });
+      setMessage({
+        type: 'ok',
+        text: `„Kampflos“ zurückgenommen. Der Status ist jetzt „${labelOf(status)}“.`,
+      });
     } else {
       await onUpdateTie({
         ...tie,
@@ -104,15 +140,11 @@ export function CaptainToolbar({
   };
 
   const handleExport = () => {
-    const content = onExportJson();
-    const blob = new Blob([content], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ties_${formatIsoDateForFilename(new Date().toISOString())}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setMessage({ type: 'ok', text: 'JSON-Backup heruntergeladen.' });
+    downloadFile(
+      new Blob([onExportJson()], { type: 'application/json' }),
+      `ties_${formatIsoDateForFilename(new Date().toISOString())}.json`,
+    );
+    setMessage({ type: 'ok', text: 'JSON-Backup: Download gestartet.' });
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -136,22 +168,33 @@ export function CaptainToolbar({
 
   const handleResetMatch = async () => {
     if (!onResetMatch) return;
+    const isOnline = adapterMode === 'firebase';
     const ok = window.confirm(
-      'Diese Begegnung komplett zurücksetzen? Alle Spielstände, Spielernamen und der Gegner-Link werden auf allen Geräten geleert.',
+      `Alle Eingaben zu dieser Begegnung${isOnline ? ' auf allen Geräten' : ''} löschen? Spielstände, Namen, Gegner-Link und Unterschriften werden entfernt. Danach gilt wieder der Stand von turnier.de.`,
     );
     if (!ok) return;
-    await onResetMatch();
-    setMessage({
-      type: 'ok',
-      text: 'Begegnung auf allen Geräten zurückgesetzt.',
-    });
+    if (await onResetMatch()) {
+      setMessage({
+        type: 'ok',
+        text: 'Eingaben gelöscht. Es gilt wieder der Stand von turnier.de.',
+      });
+    } else {
+      setMessage({
+        type: 'err',
+        text: `Zurücksetzen nicht möglich. Die Eingaben sind noch da.${isOnline ? ' Bitte die Team-PIN prüfen.' : ''}`,
+      });
+    }
   };
 
   const handleReset = async () => {
+    const unsent =
+      pendingCount > 0
+        ? ` Achtung: Noch nicht gesendete Eingaben gehen dabei verloren (Anzahl: ${pendingCount}).`
+        : '';
     const promptText =
       adapterMode === 'firebase'
-        ? 'Nur den lokalen Browser-Cache leeren? Cloud-Spielstände bleiben erhalten und werden neu geladen.'
-        : 'Achtung (Lokal-Modus): Alle lokal gespeicherten Spielstände und Gegner-Aufstellungen in diesem Browser werden unwiderruflich gelöscht. Vorher ggf. „JSON-Backup“ herunterladen. Fortfahren?';
+        ? `Nur den lokalen Browser-Cache leeren? Cloud-Spielstände bleiben erhalten und werden neu geladen.${unsent}`
+        : 'Achtung (Lokal-Modus): Alle lokal gespeicherten Spielstände und Gegner-Aufstellungen in diesem Browser werden unwiderruflich gelöscht. Vorher bei Bedarf mit „Export JSON“ sichern. Fortfahren?';
     const ok = window.confirm(promptText);
     if (!ok) return;
     await onResetLocal();
@@ -182,6 +225,7 @@ export function CaptainToolbar({
             <button
               key={opt.value}
               type="button"
+              aria-pressed={tie.status === opt.value}
               onClick={() => void handleStatusChange(opt.value)}
               className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
                 tie.status === opt.value
@@ -249,7 +293,10 @@ export function CaptainToolbar({
 
       {/* Confirmation Guard when ending a tie with open disciplines */}
       {confirmComplete && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+        >
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
@@ -358,7 +405,7 @@ export function CaptainToolbar({
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Begegnung zurücksetzen (Testdaten)</span>
+                <span>Begegnung zurücksetzen</span>
               </button>
             )}
 

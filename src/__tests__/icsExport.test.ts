@@ -120,8 +120,13 @@ describe('RFC 5545 ICS calendar export', () => {
     });
 
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
-    expect(ics).toContain('SUMMARY:[Auswärts] BC RW Borbeck 3 vs. 1. BV Mülheim 7');
+    expect(ics).toContain(
+      'SUMMARY:[Abgesagt] [Auswärts] BC RW Borbeck 3 vs. 1. BV Mülheim 7\r\n',
+    );
     expect(ics).toContain('STATUS:CANCELLED\r\n');
+    // Only the cancelled match carries the mark
+    expect(ics.match(/\[Abgesagt\]/g)).toHaveLength(1);
+    expect(ics).toContain('SUMMARY:[Heim] 1. BV Mülheim 7 vs. Tbd. Osterfeld 2\r\n');
     expect(ics).not.toContain('invalid-date-tie');
   });
 
@@ -144,5 +149,54 @@ describe('RFC 5545 ICS calendar export', () => {
     expect(ics).not.toContain('\r\nSUMMARY:INJECTED');
     expect(ics).toContain('STATUS:TENTATIVE\r\n');
     expect(ics).toContain('[Verlegt] [Heim]');
+  });
+
+  it.each([
+    // [case, scheduledAt, start, end]
+    ['winter time', '2027-01-16T18:00:00+01:00', '20270116T180000', '20270116T210000'],
+    ['summer time', '2026-09-12T18:00:00+02:00', '20260912T180000', '20260912T210000'],
+    ['summer time, given in UTC', '2026-09-12T16:00:00Z', '20260912T180000', '20260912T210000'],
+    ['first day of winter time', '2026-10-25T11:00:00+01:00', '20261025T110000', '20261025T140000'],
+    ['first day of summer time', '2027-03-28T11:00:00+02:00', '20270328T110000', '20270328T140000'],
+    ['end on the next day', '2027-01-16T22:30:00+01:00', '20270116T223000', '20270117T013000'],
+    ['start at midnight', '2027-01-17T00:00:00+01:00', '20270117T000000', '20270117T030000'],
+  ])('writes the wall clock time of Berlin: %s', (_case, scheduledAt, start, end) => {
+    const ics = buildSingleTieIcs({
+      tie: { ...homeTie, scheduledAt },
+      seasonId: '2026-27',
+      baseUrl: 'https://liga.1-bv-muelheim.de/',
+    });
+    expect(ics).toContain(`DTSTART;TZID=Europe/Berlin:${start}\r\n`);
+    expect(ics).toContain(`DTEND;TZID=Europe/Berlin:${end}\r\n`);
+  });
+
+  it('keeps two matches of one team on one day as two events', () => {
+    const ics = buildScheduleIcs({
+      ties: [
+        { ...homeTie, id: 'tie-morning', scheduledAt: '2027-01-23T11:00:00+01:00' },
+        { ...homeTie, id: 'tie-afternoon', scheduledAt: '2027-01-23T15:00:00+01:00' },
+      ],
+      teamsById: new Map([['bvm-7', sampleTeam]]),
+      venuesById: new Map(),
+      seasonId: '2026-27',
+    });
+    expect(ics.match(/^UID:.*$/gm)?.map((line) => line.trim())).toEqual([
+      'UID:tie-morning@bvm-liga.de',
+      'UID:tie-afternoon@bvm-liga.de',
+    ]);
+    expect(ics).toContain('DTSTART;TZID=Europe/Berlin:20270123T110000');
+    expect(ics).toContain('DTSTART;TZID=Europe/Berlin:20270123T150000');
+  });
+
+  it('gives a valid calendar without events for an empty match list', () => {
+    const ics = buildScheduleIcs({
+      ties: [],
+      teamsById: new Map(),
+      venuesById: new Map(),
+      seasonId: '2026-27',
+    });
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+    expect(ics).not.toContain('BEGIN:VEVENT');
   });
 });

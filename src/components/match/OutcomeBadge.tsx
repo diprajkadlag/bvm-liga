@@ -1,7 +1,8 @@
-import type { DisciplineOutcome, TieStatus } from '../../types/domain';
+import { isAwaitingResult } from '../../domain/tieStatus';
+import type { DisciplineOutcome, Tie } from '../../types/domain';
 
-export function TieStatusBadge({ status }: { status: TieStatus }) {
-  switch (status) {
+export function TieStatusBadge({ tie }: { tie: Tie }) {
+  switch (tie.status) {
     case 'live':
       return (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
@@ -30,7 +31,7 @@ export function TieStatusBadge({ status }: { status: TieStatus }) {
     default:
       return (
         <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-          Geplant
+          {isAwaitingResult(tie) ? 'Offen' : 'Geplant'}
         </span>
       );
   }

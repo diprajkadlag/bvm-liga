@@ -1,7 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { summarizeTie } from '../domain/aggregation';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { computeTeamRecord, summarizeTie } from '../domain/aggregation';
 import {
   ClubConfigSchema,
   HallArraySchema,
@@ -12,186 +10,431 @@ import {
   TieArraySchema,
   VenueArraySchema,
 } from '../domain/schemas';
+import { DEFAULT_SEASON_ID } from '../services/data/localAdapter';
+import {
+  DISCIPLINE_META,
+  DISCIPLINE_ORDER,
+  MINI_DISCIPLINE_ORDER,
+  type SetScore,
+  type StandingsRow,
+  type Tie,
+} from '../types/domain';
+import { readPublicData, sets } from './helpers/leagueFixtures';
 
-function readJson(relPath: string): unknown {
-  return JSON.parse(
-    fs.readFileSync(path.resolve(process.cwd(), 'public/data', relPath), 'utf8'),
+function loadSeason(id: string) {
+  const read = (name: string) => readPublicData(`${id}/${name}.json`);
+  return {
+    venues: VenueArraySchema.parse(read('venues')),
+    halls: HallArraySchema.parse(read('halls')),
+    teams: TeamArraySchema.parse(read('teams')),
+    ties: TieArraySchema.parse(read('ties')) as Tie[],
+    standings: TeamStandingsArraySchema.parse(read('standings')),
+    rosters: TeamRosterArraySchema.parse(read('rosters')),
+  };
+}
+
+function duplicates(values: string[]): string[] {
+  return values.filter((value, i) => values.indexOf(value) !== i);
+}
+
+function idsWhere(ties: Tie[], isWrong: (tie: Tie) => boolean): string[] {
+  return ties.filter(isWrong).map((tie) => tie.id);
+}
+
+/** Winner of a finished set by the rules of the game: 21 points, two ahead after 20:20, end at 30. */
+function setWinner({ home, away }: SetScore): 'home' | 'away' | null {
+  const high = Math.max(home, away);
+  const low = Math.min(home, away);
+  const finished =
+    high === 21
+      ? low < 20
+      : high > 21 && high < 30
+        ? high - low === 2
+        : high === 30 && (low === 28 || low === 29);
+  if (!finished) return null;
+  return home > away ? 'home' : 'away';
+}
+
+function hasResult(tie: Tie): boolean {
+  return (
+    Boolean(tie.tieWalkover) ||
+    Boolean(tie.officialHeadlineScore) ||
+    tie.disciplines.some((d) => d.outcome !== 'pending')
   );
 }
 
-describe('Multi-season manifest & seed data integrity', () => {
-  it('validates seasons.json with exactly one active season and official 7-team archived 2025-26 data', () => {
-    const seasons = SeasonManifestArraySchema.parse(readJson('seasons.json'));
+const seasons = SeasonManifestArraySchema.parse(readPublicData('seasons.json'));
+
+describe('Season list and club config', () => {
+  it('has exactly one active season, and the app starts with it', () => {
     const active = seasons.filter((s) => s.status === 'active');
-    const archived = seasons.filter((s) => s.status === 'archived');
-    expect(active).toHaveLength(1);
-    expect(active[0]?.id).toBe('2026-27');
-    const s25 = archived.find((s) => s.id === '2025-26');
-    expect(s25).toBeDefined();
-    expect(s25?.turnierDeConfig?.tournamentId).toBe(
-      '925D6245-1FA1-496D-9810-1439487E5801',
-    );
-    expect(s25?.turnierDeConfig?.clubId).toBe('36');
-
-    const venues25 = VenueArraySchema.parse(readJson('2025-26/venues.json'));
-    const teams25 = TeamArraySchema.parse(readJson('2025-26/teams.json'));
-    const ties25 = TieArraySchema.parse(readJson('2025-26/ties.json'));
-
-    expect(teams25).toHaveLength(13);
-    for (let n = 1; n <= 7; n++) {
-      expect(
-        teams25.some((t) => t.id === `bvm-${n}` && t.season === '2025/26' && t.category === 'senioren'),
-      ).toBe(true);
+    expect(active.map((s) => s.id)).toEqual([DEFAULT_SEASON_ID]);
+    expect(duplicates(seasons.map((s) => s.id))).toEqual([]);
+    for (const season of seasons) {
+      expect(season.shortLabel).toBe(season.id.replace('-', '/'));
+      // The sync needs both to find the season on dbv.turnier.de
+      expect(season.turnierDeConfig?.tournamentId).toMatch(/^[0-9A-F-]{36}$/i);
+      expect(season.turnierDeConfig?.clubId).toMatch(/^\d+$/);
     }
-    for (const id of ['bvm-j1', 'bvm-j2', 'bvm-s1', 'bvm-m1', 'bvm-m2', 'bvm-m3']) {
-      expect(
-        teams25.some((t) => t.id === id && t.season === '2025/26' && t.category === 'jugend'),
-      ).toBe(true);
-    }
-    expect(ties25.length).toBeGreaterThanOrEqual(120);
-    const vIds25 = new Set(venues25.map((v) => v.id));
-    const tIds25 = new Set(teams25.map((t) => t.id));
-    for (const tie of ties25) {
-      expect(tie.season).toBe('2025/26');
-      expect(vIds25.has(tie.venueId)).toBe(true);
-      expect(tIds25.has(tie.teamId)).toBe(true);
-    }
-    const fullScorecards = ties25.filter(
-      (t) =>
-        t.status === 'completed' && !summarizeTie(t).usesHeadlineFallback,
-    );
-    expect(fullScorecards.length).toBeGreaterThanOrEqual(30);
   });
 
-  it('validates active 2026/27 club-config, venues, teams (Senioren + Jugend), and ties against Zod v4 schemas', () => {
-    const config = ClubConfigSchema.parse(readJson('club-config.json'));
-    const venues = VenueArraySchema.parse(readJson('2026-27/venues.json'));
-    const teams = TeamArraySchema.parse(readJson('2026-27/teams.json'));
-    const ties = TieArraySchema.parse(readJson('2026-27/ties.json'));
-
-    expect(config.featuredTeamId ?? null).toBeNull();
+  it('has a valid club config: youth is on and no team is preferred', () => {
+    const config = ClubConfigSchema.parse(readPublicData('club-config.json'));
     expect(config.enableYouthCategory).toBe(true);
-    expect(teams).toHaveLength(15);
-    expect(teams.filter((t) => t.category === 'senioren')).toHaveLength(7);
-    expect(teams.filter((t) => t.category === 'jugend')).toHaveLength(8);
-    expect(teams.some((t) => t.isFeatured)).toBe(false);
-    expect(teams.find((t) => t.id === 'bvm-m2')?.scoringFormat).toBe('nrw-6-21');
-    expect(teams.find((t) => t.id === 'bvm-j1')?.scoringFormat).toBe('nrw-8-21');
-    expect(venues.length).toBeGreaterThanOrEqual(10);
-    expect(ties.length).toBeGreaterThanOrEqual(150);
+    expect(config.featuredTeamId ?? null).toBeNull();
+    expect(config.season).toBe(
+      seasons.find((s) => s.status === 'active')?.shortLabel,
+    );
+  });
+});
 
-    // Ensure 6-match Mini ties contain Mini discipline codes
-    const m2Completed = ties.find((t) => t.teamId === 'bvm-m2' && t.status === 'completed');
-    expect(m2Completed).toBeDefined();
-    expect(m2Completed?.disciplines).toHaveLength(6);
-    expect(m2Completed?.disciplines.map((d) => d.code)).toEqual([
-      '1D',
-      '2D',
-      '1E',
-      '2E',
-      '3E',
-      '4E',
-    ]);
-
-    const venueIds = new Set(venues.map((v) => v.id));
-    const teamIds = new Set(teams.map((t) => t.id));
-    for (const tie of ties) {
-      expect(venueIds.has(tie.venueId)).toBe(true);
-      expect(teamIds.has(tie.teamId)).toBe(true);
-    }
+/**
+ * The sync changes the active season every day, and a failed test stops the
+ * release. So this block has only rules that are always true, and no numbers.
+ */
+describe.each(seasons)('Season $id: rules that hold after each sync', (season) => {
+  let data: ReturnType<typeof loadSeason>;
+  beforeAll(() => {
+    data = loadSeason(season.id);
   });
 
-  it('contains exact Dec 19, 2026 scorecard for 1. BV Mülheim 7 (match 3802)', () => {
-    const ties = TieArraySchema.parse(readJson('2026-27/ties.json'));
-    const dec19 = ties.find((t) => t.id === '2026-27-bvm-7-m3802');
-    expect(dec19).toBeDefined();
-    expect(dec19?.homeTeamName).toBe('Tbd. Osterfeld 2');
-    expect(dec19?.awayTeamName).toBe('1. BV Mülheim 7');
-    expect(dec19?.status).toBe('completed');
-
-    const summary = summarizeTie(dec19!);
-    expect(summary.homeMatches).toBe(6);
-    expect(summary.awayMatches).toBe(2);
-    expect(summary.usesHeadlineFallback).toBe(false);
-
-    const he3 = dec19!.disciplines.find((d) => d.code === '3HE');
-    expect(he3?.awayPlayers).toEqual(['Kadlag Dipraj']);
-    expect(he3?.sets).toEqual([
-      { home: 17, away: 21 },
-      { home: 13, away: 21 },
-    ]);
-
-    const gd = dec19!.disciplines.find((d) => d.code === 'GD');
-    expect(gd?.awayPlayers).toEqual(['Heiko Riedel', 'Anna Zeidler']);
+  it('gives each entry its own ID', () => {
+    expect(duplicates(data.venues.map((v) => v.id))).toEqual([]);
+    expect(duplicates(data.halls.map((h) => h.id))).toEqual([]);
+    expect(duplicates(data.teams.map((t) => t.id))).toEqual([]);
+    expect(duplicates(data.ties.map((t) => t.id))).toEqual([]);
+    expect(
+      duplicates(
+        data.rosters.flatMap((r) => [...r.men, ...r.women].map((p) => p.id)),
+      ),
+    ).toEqual([]);
   });
 
-  it('validates official standings.json, rosters.json, and halls.json for both 2026-27 and 2025-26', () => {
-    const expectedCounts = { '2026-27': 15, '2025-26': 13 } as const;
-    for (const seasonId of ['2026-27', '2025-26'] as const) {
-      const halls = HallArraySchema.parse(readJson(`${seasonId}/halls.json`));
-      const rosters = TeamRosterArraySchema.parse(
-        readJson(`${seasonId}/rosters.json`),
+  it('has the same halls in venues.json and halls.json, and a home hall', () => {
+    expect(data.halls.map((h) => h.id).sort()).toEqual(
+      data.venues.map((v) => v.id).sort(),
+    );
+    expect(data.halls.some((h) => h.isHomeHall)).toBe(true);
+  });
+
+  it('knows the team and the hall of each match', () => {
+    const teamIds = new Set(data.teams.map((t) => t.id));
+    const hallIds = new Set(data.halls.map((h) => h.id));
+    expect(data.ties.length).toBeGreaterThan(0);
+    expect(idsWhere(data.ties, (t) => !teamIds.has(t.teamId))).toEqual([]);
+    // "offen": turnier.de has no hall for this match yet
+    expect(
+      idsWhere(data.ties, (t) => t.venueId !== 'offen' && !hallIds.has(t.venueId)),
+    ).toEqual([]);
+    expect(
+      data.teams.filter((t) => !hallIds.has(t.defaultVenueId)).map((t) => t.id),
+    ).toEqual([]);
+  });
+
+  it('has one table and one roster for each team, with the season of the folder', () => {
+    const teamIds = data.teams.map((t) => t.id).sort();
+    expect(data.standings.map((s) => s.teamId).sort()).toEqual(teamIds);
+    expect(data.rosters.map((r) => r.teamId).sort()).toEqual(teamIds);
+    const labels = [
+      ...data.teams,
+      ...data.ties,
+      ...data.standings,
+      ...data.rosters,
+    ].map((entry) => entry.season);
+    expect([...new Set(labels)]).toEqual([season.shortLabel]);
+  });
+
+  it('puts our team on the right side of each match', () => {
+    const teamsById = new Map(data.teams.map((t) => [t.id, t]));
+    const wrong = idsWhere(data.ties, (tie) => {
+      const team = teamsById.get(tie.teamId);
+      const [own, other] = tie.isHome
+        ? [tie.homeTeamName, tie.awayTeamName]
+        : [tie.awayTeamName, tie.homeTeamName];
+      return (
+        own !== team?.name ||
+        other !== tie.opponentName ||
+        tie.category !== team.category ||
+        !tie.id.startsWith(`${season.id}-${tie.teamId}-m`)
       );
-      const standings = TeamStandingsArraySchema.parse(
-        readJson(`${seasonId}/standings.json`),
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it('has the disciplines of the format: 8 in the standard, 6 for the Minis', () => {
+    const teamsById = new Map(data.teams.map((t) => [t.id, t]));
+    const wrong = idsWhere(data.ties, (tie) => {
+      const order =
+        teamsById.get(tie.teamId)?.scoringFormat === 'nrw-6-21'
+          ? MINI_DISCIPLINE_ORDER
+          : DISCIPLINE_ORDER;
+      return (
+        tie.disciplines.map((d) => d.code).join() !== order.join() ||
+        tie.disciplines.some(
+          (d) =>
+            d.homePlayers.length !== DISCIPLINE_META[d.code].playerSlots ||
+            d.awayPlayers.length !== DISCIPLINE_META[d.code].playerSlots,
+        )
       );
+    });
+    expect(wrong).toEqual([]);
+  });
 
-      expect(halls.length).toBeGreaterThanOrEqual(10);
-      expect(halls.some((h) => h.isHomeHall)).toBe(true);
-      expect(rosters).toHaveLength(expectedCounts[seasonId]);
-      expect(standings).toHaveLength(expectedCounts[seasonId]);
+  it('has a date inside the season, with the offset of German summer or winter time', () => {
+    const startYear = Number(season.id.slice(0, 4));
+    const berlin = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Berlin',
+      dateStyle: 'short',
+      timeStyle: 'short',
+    });
+    const wrong = idsWhere(data.ties, (tie) => {
+      const time = new Date(tie.scheduledAt);
+      return (
+        !(time >= new Date(`${startYear}-07-01T00:00:00+02:00`)) ||
+        !(time < new Date(`${startYear + 1}-07-01T00:00:00+02:00`)) ||
+        berlin.format(time) !== tie.scheduledAt.slice(0, 16).replace('T', ' ')
+      );
+    });
+    expect(wrong).toEqual([]);
+  });
 
-      const bvm7Table = standings.find((s) => s.teamId === 'bvm-7');
-      expect(bvm7Table?.rows.length).toBeGreaterThanOrEqual(6);
-      expect(bvm7Table?.rows.some((r) => r.isBvm)).toBe(true);
+  it('has a result in each finished match and in no scheduled match', () => {
+    expect(
+      idsWhere(data.ties, (t) => t.status === 'completed' && !hasResult(t)),
+    ).toEqual([]);
+    expect(
+      idsWhere(data.ties, (t) => t.status === 'scheduled' && hasResult(t)),
+    ).toEqual([]);
+    expect(
+      idsWhere(
+        data.ties,
+        (t) => Boolean(t.tieWalkover) && t.status !== 'completed',
+      ),
+    ).toEqual([]);
+  });
 
-      // Verify upgraded DBV VRL roster schema fields
-      const bvm7Roster = rosters.find((r) => r.teamId === 'bvm-7');
-      expect(bvm7Roster?.men.length).toBeGreaterThanOrEqual(10);
-      expect(bvm7Roster?.women.length).toBeGreaterThanOrEqual(5);
-      for (const entry of [...(bvm7Roster?.men ?? []), ...(bvm7Roster?.women ?? [])]) {
-        expect(entry.rangCode).toMatch(/^7-\d+$/);
-        expect(entry.teamNumber).toBe(7);
-        expect(entry.vrlRank).toBeGreaterThan(0);
-        expect(entry.gender === 'M' || entry.gender === 'F').toBe(true);
-        expect(typeof entry.aktiv).toBe('boolean');
-        expect(entry.spielerId).toMatch(/^\d{2}-\d+$/);
+  it('has valid scores', () => {
+    const wrong = idsWhere(data.ties, (tie) => {
+      const headline = tie.officialHeadlineScore;
+      if (headline && headline.home + headline.away > tie.disciplines.length) {
+        return true;
+      }
+      return tie.disciplines
+        .filter((d) => d.outcome === 'completed')
+        .some((d) => {
+          const winners = d.sets.map(setWinner);
+          const last = winners.at(-1);
+          // The winner of the last set has two sets, and no set is played after that
+          return (
+            winners.includes(null) ||
+            winners.filter((w) => w === last).length !== 2 ||
+            winners.length > 3
+          );
+        });
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it('has tables with ranks without gaps and with sums that fit', () => {
+    const namesById = new Map(data.teams.map((t) => [t.id, t.name]));
+    // A table can be empty: before the season, and for the Bundesliga
+    for (const { teamId, rows } of data.standings.filter((s) => s.rows.length)) {
+      const sum = (key: keyof StandingsRow) =>
+        rows.reduce((total, row) => total + Number(row[key]), 0);
+      // Two teams with equal numbers can share a rank, but no rank skips a place
+      expect(rows[0]?.rank, teamId).toBe(1);
+      expect(
+        rows.filter(
+          (r, i) => r.rank > i + 1 || r.rank < (rows[i - 1]?.rank ?? 1),
+        ),
+      ).toEqual([]);
+      expect(duplicates(rows.map((r) => r.teamName))).toEqual([]);
+      expect(rows.filter((r) => r.isBvm).map((r) => r.teamName)).toContain(
+        namesById.get(teamId),
+      );
+      expect(
+        rows.filter((r) => r.played !== r.wins + r.draws + r.losses),
+      ).toEqual([]);
+      // What one team wins, another team of the table loses. The losses can be higher,
+      // because the association can also rate a match against both teams.
+      for (const [won, lost] of [
+        ['wins', 'losses'],
+        ['matchesFor', 'matchesAgainst'],
+        ['setsFor', 'setsAgainst'],
+        ['pointsFor', 'pointsAgainst'],
+      ] as const) {
+        expect(sum(won), `${teamId}: ${won}`).toBeLessThanOrEqual(sum(lost));
       }
     }
-
-    // Active 2026-27 BVM 7 contains expected official VRL ranks (7-53..7-60)
-    const rosters26 = TeamRosterArraySchema.parse(readJson('2026-27/rosters.json'));
-    const m7_26 = rosters26.find((r) => r.teamId === 'bvm-7')!.men;
-    expect(m7_26.find((p) => p.rangCode === '7-53')?.name).toBe('Peter McNeice');
-    expect(m7_26.find((p) => p.rangCode === '7-55')?.name).toBe('Henrik Köhler');
-    expect(m7_26.find((p) => p.rangCode === '7-56')?.name).toBe('Niklas Windhuis');
-    expect(m7_26.find((p) => p.rangCode === '7-60')?.name).toBe('Kadlag Dipraj');
-    expect(m7_26.find((p) => p.rangCode === '7-60')?.bemerkungen).toContain('nachgemeldet');
-
-    // Active 2026-27 BVM 6 contains real inactive player (6-26 Sagana Jeyarajan)
-    const m6_26_all = [
-      ...rosters26.find((r) => r.teamId === 'bvm-6')!.men,
-      ...rosters26.find((r) => r.teamId === 'bvm-6')!.women,
-    ];
-    expect(m6_26_all.some((p) => p.rangCode === '6-26' && !p.aktiv)).toBe(true);
-
-    // Archived 2025-26 BVM 7 reflects official Rückrunde VRL ranks
-    const rosters25 = TeamRosterArraySchema.parse(readJson('2025-26/rosters.json'));
-    const m7_25 = rosters25.find((r) => r.teamId === 'bvm-7')!.men;
-    expect(m7_25.find((p) => p.rangCode === '7-55')?.name).toBe('Peter McNeice');
-    expect(m7_25.find((p) => p.rangCode === '7-56')?.name).toBe('Henrik Köhler');
   });
 
-  it('captures retirement note in 1. BV Mülheim 7 vs Homberger TV 2 (match 3819)', () => {
-    const ties = TieArraySchema.parse(readJson('2026-27/ties.json'));
-    const md1 = ties.find((t) => t.id === '2026-27-bvm-7-m3819');
-    expect(md1).toBeDefined();
-    const summary = summarizeTie(md1!);
-    expect(summary.homeMatches).toBe(5);
-    expect(summary.awayMatches).toBe(3);
+  it('has rosters with ranks without gaps and the same persons as teams.json', () => {
+    const teamsById = new Map(data.teams.map((t) => [t.id, t]));
+    for (const { teamId, men, women } of data.rosters) {
+      for (const [gender, list] of [
+        ['M', men],
+        ['F', women],
+      ] as const) {
+        expect(list.map((p) => p.teamLocalRank)).toEqual(
+          list.map((_, i) => i + 1),
+        );
+        expect(list.filter((p) => p.gender !== gender)).toEqual([]);
+        expect(
+          list.filter(
+            (p) =>
+              p.rank !== p.teamLocalRank ||
+              p.name !== `${p.firstName} ${p.lastName}` ||
+              // "7-60", or with an own number for doubles "3-13-D14"
+              p.rangCode.match(/^[JSM]?\d+-(\d+)(-D\d+)?$/)?.[1] !==
+                String(p.vrlRank),
+          ),
+        ).toEqual([]);
+      }
+      expect([...men, ...women].map((p) => p.id).sort()).toEqual(
+        teamsById
+          .get(teamId)
+          ?.roster.map((p) => p.id)
+          .sort(),
+      );
+    }
+  });
+});
 
-    const he3 = md1!.disciplines.find((d) => d.code === '3HE');
-    expect(he3?.outcome).toBe('away_retired');
-    expect(he3?.note).toContain('Arno Hohmann');
+/** This season is over, so its numbers cannot change any more. */
+describe('Archive 2025-26: exact values', () => {
+  let data: ReturnType<typeof loadSeason>;
+  beforeAll(() => {
+    data = loadSeason('2025-26');
+  });
+
+  const tieById = (id: string): Tie => {
+    const tie = data.ties.find((t) => t.id === id);
+    if (!tie) throw new Error(`${id} fehlt`);
+    return tie;
+  };
+  const scoreOf = (tie: Tie) => {
+    const { homeMatches, awayMatches, homeSets, awaySets, homePoints, awayPoints } =
+      summarizeTie(tie);
+    return [
+      `${homeMatches}:${awayMatches}`,
+      `${homeSets}:${awaySets}`,
+      `${homePoints}:${awayPoints}`,
+    ];
+  };
+
+  it('is the archived season with 13 teams and 138 matches', () => {
+    expect(seasons.find((s) => s.id === '2025-26')?.status).toBe('archived');
+    expect(data.teams.map((t) => t.id)).toEqual([
+      'bvm-1',
+      'bvm-2',
+      'bvm-3',
+      'bvm-4',
+      'bvm-5',
+      'bvm-6',
+      'bvm-7',
+      'bvm-j1',
+      'bvm-j2',
+      'bvm-s1',
+      'bvm-m1',
+      'bvm-m2',
+      'bvm-m3',
+    ]);
+    expect(data.venues).toHaveLength(35);
+    expect(data.ties).toHaveLength(138);
+    expect(data.ties.filter((t) => t.status === 'completed')).toHaveLength(132);
+    expect(data.ties.filter((t) => t.status === 'cancelled')).toHaveLength(6);
+    expect(data.ties.filter((t) => t.tieWalkover)).toHaveLength(4);
+  });
+
+  it('gives the numbers of the official table when the app adds up its scorecards', () => {
+    const compared: string[] = [];
+    for (const team of data.teams) {
+      const official = data.standings
+        .find((s) => s.teamId === team.id)
+        ?.rows.find((r) => r.teamName === team.name);
+      if (!official) continue; // 1. Bundesliga: no table on this site
+      const { rank: _r, teamName: _n, isBvm: _b, zone: _z, ...totals } = official;
+      expect(computeTeamRecord(team.id, data.ties)).toEqual({
+        teamId: team.id,
+        ...totals,
+      });
+      compared.push(team.id);
+    }
+    expect(compared).toHaveLength(12);
+  });
+
+  it('has the re-rated youth match 7087 as 7:1 and not as it was played', () => {
+    const tie = tieById('2025-26-bvm-j1-m7087');
+    // Three doubles count 42:0 each, the other five count as played (211:115)
+    expect(scoreOf(tie)).toEqual(['7:1', '14:2', '337:115']);
+    expect(tie.officialHeadlineScore).toBeUndefined();
+    expect(tie.disciplines[0]).toMatchObject({
+      code: '1HD',
+      sets: [],
+      outcome: 'home_walkover_win',
+      note: 'Umwertung gegen Gast (gespielt 21:8, 21:8)',
+    });
+    expect(tie.disciplines[2]).toMatchObject({
+      code: 'DD',
+      awayPlayers: ['', ''],
+      outcome: 'home_walkover_win',
+    });
+    expect(tie.disciplines[7]).toMatchObject({
+      code: 'GD',
+      sets: sets('15:21', '22:24'),
+      outcome: 'completed',
+    });
+  });
+
+  it('has the note of the scorecard at the retired mixed of match 7169', () => {
+    const tie = tieById('2025-26-bvm-j2-m7169');
+    expect(scoreOf(tie)[0]).toBe('4:4');
+    expect(tie.disciplines[7]).toMatchObject({
+      code: 'GD',
+      outcome: 'home_retired',
+      note: 'Mixed verletzungsbedingt nicht gespielt',
+    });
+  });
+
+  it('has the match without play as 8:0 and the struck match as cancelled', () => {
+    const walkover = tieById('2025-26-bvm-3-m364');
+    expect(walkover.tieWalkover).toBe('home_walkover_win');
+    expect(scoreOf(walkover)).toEqual(['8:0', '16:0', '336:0']);
+
+    const struck = tieById('2025-26-bvm-5-m2239');
+    expect(struck.status).toBe('cancelled');
+    expect(summarizeTie(struck).bvmOutcome).toBe('pending');
+  });
+
+  it('has BVM 7 as champion of its group', () => {
+    const [first] =
+      data.standings.find((s) => s.teamId === 'bvm-7')?.rows ?? [];
+    expect(first).toMatchObject({
+      rank: 1,
+      teamName: '1. BV Mülheim 7',
+      played: 8,
+      leaguePointsFor: 14,
+      leaguePointsAgainst: 2,
+      matchesFor: 48,
+      matchesAgainst: 16,
+      zone: 'promotion',
+    });
+  });
+
+  it('has the ranking codes of the second half of the season', () => {
+    for (const { teamId, men, women } of data.rosters) {
+      const team = data.teams.find((t) => t.id === teamId);
+      for (const person of [...men, ...women]) {
+        const doubles = person.doublesRank ? `-D${person.doublesRank}` : '';
+        expect(person.rangCode).toBe(
+          `${team?.badgeCode}-${person.vrlRank}${doubles}`,
+        );
+        expect(person.teamNumber).toBe(team?.number);
+      }
+    }
+    const men = data.rosters.find((r) => r.teamId === 'bvm-7')?.men ?? [];
+    expect(men).toHaveLength(24);
+    expect(men.find((p) => p.rangCode === '7-55')?.name).toBe('Peter McNeice');
+    expect(men.find((p) => p.rangCode === '7-56')?.name).toBe('Henrik Köhler');
   });
 });

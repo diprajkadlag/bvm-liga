@@ -41,8 +41,17 @@ export function ScorecardCardList({
           outcome: 'pending' as const,
         };
         const ev = evaluateDiscipline(match);
-        const homeNames = formatPlayerPair(match.homePlayers, playerNameMode);
-        const awayNames = formatPlayerPair(match.awayPlayers, playerNameMode);
+        const emptyText = ev.isDecided ? '–' : 'Offen';
+        const homeNames = formatPlayerPair(
+          match.homePlayers,
+          playerNameMode,
+          emptyText,
+        );
+        const awayNames = formatPlayerPair(
+          match.awayPlayers,
+          playerNameMode,
+          emptyText,
+        );
 
         return (
           <motion.div
@@ -129,7 +138,7 @@ export function ScorecardCardList({
                   )}
                 </div>
                 <div
-                  className={`mt-0.5 leading-snug ${
+                  className={`mt-0.5 break-words leading-snug ${
                     ev.winner === 'home'
                       ? 'font-bold text-slate-950 dark:text-white'
                       : 'text-slate-700 dark:text-slate-300'
@@ -148,7 +157,7 @@ export function ScorecardCardList({
                   <span>Gast</span>
                 </div>
                 <div
-                  className={`mt-0.5 leading-snug ${
+                  className={`mt-0.5 break-words leading-snug ${
                     ev.winner === 'away'
                       ? 'font-bold text-slate-950 dark:text-white'
                       : 'text-slate-700 dark:text-slate-300'
@@ -207,7 +216,7 @@ export function ScorecardCardList({
                   )}
                 </div>
                 {match.note && (
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] text-slate-500 wrap-anywhere dark:text-slate-400">
                     {match.note}
                   </span>
                 )}

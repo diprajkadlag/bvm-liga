@@ -20,9 +20,12 @@ export function DocScreenshotFigure({
         aria-label={`Bild vergrößern: ${shot.caption}`}
         className="group press-scale touch-manipulation relative block w-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-1 shadow-sm transition-all hover:border-bvm-crimson/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bvm-crimson dark:border-slate-700/80 dark:bg-slate-900 dark:hover:border-bvm-crimson-accent"
       >
+        {/* The size keeps the place free, so a jump to a chapter ends at this chapter */}
         <img
           src={shot.src}
           alt={shot.alt}
+          width={640}
+          height={1280}
           loading="lazy"
           decoding="async"
           className="block h-auto w-full rounded-[13px] bg-slate-50 object-cover"

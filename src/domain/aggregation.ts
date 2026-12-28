@@ -8,12 +8,31 @@ import { evaluateDiscipline } from './scoring';
 
 /**
  * Purely aggregates a tie's disciplines (8-match standard or 6-match Mini,
- * whole-tie walkover, or headline fallback) into Spiele, Sätze, Bälle,
+ * whole-tie walkover, or official total) into Spiele, Sätze, Bälle,
  * Tabellenpunkte, and winner/draw outcome.
  */
 export function summarizeTie(tie: Tie): TieSummary {
   const order = getDisciplineOrderForTie(tie);
   const totalMatches = order.length;
+
+  // A cancelled match has no result and never counts, even when somebody
+  // entered players or sets before the cancellation.
+  if (tie.status === 'cancelled') {
+    return {
+      homeMatches: 0,
+      awayMatches: 0,
+      homeSets: 0,
+      awaySets: 0,
+      homePoints: 0,
+      awayPoints: 0,
+      decidedDisciplines: 0,
+      liveDisciplines: 0,
+      winner: 'pending',
+      bvmOutcome: 'pending',
+      leaguePoints: { home: 0, away: 0 },
+      usesHeadlineFallback: false,
+    };
+  }
 
   // Whole-tie walkover (Nichtantritt -> official 8:0/16:0/336:0 or 6:0/12:0/252:0)
   if (tie.tieWalkover === 'home_walkover_win') {
@@ -74,44 +93,25 @@ export function summarizeTie(tie: Tie): TieSummary {
     if (ev.isLive) liveDisciplines++;
   }
 
-  // Fallback headline score if official sync delivered e.g. 6:2 before individual sets exist
-  if (
-    decidedDisciplines === 0 &&
-    tie.status === 'completed' &&
-    tie.officialHeadlineScore
-  ) {
-    const { home, away } = tie.officialHeadlineScore;
-    const winner: 'home' | 'away' | 'draw' =
-      home > away ? 'home' : away > home ? 'away' : 'draw';
-    const bvmOutcome: 'win' | 'draw' | 'loss' =
-      winner === 'draw'
-        ? 'draw'
-        : (winner === 'home' && tie.isHome) ||
-            (winner === 'away' && !tie.isHome)
-          ? 'win'
-          : 'loss';
-    return {
-      homeMatches: home,
-      awayMatches: away,
-      homeSets: 0,
-      awaySets: 0,
-      homePoints: 0,
-      awayPoints: 0,
-      decidedDisciplines: 0,
-      liveDisciplines: 0,
-      winner,
-      bvmOutcome,
-      leaguePoints:
-        winner === 'home'
-          ? { home: 2, away: 0 }
-          : winner === 'away'
-            ? { home: 0, away: 2 }
-            : { home: 1, away: 1 },
-      usesHeadlineFallback: true,
-    };
+  // The official total counts when the scorecard gives another one: single
+  // results are missing, or the association changed the rating afterwards.
+  const official =
+    tie.status === 'completed' ? tie.officialHeadlineScore : undefined;
+  const usesHeadlineFallback =
+    official !== undefined &&
+    (decidedDisciplines === 0 ||
+      official.home !== homeMatches ||
+      official.away !== awayMatches);
+  if (usesHeadlineFallback) {
+    homeMatches = official.home;
+    awayMatches = official.away;
   }
 
-  const isFinal = tie.status === 'completed' || decidedDisciplines === totalMatches;
+  // "Beendet" without a single result is no 0:0 draw: the result is just missing
+  const isFinal =
+    usesHeadlineFallback ||
+    (decidedDisciplines > 0 &&
+      (tie.status === 'completed' || decidedDisciplines === totalMatches));
 
   if (!isFinal) {
     return {
@@ -165,7 +165,7 @@ export function summarizeTie(tie: Tie): TieSummary {
     winner,
     bvmOutcome,
     leaguePoints,
-    usesHeadlineFallback: false,
+    usesHeadlineFallback,
   };
 }
 

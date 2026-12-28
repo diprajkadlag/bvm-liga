@@ -1,7 +1,21 @@
 import fs from 'node:fs';
+import type { Download, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
-async function assertValidCompactPdf(download: import('@playwright/test').Download) {
+/** A captain first sees the report with the fields for the signatures. */
+async function downloadReportAsCaptain(page: Page): Promise<Download> {
+  await page.getByRole('button', { name: 'Spielbericht als PDF' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Spielbericht' });
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'PDF herunterladen' }).click(),
+  ]);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  return file;
+}
+
+async function assertValidCompactPdf(download: Download) {
   const filePath = await download.path();
   expect(filePath).toBeTruthy();
   const buf = fs.readFileSync(filePath!);
@@ -80,9 +94,7 @@ test('captain PIN stress test, live scoring persistence, offline safety, and com
   await statusGroup.getByRole('button', { name: 'Live', exact: true }).click();
   await expect(page.getByText('Status auf „Live“ gesetzt.')).toBeVisible();
 
-  const livePdfPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Spielbericht als PDF' }).click();
-  const livePdfDownload = await livePdfPromise;
+  const livePdfDownload = await downloadReportAsCaptain(page);
   const livePdfBytes = await assertValidCompactPdf(livePdfDownload);
   testInfo.annotations.push({
     type: 'pdf-size-live',
@@ -129,9 +141,7 @@ test('captain PIN stress test, live scoring persistence, offline safety, and com
   // Finished official match PDF export check (compact + embedded flattened crest)
   await page.goto('#/match/2026-27-bvm-7-m3802');
   await expect(page.getByText('Spielbericht · 8 Disziplinen')).toBeVisible();
-  const finishedPdfPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Spielbericht als PDF' }).click();
-  const finishedPdfDownload = await finishedPdfPromise;
+  const finishedPdfDownload = await downloadReportAsCaptain(page);
   const finishedPdfBytes = await assertValidCompactPdf(finishedPdfDownload);
   if (process.env.SAVE_SAMPLE_PDF_PATH && !isMobile) {
     await finishedPdfDownload.saveAs(process.env.SAVE_SAMPLE_PDF_PATH);

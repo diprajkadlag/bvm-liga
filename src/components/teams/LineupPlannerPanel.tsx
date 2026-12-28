@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { createEmptyDisciplines } from '../../domain/scoring';
+import { isCurrentOrAhead } from '../../domain/tieStatus';
 import {
   DISCIPLINE_META,
   DISCIPLINE_ORDER,
@@ -25,11 +26,17 @@ import {
   applyAssignmentToDisciplines,
   autoSortLineup,
   createEmptyLineupAssignment,
+  describeLineupCheck,
   formatLineupForWhatsApp,
+  lookupRosterPlayerByName,
+  lowerTeamsOf,
   swapHerrendoppel,
+  teamCodeOf,
+  UNCHECKED_RULES_NOTE,
   validateLineup,
   type LineupAssignment,
 } from '../../utils/lineupRules';
+import { copyText } from '../../utils/shareLink';
 
 interface LineupPlannerPanelProps {
   team?: Team;
@@ -44,6 +51,7 @@ interface LineupPlannerPanelProps {
 }
 
 const DATE_FMT = new Intl.DateTimeFormat('de-DE', {
+  timeZone: 'Europe/Berlin',
   weekday: 'short',
   day: '2-digit',
   month: '2-digit',
@@ -51,225 +59,47 @@ const DATE_FMT = new Intl.DateTimeFormat('de-DE', {
   minute: '2-digit',
 });
 
-export function LineupPlannerPanel({
-  team,
-  roster,
-  allTeams,
-  rostersByTeamId,
-  teamTies,
-  isArchivedSeason,
-  isCaptainUnlocked,
-  onUnlockCaptain,
-  onApplyToTie,
-}: LineupPlannerPanelProps) {
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const [includeLowerSubs, setIncludeLowerSubs] = useState(false);
-  const [includeInactive, setIncludeInactive] = useState(false);
-  const [assignment, setAssignment] = useState<LineupAssignment>(() =>
-    createEmptyLineupAssignment(),
-  );
-  const [targetTieId, setTargetTieId] = useState<string>('');
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [applying, setApplying] = useState(false);
+const CHECK_TONES = {
+  empty: {
+    box: 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50',
+    icon: 'text-slate-500 dark:text-slate-400',
+    title: 'text-slate-800 dark:text-slate-200',
+  },
+  ok: {
+    box: 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40',
+    icon: 'text-emerald-700 dark:text-emerald-300',
+    title: 'text-emerald-950 dark:text-emerald-100',
+  },
+  warning: {
+    box: 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40',
+    icon: 'text-amber-700 dark:text-amber-300',
+    title: 'text-amber-950 dark:text-amber-100',
+  },
+  error: {
+    box: 'border-rose-300 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/40',
+    icon: 'text-rose-700 dark:text-rose-300',
+    title: 'text-rose-950 dark:text-rose-100',
+  },
+};
 
-  const ownMen = useMemo(() => roster?.men ?? [], [roster?.men]);
-  const ownWomen = useMemo(() => roster?.women ?? [], [roster?.women]);
+/** Names only: the rank and the ID of a player can change with each data update. */
+interface StoredPlan {
+  selected: string[];
+  lineup: Partial<Record<StandardDisciplineCode, string[]>>;
+}
 
-  const lowerTeamPlayers = useMemo(() => {
-    if (!team) return { men: [] as RankedRosterEntry[], women: [] as RankedRosterEntry[] };
-    const men: RankedRosterEntry[] = [];
-    const women: RankedRosterEntry[] = [];
-    for (const t of allTeams
-      .filter(
-        (item) =>
-          item.category === team.category && item.number > team.number,
-      )
-      .sort((a, b) => a.number - b.number)) {
-      const r = rostersByTeamId.get(t.id);
-      if (!r) continue;
-      men.push(...r.men.filter((p) => includeInactive || p.aktiv));
-      women.push(...r.women.filter((p) => includeInactive || p.aktiv));
-    }
-    return { men, women };
-  }, [team, allTeams, rostersByTeamId, includeInactive]);
+function readPlan(key: string): StoredPlan | null {
+  try {
+    const plan = JSON.parse(localStorage.getItem(key) ?? 'null') as StoredPlan | null;
+    return Array.isArray(plan?.selected) && plan.lineup ? plan : null;
+  } catch {
+    return null;
+  }
+}
 
-  const visibleOwnMen = useMemo(
-    () => ownMen.filter((p) => includeInactive || p.aktiv),
-    [ownMen, includeInactive],
-  );
-  const visibleOwnWomen = useMemo(
-    () => ownWomen.filter((p) => includeInactive || p.aktiv),
-    [ownWomen, includeInactive],
-  );
-
-  const availablePool = useMemo(() => {
-    const map = new Map<string, RankedRosterEntry>();
-    for (const p of [...ownMen, ...ownWomen]) map.set(p.id, p);
-    for (const p of [...lowerTeamPlayers.men, ...lowerTeamPlayers.women]) {
-      map.set(p.id, p);
-    }
-    return map;
-  }, [ownMen, ownWomen, lowerTeamPlayers]);
-
-  // Reset planner state when switching teams/seasons
-  useEffect(() => {
-    const defaults = new Set<string>();
-    const activeMen = ownMen.filter((p) => p.aktiv).slice(0, 4);
-    const activeWomen = ownWomen.filter((p) => p.aktiv).slice(0, 2);
-    for (const p of [...activeMen, ...activeWomen]) defaults.add(p.id);
-    setSelectedIds(defaults);
-    setAssignment(createEmptyLineupAssignment());
-  }, [team?.id, roster?.season, ownMen, ownWomen]);
-
-  // Prefer upcoming ties for "In Spielbericht übernehmen"
-  const editableTies = useMemo(() => {
-    const upcoming = teamTies.filter(
-      (t) => t.status === 'scheduled' || t.status === 'live',
-    );
-    const list = upcoming.length > 0 ? upcoming : teamTies;
-    return [...list].sort(
-      (a, b) =>
-        new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
-    );
-  }, [teamTies]);
-
-  useEffect(() => {
-    if (!editableTies.some((t) => t.id === targetTieId)) {
-      setTargetTieId(editableTies[0]?.id ?? '');
-    }
-  }, [editableTies, targetTieId]);
-
-  const checkedInMen = useMemo(
-    () =>
-      Array.from(selectedIds)
-        .map((id) => availablePool.get(id))
-        .filter((p): p is RankedRosterEntry => Boolean(p && p.gender === 'M'))
-        .sort((a, b) => a.vrlRank - b.vrlRank || a.teamNumber - b.teamNumber),
-    [selectedIds, availablePool],
-  );
-
-  const checkedInWomen = useMemo(
-    () =>
-      Array.from(selectedIds)
-        .map((id) => availablePool.get(id))
-        .filter((p): p is RankedRosterEntry => Boolean(p && p.gender === 'F'))
-        .sort((a, b) => a.vrlRank - b.vrlRank || a.teamNumber - b.teamNumber),
-    [selectedIds, availablePool],
-  );
-
-  const validation = useMemo(
-    () => validateLineup(assignment, team?.number ?? 1),
-    [assignment, team?.number],
-  );
-
-  const showToast = (msg: string) => {
-    setFeedback(msg);
-    window.setTimeout(() => setFeedback(null), 4000);
-  };
-
-  const toggleCheckIn = (player: RankedRosterEntry) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(player.id)) {
-        next.delete(player.id);
-        setAssignment((prevAssign) => {
-          const updated: LineupAssignment = { ...prevAssign };
-          for (const code of DISCIPLINE_ORDER) {
-            updated[code] = prevAssign[code].map((entry) =>
-              entry?.id === player.id ? null : entry,
-            );
-          }
-          return updated;
-        });
-      } else {
-        next.add(player.id);
-      }
-      return next;
-    });
-  };
-
-  const handleSlotChange = (
-    code: StandardDisciplineCode,
-    slotIdx: number,
-    playerId: string,
-  ) => {
-    const picked = playerId ? (availablePool.get(playerId) ?? null) : null;
-    setAssignment((prev) => {
-      const nextSlots = [...prev[code]];
-      nextSlots[slotIdx] = picked;
-      return { ...prev, [code]: nextSlots };
-    });
-  };
-
-  const handleSelectDefaults = () => {
-    const defaults = new Set<string>();
-    for (const p of ownMen.filter((x) => x.aktiv).slice(0, 4)) defaults.add(p.id);
-    for (const p of ownWomen.filter((x) => x.aktiv).slice(0, 2)) defaults.add(p.id);
-    setSelectedIds(defaults);
-  };
-
-  const handleClearAll = () => {
-    setSelectedIds(new Set());
-    setAssignment(createEmptyLineupAssignment());
-  };
-
-  const handleAutoSort = () => {
-    setAssignment((prev) => autoSortLineup(prev));
-    showToast('HD und HE automatisch nach BLV-NRW-Rangliste sortiert.');
-  };
-
-  const handleSwapHd = () => {
-    setAssignment((prev) => swapHerrendoppel(prev));
-    showToast('1. HD und 2. HD getauscht.');
-  };
-
-  const handleCopyWhatsApp = async () => {
-    if (!team) return;
-    const selectedTie = editableTies.find((t) => t.id === targetTieId);
-    const text = formatLineupForWhatsApp({
-      teamName: team.name,
-      opponentName: selectedTie?.opponentName,
-      matchDateLabel: selectedTie
-        ? DATE_FMT.format(new Date(selectedTie.scheduledAt))
-        : undefined,
-      assignment,
-      validation,
-    });
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('Aufstellung für WhatsApp in die Zwischenablage kopiert!');
-    } catch {
-      window.prompt('Text für WhatsApp kopieren:', text);
-    }
-  };
-
-  const handleApplyToMatch = async () => {
-    const selectedTie = editableTies.find((t) => t.id === targetTieId);
-    if (!selectedTie || !team) return;
-    setApplying(true);
-    try {
-      const baseDisciplines = createEmptyDisciplines().map(
-        (empty) =>
-          selectedTie.disciplines.find((d) => d.code === empty.code) ?? empty,
-      );
-      const nextDisciplines = applyAssignmentToDisciplines(
-        baseDisciplines,
-        assignment,
-        selectedTie.isHome,
-      );
-      await onApplyToTie({
-        ...selectedTie,
-        disciplines: nextDisciplines,
-      });
-      showToast(
-        `Aufstellung in Spielbericht übernommen (${selectedTie.opponentName}).`,
-      );
-    } finally {
-      setApplying(false);
-    }
-  };
-
-  if (!team || (ownMen.length === 0 && ownWomen.length === 0)) {
+export function LineupPlannerPanel(props: LineupPlannerPanelProps) {
+  const { team, roster } = props;
+  if (!team || !roster || (roster.men.length === 0 && roster.women.length === 0)) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
         <Users
@@ -286,6 +116,253 @@ export function LineupPlannerPanel({
       </div>
     );
   }
+  // Each team has a plan of its own in each season
+  const planKey = `bvm_liga_plan_${roster.season}_${team.id}`;
+  return (
+    <LineupPlanner
+      key={planKey}
+      {...props}
+      planKey={planKey}
+      team={team}
+      roster={roster}
+    />
+  );
+}
+
+function LineupPlanner({
+  planKey,
+  team,
+  roster,
+  allTeams,
+  rostersByTeamId,
+  teamTies,
+  isArchivedSeason,
+  isCaptainUnlocked,
+  onUnlockCaptain,
+  onApplyToTie,
+}: LineupPlannerPanelProps & {
+  planKey: string;
+  team: Team;
+  roster: TeamRoster;
+}) {
+  // It survives another tab, another page and a reload. `null`: nothing chosen yet.
+  const [plan, setPlan] = useState(() => readPlan(planKey));
+  const [includeLowerSubs, setIncludeLowerSubs] = useState(false);
+  const [includeInactive, setIncludeInactive] = useState(false);
+  const [targetTieId, setTargetTieId] = useState<string>('');
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [applying, setApplying] = useState(false);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  const defaultPlayers = useMemo(
+    () => [
+      ...roster.men.filter((p) => p.aktiv).slice(0, 4),
+      ...roster.women.filter((p) => p.aktiv).slice(0, 2),
+    ],
+    [roster],
+  );
+
+  const { selected, assignment } = useMemo(() => {
+    const find = (name = '') =>
+      lookupRosterPlayerByName(name, team.id, rostersByTeamId, allTeams);
+    const lineup = createEmptyLineupAssignment();
+    for (const code of DISCIPLINE_ORDER) {
+      lineup[code] = lineup[code].map((_, i) => find(plan?.lineup[code]?.[i]));
+    }
+    return {
+      selected: plan
+        ? plan.selected.flatMap((name) => find(name) ?? [])
+        : defaultPlayers,
+      assignment: lineup,
+    };
+  }, [plan, defaultPlayers, team.id, rostersByTeamId, allTeams]);
+
+  const savePlan = (players: RankedRosterEntry[], lineup: LineupAssignment) => {
+    const next: StoredPlan = {
+      selected: [...new Set(players.map((p) => p.name))],
+      lineup: Object.fromEntries(
+        DISCIPLINE_ORDER.map((code) => [
+          code,
+          lineup[code].map((p) => p?.name ?? ''),
+        ]),
+      ),
+    };
+    setPlan(next);
+    try {
+      localStorage.setItem(planKey, JSON.stringify(next));
+    } catch {
+      // Without the storage the plan stays until the captain leaves this tab
+    }
+  };
+
+  const lowerTeamPlayers = useMemo(() => {
+    const rosters = lowerTeamsOf(team, allTeams).flatMap(
+      (t) => rostersByTeamId.get(t.id) ?? [],
+    );
+    const isShown = (p: RankedRosterEntry) => includeInactive || p.aktiv;
+    return {
+      men: rosters.flatMap((r) => r.men).filter(isShown),
+      women: rosters.flatMap((r) => r.women).filter(isShown),
+    };
+  }, [team, allTeams, rostersByTeamId, includeInactive]);
+
+  const visibleOwnMen = useMemo(
+    () => roster.men.filter((p) => includeInactive || p.aktiv),
+    [roster, includeInactive],
+  );
+  const visibleOwnWomen = useMemo(
+    () => roster.women.filter((p) => includeInactive || p.aktiv),
+    [roster, includeInactive],
+  );
+
+  // Prefer upcoming ties for "In Spielbericht übernehmen"
+  const editableTies = useMemo(() => {
+    const upcoming = teamTies.filter(
+      (t) => t.status === 'scheduled' || t.status === 'live',
+    );
+    const list = upcoming.length > 0 ? upcoming : teamTies;
+    return [...list].sort(
+      (a, b) =>
+        new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
+    );
+  }, [teamTies]);
+
+  useEffect(() => {
+    if (!editableTies.some((t) => t.id === targetTieId)) {
+      // A match of the past can still be open, but the plan is for the next one
+      const next = editableTies.find((t) => isCurrentOrAhead(t)) ?? editableTies[0];
+      setTargetTieId(next?.id ?? '');
+    }
+  }, [editableTies, targetTieId]);
+
+  const [checkedInMen, checkedInWomen] = useMemo(() => {
+    const sorted = [...selected].sort(
+      (a, b) => a.vrlRank - b.vrlRank || a.teamNumber - b.teamNumber,
+    );
+    return [
+      sorted.filter((p) => p.gender === 'M'),
+      sorted.filter((p) => p.gender === 'F'),
+    ] as const;
+  }, [selected]);
+
+  const validation = useMemo(
+    () => validateLineup(assignment, team.number, team, allTeams),
+    [assignment, team, allTeams],
+  );
+  const check = describeLineupCheck(validation);
+  const checkTone = CHECK_TONES[check.tone];
+
+  const isSelected = (player: RankedRosterEntry) =>
+    selected.some((p) => p.name === player.name);
+
+  const toggleCheckIn = (player: RankedRosterEntry) => {
+    if (!isSelected(player)) {
+      savePlan([...selected, player], assignment);
+      return;
+    }
+    const lineup = { ...assignment };
+    for (const code of DISCIPLINE_ORDER) {
+      lineup[code] = lineup[code].map((p) => (p?.name === player.name ? null : p));
+    }
+    savePlan(
+      selected.filter((p) => p.name !== player.name),
+      lineup,
+    );
+  };
+
+  const handleSlotChange = (
+    code: StandardDisciplineCode,
+    slotIdx: number,
+    playerId: string,
+  ) => {
+    const picked = selected.find((p) => p.id === playerId) ?? null;
+    savePlan(selected, {
+      ...assignment,
+      [code]: assignment[code].map((p, i) => (i === slotIdx ? picked : p)),
+    });
+  };
+
+  const handleSelectDefaults = () => {
+    // Players who already have a place stay, otherwise their place looks empty
+    const planned = Object.values(assignment)
+      .flat()
+      .filter((p) => p !== null);
+    savePlan([...defaultPlayers, ...planned], assignment);
+  };
+
+  const handleClearAll = () => savePlan([], createEmptyLineupAssignment());
+
+  const handleAutoSort = () => {
+    savePlan(selected, autoSortLineup(assignment));
+    setFeedback('HD und HE automatisch nach BLV-NRW-Rangliste sortiert.');
+  };
+
+  const handleSwapHd = () => {
+    savePlan(selected, swapHerrendoppel(assignment));
+    setFeedback('1. HD und 2. HD getauscht.');
+  };
+
+  const handleCopyWhatsApp = async () => {
+    const selectedTie = editableTies.find((t) => t.id === targetTieId);
+    const text = formatLineupForWhatsApp({
+      teamName: team.name,
+      opponentName: selectedTie?.opponentName,
+      matchDateLabel: selectedTie
+        ? DATE_FMT.format(new Date(selectedTie.scheduledAt))
+        : undefined,
+      assignment,
+      validation,
+    });
+    if (await copyText(text, 'Text für WhatsApp kopieren:')) {
+      setFeedback('Aufstellung für WhatsApp in die Zwischenablage kopiert!');
+    }
+  };
+
+  const handleApplyToMatch = async () => {
+    const selectedTie = editableTies.find((t) => t.id === targetTieId);
+    if (!selectedTie) return;
+    const hasResults = selectedTie.disciplines.some(
+      (d) => d.sets.length > 0 || d.outcome !== 'pending',
+    );
+    if (
+      hasResults &&
+      !window.confirm(
+        'Diese Begegnung hat schon Ergebnisse. Die Namen dort trotzdem ersetzen?',
+      )
+    ) {
+      return;
+    }
+    setApplying(true);
+    try {
+      const baseDisciplines = createEmptyDisciplines().map(
+        (empty) =>
+          selectedTie.disciplines.find((d) => d.code === empty.code) ?? empty,
+      );
+      const nextDisciplines = applyAssignmentToDisciplines(
+        baseDisciplines,
+        assignment,
+        selectedTie.isHome,
+      );
+      await onApplyToTie({
+        ...selectedTie,
+        disciplines: nextDisciplines,
+      });
+      setFeedback(
+        `Aufstellung in Spielbericht übernommen (${selectedTie.opponentName}).${
+          validation.filledSlots < validation.totalSlots
+            ? ' Leere Plätze blieben dort unverändert.'
+            : ''
+        }`,
+      );
+    } finally {
+      setApplying(false);
+    }
+  };
 
   const renderCheckInChips = (
     list: RankedRosterEntry[],
@@ -293,7 +370,7 @@ export function LineupPlannerPanel({
   ) => (
     <div className="flex flex-wrap gap-1.5">
       {list.map((p) => {
-        const checked = selectedIds.has(p.id);
+        const checked = isSelected(p);
         return (
           <button
             key={p.id}
@@ -552,14 +629,15 @@ export function LineupPlannerPanel({
           </div>
           {hdComp.status === 'swapped_error' && (
             <p className="mt-2 text-xs font-bold text-rose-800 dark:text-rose-200">
-              2. HD ({hdComp.hd2Sum}) hat eine niedrigere Platzziffernsumme als
-              1. HD ({hdComp.hd1Sum}) — muss getauscht werden!
+              {hdComp.hd1Sum === hdComp.hd2Sum
+                ? `Gleiche Platzziffernsumme (${hdComp.hd1Sum}): Der bestplatzierte Herr muss im 1. HD spielen — muss getauscht werden!`
+                : `2. HD (${hdComp.hd2Sum}) hat eine niedrigere Platzziffernsumme als 1. HD (${hdComp.hd1Sum}) — muss getauscht werden!`}
             </p>
           )}
           {hdComp.status === 'equal' && (
             <p className="mt-2 text-xs font-bold text-sky-900 dark:text-sky-200">
-              Gleiche Platzziffernsumme ({hdComp.hd1Sum}) — Reihenfolge 1. HD /
-              2. HD frei wählbar.
+              Gleiche Platzziffernsumme ({hdComp.hd1Sum}): Der bestplatzierte
+              Herr spielt im 1. HD. Die Reihenfolge stimmt.
             </p>
           )}
           {hdComp.status === 'valid' && (
@@ -642,9 +720,9 @@ export function LineupPlannerPanel({
                             const used = validation.usageCounts.get(p.id) ?? 0;
                             const flags = [
                               !p.aktiv ? 'inaktiv' : '',
-                              p.teamNumber > team.number
-                                ? `Team ${p.teamNumber}`
-                                : '',
+                              roster.men.includes(p) || roster.women.includes(p)
+                                ? ''
+                                : `Team ${teamCodeOf(p)}`,
                             ]
                               .filter(Boolean)
                               .join(', ');
@@ -669,36 +747,29 @@ export function LineupPlannerPanel({
       {/* Step 3: Live BLV-NRW Compliance Banner */}
       <section
         data-testid="lineup-compliance-banner"
-        className={`rounded-2xl border p-4 ${
-          validation.isValid
-            ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40'
-            : 'border-rose-300 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/40'
-        }`}
+        className={`rounded-2xl border p-4 ${checkTone.box}`}
       >
         <div className="flex items-start gap-2.5">
-          {validation.isValid ? (
+          {check.tone === 'empty' ? (
+            <Info
+              className={`mt-0.5 h-5 w-5 shrink-0 ${checkTone.icon}`}
+              aria-hidden="true"
+            />
+          ) : check.tone === 'ok' ? (
             <CheckCircle2
-              className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300"
+              className={`mt-0.5 h-5 w-5 shrink-0 ${checkTone.icon}`}
               aria-hidden="true"
             />
           ) : (
             <AlertTriangle
-              className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-300"
+              className={`mt-0.5 h-5 w-5 shrink-0 ${checkTone.icon}`}
               aria-hidden="true"
             />
           )}
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3
-                className={`text-sm font-black ${
-                  validation.isValid
-                    ? 'text-emerald-950 dark:text-emerald-100'
-                    : 'text-rose-950 dark:text-rose-100'
-                }`}
-              >
-                {validation.isValid
-                  ? 'Aufstellung regelkonform (BLV-NRW)'
-                  : `${validation.errors.length} Aufstellungsfehler erkannt`}
+              <h3 className={`text-sm font-black ${checkTone.title}`}>
+                {check.title}
               </h3>
               <span className="tabular-nums rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-950/60 dark:text-slate-200">
                 {validation.filledSlots}/{validation.totalSlots} Plätze besetzt
@@ -733,6 +804,11 @@ export function LineupPlannerPanel({
                   </li>
                 ))}
               </ul>
+            )}
+            {check.tone !== 'empty' && (
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                {UNCHECKED_RULES_NOTE}
+              </p>
             )}
           </div>
         </div>
@@ -781,7 +857,7 @@ export function LineupPlannerPanel({
             (isCaptainUnlocked ? (
               <button
                 type="button"
-                disabled={applying || !targetTieId}
+                disabled={applying || !targetTieId || check.tone === 'empty'}
                 onClick={() => void handleApplyToMatch()}
                 className="press-scale touch-manipulation inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-black text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50"
               >

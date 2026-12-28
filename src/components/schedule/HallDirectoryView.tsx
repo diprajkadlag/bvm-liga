@@ -10,12 +10,14 @@ import {
   Search,
 } from 'lucide-react';
 import { useLeagueData } from '../../context/LeagueDataContext';
+import { isCurrentOrAhead } from '../../domain/tieStatus';
 import {
   buildGoogleMapsUrl,
   formatGermanDate,
   formatGermanTime,
 } from '../../domain/timezone';
 import type { Hall, Team, Tie } from '../../types/domain';
+import { copyText } from '../../utils/shareLink';
 
 interface HallDirectoryViewProps {
   halls: Hall[];
@@ -65,11 +67,7 @@ export function HallDirectoryView({
     const map = new Map<string, Tie[]>();
     const relevant = [...ties]
       .filter((t) =>
-        isArchivedSeason
-          ? true
-          : t.status === 'scheduled' ||
-            t.status === 'live' ||
-            t.status === 'postponed',
+        isArchivedSeason ? t.status !== 'cancelled' : isCurrentOrAhead(t),
       )
       .sort(
         (a, b) =>
@@ -92,11 +90,7 @@ export function HallDirectoryView({
     ]
       .filter(Boolean)
       .join(', ');
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // Fallback ignored in restricted contexts
-    }
+    if (!(await copyText(text, 'Adresse kopieren:'))) return;
     setCopiedId(hall.id);
     window.setTimeout(() => {
       setCopiedId((prev) => (prev === hall.id ? null : prev));
@@ -243,13 +237,13 @@ export function HallDirectoryView({
                               to={withSeasonParam(`/match/${tie.id}`)}
                               className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800"
                             >
-                              <span className="min-w-0 flex-1 truncate">
+                              <span className="min-w-0 flex-1 break-words">
                                 <strong className="text-slate-950 dark:text-white">
                                   {tMeta?.shortName ?? tie.teamId}
                                 </strong>{' '}
                                 vs. {tie.opponentName}
                               </span>
-                              <span className="tabular-nums shrink-0 text-slate-400">
+                              <span className="tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
                                 {formatGermanDate(tie.scheduledAt)} ·{' '}
                                 {formatGermanTime(tie.scheduledAt)}
                               </span>

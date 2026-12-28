@@ -125,13 +125,13 @@ export function computePlayerStats(
       const ev = evaluateDiscipline(d);
       const setsFor = tie.isHome ? ev.setsWon[0] : ev.setsWon[1];
       const setsAgainst = tie.isHome ? ev.setsWon[1] : ev.setsWon[0];
-      // Exclude artificial 42:0 walkover points so ball diffs stay fair
-      const ptsFor = walkover ? 0 : tie.isHome ? ev.points[0] : ev.points[1];
-      const ptsAgainst = walkover
-        ? 0
-        : tie.isHome
-          ? ev.points[1]
-          : ev.points[0];
+      // Exclude artificial 42:0 points so ball diffs stay fair: a walkover, or a
+      // player who gave up before the first point
+      const isPlayed =
+        !walkover && (d.outcome === 'completed' || Math.min(...ev.points) > 0);
+      const [homePoints, awayPoints] = isPlayed ? ev.points : [0, 0];
+      const ptsFor = tie.isHome ? homePoints : awayPoints;
+      const ptsAgainst = tie.isHome ? awayPoints : homePoints;
 
       const seenInMatch = new Set<string>();
       for (const name of bvmNames) {

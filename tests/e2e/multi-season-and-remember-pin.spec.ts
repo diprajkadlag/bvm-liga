@@ -1,21 +1,17 @@
 import fs from 'node:fs';
 import { expect, test } from './fixtures';
+import { expectNoHorizontalScroll } from './helpers';
 
 test('switches seasons, locks archived season read-only with PDF export, and persists remembered PIN', async ({
   page,
-}, testInfo) => {
-  const isMobile = testInfo.project.name.includes('mobile');
-
+}) => {
   await page.goto('#/live');
   await expect(page.getByText('Nächstes Spiel im Blick')).toBeVisible();
 
   // Season switcher must fit cleanly with zero horizontal overflow on 375px & 1280px
   const switcher = page.getByLabel('Saison wählen');
   await expect(switcher).toBeVisible();
-  const overflowActive = await page.evaluate(
-    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-  );
-  expect(overflowActive).toBe(true);
+  await expectNoHorizontalScroll(page);
 
   // Switch to archived Saison 2025/26
   await switcher.selectOption('2025-26');
@@ -67,14 +63,10 @@ test('switches seasons, locks archived season read-only with PDF export, and per
   await expect(page.getByRole('heading', { name: 'Spielplan' })).toBeVisible();
 
   // Open Captain PIN modal
-  if (isMobile) {
-    await page
-      .getByRole('navigation', { name: 'Mobile Navigation' })
-      .getByRole('button', { name: 'Kapitän' })
-      .click();
-  } else {
-    await page.getByRole('button', { name: 'Kapitän', exact: true }).click();
-  }
+  await page
+    .getByRole('button', { name: 'Kapitän', exact: true })
+    .filter({ visible: true })
+    .click();
 
   const pinInput = page.getByLabel('Team-PIN');
   await pinInput.fill('9999');

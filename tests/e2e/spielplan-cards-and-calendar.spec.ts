@@ -1,23 +1,10 @@
 import { expect, test } from './fixtures';
-
-async function assertNoHorizontalOverflow(
-  page: import('@playwright/test').Page,
-) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(
-    scrollWidth,
-    `Expected zero horizontal overflow (${scrollWidth} <= ${clientWidth})`,
-  ).toBeLessThanOrEqual(clientWidth);
-}
+import { expectNoHorizontalScroll } from './helpers';
 
 test('renders Spielplan Karten (default), left standings sidebar, club crests, comments, and Kalender view', async ({
   page,
-}, testInfo) => {
-  const isMobile = testInfo.project.name.includes('mobile');
-
+  isMobile,
+}) => {
   // 1. Open Spielplan -> Karten must be the default tab
   await page.goto('#/spielplan');
   await expect(page.getByRole('tab', { name: 'Karten' })).toHaveAttribute(
@@ -34,7 +21,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
       page.getByRole('tab', { name: label }).locator('svg'),
     ).toBeAttached();
   }
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 2. Check left sidebar (desktop visible, mobile collapsible)
   const sidebar = page.getByRole('complementary', {
@@ -49,7 +36,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
     await expect(
       sidebar.getByRole('heading', { name: 'Mannschaften & Staffeln' }),
     ).toBeVisible();
-    await assertNoHorizontalOverflow(page);
+    await expectNoHorizontalScroll(page);
     await toggle.click();
   } else {
     await expect(
@@ -68,7 +55,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(listbox.getByRole('option', { name: /Alle Senioren/ })).toBeVisible();
   await expect(listbox.getByRole('option', { name: /1\. BV Mülheim J1/ })).toHaveCount(0);
   await expect(listbox.getByRole('option', { name: /1\. BV Mülheim M2/ })).toHaveCount(0);
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await listbox.getByRole('option', { name: /1\. BV Mülheim 7\b/ }).click();
   if (!isMobile) {
     await expect(
@@ -82,7 +69,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   const m3819Card = page
     .locator('article')
     .filter({ has: page.locator('a[href="#/match/2026-27-bvm-7-m3819"]') });
-  await expect(m3819Card).toContainText('Arno Hohmann');
+  await expect(m3819Card).toContainText('3. HE: Aufgabe durch Gast');
 
   // Verify local opponent club logos load cleanly inside circular white badges
   // (off-screen crests use loading="lazy", so assert visible crests load & zero broken images)
@@ -114,7 +101,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(m3802Card).toContainText('Bälle:');
   await m3802Card.getByRole('button', { name: 'Details' }).click();
   await expect(m3802Card).toContainText('1. HD');
-  await expect(m3802Card).toContainText('Kadlag Dipraj');
+  await expect(m3802Card).toContainText('Kadlag D.');
   await m3802Card.getByRole('button', { name: 'Weniger' }).click();
 
   // Test Teamfarben / Vereinsrot toggle
@@ -124,7 +111,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
     colorGroup.getByRole('button', { name: 'Vereinsrot' }),
   ).toHaveAttribute('aria-pressed', 'true');
   await colorGroup.getByRole('button', { name: 'Teamfarben' }).click();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // Verify visual state attributes distinguish completed vs. upcoming ties in Karten
   await expect(
@@ -142,7 +129,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(
     page.locator('a[data-tie-state="upcoming"]').first(),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // Switch to Wochenende view and verify completed vs. upcoming state attributes
   await page.getByRole('tab', { name: 'Wochenende' }).click();
@@ -152,7 +139,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(
     page.locator('a[data-tie-state="upcoming"]').first(),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 3. Switch to Kalender month view and test month navigation, week strip collapse & day selection
   await page.getByRole('tab', { name: 'Kalender' }).click();
@@ -161,13 +148,13 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
     'true',
   );
   await expect(page.getByRole('heading', { name: 'Januar 2027' })).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await page.getByRole('button', { name: /Nur Woche zeigen/i }).click();
   await expect(
     page.getByRole('button', { name: /Ganzen Monat zeigen/i }),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await page.getByRole('button', { name: /Ganzen Monat zeigen/i }).click();
 
   // Go back to Dezember 2026 and check matchday cards render below
@@ -176,7 +163,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
     page.getByRole('heading', { name: 'Dezember 2026' }),
   ).toBeVisible();
   await expect(page.getByText(/Spiele am /i)).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // Jump forward via "Nächster Spieltag" button and confirm upcoming cards below Kalender are tagged upcoming
   await page.getByRole('button', { name: 'Nächster Spieltag' }).click();
@@ -186,7 +173,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   ).toBeVisible();
   await page.locator('a[href="#/match/2026-27-bvm-7-m3800"]').first().click();
   await expect(page.getByText('Spielbericht · 8 Disziplinen')).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // Verify Jugend filter scopes dropdown to Jugend only (no BVM 7) & 6-match Mini scorecard
   await page.goto('#/spielplan?cat=jugend');
@@ -199,7 +186,7 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await youthListbox.getByRole('option', { name: /1\. BV Mülheim M2/ }).click();
   await page.locator('a[href*="/match/2026-27-bvm-m2-"]').first().click();
   await expect(page.getByText('Spielbericht · 6 Disziplinen')).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // Verify every Teams tab renders an inline Lucide SVG icon without horizontal overflow
   await page.goto('#/teams');
@@ -223,5 +210,5 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(
     page.locator('a[data-tie-state="upcoming"]').first(),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 });

@@ -1,126 +1,31 @@
-import { GuestLineupSchema } from '../../domain/schemas';
-import type { DisciplineCode, GuestLineup, Tie } from '../../types/domain';
-import { getStoredCaptainPinToken } from '../auth/pinAuth';
-import { getFirebaseEnvConfig, stripUndefined } from './firebaseAdapter';
+import type { GuestLineup, Tie } from '../../types/domain';
 import {
-  attachCaptainProofToBatch,
   generateWriteNonce,
   writeCaptainGuestToken,
 } from './firestoreAuthProof';
+import {
+  getFirebaseEnvConfig,
+  getFirestoreClient,
+  isRefusedByRules,
+  stripUndefined,
+  withTimeout,
+} from './firestoreClient';
+import {
+  getGuestLineupStorageKey,
+  parseGuestLineup,
+  readLocalGuestLineup,
+  removeLocalGuestLineup,
+  writeLocalGuestLineup,
+} from './guestLineupStorage';
+import { parseLiveDoc, toMs } from './liveDoc';
+import { getOpenSeason } from './liveSeason';
 
 const FIRESTORE_GUEST_TIMEOUT_MS = 5000;
-
-export function getGuestLineupStoragePrefix(seasonId: string): string {
-  return `bvm_liga_guest_lineup_${seasonId}_`;
-}
-
-export function getGuestLineupStorageKey(
-  seasonId: string,
-  tieId: string,
-): string {
-  return `${getGuestLineupStoragePrefix(seasonId)}${tieId}`;
-}
 
 function hasAnyGuestName(lineup: GuestLineup['lineup']): boolean {
   return Object.values(lineup).some(
     (arr) => Array.isArray(arr) && arr.some((s) => s.trim().length > 0),
   );
-}
-
-export function removeLocalGuestLineup(
-  seasonId: string,
-  tieId: string,
-): void {
-  try {
-    localStorage.removeItem(getGuestLineupStorageKey(seasonId, tieId));
-  } catch {
-    // Ignore storage access failures
-  }
-}
-
-export function clearAllLocalGuestLineups(seasonId: string): void {
-  try {
-    const prefix = getGuestLineupStoragePrefix(seasonId);
-    const toRemove: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith(prefix)) {
-        toRemove.push(key);
-      }
-    }
-    for (const key of toRemove) {
-      localStorage.removeItem(key);
-    }
-  } catch {
-    // Ignore storage access failures
-  }
-}
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = globalThis.setTimeout(
-      () => reject(new Error(`Timeout nach ${ms}ms`)),
-      ms,
-    );
-    promise.then(
-      (val) => {
-        globalThis.clearTimeout(timer);
-        resolve(val);
-      },
-      (err) => {
-        globalThis.clearTimeout(timer);
-        reject(err);
-      },
-    );
-  });
-}
-
-async function getFirestoreClient() {
-  const config = getFirebaseEnvConfig();
-  if (!config) return null;
-  const [appMod, fs] = await Promise.all([
-    import('firebase/app'),
-    import('firebase/firestore'),
-  ]);
-  const app =
-    appMod.getApps().length > 0
-      ? appMod.getApp()
-      : appMod.initializeApp(config);
-  const db = fs.getFirestore(app);
-  return { db, fs };
-}
-
-export function readLocalGuestLineup(
-  seasonId: string,
-  tieId: string,
-): GuestLineup | null {
-  try {
-    const raw = localStorage.getItem(getGuestLineupStorageKey(seasonId, tieId));
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    const valid = GuestLineupSchema.safeParse(parsed);
-    if (!valid.success) return null;
-    return {
-      ...valid.data,
-      lineup: valid.data.lineup as Partial<Record<DisciplineCode, string[]>>,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function writeLocalGuestLineup(
-  seasonId: string,
-  lineup: GuestLineup,
-): void {
-  try {
-    localStorage.setItem(
-      getGuestLineupStorageKey(seasonId, lineup.tieId),
-      JSON.stringify(lineup),
-    );
-  } catch {
-    // Ignore quota / private mode failures
-  }
 }
 
 export function subscribeGuestLineup(
@@ -139,45 +44,30 @@ export function subscribeGuestLineup(
     if (!active || e.key !== storageKey) return;
     onUpdate(readLocalGuestLineup(seasonId, tieId));
   };
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', handleStorage);
-  }
+  window.addEventListener('storage', handleStorage);
 
-  if (getFirebaseEnvConfig()) {
-    void withTimeout(getFirestoreClient(), FIRESTORE_GUEST_TIMEOUT_MS)
-      .then((client) => {
-        if (!active || !client) return;
-        const { db, fs } = client;
-        const ref = fs.doc(db, 'seasons', seasonId, 'guestLineups', tieId);
+  const config = getFirebaseEnvConfig();
+  if (config) {
+    void getFirestoreClient(config)
+      .then(({ db, fs }) => {
+        if (!active) return;
         unsubFirestore = fs.onSnapshot(
-          ref,
+          fs.doc(db, 'seasons', seasonId, 'guestLineups', tieId),
           { includeMetadataChanges: true },
           (snap) => {
             if (!active) return;
-            if (!snap.exists()) {
-              if (!snap.metadata.fromCache) {
-                removeLocalGuestLineup(seasonId, tieId);
-                onUpdate(null);
-              } else {
-                onUpdate(readLocalGuestLineup(seasonId, tieId));
-              }
+            if (!snap.exists() && snap.metadata.fromCache) {
+              onUpdate(readLocalGuestLineup(seasonId, tieId));
               return;
             }
-            const parsed = GuestLineupSchema.safeParse(snap.data());
-            if (parsed.success) {
-              const next: GuestLineup = {
-                ...parsed.data,
-                lineup: parsed.data.lineup as Partial<
-                  Record<DisciplineCode, string[]>
-                >,
-              };
-              if (!hasAnyGuestName(next.lineup)) {
-                removeLocalGuestLineup(seasonId, tieId);
-                onUpdate(null);
-                return;
-              }
-              writeLocalGuestLineup(seasonId, next);
-              onUpdate(next);
+            const lineup = parseGuestLineup(snap.data());
+            if (snap.exists() && !lineup) return;
+            if (lineup && hasAnyGuestName(lineup.lineup)) {
+              writeLocalGuestLineup(seasonId, lineup);
+              onUpdate(lineup);
+            } else {
+              removeLocalGuestLineup(seasonId, tieId);
+              onUpdate(null);
             }
           },
           () => {
@@ -193,54 +83,27 @@ export function subscribeGuestLineup(
   return () => {
     active = false;
     unsubFirestore?.();
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('storage', handleStorage);
-    }
+    window.removeEventListener('storage', handleStorage);
   };
 }
 
+/**
+ * Opens the link for the opponent, or closes it with `null`. `false` means that
+ * the database does not have it yet. It goes out as soon as this is possible.
+ */
 export async function publishGuestLineupToken(
   seasonId: string,
   tieId: string,
   token: string | null,
 ): Promise<boolean> {
-  writeCaptainGuestToken(seasonId, tieId, token);
-
-  if (!getFirebaseEnvConfig()) return true;
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
-
-  const pinToken = getStoredCaptainPinToken();
-  if (!pinToken) return false;
-
-  try {
-    const client = await withTimeout(
-      getFirestoreClient(),
-      FIRESTORE_GUEST_TIMEOUT_MS,
-    );
-    if (!client) return true;
-    const { db, fs } = client;
-    const tokenKey = `${seasonId}__${tieId}`;
-    const nowIso = new Date().toISOString();
-    const batch = fs.writeBatch(db);
-    const authNonce = attachCaptainProofToBatch(
-      fs,
-      db,
-      batch,
-      `private_guest_tokens/${tokenKey}`,
-      pinToken,
-      nowIso,
-    );
-    batch.set(fs.doc(db, 'private_guest_tokens', tokenKey), {
-      token: token && token.trim().length >= 8 ? token.trim() : null,
-      active: Boolean(token && token.trim().length >= 8),
-      authNonce,
-      updatedAt: nowIso,
-    });
-    await withTimeout(batch.commit(), FIRESTORE_GUEST_TIMEOUT_MS);
+  if (!getFirebaseEnvConfig()) {
+    writeCaptainGuestToken(seasonId, tieId, token);
     return true;
-  } catch {
-    return false;
   }
+  // `LiveSeason` forgets the code of a closed link after the database has closed it
+  if (token) writeCaptainGuestToken(seasonId, tieId, token);
+  const season = getOpenSeason(seasonId);
+  return (await season?.saveForGuest(tieId, 'guestLink', token)) ?? false;
 }
 
 export async function submitGuestLineup(
@@ -251,124 +114,74 @@ export async function submitGuestLineup(
   source: 'live' | 'local' | 'error';
   error?: string;
 }> {
-  const valid = GuestLineupSchema.safeParse(payload);
-  if (!valid.success) {
-    return {
-      ok: false,
-      source: 'error',
-      error: 'Aufstellung konnte nicht geprüft werden.',
-    };
-  }
+  const refuse = (error: string) =>
+    ({ ok: false, source: 'error', error }) as const;
+  const valid = parseGuestLineup(payload);
+  if (!valid) return refuse('Aufstellung konnte nicht geprüft werden.');
 
-  const normalized: GuestLineup = {
-    ...valid.data,
-    lineup: valid.data.lineup as Partial<Record<DisciplineCode, string[]>>,
-  };
-  const { guestToken, ...publicGuestDoc } = normalized;
-  writeLocalGuestLineup(seasonId, publicGuestDoc);
-
-  if (!getFirebaseEnvConfig()) {
+  const { guestToken, ...lineup } = valid;
+  const config = getFirebaseEnvConfig();
+  if (!config) {
+    writeLocalGuestLineup(seasonId, lineup);
     return { ok: true, source: 'local' };
   }
 
-  if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    return { ok: true, source: 'local' };
-  }
+  const { tieId } = lineup;
+  let isTooLate = false;
+  const send = async () => {
+    const { db, fs } = await getFirestoreClient(config);
+    const tieRef = fs.doc(db, 'seasons', seasonId, 'ties', tieId);
+    return fs.runTransaction(db, async (transaction) => {
+      // Firebase tries again in the background, also after our message "not sent"
+      if (isTooLate) throw new Error('Too late');
+      // The clock of this phone can be wrong. The new line-up is newer than the
+      // names that the captain entered before.
+      const match = parseLiveDoc((await transaction.get(tieRef)).data());
+      const namesTime = (match?.disciplines ?? []).map((d) =>
+        toMs(d.updatedAt),
+      );
+      const time = Math.max(Date.now(), ...namesTime.map((ms) => ms + 1));
+      const updatedAt = new Date(time).toISOString();
 
-  if (!guestToken || guestToken.trim().length < 8) {
-    return {
-      ok: false,
-      source: 'error',
-      error: 'Dieser Gegner-Link ist nicht mehr aktiv oder ungültig.',
-    };
-  }
-
-  try {
-    const client = await withTimeout(
-      getFirestoreClient(),
-      FIRESTORE_GUEST_TIMEOUT_MS,
-    );
-    if (!client) {
-      return { ok: true, source: 'local' };
-    }
-    const { db, fs } = client;
-    const tokenKey = `${seasonId}__${normalized.tieId}`;
-    const guestNonce = generateWriteNonce();
-    const batch = fs.writeBatch(db);
-    batch.set(fs.doc(db, 'private_guest_proofs', guestNonce), {
-      guestToken: guestToken.trim(),
-      tokenKey,
-      ts: normalized.updatedAt,
+      const guestNonce = generateWriteNonce();
+      transaction.set(fs.doc(db, 'private_guest_proofs', guestNonce), {
+        guestToken: guestToken?.trim() ?? '',
+        tokenKey: `${seasonId}__${tieId}`,
+        ts: updatedAt,
+      });
+      transaction.set(
+        fs.doc(db, 'seasons', seasonId, 'guestLineups', tieId),
+        stripUndefined({ ...lineup, updatedAt, guestNonce }),
+      );
+      return { ...lineup, updatedAt };
     });
-    batch.set(
-      fs.doc(db, 'seasons', seasonId, 'guestLineups', normalized.tieId),
-      stripUndefined({
-        tieId: publicGuestDoc.tieId,
-        season: publicGuestDoc.season,
-        lineup: publicGuestDoc.lineup,
-        ...(publicGuestDoc.submittedBy
-          ? { submittedBy: publicGuestDoc.submittedBy }
-          : {}),
-        updatedAt: publicGuestDoc.updatedAt,
-        guestNonce,
-      }),
+  };
+  try {
+    writeLocalGuestLineup(
+      seasonId,
+      await withTimeout(send(), FIRESTORE_GUEST_TIMEOUT_MS),
     );
-    await withTimeout(batch.commit(), FIRESTORE_GUEST_TIMEOUT_MS);
     return { ok: true, source: 'live' };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('permission-denied')) {
-      return {
-        ok: false,
-        source: 'error',
-        error: 'Dieser Gegner-Link ist nicht mehr aktiv oder gesperrt.',
-      };
-    }
-    return { ok: true, source: 'local' };
+    isTooLate = true;
+    return refuse(
+      isRefusedByRules(err)
+        ? 'Dieser Gegner-Link ist nicht mehr aktiv oder gesperrt.'
+        : 'Noch nicht gesendet: keine Verbindung. Bitte gleich noch einmal auf „Aufstellung absenden“ tippen.',
+    );
   }
 }
 
 export async function clearGuestLineup(
   seasonId: string,
-  tie: Pick<Tie, 'id' | 'season' | 'guestLineupToken'>,
+  tie: Pick<Tie, 'id'>,
 ): Promise<void> {
+  // First the entry: it must be newer than the line-up on this device
+  const saved = getOpenSeason(seasonId)?.saveForGuest(
+    tie.id,
+    'guestLineup',
+    null,
+  );
   removeLocalGuestLineup(seasonId, tie.id);
-
-  if (!getFirebaseEnvConfig()) return;
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-  const pinToken = getStoredCaptainPinToken();
-  if (!pinToken) return;
-
-  try {
-    const client = await withTimeout(
-      getFirestoreClient(),
-      FIRESTORE_GUEST_TIMEOUT_MS,
-    );
-    if (!client) return;
-    const { db, fs } = client;
-    const nowIso = new Date().toISOString();
-    const targetPath = `seasons/${seasonId}/guestLineups/${tie.id}`;
-    const batch = fs.writeBatch(db);
-    const authNonce = attachCaptainProofToBatch(
-      fs,
-      db,
-      batch,
-      targetPath,
-      pinToken,
-      nowIso,
-    );
-    batch.set(
-      fs.doc(db, 'seasons', seasonId, 'guestLineups', tie.id),
-      stripUndefined({
-        tieId: tie.id,
-        season: tie.season,
-        lineup: {},
-        updatedAt: nowIso,
-        authNonce,
-      }),
-    );
-    await withTimeout(batch.commit(), FIRESTORE_GUEST_TIMEOUT_MS);
-  } catch {
-    // Gracefully ignore — stamped discipline updatedAt timestamps suppress stale guest docs
-  }
+  await saved;
 }

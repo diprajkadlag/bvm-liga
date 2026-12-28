@@ -1,4 +1,5 @@
 import type { Team, Tie, Venue } from '../types/domain';
+import { downloadFile } from './downloadFile';
 
 const DEFAULT_DURATION_MINUTES = 180;
 
@@ -121,7 +122,7 @@ function buildMatchDeepLink(
   return `${stripIcsControlChars(origin)}#/match/${encodeURIComponent(safeTieId)}?season=${encodeURIComponent(seasonId)}`;
 }
 
-function buildEventLines(input: IcsEventInput, dtStamp: string): string[] {
+function buildEventLines(input: IcsEventInput, now: Date): string[] {
   const {
     tie,
     team,
@@ -134,11 +135,17 @@ function buildEventLines(input: IcsEventInput, dtStamp: string): string[] {
   const end = new Date(start.getTime() + durationMinutes * 60_000);
   const displayVenue = tie.venueOverride ?? venue;
   const tag = tie.isHome ? '[Heim]' : '[Auswärts]';
-  const statusPrefix = tie.status === 'postponed' ? '[Verlegt] ' : '';
+  const statusPrefix =
+    tie.status === 'postponed'
+      ? '[Verlegt] '
+      : tie.status === 'cancelled'
+        ? '[Abgesagt] '
+        : '';
   const summary = `${statusPrefix}${tag} ${tie.homeTeamName} vs. ${tie.awayTeamName}`;
   const location = formatVenueLocation(displayVenue);
   const deepLink = buildMatchDeepLink(tie.id, seasonId, baseUrl);
   const safeUid = `${stripIcsControlChars(tie.id)}@bvm-liga.de`;
+  const dtStamp = formatUtcTimestamp(now);
 
   const descParts = [
     team?.division ? `Liga: ${team.division}` : 'Liga: BLV-NRW',
@@ -153,6 +160,9 @@ function buildEventLines(input: IcsEventInput, dtStamp: string): string[] {
     'BEGIN:VEVENT',
     `UID:${safeUid}`,
     `DTSTAMP:${dtStamp}`,
+    `LAST-MODIFIED:${dtStamp}`,
+    // The higher number wins when the calendar already has this match, e.g. at its old time
+    `SEQUENCE:${Math.floor(now.getTime() / 60_000)}`,
     `DTSTART;TZID=Europe/Berlin:${formatBerlinLocalDateTime(start)}`,
     `DTEND;TZID=Europe/Berlin:${formatBerlinLocalDateTime(end)}`,
     `SUMMARY:${escapeIcsText(summary)}`,
@@ -178,7 +188,6 @@ export function buildCalendarIcs(
   calendarName = 'BVM Liga Spielplan',
   now: Date = new Date(),
 ): string {
-  const dtStamp = formatUtcTimestamp(now);
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -192,7 +201,7 @@ export function buildCalendarIcs(
 
   for (const input of inputs) {
     if (Number.isNaN(new Date(input.tie.scheduledAt).getTime())) continue;
-    lines.push(...buildEventLines(input, dtStamp));
+    lines.push(...buildEventLines(input, now));
   }
 
   lines.push('END:VCALENDAR');
@@ -233,13 +242,8 @@ export function buildScheduleIcs(options: {
 }
 
 export function downloadIcsFile(filename: string, content: string): void {
-  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename.endsWith('.ics') ? filename : `${filename}.ics`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadFile(
+    new Blob([content], { type: 'text/calendar;charset=utf-8' }),
+    filename.endsWith('.ics') ? filename : `${filename}.ics`,
+  );
 }

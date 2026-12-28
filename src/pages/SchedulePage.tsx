@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { LayoutGroup, motion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -12,8 +11,10 @@ import {
   Rows2,
   type LucideIcon,
 } from 'lucide-react';
+import { DataErrorCard } from '../components/layout/DataErrorCard';
 import { CalendarScheduleView } from '../components/schedule/CalendarScheduleView';
 import { HallDirectoryView } from '../components/schedule/HallDirectoryView';
+import { MatchCards, MatchRows } from '../components/schedule/MatchLists';
 import {
   ScheduleFilters,
   type StatusFilter,
@@ -21,33 +22,13 @@ import {
 } from '../components/schedule/ScheduleFilters';
 import { ScheduleStandingsSidebar } from '../components/schedule/ScheduleStandingsSidebar';
 import { TeamSelectorDropdown } from '../components/schedule/TeamSelectorDropdown';
-import { TieListCard } from '../components/schedule/TieListCard';
-import { TieMatchCard } from '../components/schedule/TieMatchCard';
 import { WeekendScheduleView } from '../components/schedule/WeekendScheduleView';
 import { CategorySwitch } from '../components/teams/CategorySwitch';
 import type { TeamColorMode } from '../config/teamColors';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { sortScheduleTies } from '../domain/scheduleSort';
-import {
-  formatGermanMonthYear,
-  getBerlinMonthKey,
-} from '../domain/timezone';
-import {
-  sortTeamsCanonical,
-  type CategoryFilter,
-  type Tie,
-} from '../types/domain';
+import { sortTeamsCanonical, type CategoryFilter } from '../types/domain';
 import { buildScheduleIcs, downloadIcsFile } from '../utils/icsExport';
-
-type ScheduleRow =
-  | { kind: 'month'; key: string; label: string }
-  | { kind: 'tie'; key: string; tie: Tie };
-
-type ScheduleMonthGroup = {
-  key: string;
-  label: string;
-  ties: Tie[];
-};
 
 type ScheduleViewMode =
   | 'karten'
@@ -74,6 +55,8 @@ const VIEW_TABS: { id: ScheduleViewMode; label: string; icon: LucideIcon }[] = [
 export function SchedulePage() {
   const {
     loading,
+    error,
+    reload,
     clubConfig,
     currentSeason,
     seasonId,
@@ -106,10 +89,6 @@ export function SchedulePage() {
       // Ignore storage errors
     }
   };
-  const [listRef] = useAutoAnimate<HTMLDivElement>({
-    duration: 200,
-    easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-  });
 
   const rawView = searchParams.get('view') || 'karten';
   const viewMode: ScheduleViewMode =
@@ -123,6 +102,7 @@ export function SchedulePage() {
   const hasExplicitCat = searchParams.has('cat');
   const hasExplicitTeam = searchParams.has('team');
   const rawCat = searchParams.get('cat') || 'all';
+  const linkedTeam = teamsById.get(searchParams.get('team') ?? '');
   const selectedCategory: CategoryFilter = !enableYouth
     ? 'senioren'
     : hasExplicitCat
@@ -130,11 +110,13 @@ export function SchedulePage() {
         ? rawCat
         : 'all'
       : myTeam
-        ? myTeam.category
+        ? // A link to a team shows this team, also when the favourite is another one
+          (linkedTeam ?? myTeam).category
         : 'all';
 
+  // A team that does not play in this season counts as "all teams"
   const selectedTeam = hasExplicitTeam
-    ? searchParams.get('team') || 'all'
+    ? (linkedTeam?.id ?? 'all')
     : myTeam &&
         (selectedCategory === 'all' || myTeam.category === selectedCategory)
       ? myTeam.id
@@ -213,43 +195,21 @@ export function SchedulePage() {
     return sortScheduleTies(filtered, selectedStatus);
   }, [scopedTies, selectedTeam, selectedVenue, selectedStatus]);
 
-  // Flat list for Liste mode (@formkit/auto-animate)
-  const rows = useMemo<ScheduleRow[]>(() => {
-    const out: ScheduleRow[] = [];
-    let lastMonth = '';
-    for (const tie of filteredTies) {
-      const monthKey = getBerlinMonthKey(tie.scheduledAt);
-      if (monthKey !== lastMonth) {
-        lastMonth = monthKey;
-        out.push({
-          kind: 'month',
-          key: `month-${monthKey}`,
-          label: formatGermanMonthYear(tie.scheduledAt),
-        });
-      }
-      out.push({ kind: 'tie', key: tie.id, tie });
-    }
-    return out;
-  }, [filteredTies]);
-
-  // Grouped months for Karten mode (preserves exact <h2> month order)
-  const monthGroups = useMemo<ScheduleMonthGroup[]>(() => {
-    const groups: ScheduleMonthGroup[] = [];
-    for (const tie of filteredTies) {
-      const monthKey = getBerlinMonthKey(tie.scheduledAt);
-      const last = groups[groups.length - 1];
-      if (!last || last.key !== monthKey) {
-        groups.push({
-          key: monthKey,
-          label: formatGermanMonthYear(tie.scheduledAt),
-          ties: [tie],
-        });
-      } else {
-        last.ties.push(tie);
-      }
-    }
-    return groups;
-  }, [filteredTies]);
+  // The weekend view has no home/away and status filter, only the team choice
+  const weekendTies = useMemo(
+    () =>
+      selectedTeam === 'all'
+        ? scopedTies
+        : scopedTies.filter((t) => t.teamId === selectedTeam),
+    [scopedTies, selectedTeam],
+  );
+  const shownTies = viewMode === 'wochenende' ? weekendTies : filteredTies;
+  const listKey = [
+    selectedCategory,
+    selectedTeam,
+    selectedVenue,
+    selectedStatus,
+  ].join();
 
   const handleExportIcs = () => {
     const teamLabel =
@@ -258,7 +218,7 @@ export function SchedulePage() {
         : teamsById.get(selectedTeam)?.name ?? selectedTeam;
     const calName = `BVM Liga — ${teamLabel} (${currentSeason.shortLabel})`;
     const ics = buildScheduleIcs({
-      ties: filteredTies,
+      ties: shownTies,
       teamsById,
       venuesById,
       seasonId,
@@ -268,7 +228,7 @@ export function SchedulePage() {
     const filename = `bvm-liga-${seasonId}-${fileSlug}.ics`;
     downloadIcsFile(filename, ics);
     setIcsNotice(
-      `Kalender exportiert: ${filename} (${filteredTies.length} Termine)`,
+      `Kalender exportiert: ${filename} (${shownTies.length} Termine)`,
     );
     window.setTimeout(() => setIcsNotice(null), 4000);
   };
@@ -289,12 +249,16 @@ export function SchedulePage() {
 
   if (loading) {
     return (
-      <div className="space-y-4" aria-hidden="true">
+      <div className="min-h-[100dvh] space-y-4" aria-hidden="true">
         <div className="h-[112px] animate-pulse rounded-2xl bg-white dark:bg-[#111827]" />
         <div className="h-[88px] animate-pulse rounded-xl bg-white dark:bg-[#111827]" />
         <div className="h-[88px] animate-pulse rounded-xl bg-white dark:bg-[#111827]" />
       </div>
     );
+  }
+
+  if (error) {
+    return <DataErrorCard message={error} onRetry={() => void reload()} />;
   }
 
   return (
@@ -310,7 +274,7 @@ export function SchedulePage() {
             {viewMode === 'hallen'
               ? `${halls.length} Hallen`
               : viewMode === 'wochenende'
-                ? `${scopedTies.length} Vereinsbegegnungen`
+                ? `${weekendTies.length} Vereinsbegegnungen`
                 : `${filteredTies.length} ${filteredTies.length === 1 ? 'Begegnung' : 'Begegnungen'} angezeigt`}
           </p>
         </div>
@@ -329,7 +293,7 @@ export function SchedulePage() {
           )}
           <button
             type="button"
-            disabled={filteredTies.length === 0}
+            disabled={shownTies.length === 0}
             onClick={handleExportIcs}
             className="press-scale touch-manipulation inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
@@ -410,11 +374,8 @@ export function SchedulePage() {
 
       {viewMode === 'wochenende' && (
         <WeekendScheduleView
-          ties={
-            selectedTeam === 'all'
-              ? scopedTies
-              : scopedTies.filter((t) => t.teamId === selectedTeam)
-          }
+          ties={weekendTies}
+          listKey={listKey}
           teamsById={teamsById}
           venuesById={venuesById}
           colorMode={colorMode}
@@ -458,13 +419,14 @@ export function SchedulePage() {
                 teamsById={teamsById}
                 venuesById={venuesById}
                 seasonId={seasonId}
+                listKey={listKey}
                 colorMode={colorMode}
                 onFilterTeam={(tid) => updateParam('team', tid)}
               />
             )}
 
             {viewMode === 'karten' &&
-              (monthGroups.length === 0 ? (
+              (filteredTies.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
                   <CalendarX2
                     className="h-8 w-8 text-slate-300 dark:text-slate-600"
@@ -482,31 +444,18 @@ export function SchedulePage() {
                   </button>
                 </div>
               ) : (
-                <div className="space-y-6">
-                  {monthGroups.map((group) => (
-                    <section key={group.key} className="space-y-3">
-                      <h2 className="px-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                        {group.label}
-                      </h2>
-                      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-                        {group.ties.map((tie) => (
-                          <TieMatchCard
-                            key={tie.id}
-                            tie={tie}
-                            team={teamsById.get(tie.teamId)}
-                            venue={venuesById.get(tie.venueId)}
-                            colorMode={colorMode}
-                            onFilterTeam={(tid) => updateParam('team', tid)}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                </div>
+                <MatchCards
+                  ties={filteredTies}
+                  listKey={listKey}
+                  teamsById={teamsById}
+                  venuesById={venuesById}
+                  colorMode={colorMode}
+                  onFilterTeam={(tid) => updateParam('team', tid)}
+                />
               ))}
 
             {viewMode === 'liste' &&
-              (rows.length === 0 ? (
+              (filteredTies.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-[#111827]">
                   <CalendarX2
                     className="h-8 w-8 text-slate-300 dark:text-slate-600"
@@ -524,26 +473,13 @@ export function SchedulePage() {
                   </button>
                 </div>
               ) : (
-                <div ref={listRef} className="space-y-2.5">
-                  {rows.map((row) =>
-                    row.kind === 'month' ? (
-                      <h2
-                        key={row.key}
-                        className="px-1 pt-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 first:pt-0 dark:text-slate-400"
-                      >
-                        {row.label}
-                      </h2>
-                    ) : (
-                      <TieListCard
-                        key={row.key}
-                        tie={row.tie}
-                        team={teamsById.get(row.tie.teamId)}
-                        venue={venuesById.get(row.tie.venueId)}
-                        colorMode={colorMode}
-                      />
-                    ),
-                  )}
-                </div>
+                <MatchRows
+                  ties={filteredTies}
+                  listKey={listKey}
+                  teamsById={teamsById}
+                  venuesById={venuesById}
+                  colorMode={colorMode}
+                />
               ))}
           </div>
         </div>

@@ -14,7 +14,6 @@ import {
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { formatPlayerName } from '../../domain/privacy';
-import { formatGermanShortDate, formatGermanTime } from '../../domain/timezone';
 import type {
   PlayerNameMode,
   Team,
@@ -65,13 +64,12 @@ export function TeamBannerRow({
   onToggle,
   onOpenTab,
 }: TeamBannerRowProps) {
-  const { withSeasonParam } = useLeagueData();
+  const { withSeasonParam, isArchivedSeason } = useLeagueData();
   const teamColor = getTeamColor(team, undefined, undefined, colorMode);
   const isMini = team.scoringFormat === 'nrw-6-21';
   const men = team.roster.filter((p) => p.gender === 'm');
   const women = team.roster.filter((p) => p.gender === 'w');
 
-  const subtitleTie = nextTie;
   const isYouth = team.category === 'jugend';
   const badgeTop = team.badgeCode || String(team.number);
 
@@ -116,7 +114,7 @@ export function TeamBannerRow({
           )}
         </span>
 
-        {/* Center metadata: Team name + division + next fixture OR season record */}
+        {/* Center metadata: team name + division, in the archive also the season record */}
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <h3 className="truncate text-sm font-black tracking-tight text-slate-950 sm:text-[15px] dark:text-white">
@@ -131,11 +129,6 @@ export function TeamBannerRow({
                 <span>Mein Team</span>
               </span>
             )}
-            {(subtitleTie || record.played > 0) && (
-              <span className="hidden truncate text-[11px] font-medium text-slate-500 sm:inline dark:text-slate-400">
-                {team.division}
-              </span>
-            )}
             {isMini && (
               <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-600 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
                 6er Mini
@@ -143,41 +136,16 @@ export function TeamBannerRow({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-600 dark:text-slate-400">
-            {subtitleTie ? (
-              <>
-                <span className="truncate font-semibold text-slate-700 dark:text-slate-200">
-                  {subtitleTie.isHome ? 'gegen' : 'bei'}{' '}
-                  {subtitleTie.opponentName}
-                </span>
-                <span className="tabular-nums shrink-0 text-slate-500 dark:text-slate-400">
-                  {formatGermanShortDate(subtitleTie.scheduledAt)} ·{' '}
-                  {formatGermanTime(subtitleTie.scheduledAt)}
-                </span>
-                <span
-                  className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
-                    subtitleTie.isHome
-                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
-                  }`}
-                >
-                  {subtitleTie.isHome ? 'Heim' : 'Auswärts'}
-                </span>
-              </>
-            ) : record.played > 0 ? (
-              <span className="tabular-nums truncate font-medium">
-                {team.division} · {record.played} Sp. · {record.wins}-
-                {record.draws}-{record.losses} · {record.matchesFor}:
-                {record.matchesAgainst} Spiele
-              </span>
-            ) : (
-              <span className="truncate font-medium">
-                {team.division}
-                {team.number <= 2 && team.category === 'senioren'
-                  ? ' · Details & Spielplan auf DBV'
-                  : ''}
-              </span>
-            )}
+          <div className="tabular-nums truncate text-[11px] font-medium text-slate-600 dark:text-slate-400">
+            {team.division}
+            {isArchivedSeason &&
+              record.played > 0 &&
+              ` · ${record.played} Sp. · ${record.wins}-${record.draws}-${record.losses} · ${record.matchesFor}:${record.matchesAgainst} Spiele`}
+            {!nextTie &&
+              record.played === 0 &&
+              team.number <= 2 &&
+              team.category === 'senioren' &&
+              ' · Details auf DBV'}
           </div>
         </div>
 

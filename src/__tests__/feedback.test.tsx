@@ -226,7 +226,7 @@ describe('Feedback schema, chat formatter & FeedbackPage', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
-        name: 'Aufstellungs-Planer & BLV-NRW Regelcheck',
+        name: 'Aufstellungs-Planer & BLV-NRW-Regelcheck',
       }),
     ).toBeInTheDocument();
     expect(

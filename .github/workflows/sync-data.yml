@@ -2,18 +2,22 @@ name: Sync Schedule & Official Results
 
 on:
   schedule:
-    # Samstags 22:30 MEZ (21:30 UTC), Sonntags 20:30 MEZ (19:30 UTC), Montags 07:00 MEZ (06:00 UTC)
-    - cron: '30 21 * * 6'
+    # Every day about 07:00 and 22:30, on Sunday also about 20:30 (German winter time).
+    # GitHub counts in UTC, so each run starts one hour later in summer.
+    - cron: '0 6 * * *'
+    - cron: '30 21 * * *'
     - cron: '30 19 * * 0'
-    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # A normal run needs a few minutes. When turnier.de hangs, the next run tries again.
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -27,22 +31,40 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Season, tournament ID and club ID come only from public/data/seasons.json
       - name: Run non-destructive schedule sync
-        env:
-          SYNC_SOURCE_TYPE: ${{ vars.SYNC_SOURCE_TYPE || 'dbv-turnier' }}
-          SYNC_TOURNAMENT_ID: ${{ vars.SYNC_TOURNAMENT_ID || 'D6F7A756-39F3-4CB4-8F27-0E30E0421F4A' }}
-          SYNC_CLUB_ID: ${{ vars.SYNC_CLUB_ID || '30' }}
-          SYNC_SOURCE_URL: ${{ vars.SYNC_SOURCE_URL || '' }}
         run: node scripts/sync-schedule.mjs
 
+      # These tests also belong to the release. Here they stop faulty or private data before it is public.
+      - name: Check the new data
+        run: >-
+          npx vitest run
+          src/__tests__/seedData.test.ts
+          src/__tests__/publicDataPrivacy.test.ts
+          src/__tests__/officialComments.test.tsx
+          src/__tests__/matchReport.test.ts
+
       - name: Commit & push only if active season data files changed
+        id: publish
         run: |
-          if git diff --quiet public/data/; then
+          git add public/data/
+          if git diff --cached --quiet; then
             echo "Keine neuen Spielplan- oder Ergebnisänderungen."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/
           git commit -m "chore(data): sync active season 1. BV Mülheim schedule and results"
-          git push
+          if ! git push; then
+            # Somebody pushed to main while the sync was running
+            git pull --rebase
+            git push
+          fi
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # GitHub starts no other workflow after a push of the bot account
+      - name: Start the release of the new data
+        if: steps.publish.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

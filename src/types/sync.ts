@@ -28,18 +28,10 @@ export interface LeagueDataset {
   venues: Hall[];
   halls: Hall[];
   teams: Team[];
+  /** The official matches, without the entries of a captain. */
   ties: Tie[];
   standings: TeamStandings[];
   rosters: TeamRoster[];
-}
-
-export interface PendingMutation {
-  id: string;
-  seasonId?: string;
-  tieId: string;
-  disciplineCode?: DisciplineCode;
-  tieSnapshot: Tie;
-  createdAt: string;
 }
 
 export interface ImportResult {
@@ -53,6 +45,10 @@ export interface DataAdapter {
   readonly mode: AdapterMode;
   loadSeasons(): Promise<SeasonManifestEntry[]>;
   loadDataset(seasonId?: string): Promise<LeagueDataset>;
+  /**
+   * Takes the official matches and sends them with the entries of the captains:
+   * the first time at once, and again after each change.
+   */
   subscribeTies(
     seedTies: Tie[],
     onUpdate: (ties: Tie[], status: SyncStatus) => void,
@@ -82,6 +78,11 @@ export interface DataAdapter {
     result: ImportResult;
     ties: Tie[];
   }>;
+  /**
+   * Removes the own entry of one match in the open season, so that the official
+   * state shows again. 'sync_error' means that the entry is still there.
+   */
+  resetTie(tieId: string): Promise<SyncStatus>;
   resetLocalOverrides(seasonId?: string): Promise<void>;
   getPendingCount(seasonId?: string): number;
 }

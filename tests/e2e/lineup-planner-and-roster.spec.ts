@@ -1,23 +1,57 @@
 import { expect, test } from './fixtures';
+import {
+  expectNoHorizontalScroll,
+  openMatchAsCaptain,
+  openScorer,
+  shownText,
+  unlockCaptainInNavigation,
+} from './helpers';
 
-async function assertNoHorizontalOverflow(page: import('@playwright/test').Page) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
-}
-
-test.describe('DBV VRL Meldeliste & Aufstellungs-Planer', () => {
-  test('renders upgraded Meldeliste columns, toggles inactive players in 2025-26, and plans/auto-sorts/applies a BLV-NRW lineup', async ({
+test.describe('Meldeliste', () => {
+  test('shows rank and name, but no player ID and no birth year, also not to a captain', async ({
     page,
   }) => {
-    const consoleErrors: string[] = [];
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(msg.text());
-    });
-    page.on('pageerror', (err) => consoleErrors.push(err.message));
+    const columns = ['Rang', 'Name', 'Aktiv', 'Bemerkungen', 'Bilanz'];
 
+    await page.goto('#/teams?tab=meldeliste&team=bvm-7');
+    await expect(page.getByRole('heading', { name: 'Herren' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Damen' })).toBeVisible();
+    // One table for the men and one for the women
+    await expect(page.getByRole('columnheader')).toHaveText([...columns, ...columns]);
+
+    const men = page.locator('section', {
+      has: page.getByRole('heading', { name: 'Herren' }),
+    });
+    await expect(men.getByRole('row', { name: '7-53' })).toContainText('Peter M.');
+    await expect(men.getByRole('row', { name: '7-60' })).toContainText('Kadlag D.');
+    await expectNoHorizontalScroll(page);
+
+    await unlockCaptainInNavigation(page);
+    await expect(page.getByRole('columnheader')).toHaveText([...columns, ...columns]);
+    await expect(page.getByText(/Spieler-ID|Geburtsjahr|Jahrgang/)).toHaveCount(0);
+  });
+
+  test('shows inactive players only after a click on the switch, and also the archived season', async ({
+    page,
+  }) => {
+    await page.goto('#/teams?tab=meldeliste&team=bvm-6&season=2026-27');
+    await expect(page.getByText('6-25', { exact: true })).toBeVisible();
+    await expect(page.getByText('6-26', { exact: true })).toHaveCount(0);
+    await page.getByRole('switch', { name: /Nur aktive Spieler/ }).click();
+    await expect(page.getByRole('row', { name: '6-26' })).toContainText('Inaktiv');
+    await expectNoHorizontalScroll(page);
+
+    await page.goto('#/teams?tab=meldeliste&team=bvm-7&season=2025-26');
+    await expect(page.getByText(/Archiv · Saison 2025\/26/)).toBeVisible();
+    await expect(page.getByText('7-55', { exact: true }).first()).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+});
+
+test.describe('Aufstellungs-Planer', () => {
+  test('finds a wrong order, sorts it, copies it for WhatsApp and saves it into the match', async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
         value: {
@@ -29,133 +63,91 @@ test.describe('DBV VRL Meldeliste & Aufstellungs-Planer', () => {
       });
     });
 
-    // 1. Open Teams -> Meldeliste for 1. BV Mülheim 7 (active 2026-27)
-    // Sensitive DSGVO fields (Spieler-ID, Geburtsjahr) must be hidden while logged out
-    await page.goto('#/teams?tab=meldeliste&team=bvm-7');
-    await expect(page.getByRole('heading', { name: 'Herren' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Damen' })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Rang' }).first()).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Spieler-ID' })).toHaveCount(0);
-    await expect(page.getByRole('columnheader', { name: 'Geburtsjahr' })).toHaveCount(0);
-    await expect(page.getByRole('columnheader', { name: 'Aktiv' }).first()).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Bemerkungen' }).first()).toBeVisible();
-
-    // Unlock Captain Mode -> Spieler-ID and Geburtsjahr become visible
-    const isMobile = test.info().project.name.includes('mobile');
-    if (isMobile) {
-      await page
-        .getByRole('navigation', { name: 'Mobile Navigation' })
-        .getByRole('button', { name: 'Kapitän' })
-        .click();
-    } else {
-      await page.getByRole('button', { name: 'Kapitän', exact: true }).click();
-    }
-    await page.getByLabel('Team-PIN').fill('2026');
-    await page.getByRole('button', { name: 'Entsperren' }).click();
-    await expect(page.getByRole('columnheader', { name: 'Spieler-ID' }).first()).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Geburtsjahr' }).first()).toBeVisible();
-    // Lock again so later steps test logged-out planner unlock flow cleanly
-    await page.getByRole('button', { name: 'Sperren' }).first().click();
-
-    const menSection = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Herren' }),
-    });
-    await expect(menSection.getByText('7-53', { exact: true })).toBeVisible();
-    await expect(menSection.getByText('Peter McNeice')).toBeVisible();
-    await expect(menSection.getByText('7-60', { exact: true })).toBeVisible();
-    await expect(menSection.getByText('nachgemeldet')).toBeVisible();
-    await assertNoHorizontalOverflow(page);
-
-    // 2. Verify inactive toggle on 2026-27 BVM 6 reveals 6-26 Sagana Jeyarajan, and 2025-26 BVM 7 loads Rückrunde VRL
-    await page.goto('#/teams?tab=meldeliste&team=bvm-6&season=2026-27');
-    await expect(page.getByText('6-26', { exact: true })).toHaveCount(0);
-    await page.getByRole('switch', { name: /Nur aktive Spieler/i }).click();
-    await expect(page.getByText('6-26', { exact: true })).toBeVisible();
-    await expect(page.getByText('Inaktiv').first()).toBeVisible();
-    await assertNoHorizontalOverflow(page);
-
-    await page.goto('#/teams?tab=meldeliste&team=bvm-7&season=2025-26');
-    await expect(page.getByText('7-55', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Peter McNeice')).toBeVisible();
-    await assertNoHorizontalOverflow(page);
-
-    // 3. Open Aufstellungs-Planer for 2026-27 BVM 7
     await page.goto('#/teams?tab=planer&team=bvm-7&season=2026-27');
     await expect(page.getByRole('heading', { name: 'Wer ist dabei?' })).toBeVisible();
-    await assertNoHorizontalOverflow(page);
+    await expectNoHorizontalScroll(page);
 
-    // Check in Kadlag Dipraj (7-60) in addition to default 4 men (7-53..7-56)
-    await page.getByRole('button', { name: /7-60\s*Kadlag Dipraj/i }).click();
+    // Kadlag D. (7-60) plays too, in addition to the first four men (7-53 to 7-56)
+    await page.getByRole('button', { name: /7-60\s*Kadlag D\./ }).click();
 
-    // Intentionally set invalid HD order: 1. HD = Peter (53) + Deepraj (60) = 113 vs 2. HD = Henrik (55) + Niklas (56) = 111
-    const hd1_0 = page.getByLabel('1. HD Spieler 1');
-    const hd1_1 = page.getByLabel('1. HD Spieler 2');
-    const hd2_0 = page.getByLabel('2. HD Spieler 1');
-    const hd2_1 = page.getByLabel('2. HD Spieler 2');
+    // Wrong on purpose: 1. HD has 53 + 60 = 113, 2. HD has 55 + 56 = 111
+    const pick = (slot: string, label: string) =>
+      page.getByLabel(slot).selectOption({ label });
+    await pick('1. HD Spieler 1', '7-53 · #1 Peter M. (0/2)');
+    await pick('1. HD Spieler 2', '7-60 · #8 Kadlag D. (0/2)');
+    await pick('2. HD Spieler 1', '7-55 · #3 Henrik K. (0/2)');
+    await pick('2. HD Spieler 2', '7-56 · #4 Niklas W. (0/2)');
 
-    await hd1_0.selectOption({ label: '7-53 · #1 Peter McNeice (0/2)' });
-    await hd1_1.selectOption({ label: '7-60 · #8 Kadlag Dipraj (0/2)' });
-    await hd2_0.selectOption({ label: '7-55 · #3 Henrik Köhler (0/2)' });
-    await hd2_1.selectOption({ label: '7-56 · #4 Niklas Windhuis (0/2)' });
+    const sums = page.getByTestId('hd-sum-comparison');
+    const rules = page.getByTestId('lineup-compliance-banner');
+    await expect(sums).toContainText('Summe 113');
+    await expect(sums).toContainText('Summe 111');
+    await expect(rules).toContainText('Aufstellungsfehler');
 
-    await expect(page.getByTestId('hd-sum-comparison')).toContainText('Summe 113');
-    await expect(page.getByTestId('hd-sum-comparison')).toContainText('Summe 111');
-    await expect(page.getByTestId('lineup-compliance-banner')).toContainText(
-      /Aufstellungsfehler/,
-    );
+    // Also wrong: the 1. HE has a lower place on the list than the 2. HE
+    await pick('1. HE Spieler/in', '7-60 · #8 Kadlag D. (1/2)');
+    await pick('2. HE Spieler/in', '7-53 · #1 Peter M. (1/2)');
 
-    // Also set reversed HE order: 1. HE = Deepraj (60), 2. HE = Peter (53)
-    await page.getByLabel('1. HE Spieler/in').selectOption({
-      label: '7-60 · #8 Kadlag Dipraj (1/2)',
-    });
-    await page.getByLabel('2. HE Spieler/in').selectOption({
-      label: '7-53 · #1 Peter McNeice (1/2)',
-    });
+    await page.getByRole('button', { name: 'Auto-Sortieren (HD & HE)' }).click();
+    await expect(rules).toContainText('Bisher keine Regelfehler gefunden');
+    await expect(sums).toContainText('HD-Reihenfolge korrekt: 111 < 113');
 
-    // Click Auto-Sortieren (HD & HE)
-    await page.getByRole('button', { name: /Auto-Sortieren \(HD & HE\)/i }).click();
-
-    await expect(page.getByTestId('lineup-compliance-banner')).toContainText(
-      'Aufstellung regelkonform (BLV-NRW)',
-    );
-    await expect(page.getByTestId('hd-sum-comparison')).toContainText(
-      'HD-Reihenfolge korrekt: 111 < 113',
-    );
-
-    // Copy for WhatsApp
-    await page.getByRole('button', { name: /Für WhatsApp kopieren/i }).click();
+    await page.getByRole('button', { name: 'Für WhatsApp kopieren' }).click();
     const copied = await page.evaluate(
       () => (window as unknown as { __copiedLineup?: string }).__copiedLineup,
     );
     expect(copied).toContain('*Aufstellung 1. BV Mülheim 7*');
     expect(copied).toContain('[Summe 111]');
-    expect(copied).toContain('regelkonform (BLV-NRW)');
+    expect(copied).toContain('Bisher keine Regelfehler gefunden');
 
-    // Unlock Captain Mode via button and transfer lineup into upcoming tie
-    await page.getByRole('button', { name: /In Spielbericht übernehmen/i }).click();
-    await page.getByLabel(/Team-PIN/i).fill('2026');
-    await page.getByRole('button', { name: /Entsperren/i }).click();
+    // The first click asks for the PIN, the second click saves
+    await page.getByRole('button', { name: 'In Spielbericht übernehmen' }).click();
+    await page.getByLabel('Team-PIN').fill('2026');
+    await page.getByRole('button', { name: 'Entsperren' }).click();
+    await expect(page.locator('#planner-target-tie')).toHaveValue('2026-27-bvm-7-m3800');
+    await page.getByRole('button', { name: 'In Spielbericht übernehmen' }).click();
+    await expect(
+      page.getByText('Aufstellung in Spielbericht übernommen'),
+    ).toBeVisible();
 
-    const targetSelect = page.locator('#planner-target-tie');
-    const selectedTieId = await targetSelect.inputValue();
-    expect(selectedTieId).toBeTruthy();
-
-    await page.getByRole('button', { name: /In Spielbericht übernehmen/i }).click();
-    await expect(page.getByRole('status')).toContainText(
-      'Aufstellung in Spielbericht übernommen',
-    );
-
-    // Navigate to that tie and hard-reload to confirm persistence
-    await page.goto(`#/match/${selectedTieId}?season=2026-27`);
+    await page.goto('#/match/2026-27-bvm-7-m3800');
     await page.reload();
-    await expect(
-      page.getByText('Henrik Köhler').locator('visible=true').first(),
-    ).toBeVisible();
-    await expect(
-      page.getByText('Niklas Windhuis').locator('visible=true').first(),
-    ).toBeVisible();
-    await assertNoHorizontalOverflow(page);
+    await expect(shownText(page, 'Henrik K. / Niklas W.')).toBeVisible();
+    await expect(shownText(page, 'Peter M. / Kadlag D.')).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
 
-    expect(consoleErrors).toEqual([]);
+  test('a plan with empty places keeps the names that are already in the match', async ({
+    page,
+  }) => {
+    await openMatchAsCaptain(page, '2026-27-bvm-7-m3800');
+    const scorer = await openScorer(page, '1. HD');
+    await scorer.getByRole('button', { name: 'Aufstellung' }).click();
+    await scorer.getByLabel('Heim Spieler 1').fill('Gegner Eins');
+    await scorer.getByLabel('Gast Spieler 1').fill('Heiko R.');
+    await scorer.getByLabel('Gast Spieler 2').fill('Kitti Y.');
+    await scorer.getByRole('button', { name: 'Fertig' }).click();
+    await expect(scorer).toBeHidden();
+
+    // The plan has the 1. HE and one half of the 2. HD
+    await page.goto('#/teams?tab=planer&team=bvm-7');
+    await page
+      .getByLabel('1. HE Spieler/in')
+      .selectOption({ label: '7-53 · #1 Peter M. (0/2)' });
+    await page
+      .getByLabel('2. HD Spieler 1')
+      .selectOption({ label: '7-55 · #3 Henrik K. (0/2)' });
+    await expect(page.locator('#planner-target-tie')).toHaveValue('2026-27-bvm-7-m3800');
+    await page.getByRole('button', { name: 'In Spielbericht übernehmen' }).click();
+    await expect(
+      page.getByText('Leere Plätze blieben dort unverändert.'),
+    ).toBeVisible();
+
+    await page.goto('#/match/2026-27-bvm-7-m3800');
+    await page.reload();
+    await expect(shownText(page, 'Peter M.')).toBeVisible();
+    await expect(shownText(page, 'Henrik K.')).toBeVisible();
+    await expect(shownText(page, 'Heiko R. / Kitti Y.')).toBeVisible();
+    await expect(shownText(page, 'Gegner Eins')).toBeVisible();
   });
 });

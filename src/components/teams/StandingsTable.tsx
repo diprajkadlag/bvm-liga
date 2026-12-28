@@ -1,6 +1,5 @@
 import { Fragment, useState } from 'react';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
-import { sortStandingsRows } from '../../domain/standings';
 import type { Team, TeamStandings } from '../../types/domain';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
 
@@ -29,6 +28,8 @@ function RankBadge({ rank }: { rank: number }) {
 
 export function StandingsTable({ standings, team }: StandingsTableProps) {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const toggleRow = (teamName: string) =>
+    setExpandedRow((prev) => (prev === teamName ? null : teamName));
 
   if (!standings || standings.rows.length === 0) {
     return (
@@ -55,7 +56,8 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
     );
   }
 
-  const rows = sortStandingsRows(standings.rows);
+  // The official order: turnier.de also ranks teams with equal or without results
+  const { rows } = standings;
   const hasZones = rows.some((r) => r.zone !== 'none');
 
   return (
@@ -183,11 +185,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
               return (
                 <Fragment key={row.teamName}>
                   <tr
-                    onClick={() =>
-                      setExpandedRow((prev) =>
-                        prev === row.teamName ? null : row.teamName,
-                      )
-                    }
+                    onClick={() => toggleRow(row.teamName)}
                     className={`cursor-pointer ${zoneCls} ${
                       row.isBvm
                         ? 'bg-red-50/85 font-bold text-slate-950 dark:bg-red-950/35 dark:text-white'
@@ -202,7 +200,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
                         <span className="flex min-w-0 items-center gap-1.5">
                           <TeamClubCrest teamName={row.teamName} size="xs" />
                           <span
-                            className={`truncate ${
+                            className={`min-w-0 hyphens-auto break-words leading-tight [hyphenate-limit-chars:9] ${
                               row.isBvm
                                 ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
                                 : ''
@@ -211,17 +209,29 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
                             {row.teamName}
                           </span>
                         </span>
-                        {isOpen ? (
-                          <ChevronUp
-                            className="h-3 w-3 shrink-0 text-slate-400"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <ChevronDown
-                            className="h-3 w-3 shrink-0 text-slate-400"
-                            aria-hidden="true"
-                          />
-                        )}
+                        {/* Real button, so keyboard and screen reader users can open the row */}
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-label={`Details zu ${row.teamName}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleRow(row.teamName);
+                          }}
+                          className="shrink-0 rounded"
+                        >
+                          {isOpen ? (
+                            <ChevronUp
+                              className="h-3 w-3 text-slate-400"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <ChevronDown
+                              className="h-3 w-3 text-slate-400"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
                       </div>
                     </td>
                     <td className="tabular-nums px-1 py-2.5 text-center">

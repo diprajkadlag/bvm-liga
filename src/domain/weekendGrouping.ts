@@ -92,7 +92,7 @@ export function groupTiesByWeekend(
       // Detect home-hall clusters (>= 2 BVM home ties at same hall on same day)
       const clusterMap = new Map<string, Tie[]>();
       for (const tie of groupTies) {
-        if (!tie.isHome) continue;
+        if (!tie.isHome || tie.status === 'cancelled') continue;
         const dk = toBerlinDateKey(tie.scheduledAt);
         const ck = `${dk}__${tie.venueId}`;
         const list = clusterMap.get(ck);

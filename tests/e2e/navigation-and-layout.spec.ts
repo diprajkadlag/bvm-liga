@@ -1,22 +1,10 @@
 import { expect, test } from './fixtures';
-
-async function assertNoHorizontalOverflow(
-  page: import('@playwright/test').Page,
-) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(
-    scrollWidth,
-    `Expected zero horizontal overflow (${scrollWidth} <= ${clientWidth})`,
-  ).toBeLessThanOrEqual(clientWidth);
-}
+import { expectNoHorizontalScroll } from './helpers';
 
 test('loads logo, favicon, robots noindex, routes, reload safety, themes, and keyboard focus', async ({
   page,
-}, testInfo) => {
-  const isMobile = testInfo.project.name.includes('mobile');
+  isMobile,
+}) => {
   const nav = page.getByRole('navigation', {
     name: isMobile ? 'Mobile Navigation' : 'Hauptnavigation',
   });
@@ -67,7 +55,7 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
     expect(state.naturalWidth).toBe(512);
     expect(state.naturalHeight).toBe(512);
   }
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // Default theme must be Light Mode
   expect(
@@ -86,7 +74,7 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   expect(
     await page.evaluate(() => document.documentElement.classList.contains('dark')),
   ).toBe(true);
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await page.getByRole('button', { name: 'Helles Design aktivieren' }).click();
   await expect
@@ -98,7 +86,7 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   // Navigate every route and reload directly (no 404 under /bvm-liga/)
   await nav.getByRole('link', { name: 'Spielplan' }).click();
   await expect(page.getByRole('heading', { name: 'Spielplan' })).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Spielplan' })).toBeVisible();
 
@@ -120,12 +108,12 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   await bvm7Banner.click();
   await expect(bvm7Banner).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByText('S-U-N').first()).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   // Switch category filter to Jugend -> Senioren hidden, Jugend shown
   await catGroup.getByRole('button', { name: /Jugend/ }).click();
   await expect(page.getByText('1. BV Mülheim 7')).toHaveCount(0);
   await expect(page.getByText('1. BV Mülheim J1')).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await catGroup.getByRole('button', { name: /Alle/ }).click();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Mannschaften' })).toBeVisible();
@@ -143,7 +131,7 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   ).toBeVisible();
   await expect(
     page.getByRole('heading', {
-      name: 'Aufstellungs-Planer & BLV-NRW Regelcheck',
+      name: 'Aufstellungs-Planer & BLV-NRW-Regelcheck',
     }),
   ).toBeVisible();
   await expect(
@@ -151,18 +139,18 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
       name: 'Spielbericht als PDF, .ics & Teilen',
     }),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   const footerEl = page.locator('footer');
   await expect(footerEl.getByText(/Stand dbv\.turnier\.de:/)).toBeVisible();
   await expect(
-    footerEl.getByText(/Abgleich: Sa 22:30, So 20:30 & Mo 07:00 Uhr/),
+    footerEl.getByText(/Abgleich: täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr/),
   ).toBeVisible();
 
   const footer = page.getByRole('navigation', { name: 'Rechtliche Hinweise' });
   await footer.getByRole('link', { name: 'Impressum' }).click();
   await expect(page.getByRole('heading', { name: 'Impressum' })).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Impressum' })).toBeVisible();
 
@@ -170,7 +158,7 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   await expect(
     page.getByRole('heading', { name: 'Datenschutzerklärung' }),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await page.reload();
   await expect(
     page.getByRole('heading', { name: 'Datenschutzerklärung' }),

@@ -26,7 +26,12 @@ export function LegalFooter() {
   const showInstallLink = !isInstalled && (canPromptInstall || isIosSafari);
 
   const latestSyncIso = useMemo(
-    () => getLatestSyncTimestamp([standings, ties]),
+    () =>
+      getLatestSyncTimestamp([
+        standings,
+        // Entries of a captain do not come from turnier.de
+        ties.filter((t) => t.syncSource === 'github-sync'),
+      ]),
     [standings, ties],
   );
   const syncStamp = latestSyncIso ? formatGermanSyncStamp(latestSyncIso) : null;
@@ -68,7 +73,7 @@ export function LegalFooter() {
                     openIosHelp();
                   }
                 }}
-                className="inline-flex items-center gap-1 font-semibold text-bvm-crimson transition-colors hover:text-bvm-crimson-hover dark:text-bvm-crimson-accent dark:hover:text-red-300"
+                className="-my-1 inline-flex items-center gap-1 py-1 font-semibold text-bvm-crimson transition-colors hover:text-bvm-crimson-hover dark:text-bvm-crimson-accent dark:hover:text-red-300"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>App installieren</span>
@@ -76,25 +81,25 @@ export function LegalFooter() {
             )}
             <Link
               to={withSeasonParam('/feedback')}
-              className="transition-colors hover:text-slate-900 dark:hover:text-white"
+              className="-my-1 py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
             >
               Feedback &amp; More
             </Link>
             <Link
               to={withSeasonParam('/feedback?section=dokumentation')}
-              className="transition-colors hover:text-slate-900 dark:hover:text-white"
+              className="-my-1 py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
             >
               Anleitung
             </Link>
             <Link
-              to="/impressum"
-              className="transition-colors hover:text-slate-900 dark:hover:text-white"
+              to={withSeasonParam('/impressum')}
+              className="-my-1 py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
             >
               Impressum
             </Link>
             <Link
-              to="/datenschutz"
-              className="transition-colors hover:text-slate-900 dark:hover:text-white"
+              to={withSeasonParam('/datenschutz')}
+              className="-my-1 py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
             >
               Datenschutz
             </Link>
@@ -117,7 +122,7 @@ export function LegalFooter() {
               <div className="mt-0.5 text-[10.5px] text-slate-500 dark:text-slate-400">
                 {isArchivedSeason
                   ? `BLV-NRW ${currentSeason.shortLabel} · Saison abgeschlossen (Archiv)`
-                  : `BLV-NRW ${currentSeason.shortLabel} · Abgleich: Sa 22:30, So 20:30 & Mo 07:00 Uhr${
+                  : `BLV-NRW ${currentSeason.shortLabel} · Abgleich: täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr${
                       adapterMode === 'firebase' ? ' · Live in Echtzeit' : ''
                     }`}
               </div>

@@ -15,6 +15,7 @@ import {
 } from '../config/teamColors';
 import {
   buildMonthGrid,
+  findNextMatchDateKey,
   formatGermanMonthLabel,
   getBerlinDateKey,
   getBerlinYearMonth,
@@ -206,5 +207,78 @@ describe('Calendar grid helpers (calendarGrid.ts)', () => {
       year: 2027,
       month: 3,
     });
+  });
+});
+
+describe('Next matchday in the calendar', () => {
+  const NOW = '2026-12-28T12:00:00+01:00';
+  const JANUARY = makeTie('jan', '2027-01-16T17:00:00+01:00');
+  const FEBRUARY = makeTie('feb', '2027-02-20T17:00:00+01:00');
+
+  it('is the earliest day that is still to come, in any order of the list', () => {
+    expect(findNextMatchDateKey([FEBRUARY, JANUARY], NOW)).toBe('2027-01-16');
+    expect(pickInitialCalendarMonth([FEBRUARY, JANUARY], NOW)).toEqual({
+      year: 2027,
+      month: 1,
+    });
+  });
+
+  it('is never a cancelled or finished match', () => {
+    const ties = [
+      makeTie('off', '2026-12-30T17:00:00+01:00', 'cancelled'),
+      makeTie('done', '2026-12-29T17:00:00+01:00', 'completed'),
+      FEBRUARY,
+    ];
+    expect(findNextMatchDateKey(ties, NOW)).toBe('2027-02-20');
+    expect(findNextMatchDateKey(ties.slice(0, 2), NOW)).toBeNull();
+  });
+
+  it('is never an old match that still waits for its result', () => {
+    const forgotten = makeTie('old', '2026-09-12T18:00:00+02:00');
+    expect(findNextMatchDateKey([forgotten, FEBRUARY], NOW)).toBe('2027-02-20');
+    expect(pickInitialCalendarMonth([forgotten, FEBRUARY], NOW)).toEqual({
+      year: 2027,
+      month: 2,
+    });
+  });
+
+  it('is today until midnight, also when the match already started', () => {
+    const today = makeTie('today', '2027-01-16T11:00:00+01:00', 'live');
+    const evening = '2027-01-16T23:59:00+01:00';
+    expect(findNextMatchDateKey([today, FEBRUARY], evening)).toBe('2027-01-16');
+    expect(
+      findNextMatchDateKey([today, FEBRUARY], '2027-01-17T00:01:00+01:00'),
+    ).toBe('2027-02-20');
+  });
+
+  it('finds a moved match and a match at midnight', () => {
+    const moved = makeTie('moved', '2027-01-10T00:00:00+01:00', 'postponed');
+    expect(findNextMatchDateKey([JANUARY, moved], NOW)).toBe('2027-01-10');
+    expect(groupTiesByBerlinDate([moved]).has('2027-01-10')).toBe(true);
+  });
+
+  it('opens the last month of a finished season, in any order of the list', () => {
+    const last = makeTie('last', '2026-03-28T17:00:00+01:00', 'completed');
+    const first = makeTie('first', '2025-09-13T17:00:00+02:00', 'completed');
+    expect(pickInitialCalendarMonth([last, first], NOW)).toEqual({
+      year: 2026,
+      month: 3,
+    });
+    expect(findNextMatchDateKey([], NOW)).toBeNull();
+  });
+
+  it.each([
+    [2026, 10],
+    [2027, 3],
+    [2027, 2],
+    [2028, 2],
+  ])('has each day of %i-%i once, also when the clock changes', (year, month) => {
+    const grid = buildMonthGrid(year, month);
+    const keys = grid.map((c) => c.dateKey);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect([...keys].sort()).toEqual(keys);
+    const days = grid.filter((c) => c.inCurrentMonth).map((c) => c.dayOfMonth);
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    expect(days).toEqual(Array.from({ length: lastDay }, (_, i) => i + 1));
   });
 });

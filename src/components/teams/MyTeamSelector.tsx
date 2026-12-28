@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { Check, ChevronDown, Star, Users, X } from 'lucide-react';
 import { getTeamColor } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
@@ -7,6 +7,7 @@ import {
   sortTeamsCanonical,
   type Team,
 } from '../../types/domain';
+import { useTeamMenu } from '../schedule/useTeamMenu';
 
 /**
  * Compact personalizer placed on the landing Teams page so visitors can save
@@ -15,8 +16,7 @@ import {
  */
 export function MyTeamSelector() {
   const { teams, myTeamId, myTeam, setMyTeamId } = useLeagueData();
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const { open, setOpen, close, rootRef, buttonRef } = useTeamMenu();
 
   const orderedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
   const seniorTeams = useMemo(
@@ -29,27 +29,9 @@ export function MyTeamSelector() {
   );
   const myTeamColor = myTeam ? getTeamColor(myTeam) : null;
 
-  useEffect(() => {
-    if (!open) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    window.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      window.removeEventListener('keydown', handleEscape);
-    };
-  }, [open]);
-
   const handleSelect = (teamId: string | null) => {
     setMyTeamId(teamId);
-    setOpen(false);
+    close();
   };
 
   const renderTeamOption = (team: Team) => {
@@ -102,10 +84,15 @@ export function MyTeamSelector() {
     >
       <div className="flex max-w-full min-w-0 items-center gap-1.5">
         <button
+          ref={buttonRef}
           type="button"
           aria-haspopup="listbox"
           aria-expanded={open}
-          aria-label="Meine Mannschaft wählen"
+          aria-label={
+            myTeam
+              ? `Meine Mannschaft wählen: ${myTeam.name}`
+              : 'Meine Mannschaft wählen'
+          }
           onClick={() => setOpen((prev) => !prev)}
           className={`press-scale touch-manipulation inline-flex min-h-[38px] min-w-0 flex-1 items-center gap-2 rounded-full border px-3.5 text-xs font-bold shadow-2xs transition-colors ${
             myTeam

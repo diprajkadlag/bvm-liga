@@ -1,23 +1,11 @@
 import fs from 'node:fs';
 import { expect, test } from './fixtures';
-
-async function assertNoHorizontalOverflow(
-  page: import('@playwright/test').Page,
-) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(
-    scrollWidth,
-    `Expected zero horizontal overflow (${scrollWidth} <= ${clientWidth})`,
-  ).toBeLessThanOrEqual(clientWidth);
-}
+import { expectNoHorizontalScroll } from './helpers';
 
 test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, archive switch, and Meldeliste quick-pick', async ({
   page,
-}, testInfo) => {
-  const isMobile = testInfo.project.name.includes('mobile');
+  isMobile,
+}) => {
   const nav = page.getByRole('navigation', {
     name: isMobile ? 'Mobile Navigation' : 'Hauptnavigation',
   });
@@ -25,17 +13,17 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   // 1. Spielplan: Weekend View, Hall Directory, and Schedule .ics export
   await page.goto('#/spielplan');
   await expect(page.getByRole('heading', { name: 'Spielplan' })).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await page.getByRole('tab', { name: 'Wochenende' }).click();
   await expect(
     page.getByRole('heading', { name: /\d{2}\.\d{2}\.\s–\s\d{2}\.\d{2}\.\d{4}/ }).first(),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await page.getByRole('tab', { name: 'Hallen' }).click();
   await expect(page.getByText('Heimhalle').first()).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   const hallSearch = page.getByLabel('Halle oder Ort suchen');
   await hallSearch.fill('Osterfeld');
@@ -44,6 +32,8 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   await expect(
     page.getByRole('link', { name: /Route \(Google Maps\)/i }).first(),
   ).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/search\//);
+  // Without this permission the browser of the test copies nothing
+  await page.context().grantPermissions(['clipboard-write']);
   await page.getByRole('button', { name: 'Adresse kopieren' }).first().click();
   await expect(page.getByText('Kopiert').first()).toBeVisible();
 
@@ -76,7 +66,7 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   await venueBtn.click();
   await expect(venueBtn).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('link', { name: 'Route' })).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 3. Teams: Tabelle, Bilanzen, Meldeliste, Spielplan + Team .ics export
   await nav.getByRole('link', { name: 'Teams' }).click();
@@ -91,19 +81,19 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   await expect(page.getByText('1. BV Mülheim 7').locator('visible=true').first()).toBeVisible();
   await expect(page.getByText('Aufstieg')).toBeVisible();
   await expect(page.getByText('Abstieg')).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await page.getByRole('tab', { name: 'Bilanzen' }).click();
   await expect(page.getByRole('button', { name: 'Gesamt' })).toBeVisible();
   await page.getByRole('button', { name: 'Einzel' }).click();
   await page.getByRole('button', { name: 'Doppel' }).click();
   await page.getByRole('button', { name: 'Mixed' }).click();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await page.getByRole('tab', { name: 'Meldeliste' }).click();
   await expect(page.getByRole('heading', { name: 'Herren' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Damen' })).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await page.getByRole('tab', { name: 'Spielplan' }).click();
   const teamIcsPromise = page.waitForEvent('download');
@@ -111,7 +101,7 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   const teamIcsDownload = await teamIcsPromise;
   const teamIcsContent = fs.readFileSync((await teamIcsDownload.path())!, 'utf8');
   expect(teamIcsContent).toContain('BEGIN:VCALENDAR');
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 4. Switch to archived Saison 2025/26 and verify all tabs update accurately
   const switcher = page.getByLabel('Saison wählen');
@@ -123,13 +113,13 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
     .getByRole('option', { name: /1\. BV Mülheim 7\b/ })
     .click();
   await expect(page.getByText('Tabelle · Kreisklasse Nord 1')).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await nav.getByRole('link', { name: 'Spielplan' }).click();
   await page.getByRole('tab', { name: 'Wochenende' }).click();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await page.getByRole('tab', { name: 'Hallen' }).click();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 5. Captain Mode Meldeliste quick-pick persists across reload on active season
   await switcher.selectOption('2026-27');
@@ -146,6 +136,8 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   await drawer.getByRole('button', { name: 'Aufstellung' }).click();
   await expect(drawer.getByText(/Meldeliste BVM 7/i)).toBeVisible();
 
+  // This match has an official result, so the scorer asks before the first change
+  page.once('dialog', (question) => void question.accept());
   // Clear both slots so #1 is guaranteed unselected before quick-picking
   const slot1 = drawer.getByLabel('Heim Spieler 1');
   const slot2 = drawer.getByLabel('Heim Spieler 2');

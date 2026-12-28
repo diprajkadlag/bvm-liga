@@ -10,8 +10,8 @@ import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { summarizeTie } from '../../domain/aggregation';
 import {
   buildMonthGrid,
+  findNextMatchDateKey,
   formatGermanMonthLabel,
-  getBerlinDateKey,
   groupTiesByBerlinDate,
   pickInitialCalendarMonth,
   shiftYearMonth,
@@ -24,6 +24,7 @@ import {
   type Tie,
   type Venue,
 } from '../../types/domain';
+import { useTodayKey } from '../live/useTodayKey';
 import { TieMatchCard } from './TieMatchCard';
 
 interface CalendarScheduleViewProps {
@@ -31,6 +32,8 @@ interface CalendarScheduleViewProps {
   teamsById: Map<string, Team>;
   venuesById: Map<string, Venue>;
   seasonId: string;
+  /** Changes with each filter, but not with new results */
+  listKey: string;
   colorMode?: TeamColorMode;
   onFilterTeam?: (teamId: string) => void;
 }
@@ -53,6 +56,7 @@ export function CalendarScheduleView({
   teamsById,
   venuesById,
   seasonId,
+  listKey,
   colorMode = 'team',
   onFilterTeam,
 }: CalendarScheduleViewProps) {
@@ -91,13 +95,24 @@ export function CalendarScheduleView({
     [tiesByDate, monthPrefix],
   );
 
-  // Auto-select the first matchday inside the currently displayed month when none is picked
+  useEffect(() => {
+    // A filter can leave the month without a match, and then the page looks empty
+    if (monthMatchDates.length === 0) setViewMonth(pickInitialCalendarMonth(ties));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listKey]);
+
+  const nextMatchDateKey = useMemo(() => findNextMatchDateKey(ties), [ties]);
+
+  // Without a pick, select the next matchday, else the first one of the month
   const activeDateKey = useMemo(() => {
     if (selectedDateKey && selectedDateKey.startsWith(monthPrefix)) {
       return selectedDateKey;
     }
+    if (nextMatchDateKey?.startsWith(monthPrefix)) {
+      return nextMatchDateKey;
+    }
     return monthMatchDates[0] ?? null;
-  }, [selectedDateKey, monthPrefix, monthMatchDates]);
+  }, [selectedDateKey, monthPrefix, monthMatchDates, nextMatchDateKey]);
 
   const visibleCells = useMemo(() => {
     if (!weekOnly) return allCells;
@@ -131,16 +146,11 @@ export function CalendarScheduleView({
     );
   }, [monthMatchDates, tiesByDate, teamsById]);
 
-  const todayKey = useMemo(() => getBerlinDateKey(new Date().toISOString()), []);
+  const todayKey = useTodayKey();
 
   const handleJumpNextMatchday = () => {
-    const target = pickInitialCalendarMonth(ties);
-    setViewMonth(target);
-    const prefix = `${target.year}-${String(target.month).padStart(2, '0')}-`;
-    const firstDate = Array.from(tiesByDate.keys())
-      .filter((k) => k.startsWith(prefix))
-      .sort()[0];
-    setSelectedDateKey(firstDate ?? null);
+    setViewMonth(pickInitialCalendarMonth(ties));
+    setSelectedDateKey(nextMatchDateKey);
   };
 
   return (
@@ -229,7 +239,7 @@ export function CalendarScheduleView({
               <button
                 key={cell.dateKey}
                 type="button"
-                aria-label={`${cell.dayOfMonth}. ${formatGermanMonthLabel(cell.year, cell.month)}${hasMatches ? `, ${dayTies.length} Spiele` : ''}`}
+                aria-label={`${cell.dayOfMonth}. ${formatGermanMonthLabel(cell.year, cell.month)}${hasMatches ? `, ${dayTies.length} ${dayTies.length === 1 ? 'Spiel' : 'Spiele'}` : ''}`}
                 aria-pressed={isSelected}
                 onClick={() => {
                   if (!cell.inCurrentMonth) {
@@ -281,7 +291,9 @@ export function CalendarScheduleView({
                       return (
                         <span
                           key={t.id}
-                          className="h-1.5 w-1.5 rounded-full"
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            t.status === 'cancelled' ? 'opacity-30' : ''
+                          }`}
                           style={{ backgroundColor: color.accentHex }}
                           aria-hidden="true"
                         />
@@ -308,13 +320,16 @@ export function CalendarScheduleView({
                       );
                       const summary = summarizeTie(t);
                       const showScore =
-                        t.status === 'completed' ||
                         t.status === 'live' ||
-                        summary.usesHeadlineFallback;
+                        summary.bvmOutcome !== 'pending';
                       return (
                         <div
                           key={t.id}
-                          className="flex items-center justify-between gap-1 truncate rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
+                          className={`flex items-center justify-between gap-1 truncate rounded px-1.5 py-0.5 text-[10px] font-bold text-white ${
+                            t.status === 'cancelled'
+                              ? 'line-through opacity-50'
+                              : ''
+                          }`}
                           style={{ backgroundColor: color.accentHex }}
                         >
                           <span className="tabular-nums truncate">

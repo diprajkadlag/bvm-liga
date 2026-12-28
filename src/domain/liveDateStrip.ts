@@ -72,17 +72,21 @@ export function buildLiveDateStrip(
 
   for (const tie of ties) {
     if (tie.status === 'cancelled') continue;
-    const key = getBerlinDateKey(tie.scheduledAt);
-    if (!key) continue;
-    const bucket = buckets.get(key) ?? {
-      tieCount: 0,
-      hasLive: false,
-      hasMyTeam: false,
-    };
-    bucket.tieCount += 1;
-    if (tie.status === 'live') bucket.hasLive = true;
-    if (myTeamId && tie.teamId === myTeamId) bucket.hasMyTeam = true;
-    buckets.set(key, bucket);
+    const dateKeys = new Set([getBerlinDateKey(tie.scheduledAt)]);
+    // The list of "Heute" also has every live tie of another date
+    if (tie.status === 'live') dateKeys.add(todayKey);
+    for (const key of dateKeys) {
+      if (!key) continue;
+      const bucket = buckets.get(key) ?? {
+        tieCount: 0,
+        hasLive: false,
+        hasMyTeam: false,
+      };
+      bucket.tieCount += 1;
+      if (tie.status === 'live') bucket.hasLive = true;
+      if (myTeamId && tie.teamId === myTeamId) bucket.hasMyTeam = true;
+      buckets.set(key, bucket);
+    }
   }
 
   return Array.from(buckets.entries())
@@ -104,6 +108,9 @@ export function buildLiveDateStrip(
 /**
  * Returns the ties belonging to `dateKey` sorted with `myTeam` first, then
  * live ties, then kickoff time ascending, then canonical team number.
+ *
+ * "Heute" also shows every live tie of another date. Finished ties of today
+ * stay in the list, so a matchday does not look empty in the evening.
  */
 export function filterTiesForDate(
   ties: Tie[],
@@ -112,20 +119,11 @@ export function filterTiesForDate(
   myTeamId?: string | null,
   teamsById?: Map<string, Team>,
 ): Tie[] {
-  const filtered =
-    dateKey === todayKey
-      ? ties.filter(
-          (t) =>
-            t.status === 'live' ||
-            (t.status !== 'completed' &&
-              t.status !== 'cancelled' &&
-              getBerlinDateKey(t.scheduledAt) === todayKey),
-        )
-      : ties.filter(
-          (t) =>
-            t.status !== 'cancelled' &&
-            getBerlinDateKey(t.scheduledAt) === dateKey,
-        );
+  const filtered = ties.filter(
+    (t) =>
+      (dateKey === todayKey && t.status === 'live') ||
+      (t.status !== 'cancelled' && getBerlinDateKey(t.scheduledAt) === dateKey),
+  );
 
   return filtered.sort((a, b) => {
     if (myTeamId) {

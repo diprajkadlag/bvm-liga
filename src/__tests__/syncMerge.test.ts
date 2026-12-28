@@ -1,21 +1,80 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   loadActiveSeason,
+  loadSeasonById,
   mergeSyncedTies,
   validateSyncPayload,
   // @ts-expect-error ESM Node script without .d.ts declaration
 } from '../../scripts/sync-schedule.mjs';
+import { summarizeTie } from '../domain/aggregation';
+import type { Tie } from '../types/domain';
+import {
+  disciplinesWith,
+  emptyDisciplines,
+  makeTie,
+  PUBLIC_DATA_DIR,
+  sets,
+} from './helpers/leagueFixtures';
+
+describe('Which season the sync writes', () => {
+  let folder: string;
+  let seasonsPath: string;
+  const writeSeasons = (seasons: unknown) =>
+    fs.writeFileSync(seasonsPath, JSON.stringify(seasons), 'utf8');
+
+  beforeEach(() => {
+    folder = fs.mkdtempSync(path.join(os.tmpdir(), 'bvm-liga-seasons-'));
+    seasonsPath = path.join(folder, 'seasons.json');
+  });
+  afterEach(() => {
+    fs.rmSync(folder, { recursive: true, force: true });
+  });
+
+  it('takes the active season and its folder, at any place in the list', () => {
+    writeSeasons([
+      { id: '2026-27', status: 'archived' },
+      { id: '2027-28', status: 'active' },
+    ]);
+    expect(loadActiveSeason(seasonsPath)).toEqual({
+      season: { id: '2027-28', status: 'active' },
+      dataDir: path.join(folder, '2027-28'),
+    });
+    expect(loadSeasonById('2026-27', seasonsPath).dataDir).toBe(
+      path.join(folder, '2026-27'),
+    );
+  });
+
+  it('stops when the active season is not clear', () => {
+    expect(() => loadActiveSeason(seasonsPath)).toThrow(/nicht gefunden/);
+    writeSeasons([]);
+    expect(() => loadActiveSeason(seasonsPath)).toThrow(/nicht-leeres Array/);
+    writeSeasons([{ id: '2026-27', status: 'archived' }]);
+    expect(() => loadActiveSeason(seasonsPath)).toThrow(/gefunden: 0/);
+    writeSeasons([
+      { id: '2026-27', status: 'active' },
+      { id: '2027-28', status: 'active' },
+    ]);
+    expect(() => loadActiveSeason(seasonsPath)).toThrow(/gefunden: 2/);
+    writeSeasons([{ id: '../src', status: 'active' }]);
+    expect(() => loadActiveSeason(seasonsPath)).toThrow(/Ungültige/);
+    expect(() => loadSeasonById('2030-31', seasonsPath)).toThrow(
+      /nicht gefunden/,
+    );
+  });
+
+  it('finds the folder of the real active season', () => {
+    const { season, dataDir } = loadActiveSeason(
+      path.join(PUBLIC_DATA_DIR, 'seasons.json'),
+    );
+    expect(season.status).toBe('active');
+    expect(fs.existsSync(path.join(dataDir, 'ties.json'))).toBe(true);
+  });
+});
 
 describe('Non-destructive GitHub Actions sync merge & safety guards', () => {
-  it('loads strictly the active season from public/data/seasons.json', () => {
-    const { season, dataDir } = loadActiveSeason(
-      path.resolve(process.cwd(), 'public/data/seasons.json'),
-    );
-    expect(season.id).toBe('2026-27');
-    expect(season.status).toBe('active');
-    expect(dataDir.endsWith(path.join('data', '2026-27'))).toBe(true);
-  });
 
   it('rejects empty or corrupt payloads before overwriting JSON files', () => {
     expect(validateSyncPayload({ venues: [], teams: [], ties: [] }).valid).toBe(
@@ -172,5 +231,131 @@ describe('Non-destructive GitHub Actions sync merge & safety guards', () => {
     const lockedTie = res.ties.find((t: { id: string }) => t.id === 't-locked');
     expect(lockedTie.disciplines[0].sets[0]).toEqual({ home: 21, away: 14 });
     expect(lockedTie.scheduledAt).toBe('2026-12-12T18:00:00+01:00');
+  });
+});
+
+describe('Merge of official data into the known matches', () => {
+  const PLAYED = disciplinesWith({
+    '1HD': {
+      homePlayers: ['Lukas Weber', 'Jan Paul'],
+      awayPlayers: ['Paul Gast', 'Tim Gast'],
+      sets: sets('21:14', '21:16'),
+      outcome: 'completed',
+    },
+  });
+
+  /** Merges one official entry into one known match and returns the new match. */
+  function mergeOne(known: Tie, official: Partial<Tie>): Tie {
+    const { ties } = mergeSyncedTies([known], [{ id: known.id, ...official }]);
+    expect(ties).toHaveLength(1);
+    return ties[0];
+  }
+
+  it('removes a walkover when the official data has none any more', () => {
+    const known = makeTie({
+      status: 'completed',
+      tieWalkover: 'home_walkover_win',
+      officialHeadlineScore: { home: 8, away: 0 },
+    });
+    const merged = mergeOne(known, {
+      status: 'completed',
+      tieWalkover: null,
+      disciplines: PLAYED,
+    });
+    expect(merged.tieWalkover).toBeNull();
+    expect(merged.officialHeadlineScore).toBeUndefined();
+    expect(summarizeTie(merged)).toMatchObject({ homeMatches: 1, homeSets: 2 });
+    expect(merged.revision).toBe(known.revision + 1);
+  });
+
+  it('keeps a known walkover when the scorecard could not be read this time', () => {
+    const known = makeTie({
+      status: 'completed',
+      tieWalkover: 'away_walkover_win',
+      officialHeadlineScore: { home: 0, away: 8 },
+    });
+    const merged = mergeOne(known, {
+      status: 'completed',
+      officialHeadlineScore: { home: 0, away: 8 },
+      disciplines: emptyDisciplines(),
+    });
+    expect(merged.tieWalkover).toBe('away_walkover_win');
+  });
+
+  it('cancels a planned match and also a match that has a result', () => {
+    expect(mergeOne(makeTie(), { status: 'cancelled' }).status).toBe(
+      'cancelled',
+    );
+    const played = makeTie({ status: 'completed', disciplines: PLAYED });
+    const merged = mergeOne(played, {
+      status: 'cancelled',
+      disciplines: emptyDisciplines(),
+    });
+    expect(merged.status).toBe('cancelled');
+    expect(summarizeTie(merged).bvmOutcome).toBe('pending');
+  });
+
+  it('plans a cancelled match again, but never opens a finished one', () => {
+    expect(
+      mergeOne(makeTie({ status: 'cancelled' }), { status: 'scheduled' })
+        .status,
+    ).toBe('scheduled');
+    const finished = mergeOne(
+      makeTie({ status: 'completed', disciplines: PLAYED }),
+      { status: 'scheduled', disciplines: emptyDisciplines() },
+    );
+    expect(finished.status).toBe('completed');
+    expect(finished.disciplines).toEqual(PLAYED);
+  });
+
+  it('changes nothing in a match that the captain locked', () => {
+    const locked = makeTie({ lockedByCaptain: true, disciplines: PLAYED });
+    const res = mergeSyncedTies(
+      [locked],
+      [
+        {
+          id: locked.id,
+          status: 'cancelled',
+          tieWalkover: 'home_walkover_win',
+          scheduledAt: '2027-03-01T10:00:00+01:00',
+        },
+      ],
+    );
+    expect(res.skippedLockedCount).toBe(1);
+    expect(res.ties).toEqual([locked]);
+  });
+
+  it('gives a match no new revision when nothing changed', () => {
+    const known = makeTie({ status: 'completed', disciplines: PLAYED });
+    const res = mergeSyncedTies([known], [structuredClone(known)]);
+    expect(res.updatedCount).toBe(0);
+    expect(res.ties).toEqual([known]);
+  });
+
+  it('keeps two matches of one team on the same day apart, sorted by time', () => {
+    const early = makeTie({
+      id: '2026-27-bvm-7-m1',
+      scheduledAt: '2027-01-16T11:00:00+01:00',
+    });
+    const late = makeTie({
+      id: '2026-27-bvm-7-m2',
+      scheduledAt: '2027-01-16T17:00:00+01:00',
+    });
+    const { ties } = mergeSyncedTies(
+      [late, early],
+      [{ id: early.id, officialHeadlineScore: { home: 5, away: 3 } }],
+    );
+    expect(ties.map((t: Tie) => [t.id, t.status])).toEqual([
+      ['2026-27-bvm-7-m1', 'completed'],
+      ['2026-27-bvm-7-m2', 'scheduled'],
+    ]);
+  });
+
+  it('works with empty lists and skips entries without an ID', () => {
+    const nothing = { ties: [], addedCount: 0, updatedCount: 0, skippedLockedCount: 0 };
+    expect(mergeSyncedTies([], [])).toEqual(nothing);
+    expect(mergeSyncedTies([], [null, {}, { id: ' ' }])).toEqual(nothing);
+    const known = makeTie();
+    expect(mergeSyncedTies([known], []).ties).toEqual([known]);
   });
 });

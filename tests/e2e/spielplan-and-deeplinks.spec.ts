@@ -92,6 +92,6 @@ test('filters every team, venue, status, enforces latest-first order, and reload
   await page.reload();
   await expect(page.getByText('Spielbericht · 8 Disziplinen')).toBeVisible();
   await expect(
-    page.getByText('Kadlag Dipraj').locator('visible=true').first(),
+    page.getByText('Kadlag D.').locator('visible=true').first(),
   ).toBeVisible();
 });

@@ -81,7 +81,7 @@ export const DOC_TOC_ITEMS: DocTocItem[] = [
   {
     num: '4.2',
     id: 'doc-4-2',
-    title: 'Aufstellungs-Planer & BLV-NRW Regelcheck',
+    title: 'Aufstellungs-Planer & BLV-NRW-Regelcheck',
     isSub: true,
   },
   {

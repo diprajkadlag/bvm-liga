@@ -11,8 +11,10 @@
           if (loc.hash && loc.hash.indexOf('#/') === 0) {
             return;
           }
+          // Some mail and chat apps write "%23" for "#" and "%3F" for "?"
+          var path = loc.pathname.replace(/(index\.html)?%23/i, '').replace(/%3F/i, '?');
           // Known project subpath handling on GitHub Pages (e.g. /bvm-liga/match/xyz -> /bvm-liga/#/match/xyz)
-          var segments = loc.pathname.split('/').filter(Boolean);
+          var segments = path.split('/').filter(Boolean);
           var routeKeywords = ['live', 'spielplan', 'match', 'teams', 'feedback', 'impressum', 'datenschutz'];
           var routeIndex = -1;
           for (var i = 0; i < segments.length; i++) {
@@ -28,7 +30,9 @@
             var target = basePath + '#/' + routeSegments.join('/') + (loc.search || '');
             loc.replace(target);
           } else {
-            var fallbackBase = segments[0] === 'bvm-liga' ? '/bvm-liga/' : '/';
+            // On *.github.io the first part of the address is the project name
+            var isProjectPage = /\.github\.io$/.test(loc.hostname) && segments.length > 0;
+            var fallbackBase = isProjectPage ? '/' + segments[0] + '/' : '/';
             if (loc.pathname !== fallbackBase) {
               loc.replace(fallbackBase + '#/');
             }
@@ -45,8 +49,9 @@
     <script>
       (function () {
         var el = document.getElementById('bvm-fallback-home');
-        if (el && window.location.pathname.indexOf('/bvm-liga') === 0) {
-          el.setAttribute('href', '/bvm-liga/#/');
+        var project = window.location.pathname.split('/').filter(Boolean)[0];
+        if (el && project && /\.github\.io$/.test(window.location.hostname)) {
+          el.setAttribute('href', '/' + project + '/#/');
         }
       })();
     </script>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { Check, ChevronDown, Users } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import {
@@ -7,6 +7,7 @@ import {
   type CategoryFilter,
   type Team,
 } from '../../types/domain';
+import { useTeamMenu } from './useTeamMenu';
 
 interface TeamSelectorDropdownProps {
   teams: Team[];
@@ -27,8 +28,7 @@ export function TeamSelectorDropdown({
   colorMode = 'team',
   onChange,
 }: TeamSelectorDropdownProps) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const { open, setOpen, close, rootRef, buttonRef } = useTeamMenu();
 
   const orderedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
   const seniorTeams = useMemo(
@@ -48,24 +48,6 @@ export function TeamSelectorDropdown({
     ? getTeamColor(activeTeam, undefined, undefined, colorMode)
     : null;
 
-  useEffect(() => {
-    if (!open) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleEscape);
-    };
-  }, [open]);
-
   const allOptionLabel =
     selectedCategory === 'senioren'
       ? 'Alle Senioren'
@@ -75,7 +57,7 @@ export function TeamSelectorDropdown({
 
   const handleSelect = (id: string) => {
     onChange(id);
-    setOpen(false);
+    close();
   };
 
   const renderTeamOption = (team: Team) => {
@@ -129,10 +111,15 @@ export function TeamSelectorDropdown({
   return (
     <div ref={rootRef} className="relative inline-block max-w-full">
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Mannschaft filtern"
+        aria-label={
+          activeTeam
+            ? `Mannschaft filtern: ${activeTeam.name}`
+            : 'Mannschaft filtern'
+        }
         onClick={() => setOpen((prev) => !prev)}
         className={`press-scale touch-manipulation inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-full border px-4 text-xs font-bold shadow-xs transition-colors ${
           activeTeam

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertCircle, Check, Minus, Plus, Users, X } from 'lucide-react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { MAX_NOTE_LENGTH } from '../../domain/schemas';
 import {
   canIncrementScore,
   findDuplicatePlayers,
@@ -18,6 +19,7 @@ import {
   type Team,
   type TeamRoster,
 } from '../../types/domain';
+import { lowerTeamsOf } from '../../utils/lineupRules';
 import { RollingNumber } from '../ui/RollingNumber';
 
 interface CourtScorerDrawerProps {
@@ -28,7 +30,10 @@ interface CourtScorerDrawerProps {
   bvmTeam?: Team;
   allTeams?: Team[];
   rostersByTeamId?: Map<string, TeamRoster>;
-  onSave: (next: DisciplineMatch) => Promise<void>;
+  /** The final result comes from turnier.de. The scorer asks once before it changes it. */
+  isOfficialResult?: boolean;
+  /** Gives back a short text when the entry was not saved or not sent. */
+  onSave: (next: DisciplineMatch) => Promise<string | void>;
   onClose: () => void;
 }
 
@@ -40,6 +45,53 @@ const DRAWER_SPRING = {
   damping: 38,
   mass: 0.8,
 };
+
+/** From this length on the captain sees how many characters are left. */
+const NOTE_HINT_FROM = 250;
+
+const WALKOVER_LABEL: Partial<Record<DisciplineOutcome, string>> = {
+  home_walkover_win: 'kampflos für Heim',
+  away_walkover_win: 'kampflos für Gast',
+  double_walkover: 'beidseitig kampflos',
+};
+
+function withAllPlayerSlots(
+  discipline: DisciplineMatch,
+  playerSlots: number,
+): DisciplineMatch {
+  const fill = (players: string[]) =>
+    Array.from({ length: playerSlots }, (_, i) => players[i] ?? '');
+  return {
+    ...discipline,
+    homePlayers: fill(discipline.homePlayers),
+    awayPlayers: fill(discipline.awayPlayers),
+    sets: discipline.sets.map((s) => ({ ...s })),
+  };
+}
+
+/**
+ * All that a captain can enter, as one text. The time of the save is not part of
+ * it: the app adds it after each save.
+ */
+function toEntryText(discipline: DisciplineMatch): string {
+  return JSON.stringify([
+    discipline.court ?? null,
+    discipline.homePlayers.map((name) => name.trim()),
+    discipline.awayPlayers.map((name) => name.trim()),
+    discipline.sets.map((s) => [s.home, s.away]),
+    discipline.outcome,
+    discipline.note ?? '',
+  ]);
+}
+
+function hasValidSets(discipline: DisciplineMatch): boolean {
+  return validateDisciplineSets(discipline.sets, discipline.outcome).valid;
+}
+
+/** A result with a typing error stays on the screen, but the app does not save it. */
+function isUnsaved(draft: DisciplineMatch, lastKnownEntry?: string): boolean {
+  return !hasValidSets(draft) && toEntryText(draft) !== lastKnownEntry;
+}
 
 function ensureThreeSetSlots(sets: SetScore[]): SetScore[] {
   return [
@@ -69,6 +121,7 @@ export function CourtScorerDrawer({
   bvmTeam,
   allTeams = [],
   rostersByTeamId,
+  isOfficialResult = false,
   onSave,
   onClose,
 }: CourtScorerDrawerProps) {
@@ -76,21 +129,18 @@ export function CourtScorerDrawer({
   const [tab, setTab] = useState<ScorerTab>('live');
   const [rosterFilter, setRosterFilter] = useState('');
   const [showSubs, setShowSubs] = useState(false);
-  const [draft, setDraft] = useState<DisciplineMatch>(() => ({
-    ...discipline,
-    homePlayers: Array.from(
-      { length: meta.playerSlots },
-      (_, i) => discipline.homePlayers[i] ?? '',
-    ),
-    awayPlayers: Array.from(
-      { length: meta.playerSlots },
-      (_, i) => discipline.awayPlayers[i] ?? '',
-    ),
-    sets: discipline.sets.map((s) => ({ ...s })),
-  }));
+  const [draft, setDraft] = useState<DisciplineMatch>(() =>
+    withAllPlayerSlots(discipline, meta.playerSlots),
+  );
   const draftRef = useRef<DisciplineMatch>(draft);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const lastSavedSignatureRef = useRef<string>(JSON.stringify(draft));
+  // The last state from the app, and after it the own saves that still have no answer
+  const knownEntriesRef = useRef<string[]>([toEntryText(draft)]);
+  const [openSaves, setOpenSaves] = useState(0);
+  const [saveProblem, setSaveProblem] = useState<string | void>();
+  // Set 3 comes back when sets 1 and 2 were only for a moment 2:0
+  const removedThirdSetRef = useRef<SetScore | null>(null);
+  const mayChangeRef = useRef(!isOfficialResult);
   const [rangeWarning, setRangeWarning] = useState<string | null>(null);
   const [remoteSyncNotice, setRemoteSyncNotice] = useState(false);
   const [activeSetIdx, setActiveSetIdx] = useState<number>(() => {
@@ -107,7 +157,19 @@ export function CourtScorerDrawer({
     return Math.min(idx, 2);
   });
 
-  useDialogA11y(true, dialogRef, onClose);
+  const requestClose = () => {
+    if (
+      isUnsaved(draftRef.current, knownEntriesRef.current.at(-1)) &&
+      !window.confirm(
+        'Das Satzergebnis ist nicht gültig und deshalb nicht gespeichert. Trotzdem schließen?',
+      )
+    ) {
+      return;
+    }
+    onClose();
+  };
+
+  useDialogA11y(true, dialogRef, requestClose);
 
   const paddedSets = ensureThreeSetSlots(draft.sets);
   const currentSet = paddedSets[activeSetIdx] ?? { home: 0, away: 0 };
@@ -115,6 +177,27 @@ export function CourtScorerDrawer({
   const currentSetWinner = getSetWinner(currentSet);
   const matchWinner = getWinnerFromSets(draft.sets);
   const validation = validateDisciplineSets(draft.sets, draft.outcome);
+  const problem = validation.valid ? saveProblem : 'Noch nicht gespeichert';
+
+  const noteLength = draft.note?.length ?? 0;
+  const noteHint =
+    noteLength >= MAX_NOTE_LENGTH
+      ? `Höchstens ${MAX_NOTE_LENGTH} Zeichen.`
+      : noteLength >= NOTE_HINT_FROM
+        ? `Noch ${MAX_NOTE_LENGTH - noteLength} Zeichen möglich.`
+        : null;
+
+  // For a screen reader: the big numbers of the counter are not read out
+  const spokenScore =
+    tab === 'live' &&
+    [
+      `Satz ${activeSetIdx + 1}: ${currentSet.home} zu ${currentSet.away}.`,
+      currentSetWinner && `Satz ${activeSetIdx + 1} ist zu Ende.`,
+      matchWinner &&
+        `Sieg für ${matchWinner === 'home' ? homeTeamName : awayTeamName}.`,
+    ]
+      .filter(Boolean)
+      .join(' ');
 
   const isSpecialWalkover =
     draft.outcome === 'home_walkover_win' ||
@@ -126,46 +209,58 @@ export function CourtScorerDrawer({
   const dupWarningAway = findDuplicatePlayers(draft.awayPlayers);
 
   useEffect(() => {
-    const normalized: DisciplineMatch = {
-      ...discipline,
-      homePlayers: Array.from(
-        { length: meta.playerSlots },
-        (_, i) => discipline.homePlayers[i] ?? '',
-      ),
-      awayPlayers: Array.from(
-        { length: meta.playerSlots },
-        (_, i) => discipline.awayPlayers[i] ?? '',
-      ),
-      sets: discipline.sets.map((s) => ({ ...s })),
-    };
-    const sig = JSON.stringify(normalized);
-    if (sig === lastSavedSignatureRef.current || sig === JSON.stringify(draftRef.current)) {
+    // The answer to an earlier tap can arrive late. It must not undo a newer tap.
+    if (openSaves > 0) return;
+    const incoming = withAllPlayerSlots(discipline, meta.playerSlots);
+    const known = knownEntriesRef.current.indexOf(toEntryText(incoming));
+    if (known !== -1) {
+      knownEntriesRef.current.splice(0, known);
       return;
     }
     // Preserve un-persisted invalid draft edits while user is correcting a typo
-    if (!validateDisciplineSets(draftRef.current.sets, draftRef.current.outcome).valid) {
-      return;
-    }
-    lastSavedSignatureRef.current = sig;
-    draftRef.current = normalized;
-    setDraft(normalized);
+    if (isUnsaved(draftRef.current, knownEntriesRef.current.at(-1))) return;
+    knownEntriesRef.current = [toEntryText(incoming)];
+    removedThirdSetRef.current = null;
+    draftRef.current = incoming;
+    setDraft(incoming);
     setRemoteSyncNotice(true);
+  }, [discipline, meta.playerSlots, openSaves]);
+
+  useEffect(() => {
+    if (!remoteSyncNotice) return;
     const timer = window.setTimeout(() => setRemoteSyncNotice(false), 3000);
     return () => window.clearTimeout(timer);
-  }, [discipline, meta.playerSlots]);
+  }, [remoteSyncNotice]);
 
-  const persist = async (next: DisciplineMatch) => {
-    draftRef.current = next;
-    setDraft(next);
-    const nextCheck = validateDisciplineSets(next.sets, next.outcome);
-    if (!nextCheck.valid) {
-      return;
+  const save = async (next: DisciplineMatch) => {
+    knownEntriesRef.current.push(toEntryText(next));
+    setOpenSaves((count) => count + 1);
+    try {
+      setSaveProblem(await onSave(next));
+    } finally {
+      setOpenSaves((count) => count - 1);
     }
-    lastSavedSignatureRef.current = JSON.stringify(next);
-    await onSave(next);
   };
 
-  const handleSetPointChange = async (
+  /** Takes over a change. Gives back `false` when the captain does not want it. */
+  const change = (next: DisciplineMatch): boolean => {
+    if (!mayChangeRef.current) {
+      if (
+        !window.confirm(
+          'Dieses Ergebnis kommt von turnier.de. Trotzdem hier ändern?',
+        )
+      ) {
+        return false;
+      }
+      mayChangeRef.current = true;
+    }
+    draftRef.current = next;
+    setDraft(next);
+    if (hasValidSets(next)) void save(next);
+    return true;
+  };
+
+  const handleSetPointChange = (
     setIndex: number,
     side: 'home' | 'away',
     nextVal: number,
@@ -173,19 +268,28 @@ export function CourtScorerDrawer({
     const latest = draftRef.current;
     if (!Number.isFinite(nextVal) || nextVal < 0 || nextVal > 30) {
       setRangeWarning('Punkte müssen zwischen 0 und 30 liegen.');
-    } else {
-      setRangeWarning(null);
+      return;
     }
-    const bounded = Math.max(0, Math.min(30, Math.trunc(nextVal || 0)));
+    setRangeWarning(null);
     const nextSets = ensureThreeSetSlots(latest.sets);
     nextSets[setIndex] = {
       ...nextSets[setIndex]!,
-      [side]: bounded,
+      [side]: Math.trunc(nextVal),
     };
-    // Clear Set 3 whenever Sets 1 & 2 do not allow a deciding 3rd set (2:0 or unfinished)
-    if (!isThirdSetAllowed(nextSets.slice(0, 2))) {
+    // Clear Set 3 only when Sets 1 & 2 really decide the match (2:0). A set that
+    // is unfinished for a moment, e.g. "2" on the way to "21", must keep Set 3.
+    const winnerSet1 = getSetWinner(nextSets[0]!);
+    const winnerSet2 = getSetWinner(nextSets[1]!);
+    const canPlayThirdSet = isThirdSetAllowed(nextSets.slice(0, 2));
+    const isThirdSetEmpty = nextSets[2]!.home === 0 && nextSets[2]!.away === 0;
+    let removedThirdSet = removedThirdSetRef.current;
+    if (winnerSet1 !== null && winnerSet1 === winnerSet2) {
+      if (!isThirdSetEmpty) removedThirdSet = nextSets[2]!;
       nextSets[2] = { home: 0, away: 0 };
-      setActiveSetIdx((prev) => Math.min(prev, 1));
+    } else if (canPlayThirdSet && removedThirdSet) {
+      // On the way from 19:21 to 21:23 the set is 21:0 for a moment
+      if (isThirdSetEmpty) nextSets[2] = removedThirdSet;
+      removedThirdSet = null;
     }
     const trimmed = trimEmptyTrailingSets(nextSets);
     const derivedWinner = getWinnerFromSets(trimmed);
@@ -198,14 +302,12 @@ export function CourtScorerDrawer({
             ? 'live'
             : 'pending';
 
-    await persist({
-      ...latest,
-      sets: trimmed,
-      outcome: nextOutcome,
-    });
+    if (!change({ ...latest, sets: trimmed, outcome: nextOutcome })) return;
+    removedThirdSetRef.current = removedThirdSet;
+    if (!canPlayThirdSet) setActiveSetIdx((prev) => Math.min(prev, 1));
   };
 
-  const handleLiveStep = async (side: 'home' | 'away', delta: 1 | -1) => {
+  const handleLiveStep = (side: 'home' | 'away', delta: 1 | -1) => {
     const latest = draftRef.current;
     const latestSpecialWalkover =
       latest.outcome === 'home_walkover_win' ||
@@ -218,40 +320,40 @@ export function CourtScorerDrawer({
     };
     if (delta === 1 && !canIncrementScore(latestSet, side)) return;
     if (delta === -1 && latestSet[side] <= 0) return;
-    await handleSetPointChange(activeSetIdx, side, latestSet[side] + delta);
+    handleSetPointChange(activeSetIdx, side, latestSet[side] + delta);
   };
 
-  const handleOutcomeSelect = async (nextOutcome: DisciplineOutcome) => {
+  const handleOutcomeSelect = (nextOutcome: DisciplineOutcome) => {
     const latest = draftRef.current;
-    if (nextOutcome === 'pending') {
-      await persist({
-        ...latest,
-        sets: [],
-        outcome: 'pending',
-        note: undefined,
-      });
-      setActiveSetIdx(0);
+    const isReset = nextOutcome === 'pending';
+    if (!isReset && !WALKOVER_LABEL[nextOutcome]) {
+      change({ ...latest, outcome: nextOutcome });
       return;
     }
+    const lost = [
+      latest.sets.length > 0 && 'Sätze',
+      isReset && latest.note && 'Notiz',
+    ].filter(Boolean);
     if (
-      nextOutcome === 'home_walkover_win' ||
-      nextOutcome === 'away_walkover_win' ||
-      nextOutcome === 'double_walkover'
+      lost.length > 0 &&
+      !window.confirm(
+        `Damit werden eingetragene Daten gelöscht: ${lost.join(' und ')}. Fortfahren?`,
+      )
     ) {
-      await persist({
-        ...latest,
-        sets: [],
-        outcome: nextOutcome,
-      });
       return;
     }
-    await persist({
+    const isChanged = change({
       ...latest,
+      sets: [],
       outcome: nextOutcome,
+      note: isReset ? undefined : latest.note,
     });
+    if (!isChanged) return;
+    removedThirdSetRef.current = null;
+    if (isReset) setActiveSetIdx(0);
   };
 
-  const handlePlayerInput = async (
+  const handlePlayerInput = (
     side: 'home' | 'away',
     slotIdx: number,
     value: string,
@@ -260,10 +362,10 @@ export function CourtScorerDrawer({
     const key = side === 'home' ? 'homePlayers' : 'awayPlayers';
     const nextPlayers = [...latest[key]];
     nextPlayers[slotIdx] = value;
-    await persist({ ...latest, [key]: nextPlayers });
+    change({ ...latest, [key]: nextPlayers });
   };
 
-  const handleRosterQuickPick = async (playerFullName: string) => {
+  const handleRosterQuickPick = (playerFullName: string) => {
     const latest = draftRef.current;
     const key = isHomeBvm ? 'homePlayers' : 'awayPlayers';
     const nextPlayers = [...latest[key]];
@@ -278,16 +380,22 @@ export function CourtScorerDrawer({
         nextPlayers[nextPlayers.length - 1] = playerFullName;
       }
     }
-    await persist({ ...latest, [key]: nextPlayers });
+    change({ ...latest, [key]: nextPlayers });
   };
 
-  const handleCourtChange = async (courtRaw: string) => {
+  const handleCourtChange = (courtRaw: string) => {
     const latest = draftRef.current;
     const num = courtRaw ? Number(courtRaw) : undefined;
-    await persist({
+    change({
       ...latest,
       court: num && num >= 1 && num <= 16 ? num : undefined,
     });
+  };
+
+  const handleNoteInput = (text: string) => {
+    // Some keyboards on phones ignore the `maxLength` of the input
+    const note = text.slice(0, MAX_NOTE_LENGTH);
+    change({ ...draftRef.current, note: note || undefined });
   };
 
   const rosterQuery = rosterFilter.trim().toLowerCase();
@@ -312,37 +420,32 @@ export function CourtScorerDrawer({
     });
 
   const lowerTeamSubs = bvmTeam
-    ? allTeams
-        .filter(
-          (t) => t.category === bvmTeam.category && t.number > bvmTeam.number,
-        )
-        .sort((a, b) => a.number - b.number)
-        .flatMap((t) => {
-          const r = rostersByTeamId?.get(t.id);
-          const list = r
-            ? [...r.men, ...r.women]
-            : t.roster.map((p, idx) => ({
-                id: p.id,
-                rank: p.rank ?? idx + 1,
-                firstName: p.firstName,
-                lastName: p.lastName,
-                gender: p.gender,
-              }));
-          return list
-            .filter((p) =>
-              meta.allowedGenders.includes(p.gender.toLowerCase() as 'm' | 'w'),
-            )
-            .filter((p) => {
-              if (!rosterQuery) return true;
-              return `${p.firstName} ${p.lastName}`
-                .toLowerCase()
-                .includes(rosterQuery);
-            })
-            .map((p) => ({
-              ...p,
-              teamShort: t.shortName,
+    ? lowerTeamsOf(bvmTeam, allTeams).flatMap((t) => {
+        const r = rostersByTeamId?.get(t.id);
+        const list = r
+          ? [...r.men, ...r.women]
+          : t.roster.map((p, idx) => ({
+              id: p.id,
+              rank: p.rank ?? idx + 1,
+              firstName: p.firstName,
+              lastName: p.lastName,
+              gender: p.gender,
             }));
-        })
+        return list
+          .filter((p) =>
+            meta.allowedGenders.includes(p.gender.toLowerCase() as 'm' | 'w'),
+          )
+          .filter((p) => {
+            if (!rosterQuery) return true;
+            return `${p.firstName} ${p.lastName}`
+              .toLowerCase()
+              .includes(rosterQuery);
+          })
+          .map((p) => ({
+            ...p,
+            teamShort: t.shortName,
+          }));
+      })
     : [];
 
   return (
@@ -355,7 +458,7 @@ export function CourtScorerDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="court-scorer-title"
-      onClick={onClose}
+      onClick={requestClose}
     >
       <motion.div
         ref={dialogRef}
@@ -386,8 +489,8 @@ export function CourtScorerDrawer({
                   <select
                     id="court-select"
                     value={draft.court ?? ''}
-                    onChange={(e) => void handleCourtChange(e.target.value)}
-                    className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-white"
+                    onChange={(e) => handleCourtChange(e.target.value)}
+                    className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-white focus-visible:outline-white"
                   >
                     <option value="">–</option>
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -409,9 +512,9 @@ export function CourtScorerDrawer({
             </div>
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               aria-label="Schließen"
-              className="touch-manipulation inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="touch-manipulation inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline-white"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -430,6 +533,7 @@ export function CourtScorerDrawer({
             <button
               key={key}
               type="button"
+              aria-pressed={tab === key}
               onClick={() => setTab(key)}
               className={`touch-manipulation min-h-[44px] rounded-lg transition-colors ${
                 tab === key
@@ -444,6 +548,9 @@ export function CourtScorerDrawer({
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-4">
+          <p role="status" className="sr-only">
+            {spokenScore}
+          </p>
           {tab === 'live' && (
             <div className="space-y-4">
               {/* Set Selector Pills */}
@@ -457,6 +564,7 @@ export function CourtScorerDrawer({
                       key={idx}
                       type="button"
                       disabled={locked || isSpecialWalkover}
+                      aria-pressed={activeSetIdx === idx}
                       onClick={() => setActiveSetIdx(idx)}
                       className={`touch-manipulation min-h-[54px] rounded-xl border px-2 py-2 text-center transition-colors ${
                         activeSetIdx === idx
@@ -478,8 +586,8 @@ export function CourtScorerDrawer({
 
               {isSpecialWalkover ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-center text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-                  Sonderwertung aktiv ({draft.outcome}). Unten auf „Zurücksetzen
-                  (Offen)“ wechseln, um Sätze zu zählen.
+                  Sonderwertung aktiv ({WALKOVER_LABEL[draft.outcome]}). Unten auf
+                  „Zurücksetzen (Offen)“ wechseln, um Sätze zu zählen.
                 </div>
               ) : (
                 <>
@@ -523,12 +631,13 @@ export function CourtScorerDrawer({
                             <RollingNumber value={score} />
                           </div>
 
+                          {/* Not `disabled`: at the end of a set the keyboard would lose its place */}
                           <button
                             type="button"
-                            disabled={!canAdd}
+                            aria-disabled={!canAdd}
                             aria-label={`${isHome ? 'Heim' : 'Gast'} +1`}
-                            onClick={() => void handleLiveStep(side, 1)}
-                            className="press-scale touch-manipulation flex min-h-[84px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-950 text-lg font-black text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-35 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
+                            onClick={() => handleLiveStep(side, 1)}
+                            className="press-scale touch-manipulation flex min-h-[84px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-950 text-lg font-black text-white shadow-xs transition-colors hover:bg-slate-800 aria-disabled:pointer-events-none aria-disabled:opacity-35 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
                           >
                             <Plus className="h-6 w-6 shrink-0" aria-hidden="true" />
                             <span>1 Punkt</span>
@@ -536,10 +645,10 @@ export function CourtScorerDrawer({
 
                           <button
                             type="button"
-                            disabled={score <= 0}
+                            aria-disabled={score <= 0}
                             aria-label={`${isHome ? 'Heim' : 'Gast'} -1`}
-                            onClick={() => void handleLiveStep(side, -1)}
-                            className="press-scale touch-manipulation mt-2 flex min-h-[52px] w-full items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            onClick={() => handleLiveStep(side, -1)}
+                            className="press-scale touch-manipulation mt-2 flex min-h-[52px] w-full items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 aria-disabled:pointer-events-none aria-disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                           >
                             <Minus className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>1 Korrektur</span>
@@ -612,15 +721,16 @@ export function CourtScorerDrawer({
                         inputMode="numeric"
                         disabled={locked || isSpecialWalkover}
                         aria-label={`Satz ${idx + 1} Heim`}
-                        value={s.home}
+                        value={s.home || ''}
+                        placeholder="0"
                         onChange={(e) =>
-                          void handleSetPointChange(
+                          handleSetPointChange(
                             idx,
                             'home',
                             Number(e.target.value),
                           )
                         }
-                        className="tabular-nums h-12 w-16 rounded-lg border border-slate-300 bg-white text-center text-lg font-extrabold text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                        className="tabular-nums h-12 w-16 rounded-lg border border-slate-300 bg-white text-center text-lg font-extrabold text-slate-950 placeholder:text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-white"
                       />
                       <span className="font-bold text-slate-400">:</span>
                       <input
@@ -630,15 +740,16 @@ export function CourtScorerDrawer({
                         inputMode="numeric"
                         disabled={locked || isSpecialWalkover}
                         aria-label={`Satz ${idx + 1} Gast`}
-                        value={s.away}
+                        value={s.away || ''}
+                        placeholder="0"
                         onChange={(e) =>
-                          void handleSetPointChange(
+                          handleSetPointChange(
                             idx,
                             'away',
                             Number(e.target.value),
                           )
                         }
-                        className="tabular-nums h-12 w-16 rounded-lg border border-slate-300 bg-white text-center text-lg font-extrabold text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                        className="tabular-nums h-12 w-16 rounded-lg border border-slate-300 bg-white text-center text-lg font-extrabold text-slate-950 placeholder:text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-white"
                       />
                     </div>
                   </div>
@@ -661,7 +772,7 @@ export function CourtScorerDrawer({
                     aria-label={`Heim Spieler ${idx + 1}`}
                     value={val}
                     onChange={(e) =>
-                      void handlePlayerInput('home', idx, e.target.value)
+                      handlePlayerInput('home', idx, e.target.value)
                     }
                     placeholder={`Spieler/in ${idx + 1}`}
                     className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -686,7 +797,7 @@ export function CourtScorerDrawer({
                     aria-label={`Gast Spieler ${idx + 1}`}
                     value={val}
                     onChange={(e) =>
-                      void handlePlayerInput('away', idx, e.target.value)
+                      handlePlayerInput('away', idx, e.target.value)
                     }
                     placeholder={`Spieler/in ${idx + 1}`}
                     className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -735,7 +846,8 @@ export function CourtScorerDrawer({
                         <button
                           key={p.id}
                           type="button"
-                          onClick={() => void handleRosterQuickPick(fullName)}
+                          aria-pressed={selected}
+                          onClick={() => handleRosterQuickPick(fullName)}
                           className={`touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                             selected
                               ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
@@ -764,7 +876,8 @@ export function CourtScorerDrawer({
                             <button
                               key={`${p.teamShort}-${p.id}`}
                               type="button"
-                              onClick={() => void handleRosterQuickPick(fullName)}
+                              aria-pressed={selected}
+                              onClick={() => handleRosterQuickPick(fullName)}
                               className={`touch-manipulation inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                                 selected
                                   ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
@@ -811,17 +924,17 @@ export function CourtScorerDrawer({
                 id="discipline-outcome-select"
                 value={draft.outcome}
                 onChange={(e) =>
-                  void handleOutcomeSelect(e.target.value as DisciplineOutcome)
+                  handleOutcomeSelect(e.target.value as DisciplineOutcome)
                 }
                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
                 <option value="live">Live / In Arbeit</option>
                 <option value="completed">Regulär beendet</option>
                 <option value="home_walkover_win">
-                  Heim kampflos (21:0, 21:0)
+                  Kampflos für Heim (21:0, 21:0)
                 </option>
                 <option value="away_walkover_win">
-                  Gast kampflos (0:21, 0:21)
+                  Kampflos für Gast (0:21, 0:21)
                 </option>
                 <option value="double_walkover">
                   Beidseitig kampflos (0:0)
@@ -832,22 +945,29 @@ export function CourtScorerDrawer({
               </select>
             </div>
             <div>
-              <label
-                htmlFor="discipline-note-input"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
-              >
-                Notiz (optional)
-              </label>
+              {/* The hint stands above the field: below it a phone keyboard hides it */}
+              <div className="mb-1 flex items-baseline justify-between gap-2">
+                <label
+                  htmlFor="discipline-note-input"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                >
+                  Notiz (optional)
+                </label>
+                <p
+                  id="discipline-note-hint"
+                  role="status"
+                  className="text-right text-[11px] font-medium text-amber-700 dark:text-amber-400"
+                >
+                  {noteHint}
+                </p>
+              </div>
               <input
                 id="discipline-note-input"
                 type="text"
                 value={draft.note ?? ''}
-                onChange={(e) =>
-                  void persist({
-                    ...draftRef.current,
-                    note: e.target.value || undefined,
-                  })
-                }
+                maxLength={MAX_NOTE_LENGTH}
+                aria-describedby="discipline-note-hint"
+                onChange={(e) => handleNoteInput(e.target.value)}
                 placeholder="z. B. Aufgabe bei 11:14"
                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               />
@@ -856,13 +976,19 @@ export function CourtScorerDrawer({
         </div>
 
         {/* Sticky Footer with iOS/Android safe-area inset */}
-        <div className="bottom-nav-safe relative z-10 flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/70">
-          <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-            Auto-Save aktiv
+        <div className="relative z-10 flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] dark:border-slate-800 dark:bg-slate-900/70">
+          <span
+            className={`text-[11px] font-medium ${
+              problem
+                ? 'text-amber-700 dark:text-amber-400'
+                : 'text-emerald-700 dark:text-emerald-400'
+            }`}
+          >
+            {problem ?? 'Auto-Save aktiv'}
           </span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="press-scale touch-manipulation min-h-[48px] rounded-xl bg-slate-950 px-6 py-2 text-sm font-black text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
           >
             Fertig

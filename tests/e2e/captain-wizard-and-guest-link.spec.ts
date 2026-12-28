@@ -1,17 +1,5 @@
 import { expect, test } from './fixtures';
-
-async function assertNoHorizontalOverflow(
-  page: import('@playwright/test').Page,
-) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(
-    scrollWidth,
-    `Expected zero horizontal overflow (${scrollWidth} <= ${clientWidth})`,
-  ).toBeLessThanOrEqual(clientWidth);
-}
+import { expectNoHorizontalScroll } from './helpers';
 
 test('senior-friendly 8-match lineup wizard, opponent lineup-only share link, revoke lock, and live-link isolation', async ({
   page,
@@ -24,7 +12,7 @@ test('senior-friendly 8-match lineup wizard, opponent lineup-only share link, re
   await page.getByLabel('Team-PIN').fill('2026');
   await page.getByRole('button', { name: 'Entsperren' }).click();
   await expect(page.getByText('Kapitän-Steuerung')).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 2. Use senior-friendly 8-Match Lineup Wizard
   await page.getByRole('button', { name: /Aufstellung \(alle 8 Spiele\)/i }).click();
@@ -50,7 +38,7 @@ test('senior-friendly 8-match lineup wizard, opponent lineup-only share link, re
   // Advance to 2. HD and nominate a player
   await wizard.getByRole('button', { name: 'Weiter' }).click();
   await expect(wizard.getByRole('heading', { name: '2. Herrendoppel' })).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   await wizard.getByRole('button', { name: 'Aufstellung speichern' }).click();
   await expect(wizard).toBeHidden();
@@ -67,7 +55,7 @@ test('senior-friendly 8-match lineup wizard, opponent lineup-only share link, re
   await expect(
     shareDialog.getByRole('link', { name: /Per WhatsApp senden/i }),
   ).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=/);
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   const guestUrl = await shareDialog.locator('#guest-lineup-url-box').inputValue();
   expect(guestUrl).toContain('guestLineup=');
@@ -80,20 +68,20 @@ test('senior-friendly 8-match lineup wizard, opponent lineup-only share link, re
   await page.goto(guestHash);
 
   // Opponent MUST see lineup panel, MUST NOT see Captain / score editing controls
-  await expect(page.getByText(/Gegner-Aufstellung/i)).toBeVisible();
-  await expect(page.getByText(/Nur Aufstellung · Spielstände trägt der Gastgeber ein/i)).toBeVisible();
+  await expect(page.getByText(/Eure Aufstellung/)).toBeVisible();
+  await expect(page.getByText(/Nur Aufstellung · Spielstände trägt der BVM ein/i)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Live-Eingabe' })).toHaveCount(0);
   await expect(page.getByText('Kapitän-Steuerung')).toHaveCount(0);
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
-  await page.getByLabel('Ihr Name (optional, z. B. Mannschaftsführer)').fill('Gegner Boss');
+  await page.getByLabel('Dein Name (optional, z. B. Mannschaftsführer)').fill('Gegner Boss');
   await page.getByLabel('1. HD Gegner Spieler 1').fill('Otto Gegner');
   await page.getByLabel('1. HD Gegner Spieler 2').fill('Karl Gegner');
   // Reuse chip pops up in 1. HE for 1-tap selection
   await page.getByRole('button', { name: '+ Otto Gegner' }).nth(3).click();
 
   await page.getByRole('button', { name: 'Aufstellung absenden' }).click();
-  await expect(page.getByText(/Vielen Dank! Ihre Aufstellung/i)).toBeVisible();
+  await expect(page.getByText(/Vielen Dank! Eure Aufstellung/i)).toBeVisible();
 
   await page.reload();
   await expect(page.getByText('Otto Gegner').locator('visible=true').first()).toBeVisible();

@@ -9,6 +9,7 @@
     "season": "2025/26",
     "division": "1. Bundesliga",
     "staffelCode": "O19-GW-B1",
+    "groupCode": "O19-GW-B1",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "westenergie",
     "roster": [
@@ -130,46 +131,48 @@
     "season": "2025/26",
     "division": "Regionalliga West",
     "staffelCode": "GW (001)",
+    "groupCode": "O19-GW-RL",
+    "groupNumber": "001",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
       {
-        "id": "bvm-2-m-1-1",
+        "id": "bvm-2-m-11-1",
         "firstName": "Julian",
         "lastName": "Strack",
         "gender": "m",
         "rank": 1
       },
       {
-        "id": "bvm-2-m-2-2",
+        "id": "bvm-2-m-12-2",
         "firstName": "Shinan",
         "lastName": "Han",
         "gender": "m",
         "rank": 2
       },
       {
-        "id": "bvm-2-m-3-3",
+        "id": "bvm-2-m-13-3",
         "firstName": "Mykola",
         "lastName": "Dmytryshyn",
         "gender": "m",
         "rank": 3
       },
       {
-        "id": "bvm-2-m-4-4",
+        "id": "bvm-2-m-14-4",
         "firstName": "Marc",
         "lastName": "Hoffschulz",
         "gender": "m",
         "rank": 4
       },
       {
-        "id": "bvm-2-m-5-5",
+        "id": "bvm-2-m-15-5",
         "firstName": "Christopher",
         "lastName": "Skrzeba",
         "gender": "m",
         "rank": 5
       },
       {
-        "id": "bvm-2-m-6-6",
+        "id": "bvm-2-m-16-6",
         "firstName": "Christian",
         "lastName": "Böhmer",
         "gender": "m",
@@ -209,6 +212,8 @@
     "season": "2025/26",
     "division": "Verbandsliga Nord 1",
     "staffelCode": "N1 (004)",
+    "groupCode": "O19-N1-VL",
+    "groupNumber": "004",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -302,6 +307,8 @@
     "season": "2025/26",
     "division": "Bezirksliga Nord 1",
     "staffelCode": "N1 (017)",
+    "groupCode": "O19-N1-BL",
+    "groupNumber": "017",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -320,35 +327,35 @@
         "rank": 2
       },
       {
-        "id": "bvm-4-m-3-3",
+        "id": "bvm-4-m-26-3",
         "firstName": "Ole",
         "lastName": "Sonnenberger",
         "gender": "m",
         "rank": 3
       },
       {
-        "id": "bvm-4-m-4-4",
+        "id": "bvm-4-m-27-4",
         "firstName": "Hamza",
         "lastName": "Tamir",
         "gender": "m",
         "rank": 4
       },
       {
-        "id": "bvm-4-m-5-5",
+        "id": "bvm-4-m-28-5",
         "firstName": "Marius",
         "lastName": "Heinrich",
         "gender": "m",
         "rank": 5
       },
       {
-        "id": "bvm-4-m-6-6",
+        "id": "bvm-4-m-29-6",
         "firstName": "Alexander",
         "lastName": "Collenburg",
         "gender": "m",
         "rank": 6
       },
       {
-        "id": "bvm-4-m-7-7",
+        "id": "bvm-4-m-30-7",
         "firstName": "Benedikt",
         "lastName": "Angst",
         "gender": "m",
@@ -395,6 +402,8 @@
     "season": "2025/26",
     "division": "Bezirksklasse Nord 1",
     "staffelCode": "N1 (033)",
+    "groupCode": "O19-N1-BK",
+    "groupNumber": "033",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -523,6 +532,8 @@
     "season": "2025/26",
     "division": "Kreisliga Nord 1",
     "staffelCode": "N1 (065)",
+    "groupCode": "O19-N1-KL",
+    "groupNumber": "065",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -707,6 +718,8 @@
     "season": "2025/26",
     "division": "Kreisklasse Nord 1",
     "staffelCode": "N1 (129)",
+    "groupCode": "O19-N1-KK",
+    "groupNumber": "129",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -1018,6 +1031,8 @@
     "season": "2025/26",
     "division": "Jugend Verbandsliga Nord 1",
     "staffelCode": "N1 (J01)",
+    "groupCode": "U19-N1-VL",
+    "groupNumber": "J01",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -1084,6 +1099,8 @@
     "season": "2025/26",
     "division": "Jugend Bezirksliga Nord 1",
     "staffelCode": "N1 (J04)",
+    "groupCode": "U19-N1-BL",
+    "groupNumber": "J04",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -1150,6 +1167,8 @@
     "season": "2025/26",
     "division": "Schüler Verbandsliga Nord 1",
     "staffelCode": "N1 (S01)",
+    "groupCode": "U15-N1-VL",
+    "groupNumber": "S01",
     "scoringFormat": "nrw-8-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -1216,6 +1235,8 @@
     "season": "2025/26",
     "division": "U19 Mini-Mannschaft Nord 1",
     "staffelCode": "N1 (M03)",
+    "groupCode": "U19-N1-Mini",
+    "groupNumber": "M03",
     "scoringFormat": "nrw-6-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -1324,6 +1345,8 @@
     "season": "2025/26",
     "division": "U15 Mini-Mannschaft Nord 1",
     "staffelCode": "N1 (M15)",
+    "groupCode": "U15-N1-Mini",
+    "groupNumber": "M15",
     "scoringFormat": "nrw-6-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
@@ -1418,6 +1441,8 @@
     "season": "2025/26",
     "division": "U13 Mini-Mannschaft Nord 1",
     "staffelCode": "N1 (M19)",
+    "groupCode": "U13-N1-Mini",
+    "groupNumber": "M19",
     "scoringFormat": "nrw-6-21",
     "defaultVenueId": "ludwig-wolker",
     "roster": [

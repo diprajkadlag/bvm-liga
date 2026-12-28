@@ -1,23 +1,10 @@
 import { expect, test } from './fixtures';
-
-async function assertNoHorizontalOverflow(
-  page: import('@playwright/test').Page,
-) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(
-    scrollWidth,
-    `Expected zero horizontal overflow (${scrollWidth} <= ${clientWidth})`,
-  ).toBeLessThanOrEqual(clientWidth);
-}
+import { expectNoHorizontalScroll } from './helpers';
 
 test('renders full BVM Liga documentation with 8 annotated screenshots, lightbox, TOC scrollspy & mobile drawer', async ({
   page,
-}, testInfo) => {
-  const isMobile = testInfo.project.name.includes('mobile');
-
+  isMobile,
+}) => {
   await page.goto('#/feedback?section=dokumentation');
   const docSection = page.locator('#dokumentation');
   await expect(
@@ -53,7 +40,7 @@ test('renders full BVM Liga documentation with 8 annotated screenshots, lightbox
     )
     .toBe(true);
 
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // Lightbox open & close via Escape
   const firstZoom = docSection
@@ -79,7 +66,7 @@ test('renders full BVM Liga documentation with 8 annotated screenshots, lightbox
     const drawer = page.getByRole('dialog', { name: 'Inhaltsverzeichnis' });
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('ul button')).toHaveCount(13);
-    await assertNoHorizontalOverflow(page);
+    await expectNoHorizontalScroll(page);
 
     // Jump to section 8.2 via mobile bottom-sheet drawer
     await drawer.getByRole('button', { name: /Live-Spiele & Ergebnisse/i }).click();
@@ -111,6 +98,6 @@ test('renders full BVM Liga documentation with 8 annotated screenshots, lightbox
       page.evaluate(() => document.documentElement.classList.contains('dark')),
     )
     .toBe(true);
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
   await page.getByRole('button', { name: 'Helles Design aktivieren' }).click();
 });

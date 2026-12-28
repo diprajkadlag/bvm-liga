@@ -14,6 +14,7 @@ import {
   type Tie,
   type Venue,
 } from '../../types/domain';
+import { shareOrCopyLink } from '../../utils/shareLink';
 import { RollingNumber } from '../ui/RollingNumber';
 
 interface LiveTieHeroCardProps {
@@ -42,23 +43,11 @@ export function LiveTieHeroCard({
   const isLive = tie.status === 'live';
 
   const handleShareLive = async () => {
-    const shareUrl = buildPublicLiveMatchUrl(tie.id, seasonId);
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `${tie.homeTeamName} vs. ${tie.awayTeamName} — Live-Spielstand`,
-          url: shareUrl,
-        });
-        return;
-      } catch {
-        // Fall back to clipboard copy
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-    } catch {
-      window.prompt('Live-Link kopieren:', shareUrl);
-    }
+    const result = await shareOrCopyLink(
+      `${tie.homeTeamName} vs. ${tie.awayTeamName} — Live-Spielstand`,
+      buildPublicLiveMatchUrl(tie.id, seasonId),
+    );
+    if (result !== 'copied') return;
     setCopiedLink(true);
     window.setTimeout(() => setCopiedLink(false), 2500);
   };
@@ -81,7 +70,8 @@ export function LiveTieHeroCard({
             </span>
           ) : (
             <span className="inline-flex items-center rounded-full bg-slate-800 px-2.5 py-0.5 font-semibold text-slate-100">
-              Heute · {formatGermanTime(tie.scheduledAt)}
+              {tie.status === 'postponed' ? 'Verlegt' : 'Heute'} ·{' '}
+              {formatGermanTime(tie.scheduledAt)}
             </span>
           )}
           {isMyTeam && (
@@ -111,27 +101,33 @@ export function LiveTieHeroCard({
 
       {/* Main Scoreboard */}
       <div className="p-4 sm:p-6">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
           <div className="min-w-0 text-left">
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Heim
             </div>
-            <div className="mt-0.5 truncate text-base font-extrabold tracking-tight text-slate-950 sm:text-xl dark:text-white">
+            <div className="mt-0.5 hyphens-auto text-balance break-words text-sm font-extrabold leading-tight tracking-tight text-slate-950 [hyphenate-limit-chars:9] min-[350px]:text-base min-[350px]:[hyphenate-limit-chars:11] sm:text-xl dark:text-white">
               {tie.homeTeamName}
             </div>
           </div>
 
-          <div className="rounded-xl bg-slate-100 px-4 py-2 text-center sm:px-6 sm:py-3 dark:bg-slate-900">
+          <div className="rounded-xl bg-slate-100 px-3 py-2 text-center sm:px-6 sm:py-3 dark:bg-slate-900">
             <div className="flex items-center justify-center gap-1.5 text-2xl font-black tracking-tight text-slate-950 sm:text-4xl dark:text-white">
               <RollingNumber value={summary.homeMatches} />
               <span className="text-slate-400">:</span>
               <RollingNumber value={summary.awayMatches} />
             </div>
             <div className="tabular-nums mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Sätze <RollingNumber value={summary.homeSets} />:
-              <RollingNumber value={summary.awaySets} /> · Bälle{' '}
-              <RollingNumber value={summary.homePoints} />:
-              <RollingNumber value={summary.awayPoints} />
+              {/* Two lines on a phone, so that the names keep enough room */}
+              <span className="block sm:inline">
+                Sätze <RollingNumber value={summary.homeSets} />:
+                <RollingNumber value={summary.awaySets} />
+              </span>
+              <span className="hidden sm:inline"> · </span>
+              <span className="block sm:inline">
+                Bälle <RollingNumber value={summary.homePoints} />:
+                <RollingNumber value={summary.awayPoints} />
+              </span>
             </div>
           </div>
 
@@ -139,7 +135,7 @@ export function LiveTieHeroCard({
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Gast
             </div>
-            <div className="mt-0.5 truncate text-base font-extrabold tracking-tight text-slate-950 sm:text-xl dark:text-white">
+            <div className="mt-0.5 hyphens-auto text-balance break-words text-sm font-extrabold leading-tight tracking-tight text-slate-950 [hyphenate-limit-chars:9] min-[350px]:text-base min-[350px]:[hyphenate-limit-chars:11] sm:text-xl dark:text-white">
               {tie.awayTeamName}
             </div>
           </div>
@@ -147,7 +143,7 @@ export function LiveTieHeroCard({
 
         {/* Active Court Pills */}
         {activeCourts.length > 0 && (
-          <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {activeCourts.map((d) => {
               const meta = DISCIPLINE_META[d.code];
               return (
@@ -165,7 +161,7 @@ export function LiveTieHeroCard({
                       Live
                     </span>
                   </div>
-                  <div className="mt-1.5 truncate text-xs text-slate-600 dark:text-slate-300">
+                  <div className="mt-1.5 break-words text-xs text-slate-600 dark:text-slate-300">
                     {formatPlayerPair(d.homePlayers, playerNameMode)} vs.{' '}
                     {formatPlayerPair(d.awayPlayers, playerNameMode)}
                   </div>

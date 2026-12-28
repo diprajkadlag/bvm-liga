@@ -22,6 +22,11 @@ export interface DisciplineValidationResult {
   canPlayThirdSet: boolean;
 }
 
+export interface OfficialSet extends SetScore {
+  /** True when the points were not all played, but awarded (walkover, retirement). */
+  credited: boolean;
+}
+
 export interface DisciplineEvaluation {
   matchPoints: [number, number];
   setsWon: [number, number];
@@ -30,6 +35,8 @@ export interface DisciplineEvaluation {
   isLive: boolean;
   winner: 'home' | 'away' | null;
   displaySets: string[];
+  /** The sets with the points that count for the table. Their sum equals `points`. */
+  officialSets: OfficialSet[];
   officialCompletionNote?: string;
 }
 
@@ -113,12 +120,12 @@ export function validateSetScore(
     };
   }
 
-  if (hi === 30 && lo < 28) {
+  if (hi === 30 && (lo < 28 || lo === 30)) {
     return {
       valid: false,
       isFinished: false,
       winner: null,
-      error: 'Bei 30 Punkten muss der Gegner mindestens 28 Punkte haben (30:28 oder 30:29).',
+      error: 'Bei 30 Punkten hat der Gegner 28 oder 29 Punkte (30:28 oder 30:29).',
     };
   }
 
@@ -278,8 +285,9 @@ export function validateDisciplineSets(
       errors.push('Ein beendetes Spiel benötigt genau 2 Gewinnsätze.');
     }
   } else if (
-    (outcome === 'home_retired' || outcome === 'away_retired') &&
-    (homeWins >= 2 || awayWins >= 2)
+    // The other side can have two sets: turnier.de fills them up after a retirement
+    (outcome === 'home_retired' && homeWins >= 2) ||
+    (outcome === 'away_retired' && awayWins >= 2)
   ) {
     errors.push(
       'Spiel war bereits nach 2 Sätzen entschieden — Aufgabe nicht zulässig.',
@@ -316,6 +324,10 @@ export function evaluateDiscipline(
       isLive: false,
       winner: 'home',
       displaySets: ['21:0', '21:0'],
+      officialSets: [
+        { home: 21, away: 0, credited: true },
+        { home: 21, away: 0, credited: true },
+      ],
       officialCompletionNote: 'kampflos (Gast nicht angetreten)',
     };
   }
@@ -329,6 +341,10 @@ export function evaluateDiscipline(
       isLive: false,
       winner: 'away',
       displaySets: ['0:21', '0:21'],
+      officialSets: [
+        { home: 0, away: 21, credited: true },
+        { home: 0, away: 21, credited: true },
+      ],
       officialCompletionNote: 'kampflos (Heim nicht angetreten)',
     };
   }
@@ -342,6 +358,7 @@ export function evaluateDiscipline(
       isLive: false,
       winner: null,
       displaySets: [],
+      officialSets: [],
       officialCompletionNote: 'beidseitig kampflos',
     };
   }
@@ -357,6 +374,7 @@ export function evaluateDiscipline(
     let homePoints = 0;
     let awayPoints = 0;
     const displaySets: string[] = [];
+    const officialSets: OfficialSet[] = [];
 
     for (let i = 0; i < Math.min(match.sets.length, 3); i++) {
       const s = match.sets[i];
@@ -370,6 +388,18 @@ export function evaluateDiscipline(
         if (setWinner === 'home') homeSets++;
         else awaySets++;
         displaySets.push(`${s.home}:${s.away}`);
+        // turnier.de delivers the last set of a retirement already filled up.
+        // Without a second won set the player gave up after this set.
+        const isFilledUp =
+          i === match.sets.length - 1 &&
+          (winner === 'home' ? homeSets : awaySets) === 2;
+        officialSets.push({
+          home: s.home,
+          away: s.away,
+          credited:
+            setWinner === winner &&
+            (isFilledUp || Math.min(s.home, s.away) === 0),
+        });
       } else if (s.home > 0 || s.away > 0 || i === match.sets.length - 1) {
         // Incomplete set at time of retirement: preserve retiring side's points
         const loserPts = winner === 'home' ? s.away : s.home;
@@ -384,6 +414,11 @@ export function evaluateDiscipline(
           awaySets++;
         }
         displaySets.push(`${s.home}:${s.away} Aufg.`);
+        officialSets.push({
+          home: winner === 'home' ? completedWinnerPts : loserPts,
+          away: winner === 'home' ? loserPts : completedWinnerPts,
+          credited: true,
+        });
         break;
       }
     }
@@ -401,6 +436,7 @@ export function evaluateDiscipline(
         isLive: false,
         winner: null,
         displaySets: [],
+        officialSets: [],
       };
     }
 
@@ -410,10 +446,12 @@ export function evaluateDiscipline(
         homeSets++;
         homePoints += 21;
         displaySets.push('21:0');
+        officialSets.push({ home: 21, away: 0, credited: true });
       } else {
         awaySets++;
         awayPoints += 21;
         displaySets.push('0:21');
+        officialSets.push({ home: 0, away: 21, credited: true });
       }
     }
 
@@ -425,6 +463,7 @@ export function evaluateDiscipline(
       isLive: false,
       winner,
       displaySets,
+      officialSets,
       officialCompletionNote:
         winner === 'home' ? 'Aufgabe Gast' : 'Aufgabe Heim',
     };
@@ -436,6 +475,7 @@ export function evaluateDiscipline(
   let homePoints = 0;
   let awayPoints = 0;
   const displaySets: string[] = [];
+  const officialSets: OfficialSet[] = [];
 
   for (let i = 0; i < Math.min(match.sets.length, 3); i++) {
     const s = match.sets[i];
@@ -454,6 +494,7 @@ export function evaluateDiscipline(
           isLive: false,
           winner: null,
           displaySets: [...displaySets, `${s.home}:${s.away}`],
+          officialSets: [],
         };
       }
       homePoints += s.home;
@@ -461,6 +502,7 @@ export function evaluateDiscipline(
       if (check.winner === 'home') homeSets++;
       else awaySets++;
       displaySets.push(`${s.home}:${s.away}`);
+      officialSets.push({ home: s.home, away: s.away, credited: false });
       continue;
     }
 
@@ -470,6 +512,7 @@ export function evaluateDiscipline(
     homePoints += s.home;
     awayPoints += s.away;
     displaySets.push(`${s.home}:${s.away}`);
+    officialSets.push({ home: s.home, away: s.away, credited: false });
 
     if (validation.winner === 'home') homeSets++;
     if (validation.winner === 'away') awaySets++;
@@ -489,6 +532,7 @@ export function evaluateDiscipline(
     isLive,
     winner,
     displaySets,
+    officialSets,
   };
 }
 

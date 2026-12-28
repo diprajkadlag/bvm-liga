@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Eye, EyeOff, Lock, ShieldAlert, X } from 'lucide-react';
 import { useCaptainAuth } from '../../context/CaptainAuthContext';
+import { useLeagueData } from '../../context/LeagueDataContext';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 const SHEET_SPRING = {
@@ -13,6 +14,7 @@ const SHEET_SPRING = {
 
 export function CaptainPinModal() {
   const { isPinModalOpen, closePinModal, unlockWithPin } = useCaptainAuth();
+  const { clubConfig } = useLeagueData();
   const [pin, setPin] = useState('');
   const [showPin, setShowPin] = useState(false);
   const [rememberDevice, setRememberDevice] = useState(false);
@@ -44,7 +46,7 @@ export function CaptainPinModal() {
       return;
     }
     if (pin.trim().length < 4) {
-      setError('Bitte mindestens 4 Ziffern eingeben.');
+      setError('Bitte mindestens 4 Zeichen eingeben.');
       return;
     }
     setSubmitting(true);
@@ -90,7 +92,7 @@ export function CaptainPinModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 36, scale: 0.98 }}
             transition={SHEET_SPRING}
-            className="bottom-nav-safe w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:rounded-2xl dark:border-slate-800 dark:bg-[#111827]"
+            className="w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl sm:rounded-2xl dark:border-slate-800 dark:bg-[#111827]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile grab handle */}
@@ -139,12 +141,17 @@ export function CaptainPinModal() {
                     ref={inputRef}
                     id="captain-pin-input"
                     type={showPin ? 'text' : 'password'}
-                    inputMode="numeric"
+                    inputMode={clubConfig?.pinAuth.digitsOnly ? 'numeric' : 'text'}
                     autoComplete="one-time-code"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={pin}
                     onChange={(e) => setPin(e.target.value)}
+                    aria-invalid={error !== null}
+                    aria-describedby={error ? 'captain-pin-error' : undefined}
                     placeholder="••••"
-                    className="tabular-nums h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-12 text-center text-2xl font-bold tracking-[0.4em] text-slate-950 caret-red-600 placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:caret-red-400 dark:placeholder:text-slate-500 dark:focus:border-red-500 dark:focus:bg-slate-950"
+                    className={`tabular-nums h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-12 text-center font-bold ${pin.length > 8 ? 'text-lg tracking-wider' : 'text-2xl tracking-[0.4em]'} text-slate-950 caret-red-600 placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:caret-red-400 dark:placeholder:text-slate-500 dark:focus:border-red-500 dark:focus:bg-slate-950`}
                   />
                   <button
                     type="button"
@@ -176,7 +183,11 @@ export function CaptainPinModal() {
               </label>
 
               {error && (
-                <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+                <div
+                  id="captain-pin-error"
+                  role="alert"
+                  className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+                >
                   <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{error}</span>
                 </div>

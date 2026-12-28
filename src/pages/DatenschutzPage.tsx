@@ -3,12 +3,12 @@ import { ArrowLeft } from 'lucide-react';
 import { useLeagueData } from '../context/LeagueDataContext';
 
 export function DatenschutzPage() {
-  const { adapterMode, clubConfig } = useLeagueData();
+  const { adapterMode, clubConfig, withSeasonParam } = useLeagueData();
 
   return (
     <article className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#111827]">
       <Link
-        to="/live"
+        to={withSeasonParam('/live')}
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -54,10 +54,14 @@ export function DatenschutzPage() {
           </h2>
           <p className="mt-1">
             BVM Liga setzt <strong>keine Werbe- oder Analyse-Cookies</strong>{' '}
-            ein. Ausschließlich technisch notwendige Einstellungen (helles/dunkles
-            Design, Offline-Puffer und lokale Änderungen im Kapitän-Modus) werden
-            im lokalen Speicher Ihres Browsers (<code>localStorage</code> /{' '}
-            <code>sessionStorage</code>) abgelegt.
+            ein. Im lokalen Speicher Ihres Browsers (<code>localStorage</code>{' '}
+            / <code>sessionStorage</code> / Cache) liegen nur Daten, die die App
+            für ihre Funktionen braucht: Einstellungen (Design, Farben, „Mein
+            Team“), Seiten und Spieldaten für die Nutzung ohne Internet, die
+            Anmeldung und die Eingaben im Kapitän-Modus (Ergebnisse, geplante
+            Aufstellungen, Gegner-Links), eine Aufstellung aus dem Gegner-Link,
+            Bemerkungen und Unterschriften zum Spielbericht sowie Name und
+            Einträge aus dem Feedback-Bereich.
           </p>
         </div>
 
@@ -74,8 +78,10 @@ export function DatenschutzPage() {
             </strong>
             . Sensible Meldelisten-Felder (<strong>Spieler-ID</strong> und{' '}
             <strong>Geburtsjahr</strong>, insbesondere bei Jugendspielerinnen
-            und -spielern) sind öffentlich ausgeblendet und nur im
-            PIN-geschützten Kapitän-Modus einsehbar.
+            und -spielern) werden von dieser App weder gespeichert noch
+            angezeigt. Kommentare zu Begegnungen übernimmt die App von
+            dbv.turnier.de. Telefonnummern und E-Mail-Adressen lässt sie dabei
+            weg.
           </p>
         </div>
 
@@ -101,12 +107,15 @@ export function DatenschutzPage() {
 
         <div>
           <h2 className="font-bold text-slate-900 dark:text-white">
-            6. Externe Links (Google Maps) & PDF-Erstellung
+            6. Externe Links, PDF-Erstellung &amp; Unterschriften
           </h2>
           <p className="mt-1">
             Der PDF-Spielbericht wird vollständig lokal in Ihrem Browser erzeugt
-            (keine Serverübertragung). Erst beim aktiven Anklicken eines
-            Google-Maps-Routenlinks verlassen Sie diese Seite.
+            (keine Serverübertragung). Unterschriften der Mannschaftsführer
+            stehen nur in diesem Browser und im PDF. Die App überträgt sie nicht.
+            Sie lassen sich im Spielbericht wieder löschen. Erst beim aktiven
+            Anklicken eines Links zu Google Maps, turnier.de oder WhatsApp
+            verlassen Sie diese Seite.
           </p>
         </div>
       </section>

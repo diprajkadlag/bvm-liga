@@ -1,17 +1,5 @@
 import { expect, test } from './fixtures';
-
-async function assertNoHorizontalOverflow(
-  page: import('@playwright/test').Page,
-) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(
-    scrollWidth,
-    `Expected zero horizontal overflow (${scrollWidth} <= ${clientWidth})`,
-  ).toBeLessThanOrEqual(clientWidth);
-}
+import { expectNoHorizontalScroll } from './helpers';
 
 test('Live page date strip scrolls horizontally and opens past & upcoming matchdays cleanly', async ({
   page,
@@ -24,7 +12,7 @@ test('Live page date strip scrolls horizontally and opens past & upcoming matchd
     'aria-selected',
     'true',
   );
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 2. Click past matchday (Sa 19.12.) -> shows completed match cards with scores
   await strip.getByRole('tab', { name: 'Sa 19.12.' }).click();
@@ -39,7 +27,7 @@ test('Live page date strip scrolls horizontally and opens past & upcoming matchd
   await expect(
     page.locator('a[href="#/match/2026-27-bvm-7-m3802"]').first(),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 3. Click upcoming matchday (Sa 16.1.) -> shows upcoming fixtures incl. 1. BV Mülheim 7
   await strip.getByRole('tab', { name: 'Sa 16.1.' }).click();
@@ -50,7 +38,7 @@ test('Live page date strip scrolls horizontally and opens past & upcoming matchd
   await expect(
     page.getByText('1. BV Mülheim 7').locator('visible=true').first(),
   ).toBeVisible();
-  await assertNoHorizontalOverflow(page);
+  await expectNoHorizontalScroll(page);
 
   // 4. Return to Heute via "Zurück zu Heute" button
   await page.getByRole('button', { name: 'Zurück zu Heute' }).click();

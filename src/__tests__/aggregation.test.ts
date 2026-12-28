@@ -6,6 +6,7 @@ import {
   type DisciplineMatch,
   type Tie,
 } from '../types/domain';
+import { disciplinesWith, emptyDisciplines, sets } from './helpers/leagueFixtures';
 
 function makeDisciplines(
   winners: Record<string, 'home' | 'away' | 'double_wo'>,
@@ -335,5 +336,134 @@ describe('Tie aggregation & team standings', () => {
     expect(wo.homeSets).toBe(12);
     expect(wo.homePoints).toBe(252);
     expect(wo.decidedDisciplines).toBe(6);
+  });
+});
+
+describe('Matches without a result do not count', () => {
+  const NO_RESULT = {
+    homeMatches: 0,
+    awayMatches: 0,
+    winner: 'pending',
+    bvmOutcome: 'pending',
+    leaguePoints: { home: 0, away: 0 },
+  };
+
+  it('ignores a cancelled match, whatever somebody entered before', () => {
+    expect(summarizeTie(makeTie({ status: 'cancelled' }))).toMatchObject({
+      ...NO_RESULT,
+      homeSets: 0,
+      homePoints: 0,
+      decidedDisciplines: 0,
+    });
+    expect(
+      summarizeTie(
+        makeTie({ status: 'cancelled', tieWalkover: 'home_walkover_win' }),
+      ),
+    ).toMatchObject(NO_RESULT);
+    expect(
+      summarizeTie(
+        makeTie({
+          status: 'cancelled',
+          disciplines: [],
+          officialHeadlineScore: { home: 5, away: 3 },
+        }),
+      ),
+    ).toMatchObject({ ...NO_RESULT, usesHeadlineFallback: false });
+  });
+
+  it('is no 0:0 draw when a match is "Beendet" but nobody entered a result', () => {
+    for (const disciplines of [[], emptyDisciplines(), emptyDisciplines('nrw-6-21')]) {
+      expect(
+        summarizeTie(makeTie({ status: 'completed', disciplines })),
+      ).toMatchObject(NO_RESULT);
+    }
+    // A lineup without points is no result either
+    const lineup = disciplinesWith({ '1HE': { homePlayers: ['Lukas Weber'] } });
+    expect(
+      summarizeTie(makeTie({ status: 'completed', disciplines: lineup })),
+    ).toMatchObject(NO_RESULT);
+  });
+
+  it('leaves both kinds out of the record of the team', () => {
+    const record = computeTeamRecord('bvm-7', [
+      makeTie({ id: 'win' }),
+      makeTie({ id: 'cancelled', status: 'cancelled' }),
+      makeTie({ id: 'no-result', disciplines: emptyDisciplines() }),
+      makeTie({ id: 'other-team', teamId: 'bvm-6' }),
+    ]);
+    expect(record).toMatchObject({
+      played: 1,
+      wins: 1,
+      draws: 0,
+      losses: 0,
+      leaguePointsFor: 2,
+      leaguePointsAgainst: 0,
+    });
+  });
+
+  it('starts at zero without any match', () => {
+    const record = computeTeamRecord('bvm-7', []);
+    expect(record.teamId).toBe('bvm-7');
+    expect(Object.values(record).filter((v) => v !== 0)).toEqual(['bvm-7']);
+  });
+});
+
+describe('Matches with a part of the results', () => {
+  const partial = disciplinesWith({
+    '1HD': { sets: sets('21:14', '21:16'), outcome: 'completed' },
+    '2HD': { sets: sets('14:21', '16:21'), outcome: 'completed' },
+    '1HE': { sets: sets('21:14', '21:16'), outcome: 'completed' },
+    '2HE': { sets: sets('21:14', '3:5'), outcome: 'live' },
+  });
+
+  it('has no winner while the match is live, but shows the score so far', () => {
+    const s = summarizeTie(makeTie({ status: 'live', disciplines: partial }));
+    expect(s).toMatchObject({
+      homeMatches: 2,
+      awayMatches: 1,
+      decidedDisciplines: 3,
+      liveDisciplines: 1,
+      winner: 'pending',
+      bvmOutcome: 'pending',
+      leaguePoints: { home: 0, away: 0 },
+    });
+  });
+
+  it('has a winner when all 8 or all 6 disciplines are decided, before "Beendet"', () => {
+    expect(summarizeTie(makeTie({ status: 'live' })).bvmOutcome).toBe('win');
+    const mini = MINI_DISCIPLINE_ORDER.map((code, i) => ({
+      code,
+      homePlayers: ['H'],
+      awayPlayers: ['A'],
+      sets: i < 2 ? sets('21:14', '21:16') : sets('14:21', '16:21'),
+      outcome: 'completed' as const,
+    }));
+    expect(
+      summarizeTie(makeTie({ status: 'live', disciplines: mini })),
+    ).toMatchObject({ homeMatches: 2, awayMatches: 4, bvmOutcome: 'loss' });
+    // Five of six: still open
+    expect(
+      summarizeTie(makeTie({ status: 'live', disciplines: mini.slice(0, 5) }))
+        .bvmOutcome,
+    ).toBe('pending');
+  });
+
+  it('counts two matches of one team on the same day', () => {
+    const day = '2027-01-16';
+    const record = computeTeamRecord('bvm-7', [
+      makeTie({ id: 'm1', scheduledAt: `${day}T11:00:00+01:00` }),
+      makeTie({
+        id: 'm2',
+        scheduledAt: `${day}T17:00:00+01:00`,
+        isHome: false,
+      }),
+    ]);
+    expect(record).toMatchObject({
+      played: 2,
+      wins: 1,
+      losses: 1,
+      matchesFor: 8,
+      matchesAgainst: 8,
+    });
   });
 });

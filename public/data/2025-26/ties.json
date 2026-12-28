@@ -3463,108 +3463,164 @@
     "awayTeamName": "SC Union 08 Lüdinghausen J1",
     "opponentName": "SC Union 08 Lüdinghausen J1",
     "venueId": "ludwig-wolker",
-    "status": "scheduled",
+    "status": "completed",
     "tieWalkover": null,
     "disciplines": [
       {
         "code": "1HD",
         "homePlayers": [
-          "",
-          ""
+          "Timo Reichel",
+          "Hannes Figge"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Max Bichmann",
+          "Piet Vorspohl"
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "home_walkover_win",
+        "note": "Umwertung gegen Gast (gespielt 21:8, 21:8)",
+        "updatedAt": "2025-09-20T15:00:00+02:00"
       },
       {
         "code": "2HD",
         "homePlayers": [
-          "",
-          ""
+          "Levi Vetter",
+          "Tianlang Leo Gao"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Christian Reiners",
+          "Maximilian Titze"
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "home_walkover_win",
+        "note": "Umwertung gegen Gast (gespielt 21:13, 21:10)",
+        "updatedAt": "2025-09-20T15:00:00+02:00"
       },
       {
         "code": "DD",
         "homePlayers": [
-          "",
-          ""
+          "Constanze Thull",
+          "Laura Brach"
         ],
         "awayPlayers": [
           "",
           ""
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "home_walkover_win",
+        "note": "Kampflos (Gast nicht angetreten)",
+        "updatedAt": "2025-09-20T15:00:00+02:00"
       },
       {
         "code": "1HE",
         "homePlayers": [
-          ""
+          "Timo Reichel"
         ],
         "awayPlayers": [
-          ""
+          "Max Bichmann"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 3
+          },
+          {
+            "home": 21,
+            "away": 3
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2025-09-20T15:00:00+02:00"
       },
       {
         "code": "2HE",
         "homePlayers": [
-          ""
+          "Hannes Figge"
         ],
         "awayPlayers": [
-          ""
+          "Piet Vorspohl"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 5
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2025-09-20T15:00:00+02:00"
       },
       {
         "code": "3HE",
         "homePlayers": [
-          ""
+          "Levi Vetter"
         ],
         "awayPlayers": [
-          ""
+          "Maximilian Titze"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 3
+          },
+          {
+            "home": 21,
+            "away": 6
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2025-09-20T15:00:00+02:00"
       },
       {
         "code": "DE",
         "homePlayers": [
-          ""
+          "Constanze Thull"
         ],
         "awayPlayers": [
-          ""
+          "Clara Stork"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 27,
+            "away": 25
+          },
+          {
+            "home": 21,
+            "away": 13
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2025-09-20T15:00:00+02:00"
       },
       {
         "code": "GD",
         "homePlayers": [
-          "",
-          ""
+          "Tianlang Leo Gao",
+          "Laura Brach"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Christian Reiners",
+          "Clara Stork"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 15,
+            "away": 21
+          },
+          {
+            "home": 22,
+            "away": 24
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2025-09-20T15:00:00+02:00"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-28T11:03:19.508Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.419Z",
     "syncSource": "github-sync"
   },
   {
@@ -4645,7 +4701,7 @@
           }
         ],
         "outcome": "home_retired",
-        "note": "Aufgabe durch Heim",
+        "note": "Aufgabe Bauer nach 1. Satz (HE1)",
         "updatedAt": "2025-09-21T11:00:00+02:00"
       },
       {
@@ -4747,8 +4803,8 @@
         "updatedAt": "2025-09-21T11:00:00+02:00"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-27T17:46:39.430Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T16:33:28.230Z",
     "syncSource": "github-sync"
   },
   {
@@ -8216,7 +8272,7 @@
     "awayTeamName": "TV Stoppenberg M1",
     "opponentName": "TV Stoppenberg M1",
     "venueId": "ludwig-wolker",
-    "status": "scheduled",
+    "status": "cancelled",
     "tieWalkover": null,
     "disciplines": [
       {
@@ -8290,8 +8346,8 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-28T11:03:20.105Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.420Z",
     "syncSource": "github-sync"
   },
   {
@@ -10746,7 +10802,7 @@
     "awayTeamName": "1. BV Mülheim 5",
     "opponentName": "Spvgg Sterkrade-Nord 8",
     "venueId": "46147-sportzentrum-nord-oranienstr-148",
-    "status": "scheduled",
+    "status": "cancelled",
     "tieWalkover": null,
     "disciplines": [
       {
@@ -10846,8 +10902,8 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-27T17:46:39.876Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.419Z",
     "syncSource": "github-sync"
   },
   {
@@ -11112,7 +11168,7 @@
         ],
         "sets": [],
         "outcome": "home_walkover_win",
-        "note": "Kampflos (Gast nicht angetreten)",
+        "note": "2. HD kampflos an 1. BV Mülheim 7, Gast hatte keine Spieler.",
         "updatedAt": "2025-11-22T18:00:00+01:00"
       },
       {
@@ -11246,8 +11302,8 @@
         "updatedAt": "2025-11-22T18:00:00+01:00"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-27T17:46:40.152Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T16:33:28.231Z",
     "syncSource": "github-sync"
   },
   {
@@ -11262,7 +11318,7 @@
     "awayTeamName": "TV Stoppenberg 1",
     "opponentName": "TV Stoppenberg 1",
     "venueId": "ludwig-wolker",
-    "status": "scheduled",
+    "status": "cancelled",
     "tieWalkover": null,
     "disciplines": [
       {
@@ -11362,8 +11418,8 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-27T17:46:40.152Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.419Z",
     "syncSource": "github-sync"
   },
   {
@@ -13440,8 +13496,8 @@
     "awayTeamName": "1. BV Mülheim S1",
     "opponentName": "BV RW Wesel S1",
     "venueId": "46485-rundsporthalle-an-de-tent-11",
-    "status": "scheduled",
-    "tieWalkover": null,
+    "status": "completed",
+    "tieWalkover": "away_walkover_win",
     "disciplines": [
       {
         "code": "1HD",
@@ -13540,9 +13596,13 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-28T11:03:19.807Z",
-    "syncSource": "github-sync"
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.420Z",
+    "syncSource": "github-sync",
+    "officialHeadlineScore": {
+      "home": 0,
+      "away": 8
+    }
   },
   {
     "id": "2025-26-bvm-m1-m7391",
@@ -16130,7 +16190,7 @@
     "awayTeamName": "1. BV Mülheim M2",
     "opponentName": "TV Stoppenberg M1",
     "venueId": "45309-sph-gustav-heinemann-gs-schonnebeckhoefe-58-64",
-    "status": "scheduled",
+    "status": "cancelled",
     "tieWalkover": null,
     "disciplines": [
       {
@@ -16204,8 +16264,8 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-28T11:03:20.106Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.420Z",
     "syncSource": "github-sync"
   },
   {
@@ -19103,8 +19163,8 @@
     "awayTeamName": "Bottroper BG M4",
     "opponentName": "Bottroper BG M4",
     "venueId": "ludwig-wolker",
-    "status": "scheduled",
-    "tieWalkover": null,
+    "status": "completed",
+    "tieWalkover": "home_walkover_win",
     "disciplines": [
       {
         "code": "1D",
@@ -19177,9 +19237,13 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-28T11:03:20.106Z",
-    "syncSource": "github-sync"
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.420Z",
+    "syncSource": "github-sync",
+    "officialHeadlineScore": {
+      "home": 6,
+      "away": 0
+    }
   },
   {
     "id": "2025-26-bvm-m3-m7962",
@@ -19751,108 +19815,177 @@
     "awayTeamName": "1. BV Mülheim J2",
     "opponentName": "VfB GW Mülheim J1",
     "venueId": "von-bock",
-    "status": "scheduled",
+    "status": "completed",
     "tieWalkover": null,
     "disciplines": [
       {
         "code": "1HD",
         "homePlayers": [
-          "",
-          ""
+          "Jan Maltig",
+          "Kareem Ahmed"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Henry Lümmer",
+          "Mika Morrison Hofrath"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 11,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-02-07T15:00:00+01:00"
       },
       {
         "code": "2HD",
         "homePlayers": [
-          "",
-          ""
+          "Syed Nabeel Hussain",
+          "Florian Karutz"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Julian Olthoff",
+          "Micha Vetter"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 11,
+            "away": 21
+          },
+          {
+            "home": 18,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-02-07T15:00:00+01:00"
       },
       {
         "code": "DD",
         "homePlayers": [
-          "",
-          ""
+          "Lena Ingenhoff",
+          "Marie Salzmann"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Susann Adamek",
+          "Lorena Eckertz"
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "home_walkover_win",
+        "note": "Umwertung gegen Gast (gespielt 6:21, 12:21)",
+        "updatedAt": "2026-02-07T15:00:00+01:00"
       },
       {
         "code": "1HE",
         "homePlayers": [
-          ""
+          "Jan Maltig"
         ],
         "awayPlayers": [
-          ""
+          "Mika Morrison Hofrath"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-02-07T15:00:00+01:00"
       },
       {
         "code": "2HE",
         "homePlayers": [
-          ""
+          "Kareem Ahmed"
         ],
         "awayPlayers": [
-          ""
+          "Henry Lümmer"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 11,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-02-07T15:00:00+01:00"
       },
       {
         "code": "3HE",
         "homePlayers": [
-          ""
+          "Syed Nabeel Hussain"
         ],
         "awayPlayers": [
-          ""
+          "Micha Vetter"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 11
+          },
+          {
+            "home": 21,
+            "away": 18
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-02-07T15:00:00+01:00"
       },
       {
         "code": "DE",
         "homePlayers": [
-          ""
+          "Marie Salzmann"
         ],
         "awayPlayers": [
-          ""
+          "Lorena Eckertz"
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "home_walkover_win",
+        "note": "Umwertung gegen Gast (gespielt 6:21, 10:21)",
+        "updatedAt": "2026-02-07T15:00:00+01:00"
       },
       {
         "code": "GD",
         "homePlayers": [
-          "",
-          ""
+          "Florian Karutz",
+          "Lena Ingenhoff"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Julian Olthoff",
+          "Susann Adamek"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 0,
+            "away": 21
+          },
+          {
+            "home": 0,
+            "away": 21
+          }
+        ],
+        "outcome": "home_retired",
+        "note": "Mixed verletzungsbedingt nicht gespielt",
+        "updatedAt": "2026-02-07T15:00:00+01:00"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-28T11:03:19.659Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.420Z",
     "syncSource": "github-sync"
   },
   {
@@ -19867,8 +20000,8 @@
     "awayTeamName": "Spvgg Sterkrade-Nord 3",
     "opponentName": "Spvgg Sterkrade-Nord 3",
     "venueId": "ludwig-wolker",
-    "status": "scheduled",
-    "tieWalkover": null,
+    "status": "completed",
+    "tieWalkover": "home_walkover_win",
     "disciplines": [
       {
         "code": "1HD",
@@ -19967,9 +20100,13 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-27T17:46:39.581Z",
-    "syncSource": "github-sync"
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.419Z",
+    "syncSource": "github-sync",
+    "officialHeadlineScore": {
+      "home": 8,
+      "away": 0
+    }
   },
   {
     "id": "2025-26-bvm-4-m1202",
@@ -20194,7 +20331,7 @@
     "awayTeamName": "Spvgg Sterkrade-Nord 8",
     "opponentName": "Spvgg Sterkrade-Nord 8",
     "venueId": "ludwig-wolker",
-    "status": "scheduled",
+    "status": "cancelled",
     "tieWalkover": null,
     "disciplines": [
       {
@@ -20294,8 +20431,8 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-27T17:46:39.877Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.419Z",
     "syncSource": "github-sync"
   },
   {
@@ -20514,7 +20651,7 @@
     "awayTeamName": "1. BV Mülheim 7",
     "opponentName": "TV Stoppenberg 1",
     "venueId": "45309-sph-gustav-heinemann-gs-schonnebeckhoefe-58-64",
-    "status": "scheduled",
+    "status": "cancelled",
     "tieWalkover": null,
     "disciplines": [
       {
@@ -20614,8 +20751,8 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-27T17:46:40.153Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.419Z",
     "syncSource": "github-sync"
   },
   {
@@ -23868,108 +24005,172 @@
     "awayTeamName": "Spvgg Sterkrade-Nord J2",
     "opponentName": "Spvgg Sterkrade-Nord J2",
     "venueId": "ludwig-wolker",
-    "status": "scheduled",
+    "status": "completed",
     "tieWalkover": null,
     "disciplines": [
       {
         "code": "1HD",
         "homePlayers": [
-          "",
-          ""
+          "Mika Morrison Hofrath",
+          "Henry Lümmer"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Simon-Aurelian Marx",
+          "Luis Schraven"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 6
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-14T11:30:00+01:00"
       },
       {
         "code": "2HD",
         "homePlayers": [
-          "",
-          ""
+          "Jakob Fein",
+          "Selmedin Gorcevic"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Tom Eickers",
+          "Deniz Demirel"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 13
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-14T11:30:00+01:00"
       },
       {
         "code": "DD",
         "homePlayers": [
-          "",
-          ""
+          "Lorena Eckertz",
+          "Anna Zeidler"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Klara Olland",
+          "Tonia Stojanovic"
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "away_walkover_win",
+        "note": "Umwertung gegen Heim (gespielt 21:9, 21:11)",
+        "updatedAt": "2026-03-14T11:30:00+01:00"
       },
       {
         "code": "1HE",
         "homePlayers": [
-          ""
+          "Mika Morrison Hofrath"
         ],
         "awayPlayers": [
-          ""
+          "Simon-Aurelian Marx"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 6
+          },
+          {
+            "home": 21,
+            "away": 11
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-14T11:30:00+01:00"
       },
       {
         "code": "2HE",
         "homePlayers": [
-          ""
+          "Henry Lümmer"
         ],
         "awayPlayers": [
-          ""
+          "Deniz Demirel"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 11
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-14T11:30:00+01:00"
       },
       {
         "code": "3HE",
         "homePlayers": [
-          ""
+          "Jakob Fein"
         ],
         "awayPlayers": [
-          ""
+          "Tom Eickers"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 9
+          },
+          {
+            "home": 21,
+            "away": 15
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-14T11:30:00+01:00"
       },
       {
         "code": "DE",
         "homePlayers": [
-          ""
+          "Anna Zeidler"
         ],
         "awayPlayers": [
-          ""
+          "Klara Olland"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 12
+          },
+          {
+            "home": 21,
+            "away": 16
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-14T11:30:00+01:00"
       },
       {
         "code": "GD",
         "homePlayers": [
-          "",
-          ""
+          "Selmedin Gorcevic",
+          "Lorena Eckertz"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Luis Schraven",
+          "Tonia Stojanovic"
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "away_walkover_win",
+        "note": "Umwertung gegen Heim (gespielt 21:11, 21:9)",
+        "updatedAt": "2026-03-14T11:30:00+01:00"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-28T11:03:19.659Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.420Z",
     "syncSource": "github-sync"
   },
   {
@@ -24384,108 +24585,164 @@
     "awayTeamName": "1. BV Mülheim J2",
     "opponentName": "BC Westfalia Herne J1",
     "venueId": "44625-sph-erich-fried-gesamtschule-grabenstr-14",
-    "status": "scheduled",
+    "status": "completed",
     "tieWalkover": null,
     "disciplines": [
       {
         "code": "1HD",
         "homePlayers": [
-          "",
-          ""
+          "Max Rau",
+          "Linus Paulusch"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Oscar Ohlhoff",
+          "Fynn Killmann"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 14
+          },
+          {
+            "home": 21,
+            "away": 17
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-21T16:00:00+01:00"
       },
       {
         "code": "2HD",
         "homePlayers": [
-          "",
-          ""
+          "Hamza Alkfiri",
+          "Rufus Förster"
         ],
         "awayPlayers": [
           "",
           ""
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "home_walkover_win",
+        "note": "Kampflos (Gast nicht angetreten)",
+        "updatedAt": "2026-03-21T16:00:00+01:00"
       },
       {
         "code": "DD",
         "homePlayers": [
-          "",
-          ""
+          "Eva Mizhis",
+          "Anastasia Häusler"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Lorena Eckertz",
+          "Susann Adamek"
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "home_walkover_win",
+        "note": "Umwertung gegen Gast (gespielt 14:21, 4:21)",
+        "updatedAt": "2026-03-21T16:00:00+01:00"
       },
       {
         "code": "1HE",
         "homePlayers": [
-          ""
+          "Linus Paulusch"
         ],
         "awayPlayers": [
-          ""
+          "Jakob Fein"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 19,
+            "away": 21
+          },
+          {
+            "home": 16,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-21T16:00:00+01:00"
       },
       {
         "code": "2HE",
         "homePlayers": [
-          ""
+          "Hamza Alkfiri"
         ],
         "awayPlayers": [
-          ""
+          "Oscar Ohlhoff"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 10,
+            "away": 21
+          },
+          {
+            "home": 13,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-21T16:00:00+01:00"
       },
       {
         "code": "3HE",
         "homePlayers": [
-          ""
+          "Noah Plötzke"
         ],
         "awayPlayers": [
-          ""
+          "Fynn Killmann"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 21,
+            "away": 19
+          },
+          {
+            "home": 21,
+            "away": 8
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-21T16:00:00+01:00"
       },
       {
         "code": "DE",
         "homePlayers": [
-          ""
+          "Eva Mizhis"
         ],
         "awayPlayers": [
-          ""
+          "Lorena Eckertz"
         ],
         "sets": [],
-        "outcome": "pending"
+        "outcome": "home_walkover_win",
+        "note": "Umwertung gegen Gast (gespielt 14:21, 17:21)",
+        "updatedAt": "2026-03-21T16:00:00+01:00"
       },
       {
         "code": "GD",
         "homePlayers": [
-          "",
-          ""
+          "Max Rau",
+          "Anastasia Häusler"
         ],
         "awayPlayers": [
-          "",
-          ""
+          "Jakob Fein",
+          "Susann Adamek"
         ],
-        "sets": [],
-        "outcome": "pending"
+        "sets": [
+          {
+            "home": 17,
+            "away": 21
+          },
+          {
+            "home": 9,
+            "away": 21
+          }
+        ],
+        "outcome": "completed",
+        "updatedAt": "2026-03-21T16:00:00+01:00"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-28T11:03:19.660Z",
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.420Z",
     "syncSource": "github-sync"
   },
   {
@@ -25310,8 +25567,8 @@
     "awayTeamName": "1. BV Mülheim 2",
     "opponentName": "BV RW Wesel 1",
     "venueId": "46485-rundsporthalle-an-de-tent-11",
-    "status": "scheduled",
-    "tieWalkover": null,
+    "status": "completed",
+    "tieWalkover": "home_walkover_win",
     "disciplines": [
       {
         "code": "1HD",
@@ -25410,8 +25667,12 @@
         "outcome": "pending"
       }
     ],
-    "revision": 1,
-    "updatedAt": "2026-12-27T17:46:39.432Z",
-    "syncSource": "github-sync"
+    "revision": 2,
+    "updatedAt": "2026-12-28T15:32:37.419Z",
+    "syncSource": "github-sync",
+    "officialHeadlineScore": {
+      "home": 8,
+      "away": 0
+    }
   }
 ]

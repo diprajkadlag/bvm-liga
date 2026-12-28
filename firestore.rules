@@ -8,9 +8,11 @@ rules_version = '2';
 // - Instead, writes use atomic `writeBatch` proof documents inside non-readable
 //   write-only collections (`private_auth`, `private_guest_proofs`, `private_guest_tokens`)
 //   validated via `getAfter()` + anti-replay `!exists()`.
-// - IMPORTANT PRE-LAUNCH STEP: Create document `config/access` with field `pinHash`
-//   (string from `npm run hash-pin -- <STRONG_PASSPHRASE> --salt <SEASON_SALT>`)
-//   and remove the prototype demo fallback hash below before official club release.
+// - The app sends the captain token. This file and `public/data/club-config.json`
+//   hold only its SHA-256, so a person who reads both files still cannot write.
+// - New PIN: run `npm run hash-pin`. The command changes both files. Then publish
+//   this file in the Firebase console (Firestore Database, tab "Rules").
+// - `node scripts/test-firestore-rules.mjs` checks this file with the emulator.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -18,17 +20,15 @@ service cloud.firestore {
       return seasonId in ['2026-27'];
     }
 
-    function expectedPinHash() {
-      let configPath = /databases/$(database)/documents/config/access;
-      return exists(configPath)
-        ? get(configPath).data.pinHash
-        : 'd0e175843f2b4744041a9b70a7969ac4687235e3335a884080a8503190321965';
+    // SHA-256 of the captain token. `npm run hash-pin` writes this line.
+    function captainTokenHashes() {
+      return ['118adcc8fd66d13eee6b886e601c8cfebe4d54f3be56ab33c77ad6f8a78c6088'];
     }
 
-    function hasValidPinHash(data) {
-      return ('pinToken' in data)
-        && data.pinToken is string
-        && data.pinToken == expectedPinHash();
+    function isCaptainToken(token) {
+      return token is string
+        && token.size() == 64
+        && hashing.sha256(token).toHexString().lower() in captainTokenHashes();
     }
 
     function hasValidCaptainProof(data, expectedPath) {
@@ -39,8 +39,16 @@ service cloud.firestore {
         && nonce.size() >= 16
         && nonce.size() <= 80
         && !exists(proofPath)
-        && getAfter(proofPath).data.pinToken == expectedPinHash()
+        && isCaptainToken(getAfter(proofPath).data.pinToken)
         && getAfter(proofPath).data.targetPath == expectedPath;
+    }
+
+    function isActiveGuestToken(tokenKey, guestToken) {
+      let tokenPath = /databases/$(database)/documents/private_guest_tokens/$(tokenKey);
+      return exists(tokenPath)
+        && get(tokenPath).data.active == true
+        && get(tokenPath).data.token is string
+        && guestToken == get(tokenPath).data.token;
     }
 
     function isTieOpenForGuest(seasonId, tieId) {
@@ -51,7 +59,6 @@ service cloud.firestore {
 
     function hasValidGuestProof(seasonId, tieId, data) {
       let tokenKey = seasonId + '__' + tieId;
-      let tokenPath = /databases/$(database)/documents/private_guest_tokens/$(tokenKey);
       let nonce = data.guestNonce;
       let proofPath = /databases/$(database)/documents/private_guest_proofs/$(nonce);
       return ('guestNonce' in data)
@@ -59,12 +66,9 @@ service cloud.firestore {
         && nonce.size() >= 16
         && nonce.size() <= 80
         && isTieOpenForGuest(seasonId, tieId)
-        && exists(tokenPath)
-        && get(tokenPath).data.active == true
-        && get(tokenPath).data.token is string
         && !exists(proofPath)
         && getAfter(proofPath).data.tokenKey == tokenKey
-        && getAfter(proofPath).data.guestToken == get(tokenPath).data.token;
+        && isActiveGuestToken(tokenKey, getAfter(proofPath).data.guestToken);
     }
 
     function isValidTieStatus(status) {
@@ -94,6 +98,8 @@ service cloud.firestore {
           'lockedByCaptain',
           'guestLineupEnabled',
           'syncSource',
+          'changedAt',
+          'savedAt',
           'authNonce'
         ])
         && data.id == tieId
@@ -117,8 +123,27 @@ service cloud.firestore {
           || (data.disciplines is map && data.disciplines.size() <= 8))
         && (!('guestLineupEnabled' in data)
           || data.guestLineupEnabled is bool)
+        // The time of each entry: with it a phone finds out which one is newer
+        && data.changedAt is map
+        && data.changedAt.size() <= 80
+        // The phones ask only for matches after this time, so it must be true
+        && data.savedAt == request.time
         && !('pinToken' in data)
         && !('guestLineupToken' in data);
+    }
+
+    // e.g. '2026-12-28'
+    function toDay(time) {
+      return string(time.year())
+        + (time.month() < 10 ? '-0' : '-') + string(time.month())
+        + (time.day() < 10 ? '-0' : '-') + string(time.day());
+    }
+
+    // The newest names count. With a time far in the future, the captain could
+    // never change the names of the opponent again.
+    function isPlausibleGuestTime(updatedAt) {
+      return updatedAt.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}T.*')
+        && updatedAt[0:10] <= toDay(request.time + duration.value(1, 'd'));
     }
 
     function isValidGuestLineupDoc(tieId, data) {
@@ -151,18 +176,13 @@ service cloud.firestore {
       return status in ['open', 'done', 'archived'];
     }
 
-    // Non-readable server-side access config holding the SHA-256 Captain PIN hash
-    match /config/{docId} {
-      allow read, write: if false;
-    }
-
     // Write-only non-readable Captain proof nonces (never exposed to public reads)
     match /private_auth/{nonce} {
       allow read, update, delete: if false;
       allow create: if nonce.size() >= 16
         && nonce.size() <= 80
         && request.resource.data.keys().hasOnly(['pinToken', 'targetPath', 'ts'])
-        && hasValidPinHash(request.resource.data)
+        && isCaptainToken(request.resource.data.pinToken)
         && request.resource.data.targetPath is string
         && request.resource.data.targetPath.size() <= 160
         && request.resource.data.ts is string
@@ -175,11 +195,12 @@ service cloud.firestore {
       allow create: if nonce.size() >= 16
         && nonce.size() <= 80
         && request.resource.data.keys().hasOnly(['guestToken', 'tokenKey', 'ts'])
-        && request.resource.data.guestToken is string
-        && request.resource.data.guestToken.size() >= 8
-        && request.resource.data.guestToken.size() <= 64
         && request.resource.data.tokenKey is string
         && request.resource.data.tokenKey.size() <= 120
+        && isActiveGuestToken(
+          request.resource.data.tokenKey,
+          request.resource.data.guestToken
+        )
         && request.resource.data.ts is string
         && request.resource.data.ts.size() <= 40;
     }
@@ -227,7 +248,8 @@ service cloud.firestore {
       allow create, update: if isActiveSeason(seasonId)
         && isValidGuestLineupDoc(tieId, request.resource.data)
         && (
-          hasValidGuestProof(seasonId, tieId, request.resource.data)
+          (hasValidGuestProof(seasonId, tieId, request.resource.data)
+            && isPlausibleGuestTime(request.resource.data.updatedAt))
           || hasValidCaptainProof(
             request.resource.data,
             'seasons/' + seasonId + '/guestLineups/' + tieId
@@ -235,12 +257,6 @@ service cloud.firestore {
         );
 
       allow delete: if false;
-    }
-
-    // Legacy read-only root collection preserved for backward compatibility
-    match /ties/{tieId} {
-      allow read: if true;
-      allow write: if false;
     }
 
     match /feedback/{entryId} {
@@ -289,6 +305,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Everything else stays closed, also the unused `config` and the old `ties`
     match /{document=**} {
       allow read, write: if false;
     }

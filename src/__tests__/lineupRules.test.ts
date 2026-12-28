@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import {
-  canViewSensitiveRosterFields,
-  clubConfig,
-} from '../config/clubConfig';
 import { createEmptyDisciplines } from '../domain/scoring';
-import type { RankedRosterEntry, TeamRoster } from '../types/domain';
+import {
+  DISCIPLINE_ORDER,
+  type DisciplineMatch,
+  type RankedRosterEntry,
+  type TeamRoster,
+} from '../types/domain';
 import {
   applyAssignmentToDisciplines,
   applyAutoSortToDisciplines,
@@ -36,8 +37,6 @@ function makePlayer(overrides: Partial<RankedRosterEntry>): RankedRosterEntry {
     name: overrides.name ?? `${firstName} ${lastName}`,
     firstName,
     lastName,
-    spielerId: overrides.spielerId ?? `01-1000${vrlRank}`,
-    geburtsjahr: overrides.geburtsjahr ?? 1995,
     aktiv: overrides.aktiv ?? true,
     bemerkungen: overrides.bemerkungen ?? '',
   };
@@ -121,7 +120,7 @@ describe('BLV-NRW lineup rules engine (lineupRules.ts)', () => {
     expect(swapped['1HD']).toEqual([peter, deepraj]);
   });
 
-  it('allows equal HD rank sums (53+56=109 vs 54+55=109) with free-choice info', () => {
+  it('accepts equal HD rank sums (53+56=109 vs 54+55=109) with the best-ranked man in the 1. HD', () => {
     const equal = createEmptyLineupAssignment();
     equal['1HD'] = [peter, niklas];
     equal['2HD'] = [thomas, henrik];
@@ -131,7 +130,7 @@ describe('BLV-NRW lineup rules engine (lineupRules.ts)', () => {
     expect(res.hdComparison.hd2Sum).toBe(109);
     expect(res.hdComparison.status).toBe('equal');
     expect(res.infos.some((i) => i.code === 'hd_equal_sum')).toBe(true);
-    // Auto-order leaves equal sums untouched
+    // Auto-order keeps this order
     expect(autoOrderHerrendoppel(equal)['1HD']).toEqual([peter, niklas]);
   });
 
@@ -262,15 +261,7 @@ describe('BLV-NRW lineup rules engine (lineupRules.ts)', () => {
     });
     expect(wa).toContain('*Aufstellung 1. BV Mülheim 7*');
     expect(wa).toContain('[Summe 111]');
-    expect(wa).toContain('regelkonform (BLV-NRW)');
-  });
-
-  it('evaluates sensitive roster field privacy guardrail correctly', () => {
-    expect(clubConfig.showSensitiveRosterFields).toBe('captainOnly');
-    expect(canViewSensitiveRosterFields('always', false)).toBe(true);
-    expect(canViewSensitiveRosterFields('captainOnly', false)).toBe(false);
-    expect(canViewSensitiveRosterFields('captainOnly', true)).toBe(true);
-    expect(canViewSensitiveRosterFields('never', true)).toBe(false);
+    expect(wa).toContain('keine Regelfehler gefunden');
   });
 
   it('deduplicates discipline codes before checking max-2 matches on duplicate_in_pair', () => {
@@ -280,5 +271,182 @@ describe('BLV-NRW lineup rules engine (lineupRules.ts)', () => {
     const res = validateLineup(assignment, 7);
     expect(res.issues.some((i) => i.code === 'duplicate_in_pair')).toBe(true);
     expect(res.issues.some((i) => i.code === 'max_matches_exceeded')).toBe(false);
+  });
+});
+
+describe('Planner -> match: a partial plan never deletes a lineup', () => {
+  function matchWithLineup(): DisciplineMatch[] {
+    return createEmptyDisciplines().map((d) => {
+      if (d.code === '1HD') {
+        return {
+          ...d,
+          homePlayers: ['Peter McNeice', 'Thomas Ponczek'],
+          awayPlayers: ['Gast Eins', 'Gast Zwei'],
+          sets: [{ home: 21, away: 12 }],
+          outcome: 'live' as const,
+          updatedAt: '2027-01-16T18:30:00.000Z',
+        };
+      }
+      if (d.code === 'DE') return { ...d, homePlayers: ['Anna Zeidler'] };
+      return d;
+    });
+  }
+  const find = (list: DisciplineMatch[], code: DisciplineMatch['code']) =>
+    list.find((d) => d.code === code)!;
+
+  it('keeps the entered names of every slot that is empty in the plan', () => {
+    const plan = createEmptyLineupAssignment();
+    plan['1HE'] = [henrik];
+    plan['1HD'] = [null, niklas];
+
+    const next = applyAssignmentToDisciplines(matchWithLineup(), plan, true);
+
+    expect(find(next, '1HE').homePlayers).toEqual(['Henrik Köhler']);
+    expect(find(next, '1HD').homePlayers).toEqual([
+      'Peter McNeice',
+      'Niklas Windhuis',
+    ]);
+    expect(find(next, 'DE').homePlayers).toEqual(['Anna Zeidler']);
+  });
+
+  it('changes nothing when the plan is empty, not even the time stamps', () => {
+    const before = matchWithLineup();
+    const next = applyAssignmentToDisciplines(
+      before,
+      createEmptyLineupAssignment(),
+      true,
+    );
+    expect(next).toEqual(before);
+  });
+
+  it('never touches opponent names, sets and results', () => {
+    const plan = createEmptyLineupAssignment();
+    plan['1HD'] = [henrik, niklas];
+
+    const hd1 = find(
+      applyAssignmentToDisciplines(matchWithLineup(), plan, true),
+      '1HD',
+    );
+    expect(hd1.homePlayers).toEqual(['Henrik Köhler', 'Niklas Windhuis']);
+    expect(hd1.awayPlayers).toEqual(['Gast Eins', 'Gast Zwei']);
+    expect(hd1.sets).toEqual([{ home: 21, away: 12 }]);
+    expect(hd1.outcome).toBe('live');
+    // The new stamp lets the merge with other devices see the change
+    expect(hd1.updatedAt).not.toBe('2027-01-16T18:30:00.000Z');
+  });
+
+  it('writes into the guest side of an away match', () => {
+    const plan = createEmptyLineupAssignment();
+    plan['1HD'] = [henrik, niklas];
+
+    const hd1 = find(
+      applyAssignmentToDisciplines(matchWithLineup(), plan, false),
+      '1HD',
+    );
+    expect(hd1.homePlayers).toEqual(['Peter McNeice', 'Thomas Ponczek']);
+    expect(hd1.awayPlayers).toEqual(['Henrik Köhler', 'Niklas Windhuis']);
+  });
+
+  it('also works for a match that has no disciplines yet', () => {
+    const plan = createEmptyLineupAssignment();
+    plan.DE = [anna];
+
+    const next = applyAssignmentToDisciplines([], plan, true);
+    expect(next.map((d) => d.code)).toEqual(DISCIPLINE_ORDER);
+    expect(find(next, 'DE').homePlayers).toEqual(['Anna Zeidler']);
+    expect(find(next, '1HD').homePlayers).toEqual(['', '']);
+  });
+});
+
+describe('Equal player names in two teams', () => {
+  const namesake = { firstName: 'Jan', lastName: 'Müller' };
+  const inTeam5 = makePlayer({ ...namesake, id: 'jan-5', teamNumber: 5, vrlRank: 38 });
+  const inTeam7 = makePlayer({ ...namesake, id: 'jan-7', teamNumber: 7, vrlRank: 61 });
+  const inYouth = makePlayer({
+    ...namesake,
+    id: 'jan-j1',
+    teamNumber: 1,
+    vrlRank: 4,
+    rangCode: 'J1-4',
+  });
+  const roster = (teamId: string, men: RankedRosterEntry[]): [string, TeamRoster] => [
+    teamId,
+    { teamId, season: '2026/27', men, women: [] },
+  ];
+  // The other teams stand first, so the order of the map cannot give the right answer
+  const rosters = new Map([
+    roster('bvm-j1', [inYouth]),
+    roster('bvm-5', [inTeam5]),
+    roster('bvm-7', [inTeam7]),
+    roster('bvm-6', [higherTeamPlayer]),
+  ]);
+
+  it('takes the player of the own team', () => {
+    expect(lookupRosterPlayerByName('Jan Müller', 'bvm-7', rosters)?.id).toBe('jan-7');
+    expect(lookupRosterPlayerByName('Müller, Jan', 'bvm-5', rosters)?.id).toBe('jan-5');
+    expect(lookupRosterPlayerByName('  jan   MÜLLER ', 'bvm-j1', rosters)?.id).toBe('jan-j1');
+  });
+
+  it('takes the player of a lower team first, because only this one may help out', () => {
+    expect(lookupRosterPlayerByName('Jan Müller', 'bvm-6', rosters)?.id).toBe('jan-7');
+  });
+
+  it('looks only in the own age group', () => {
+    expect(lookupRosterPlayerByName('Jan Müller', 'bvm-j2', rosters)?.id).toBe('jan-j1');
+    rosters.delete('bvm-j1');
+    expect(lookupRosterPlayerByName('Jan Müller', 'bvm-j2', rosters)).toBeNull();
+  });
+
+  it('counts two namesakes as two players in the lineup check', () => {
+    const lineup = createEmptyLineupAssignment();
+    lineup['1HD'] = [inTeam5, inTeam7];
+    const res = validateLineup(lineup, 5);
+    expect(res.errors.some((e) => e.code === 'duplicate_in_pair')).toBe(false);
+    expect(res.usageCounts.get('jan-5')).toBe(1);
+    expect(res.usageCounts.get('jan-7')).toBe(1);
+  });
+});
+
+describe('WhatsApp text names the real state of the lineup', () => {
+  const textFor = (assignment = createEmptyLineupAssignment()) =>
+    formatLineupForWhatsApp({
+      teamName: '1. BV Mülheim 7',
+      assignment,
+      validation: validateLineup(assignment, 7),
+    });
+
+  it('says nothing about the rules while the lineup is empty', () => {
+    expect(textFor()).toContain('Noch keine Spieler eingetragen');
+    expect(textFor()).not.toContain('Regelfehler');
+  });
+
+  it('says how many slots are filled while the lineup is not complete', () => {
+    const partial = createEmptyLineupAssignment();
+    partial['1HE'] = [peter];
+    partial.DD = [anna, pauline];
+    expect(textFor(partial)).toContain(
+      '✓ Bisher keine Regelfehler gefunden · 3/12 Plätze besetzt',
+    );
+  });
+
+  it('confirms a complete lineup and counts the errors of a wrong one', () => {
+    const full = createEmptyLineupAssignment();
+    full['1HD'] = [peter, thomas];
+    full['2HD'] = [henrik, niklas];
+    full.DD = [anna, pauline];
+    full['1HE'] = [peter];
+    full['2HE'] = [thomas];
+    full['3HE'] = [henrik];
+    full.DE = [anna];
+    full.GD = [niklas, pauline];
+    expect(textFor(full)).toContain('✓ Keine Regelfehler gefunden');
+
+    full['1HE'] = [henrik];
+    full['3HE'] = [peter];
+    const wrong = validateLineup(full, 7);
+    expect(wrong.errors.length).toBeGreaterThan(0);
+    expect(textFor(full)).toContain(
+      `⚠ ${wrong.errors.length} Aufstellungsfehler, bitte prüfen`,
+    );
   });
 });

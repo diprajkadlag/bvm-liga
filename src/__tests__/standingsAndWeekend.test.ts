@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { getTeamStandingRank, sortStandingsRows } from '../domain/standings';
+import { getTeamStandingRank } from '../domain/standings';
 import { groupTiesByWeekend } from '../domain/weekendGrouping';
 import type { StandingsRow, TeamStandings, Tie, Venue } from '../types/domain';
+import { HOME_HALL, makeTie as makeHomeTie } from './helpers/leagueFixtures';
 
 function makeRow(partial: Partial<StandingsRow> & { teamName: string }): StandingsRow {
   return {
@@ -24,31 +25,7 @@ function makeRow(partial: Partial<StandingsRow> & { teamName: string }): Standin
   };
 }
 
-describe('sortStandingsRows & getTeamStandingRank', () => {
-  it('breaks ties using BLV-NRW order (points -> match diff -> set diff -> ball diff -> name)', () => {
-    const unsorted: StandingsRow[] = [
-      makeRow({ teamName: 'Zeta', leaguePointsFor: 6, leaguePointsAgainst: 2, matchesFor: 18, matchesAgainst: 14 }),
-      makeRow({ teamName: 'Alpha', leaguePointsFor: 6, leaguePointsAgainst: 2, matchesFor: 18, matchesAgainst: 14 }),
-      makeRow({ teamName: 'Top', leaguePointsFor: 8, leaguePointsAgainst: 0 }),
-      makeRow({ teamName: 'SetWin', leaguePointsFor: 6, leaguePointsAgainst: 2, matchesFor: 18, matchesAgainst: 14, setsFor: 38, setsAgainst: 30 }),
-      makeRow({ teamName: 'BallWin', leaguePointsFor: 6, leaguePointsAgainst: 2, matchesFor: 18, matchesAgainst: 14, setsFor: 38, setsAgainst: 30, pointsFor: 1200, pointsAgainst: 900 }),
-      makeRow({ teamName: 'FewerLoss', leaguePointsFor: 6, leaguePointsAgainst: 0 }),
-      makeRow({ teamName: 'BigMatch', leaguePointsFor: 6, leaguePointsAgainst: 2, matchesFor: 22, matchesAgainst: 10 }),
-    ];
-
-    const sorted = sortStandingsRows(unsorted);
-    expect(sorted.map((r) => r.teamName)).toEqual([
-      'Top',
-      'FewerLoss',
-      'BigMatch',
-      'BallWin',
-      'SetWin',
-      'Alpha',
-      'Zeta',
-    ]);
-    expect(sorted.map((r) => r.rank)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-  });
-
+describe('getTeamStandingRank', () => {
   it('finds BVM rank or returns null for empty standings', () => {
     const tables: TeamStandings[] = [
       {
@@ -132,5 +109,76 @@ describe('groupTiesByWeekend', () => {
       't-sat-2',
     ]);
     expect(groups[1]?.homeHallClusters).toHaveLength(0);
+  });
+});
+
+describe('Home matchday in the weekend view', () => {
+  const halls = new Map<string, Venue>([[HOME_HALL.id, HOME_HALL]]);
+  const homeTie = (id: string, scheduledAt: string, changes: Partial<Tie> = {}) =>
+    makeHomeTie({ id, scheduledAt, ...changes });
+  const clustersOf = (ties: Tie[]) =>
+    groupTiesByWeekend(ties, halls).flatMap((w) => w.homeHallClusters);
+
+  it('needs two home matches that take place', () => {
+    const first = homeTie('a', '2027-01-16T15:00:00+01:00');
+    const second = homeTie('b', '2027-01-16T18:00:00+01:00');
+    expect(clustersOf([first, second])).toHaveLength(1);
+    const cancelled: Tie = { ...second, status: 'cancelled' };
+    expect(clustersOf([first, cancelled])).toEqual([]);
+    // The cancelled match stays in the list of the weekend
+    expect(groupTiesByWeekend([first, cancelled], halls)[0]?.ties).toHaveLength(2);
+    const third = homeTie('c', '2027-01-16T20:00:00+01:00');
+    expect(
+      clustersOf([first, cancelled, third])[0]?.ties.map((t) => t.id),
+    ).toEqual(['a', 'c']);
+  });
+
+  it('does not join two halls, two days or an away match', () => {
+    const first = homeTie('a', '2027-01-16T15:00:00+01:00');
+    expect(
+      clustersOf([
+        first,
+        homeTie('b', '2027-01-16T18:00:00+01:00', { venueId: 'westenergie' }),
+        homeTie('c', '2027-01-17T11:00:00+01:00'),
+        homeTie('d', '2027-01-16T18:00:00+01:00', { isHome: false }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it.each([
+    [
+      'summer time',
+      '2027-03-27T18:00:00+01:00',
+      '2027-03-28T11:00:00+02:00',
+      '26.03. – 28.03.2027',
+    ],
+    [
+      'winter time',
+      '2026-10-24T18:00:00+02:00',
+      '2026-10-25T11:00:00+01:00',
+      '23.10. – 25.10.2026',
+    ],
+  ])('keeps the weekend of the change to %s together', (_name, sat, sun, label) => {
+    const weekends = groupTiesByWeekend([homeTie('b', sun), homeTie('a', sat)], halls);
+    expect(weekends.map((w) => [w.label, w.ties.map((t) => t.id)])).toEqual([
+      [label, ['a', 'b']],
+    ]);
+  });
+
+  it('puts a match at midnight on its own day', () => {
+    // Monday 00:00 belongs to the weekend before, Tuesday 00:00 to the next one
+    expect(
+      groupTiesByWeekend(
+        [
+          homeTie('monday', '2027-01-18T00:00:00+01:00'),
+          homeTie('tuesday', '2027-01-19T00:00:00+01:00'),
+        ],
+        halls,
+      ).map((w) => w.startDateKey),
+    ).toEqual(['2027-01-15', '2027-01-22']);
+  });
+
+  it('is empty without matches', () => {
+    expect(groupTiesByWeekend([], halls)).toEqual([]);
   });
 });

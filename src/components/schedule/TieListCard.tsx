@@ -1,20 +1,17 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ChevronRight,
-  Clock,
-  MapPin,
-  MessageSquareText,
-  Star,
-} from 'lucide-react';
+import { ChevronRight, Clock, MapPin, Star } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
+import { isAwaitingResult } from '../../domain/tieStatus';
 import {
   formatGermanShortDate,
   formatGermanTime,
 } from '../../domain/timezone';
 import type { Team, Tie, Venue } from '../../types/domain';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
+import { TieNoteBadge } from './TieNoteBadge';
 
 interface TieListCardProps {
   tie: Tie;
@@ -23,7 +20,8 @@ interface TieListCardProps {
   colorMode?: TeamColorMode;
 }
 
-export function TieListCard({
+// `memo`: a list that grows does not draw its first rows again
+export const TieListCard = memo(function TieListCard({
   tie,
   team,
   venue,
@@ -48,10 +46,9 @@ export function TieListCard({
     ? 'live'
     : isUpcomingUnplayed
       ? 'upcoming'
-      : 'completed';
-  const noteCount =
-    (tie.tieWalkover ? 1 : 0) +
-    tie.disciplines.filter((d) => Boolean(d.note?.trim())).length;
+      : tie.status === 'cancelled'
+        ? 'cancelled'
+        : 'completed';
 
   const resultBadge = (() => {
     if (isLive) {
@@ -104,7 +101,10 @@ export function TieListCard({
     }
     return {
       text: formatGermanTime(tie.scheduledAt),
-      sub: 'Anstehend',
+      sub:
+        tie.status === 'completed' || isAwaitingResult(tie)
+          ? 'Offen'
+          : 'Anstehend',
       cls: 'bg-slate-100/90 text-slate-700 ring-1 ring-slate-400/80 dark:bg-slate-900/85 dark:text-slate-300 dark:ring-slate-600',
       stripe: 'border-l-slate-400 dark:border-l-slate-600',
     };
@@ -200,15 +200,7 @@ export function TieListCard({
           >
             {tie.isHome ? 'Heim' : 'Auswärts'}
           </span>
-          {noteCount > 0 && (
-            <span
-              className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-              title={`${noteCount} Hinweis(e)`}
-            >
-              <MessageSquareText className="h-3 w-3" aria-hidden="true" />
-              <span className="tabular-nums">{noteCount}</span>
-            </span>
-          )}
+          <TieNoteBadge tie={tie} />
         </div>
 
         <div
@@ -218,10 +210,12 @@ export function TieListCard({
               : 'text-slate-950 dark:text-white'
           }`}
         >
-          <span className={crestWrapCls}>
-            <TeamClubCrest teamName={tie.homeTeamName} size="xs" />
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <span className={crestWrapCls}>
+              <TeamClubCrest teamName={tie.homeTeamName} size="xs" />
+            </span>
+            <span className="min-w-0 break-words">{tie.homeTeamName}</span>
           </span>
-          <span className="truncate">{tie.homeTeamName}</span>
           <span
             className={`font-normal ${
               isUpcomingUnplayed
@@ -231,10 +225,12 @@ export function TieListCard({
           >
             vs.
           </span>
-          <span className={crestWrapCls}>
-            <TeamClubCrest teamName={tie.awayTeamName} size="xs" />
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <span className={crestWrapCls}>
+              <TeamClubCrest teamName={tie.awayTeamName} size="xs" />
+            </span>
+            <span className="min-w-0 break-words">{tie.awayTeamName}</span>
           </span>
-          <span className="truncate">{tie.awayTeamName}</span>
         </div>
 
         <div
@@ -283,4 +279,4 @@ export function TieListCard({
       </div>
     </Link>
   );
-}
+});

@@ -250,6 +250,8 @@ export interface RankedRosterEntry {
   id: string;
   teamNumber: number;
   vrlRank: number;
+  /** Rank in the separate doubles list of the club ("3-13-D14" → 14). */
+  doublesRank?: number;
   rangCode: string;
   teamLocalRank: number;
   /** Backward-compatible alias for `teamLocalRank`. */
@@ -258,8 +260,6 @@ export interface RankedRosterEntry {
   name: string;
   firstName: string;
   lastName: string;
-  spielerId: string;
-  geburtsjahr: number | null;
   aktiv: boolean;
   bemerkungen: string;
 }
@@ -269,6 +269,8 @@ export interface TeamRoster {
   season: string;
   men: RankedRosterEntry[];
   women: RankedRosterEntry[];
+  /** Registered for another team, but played for this one. */
+  fromOtherTeams?: { men: RankedRosterEntry[]; women: RankedRosterEntry[] };
 }
 
 export interface RosterPlayer {
@@ -291,6 +293,9 @@ export interface Team {
   season: string;
   division: string;
   staffelCode?: string;
+  /** Group code and number for the header of the match report, e.g. "O19-N1-KL" and "065". */
+  groupCode?: string;
+  groupNumber?: string;
   scoringFormat: ScoringFormat;
   defaultVenueId: string;
   roster: RosterPlayer[];
@@ -363,6 +368,20 @@ export interface Tie {
   syncSource?: 'seed' | 'local' | 'firebase' | 'github-sync';
 }
 
+/** Comment of a club or an official below a match on turnier.de */
+export interface OfficialComment {
+  text: string;
+  author: string;
+  postedAt: string;
+}
+
+export interface SeasonComments {
+  /** Address of the official match page without the match number at its end */
+  matchUrl: string;
+  /** By match id, the newest comment first */
+  comments: Record<string, OfficialComment[]>;
+}
+
 export interface GuestLineup {
   tieId: string;
   season: string;
@@ -431,10 +450,17 @@ export interface ClubConfig {
   privacy: {
     playerNameMode: PlayerNameMode;
   };
+  /** `npm run hash-pin` writes these values. See `captainCode.ts`. */
   pinAuth: {
+    /** Fixed: versions before 2026-12-28 refuse every other value. */
     algorithm: 'sha256';
     salt: string;
+    /** Rounds of PBKDF2. Without a number no PIN opens the captain mode. */
+    iterations?: number;
+    /** SHA-256 of the captain token, not of the PIN. */
     defaultPinHash: string;
     teamPinHashes?: Record<string, string>;
+    /** The PIN has digits only, so the phone shows the number keys. */
+    digitsOnly?: boolean;
   };
 }

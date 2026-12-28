@@ -10,7 +10,8 @@ import {
   validateDisciplineSets,
   validateSetScore,
 } from '../domain/scoring';
-import type { DisciplineMatch } from '../types/domain';
+import type { DisciplineMatch, SetScore } from '../types/domain';
+import { sets } from './helpers/leagueFixtures';
 
 describe('Badminton set scoring rules (21pt, 2-pt lead, 30-pt cap)', () => {
   it('accepts standard 21-point wins (21:0 .. 21:19)', () => {
@@ -297,5 +298,64 @@ describe('Special outcomes (walkover, double walkover, retirement)', () => {
     expect(unfinished.isDecided).toBe(false);
     expect(unfinished.winner).toBeNull();
     expect(unfinished.points).toEqual([0, 0]);
+  });
+});
+
+describe('Sets of the match report, which stand next to the totals', () => {
+  const SCORES = sets('0:0', '5:3', '11:20', '20:20', '21:0', '21:19', '19:21', '25:23', '29:30');
+  const LISTS: SetScore[][] = [
+    [],
+    ...SCORES.map((a) => [a]),
+    ...SCORES.flatMap((a) => SCORES.map((b) => [a, b])),
+    ...SCORES.flatMap((a) => SCORES.flatMap((b) => SCORES.map((c) => [a, b, c]))),
+  ];
+  const single = (played: SetScore[], outcome: DisciplineMatch['outcome']) =>
+    evaluateDiscipline({
+      code: '1HE',
+      homePlayers: ['Lukas Weber'],
+      awayPlayers: ['Paul Gast'],
+      sets: played,
+      outcome,
+    });
+  const count = (list: SetScore[], value: (s: SetScore) => [number, number]) =>
+    list.map(value).reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
+
+  it.each([
+    'live',
+    'completed',
+    'home_retired',
+    'away_retired',
+    'home_walkover_win',
+    'away_walkover_win',
+    'double_walkover',
+  ] as const)('add up to the points and sets that count (%s)', (outcome) => {
+    const allowed = LISTS.filter((l) => validateDisciplineSets(l, outcome).valid);
+    expect(allowed.length).toBeGreaterThan(5);
+    for (const played of allowed) {
+      const ev = single(played, outcome);
+      const text = JSON.stringify(played);
+      expect(count(ev.officialSets, (s) => [s.home, s.away]), text).toEqual(ev.points);
+      if (!ev.isDecided) continue;
+      expect(
+        count(ev.officialSets, (s) => [Number(s.home > s.away), Number(s.away > s.home)]),
+        text,
+      ).toEqual(ev.setsWon);
+      if (ev.winner) expect(Math.max(...ev.setsWon), text).toBe(2);
+    }
+  });
+
+  it('fill an interrupted set up to a score that is possible in badminton', () => {
+    for (let points = 0; points <= 29; points++) {
+      // The home side gives up although it leads by one point
+      const played = [{ home: points, away: Math.max(points - 1, 0) }];
+      const [first] = single(played, 'home_retired').officialSets;
+      expect(first?.home, `${points} points`).toBe(points);
+      expect(getSetWinner(first!), `${points} points`).toBe('away');
+    }
+    expect(single(sets('21:15', '29:29'), 'away_retired').officialSets[1]).toEqual({
+      home: 30,
+      away: 29,
+      credited: true,
+    });
   });
 });

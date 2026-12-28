@@ -12,6 +12,7 @@ import {
   TableProperties,
   type LucideIcon,
 } from 'lucide-react';
+import { DataErrorCard } from '../components/layout/DataErrorCard';
 import { TeamSelectorDropdown } from '../components/schedule/TeamSelectorDropdown';
 import { TieListCard } from '../components/schedule/TieListCard';
 import { CategorySwitch } from '../components/teams/CategorySwitch';
@@ -26,6 +27,7 @@ import { useLeagueData } from '../context/LeagueDataContext';
 import { computeTeamRecord } from '../domain/aggregation';
 import { sortScheduleTies } from '../domain/scheduleSort';
 import { getTeamStandingRank } from '../domain/standings';
+import { isCurrentOrAhead } from '../domain/tieStatus';
 import {
   sortTeamsCanonical,
   type CategoryFilter,
@@ -60,6 +62,8 @@ const TEAM_TABS: { id: TeamsTab; label: string; icon: LucideIcon }[] = [
 export function TeamsPage() {
   const {
     loading,
+    error,
+    reload,
     clubConfig,
     currentSeason,
     seasonId,
@@ -174,7 +178,7 @@ export function TeamsPage() {
 
   // Precompute next upcoming and last completed tie per team
   const { nextTieByTeam, lastTieByTeam } = useMemo(() => {
-    const nowMs = Date.now() - 3600_000;
+    const nowMs = Date.now();
     const nextMap = new Map<string, Tie>();
     const lastMap = new Map<string, Tie>();
 
@@ -187,15 +191,12 @@ export function TeamsPage() {
 
     for (const [tid, list] of byTeam.entries()) {
       const upcoming = list
-        .filter(
-          (t) =>
-            (t.status === 'scheduled' || t.status === 'postponed' || t.status === 'live') &&
-            new Date(t.scheduledAt).getTime() >= nowMs,
-        )
+        .filter((t) => isCurrentOrAhead(t, nowMs))
         .sort(
           (a, b) =>
+            Number(b.status === 'live') - Number(a.status === 'live') ||
             new Date(a.scheduledAt).getTime() -
-            new Date(b.scheduledAt).getTime(),
+              new Date(b.scheduledAt).getTime(),
         )[0];
       if (upcoming) nextMap.set(tid, upcoming);
 
@@ -271,7 +272,7 @@ export function TeamsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-2" aria-hidden="true">
+      <div className="min-h-[100dvh] space-y-2" aria-hidden="true">
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
@@ -280,6 +281,10 @@ export function TeamsPage() {
         ))}
       </div>
     );
+  }
+
+  if (error) {
+    return <DataErrorCard message={error} onRetry={() => void reload()} />;
   }
 
   return (
@@ -457,9 +462,9 @@ export function TeamsPage() {
                 </h2>
                 <p className="text-xs leading-relaxed text-sky-900/90 dark:text-sky-200">
                   Mini-Mannschaften spielen 6 geschlechtsneutrale Disziplinen
-                  (<strong>1. D, 2. D, 1. E, 2. E, 3. E, 4. E</strong>). Die
-                  BLV-NRW HD-/HE-Platzziffernsummenregel gilt hier nicht —
-                  nutze direkt die Meldeliste oder den Spielplan.
+                  (<strong>1. D, 2. D, 1. E, 2. E, 3. E, 4. E</strong>). Dafür
+                  gibt es hier keinen Planer. Nutze die Meldeliste oder trage
+                  die Aufstellung direkt in der Begegnung ein.
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button
@@ -504,7 +509,7 @@ export function TeamsPage() {
         (teamTies.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-400">
             Für {activeTeam?.name ?? 'diese Auswahl'} liegen in{' '}
-            {currentSeason.label} keine Begegnungen auf BLV-NRW vor.
+            {currentSeason.label} keine Begegnungen auf dbv.turnier.de vor.
           </div>
         ) : (
           <div className="space-y-2.5">
