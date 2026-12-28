@@ -12,7 +12,7 @@ import {
   TableProperties,
   type LucideIcon,
 } from 'lucide-react';
-import { getTeamColor } from '../config/teamColors';
+import { TeamSelectorDropdown } from '../components/schedule/TeamSelectorDropdown';
 import { TieListCard } from '../components/schedule/TieListCard';
 import { CategorySwitch } from '../components/teams/CategorySwitch';
 import { LineupPlannerPanel } from '../components/teams/LineupPlannerPanel';
@@ -317,92 +317,57 @@ export function TeamsPage() {
         </div>
       </div>
 
-      {/* Sub-Tabs with Icons: Übersicht | Tabelle | Bilanzen | Meldeliste | Aufstellungs-Planer | Spielplan */}
-      <LayoutGroup id="teams-subtabs">
-        <div
-          role="tablist"
-          aria-label="Mannschafts-Ansicht"
-          className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
-        >
-          {TEAM_TABS.map(({ id, label, icon: Icon }) => {
-            const active = activeTab === id;
-            return (
-              <button
-                key={id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => updateParams({ tab: id })}
-                className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors sm:px-3.5 ${
-                  active
-                    ? 'text-white'
-                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="teams-subtab-pill"
-                    transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-full bg-bvm-crimson shadow-xs dark:bg-bvm-crimson-dark"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </LayoutGroup>
+      {/* Sub-Tabs with Icons + Unified Mannschaften Dropdown for Detail Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <LayoutGroup id="teams-subtabs">
+          <div
+            role="tablist"
+            aria-label="Mannschafts-Ansicht"
+            className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
+          >
+            {TEAM_TABS.map(({ id, label, icon: Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => updateParams({ tab: id })}
+                  className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors sm:px-3.5 ${
+                    active
+                      ? 'text-white'
+                      : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="teams-subtab-pill"
+                      transition={TAB_SPRING}
+                      className="absolute inset-0 rounded-full bg-bvm-crimson shadow-xs dark:bg-bvm-crimson-dark"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{label}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
-      {/* Neutral Horizontal Team Selector for Detail Tabs */}
-      {activeTab !== 'overview' && filteredTeams.length > 0 && (
-        <div
-          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
-          role="group"
-          aria-label="Mannschaft auswählen"
-        >
-          {activeTab === 'bilanzen' && (
-            <button
-              type="button"
-              onClick={() => updateParams({ team: 'all' })}
-              className={`press-scale touch-manipulation inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
-                resolvedTeamId === 'all'
-                  ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              Alle
-            </button>
-          )}
-          {filteredTeams.map((team) => {
-            const active = resolvedTeamId === team.id;
-            const teamColor = getTeamColor(team);
-            return (
-              <button
-                key={team.id}
-                type="button"
-                onClick={() => updateParams({ team: team.id })}
-                className={`press-scale touch-manipulation inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
-                  active
-                    ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-                }`}
-              >
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full"
-                  style={{
-                    backgroundColor: active ? '#FFFFFF' : teamColor.accentHex,
-                  }}
-                  aria-hidden="true"
-                />
-                <span>{team.shortName}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+        {activeTab !== 'overview' && filteredTeams.length > 0 && (
+          <TeamSelectorDropdown
+            teams={filteredTeams}
+            selectedCategory={activeCategory}
+            selectedTeam={resolvedTeamId}
+            allowAll={activeTab === 'bilanzen'}
+            align="right"
+            onChange={(tid) => updateParams({ team: tid })}
+          />
+        )}
+      </div>
 
       {icsNotice && (
         <div

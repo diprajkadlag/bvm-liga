@@ -83,7 +83,10 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   await expect(page.getByRole('heading', { name: 'Mannschaften' })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Tabelle' }).click();
-  await page.getByRole('button', { name: 'BVM 7', exact: true }).click();
+  await page.getByRole('button', { name: 'Mannschaft filtern' }).click();
+  const teamListbox = page.getByRole('listbox', { name: 'Mannschaft auswählen' });
+  await expect(teamListbox.getByRole('option', { name: /1\. BV Mülheim M5/ })).toBeAttached();
+  await teamListbox.getByRole('option', { name: /1\. BV Mülheim 7\b/ }).click();
   await expect(page.getByText('Tabelle · Kreisliga Nord 1')).toBeVisible();
   await expect(page.getByText('1. BV Mülheim 7').locator('visible=true').first()).toBeVisible();
   await expect(page.getByText('Aufstieg')).toBeVisible();
@@ -114,7 +117,11 @@ test('verifies Tabelle, Bilanzen, Meldeliste, Wochenende, Hallen, .ics exports, 
   const switcher = page.getByLabel('Saison wählen');
   await switcher.selectOption('2025-26');
   await page.getByRole('tab', { name: 'Tabelle' }).click();
-  await page.getByRole('button', { name: 'BVM 7', exact: true }).click();
+  await page.getByRole('button', { name: 'Mannschaft filtern' }).click();
+  await page
+    .getByRole('listbox', { name: 'Mannschaft auswählen' })
+    .getByRole('option', { name: /1\. BV Mülheim 7\b/ })
+    .click();
   await expect(page.getByText('Tabelle · Kreisklasse Nord 1')).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
