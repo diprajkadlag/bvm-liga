@@ -26,7 +26,7 @@ const APP_AREAS = [
     accentCls:
       'bg-red-50 text-bvm-crimson ring-1 ring-red-200/80 dark:bg-red-950/60 dark:text-bvm-crimson-accent dark:ring-red-900/70',
     description:
-      'Laufende Spieltage in Echtzeit mit Filter (Alle, BVM 1–7 & Jugend J1–M5), Countdown & Live-Link teilen für Zuschauer.',
+      'Scrollbare Datumsleiste für vergangene & kommende Spieltage, laufende Spiele in Echtzeit (Alle, BVM 1–7 & J1–M5), Countdown & Live-Link für Zuschauer.',
   },
   {
     title: 'Spielplan',
