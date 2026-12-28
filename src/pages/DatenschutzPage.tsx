@@ -16,7 +16,7 @@ export function DatenschutzPage() {
       </Link>
 
       <header>
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="hyphens-auto text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           Datenschutzerklärung
         </h1>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">

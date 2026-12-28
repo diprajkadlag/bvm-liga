@@ -126,11 +126,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Desktop Segmented Navigation with Spring Active Pill. Below 950 px
               the small icons give their room to the words, so the header fits
-              on an upright tablet and on a phone that lies on its side. */}
+              on an upright tablet and on a phone that lies on its side.
+              Each device has its own font. When a wide font needs more room,
+              the icons step into a hidden second line first, and then the word
+              on the captain button does the same. */}
           <LayoutGroup id="desktop-nav">
             <nav
               aria-label="Hauptnavigation"
-              className="hidden shrink-0 items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 md:flex lg:gap-1 dark:border-slate-800 dark:bg-slate-900/90"
+              className="hidden shrink-[99999] items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 md:flex lg:gap-1 dark:border-slate-800 dark:bg-slate-900/90"
             >
               {navItems.map(({ id, to, label, icon: Icon }) => {
                 const isActive = activeTab === id;
@@ -140,7 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={id}
                     to={withSeasonParam(to)}
                     aria-label={label}
-                    className={`relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[13px] font-semibold transition-colors min-[950px]:px-2.5 lg:px-3 lg:text-sm ${
+                    className={`relative inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg px-2 text-[13px] max-[799px]:px-1.5 font-semibold transition-colors min-[950px]:px-2.5 lg:px-3 lg:text-sm ${
                       isActive
                         ? 'text-white dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -153,10 +156,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className="absolute inset-0 rounded-lg bg-slate-950 shadow-xs dark:bg-white"
                       />
                     )}
-                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span
+                      className={`relative z-10 -my-1.5 flex h-8 flex-row-reverse items-center justify-center gap-x-1.5 gap-y-2 py-1.5 ${
+                        showsLiveDot
+                          ? ''
+                          : 'flex-wrap content-start overflow-hidden'
+                      }`}
+                    >
+                      <span className="leading-5">{label}</span>
                       <span
                         className={`relative inline-flex items-center ${
-                          showsLiveDot ? '' : 'max-[949px]:hidden'
+                          showsLiveDot ? '' : 'h-5 max-[949px]:hidden'
                         }`}
                       >
                         <Icon
@@ -170,7 +180,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           />
                         )}
                       </span>
-                      <span>{label}</span>
                     </span>
                   </NavLink>
                 );
@@ -179,17 +188,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </LayoutGroup>
 
           {/* Header Controls */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <SeasonSwitcher />
 
-            <div className="hidden xl:block">
+            <div className="hidden shrink-0 xl:block">
               <SyncStatusBadge
                 status={syncStatus}
                 adapterMode={adapterMode}
                 pendingCount={pendingCount}
               />
             </div>
-            <div className="xl:hidden">
+            <div className="shrink-0 xl:hidden">
               <SyncStatusBadge
                 status={syncStatus}
                 adapterMode={adapterMode}
@@ -206,7 +215,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ? 'Helles Design aktivieren'
                   : 'Dunkles Design aktivieren'
               }
-              className="press-scale touch-manipulation inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 sm:h-10 sm:w-10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="press-scale touch-manipulation inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 sm:h-10 sm:w-10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               {theme === 'dark' ? (
                 <Sun className="h-4 w-4" aria-hidden="true" />
@@ -217,17 +226,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {isArchivedSeason ? (
               <span
-                className="hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 md:inline-flex dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+                className="hidden h-10 min-w-10 flex-wrap content-start items-center justify-center gap-x-1.5 overflow-hidden whitespace-nowrap rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 md:inline-flex dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
                 title="Archivierte Saison ist schreibgeschützt"
               >
-                <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Archiv</span>
+                <Archive className="h-full w-3.5 shrink-0" aria-hidden="true" />
+                <span className="leading-[38px]">Archiv</span>
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => (isUnlocked ? lock() : openPinModal())}
-                className={`press-scale touch-manipulation hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition-colors md:inline-flex ${
+                className={`press-scale touch-manipulation hidden h-10 min-w-10 flex-wrap content-start items-center justify-center gap-x-1.5 overflow-hidden whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition-colors md:inline-flex ${
                   isUnlocked
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
@@ -240,15 +249,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 {isUnlocked ? (
                   <>
-                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      Kapitän<span className="max-lg:sr-only"> aktiv</span>
+                    <ShieldCheck className="h-full w-4 shrink-0" aria-hidden="true" />
+                    <span className="leading-[38px]">
+                      Kapitän<span className="max-[1099px]:sr-only"> aktiv</span>
                     </span>
                   </>
                 ) : (
                   <>
-                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Kapitän</span>
+                    <Lock className="h-full w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="leading-[38px]">Kapitän</span>
                   </>
                 )}
               </button>

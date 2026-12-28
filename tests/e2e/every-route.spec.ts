@@ -69,10 +69,36 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
+/** Each device shows its own font. These two are the widest common ones (Windows, Linux). */
+const WIDE_FONT = ':root { --font-sans: Verdana, "DejaVu Sans", sans-serif !important; }';
+
+test('wide font: no sideways scroll', async ({ page, isMobile }) => {
+  await page.goto('#/teams');
+  await page.addStyleTag({ content: WIDE_FONT });
+  for (const [address, text] of Object.values(ADDRESSES).flat()) {
+    await page.goto(address);
+    await expect(
+      page.getByRole('main').getByText(text).filter({ visible: true }).first(),
+      address,
+    ).toBeVisible();
+    for (const width of isMobile ? [320, 360] : [768, 1024]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expectNoHorizontalScroll(page);
+    }
+  }
+});
+
 test('captain mode in a small window: no sideways scroll', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A phone has another header');
   await openMatchAsCaptain(page, '2026-27-bvm-7-m3833');
-  for (const width of [768, 949, 950, 960, 1023, 1024]) {
+  const captain = page.getByRole('banner').getByText('Kapitän', { exact: false }).first();
+  for (const width of [768, 949, 950, 960, 1023, 1024, 1100]) {
+    await page.setViewportSize({ width, height: 860 });
+    await expectNoHorizontalScroll(page);
+    await expect(captain, `Button of the captain at ${width} px`).toBeVisible();
+  }
+  await page.addStyleTag({ content: WIDE_FONT });
+  for (const width of [768, 800, 949, 950, 1024, 1100]) {
     await page.setViewportSize({ width, height: 860 });
     await expectNoHorizontalScroll(page);
   }

@@ -25,6 +25,8 @@
 
   body {
     overflow-x: clip;
+    /* Each phone has its own font. A word that is longer than its line breaks */
+    overflow-wrap: break-word;
     background-color: var(--color-surface-light);
   }
 
