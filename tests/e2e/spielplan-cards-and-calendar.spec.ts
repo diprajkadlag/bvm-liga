@@ -119,6 +119,24 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await colorGroup.getByRole('button', { name: 'Teamfarben' }).click();
   await assertNoHorizontalOverflow(page);
 
+  // Verify visual state attributes distinguish completed vs. upcoming ties in Karten
+  await expect(
+    page.locator('article[data-tie-state="completed"]').first(),
+  ).toBeVisible();
+  await expect(
+    page.locator('article[data-tie-state="upcoming"]').first(),
+  ).toBeVisible();
+
+  // Switch to Liste view and verify completed vs. upcoming state attributes
+  await page.getByRole('tab', { name: 'Liste' }).click();
+  await expect(
+    page.locator('a[data-tie-state="completed"]').first(),
+  ).toBeVisible();
+  await expect(
+    page.locator('a[data-tie-state="upcoming"]').first(),
+  ).toBeVisible();
+  await assertNoHorizontalOverflow(page);
+
   // 3. Switch to Kalender month view and test month navigation, week strip collapse & day selection
   await page.getByRole('tab', { name: 'Kalender' }).click();
   await expect(page.getByRole('tab', { name: 'Kalender' })).toHaveAttribute(
@@ -143,9 +161,12 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   await expect(page.getByText(/Spiele am /i)).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
-  // Jump forward via "Nächster Spieltag" button
+  // Jump forward via "Nächster Spieltag" button and confirm upcoming cards below Kalender are tagged upcoming
   await page.getByRole('button', { name: 'Nächster Spieltag' }).click();
   await expect(page.getByRole('heading', { name: 'Januar 2027' })).toBeVisible();
+  await expect(
+    page.locator('article[data-tie-state="upcoming"]').first(),
+  ).toBeVisible();
   await page.locator('a[href="#/match/2026-27-bvm-7-m3800"]').first().click();
   await expect(page.getByText('Spielbericht · 8 Disziplinen')).toBeVisible();
   await assertNoHorizontalOverflow(page);
