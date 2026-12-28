@@ -1,14 +1,53 @@
 import { GuestLineupSchema } from '../../domain/schemas';
-import type { DisciplineCode, GuestLineup } from '../../types/domain';
+import type { DisciplineCode, GuestLineup, Tie } from '../../types/domain';
 import { getFirebaseEnvConfig, stripUndefined } from './firebaseAdapter';
 
 const FIRESTORE_GUEST_TIMEOUT_MS = 5000;
+
+export function getGuestLineupStoragePrefix(seasonId: string): string {
+  return `bvm_liga_guest_lineup_${seasonId}_`;
+}
 
 export function getGuestLineupStorageKey(
   seasonId: string,
   tieId: string,
 ): string {
-  return `bvm_liga_guest_lineup_${seasonId}_${tieId}`;
+  return `${getGuestLineupStoragePrefix(seasonId)}${tieId}`;
+}
+
+function hasAnyGuestName(lineup: GuestLineup['lineup']): boolean {
+  return Object.values(lineup).some(
+    (arr) => Array.isArray(arr) && arr.some((s) => s.trim().length > 0),
+  );
+}
+
+export function removeLocalGuestLineup(
+  seasonId: string,
+  tieId: string,
+): void {
+  try {
+    localStorage.removeItem(getGuestLineupStorageKey(seasonId, tieId));
+  } catch {
+    // Ignore storage access failures
+  }
+}
+
+export function clearAllLocalGuestLineups(seasonId: string): void {
+  try {
+    const prefix = getGuestLineupStoragePrefix(seasonId);
+    const toRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(prefix)) {
+        toRemove.push(key);
+      }
+    }
+    for (const key of toRemove) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access failures
+  }
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -106,10 +145,16 @@ export function subscribeGuestLineup(
         const ref = fs.doc(db, 'seasons', seasonId, 'guestLineups', tieId);
         unsubFirestore = fs.onSnapshot(
           ref,
+          { includeMetadataChanges: true },
           (snap) => {
             if (!active) return;
             if (!snap.exists()) {
-              onUpdate(readLocalGuestLineup(seasonId, tieId));
+              if (!snap.metadata.fromCache) {
+                removeLocalGuestLineup(seasonId, tieId);
+                onUpdate(null);
+              } else {
+                onUpdate(readLocalGuestLineup(seasonId, tieId));
+              }
               return;
             }
             const parsed = GuestLineupSchema.safeParse(snap.data());
@@ -120,6 +165,11 @@ export function subscribeGuestLineup(
                   Record<DisciplineCode, string[]>
                 >,
               };
+              if (!hasAnyGuestName(next.lineup)) {
+                removeLocalGuestLineup(seasonId, tieId);
+                onUpdate(null);
+                return;
+              }
               writeLocalGuestLineup(seasonId, next);
               onUpdate(next);
             }
@@ -205,5 +255,39 @@ export async function submitGuestLineup(
       };
     }
     return { ok: true, source: 'local' };
+  }
+}
+
+export async function clearGuestLineup(
+  seasonId: string,
+  tie: Pick<Tie, 'id' | 'season' | 'guestLineupToken'>,
+): Promise<void> {
+  removeLocalGuestLineup(seasonId, tie.id);
+
+  if (!getFirebaseEnvConfig()) return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+  if (!tie.guestLineupToken) return;
+
+  try {
+    const client = await withTimeout(
+      getFirestoreClient(),
+      FIRESTORE_GUEST_TIMEOUT_MS,
+    );
+    if (!client) return;
+    const { db, fs } = client;
+    const ref = fs.doc(db, 'seasons', seasonId, 'guestLineups', tie.id);
+    const cleared: GuestLineup = {
+      tieId: tie.id,
+      season: tie.season,
+      guestToken: tie.guestLineupToken,
+      lineup: {},
+      updatedAt: new Date().toISOString(),
+    };
+    await withTimeout(
+      fs.setDoc(ref, stripUndefined(cleared)),
+      FIRESTORE_GUEST_TIMEOUT_MS,
+    );
+  } catch {
+    // Gracefully ignore — stamped discipline updatedAt timestamps suppress stale guest docs
   }
 }

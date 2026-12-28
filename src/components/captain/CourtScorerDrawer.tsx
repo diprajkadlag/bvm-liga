@@ -88,6 +88,8 @@ export function CourtScorerDrawer({
     sets: discipline.sets.map((s) => ({ ...s })),
   }));
   const draftRef = useRef<DisciplineMatch>(draft);
+  const lastLocalSaveAtRef = useRef<number>(0);
+  const [remoteSyncNotice, setRemoteSyncNotice] = useState(false);
   const [activeSetIdx, setActiveSetIdx] = useState<number>(() => {
     if (discipline.sets.length === 0) return 0;
     const idx = discipline.sets.length - 1;
@@ -128,7 +130,37 @@ export function CourtScorerDrawer({
   const dupWarningHome = findDuplicatePlayers(draft.homePlayers);
   const dupWarningAway = findDuplicatePlayers(draft.awayPlayers);
 
+  useEffect(() => {
+    const incomingTime = discipline.updatedAt
+      ? new Date(discipline.updatedAt).getTime()
+      : 0;
+    if (incomingTime <= lastLocalSaveAtRef.current + 1500) {
+      return;
+    }
+    const normalized: DisciplineMatch = {
+      ...discipline,
+      homePlayers: Array.from(
+        { length: meta.playerSlots },
+        (_, i) => discipline.homePlayers[i] ?? '',
+      ),
+      awayPlayers: Array.from(
+        { length: meta.playerSlots },
+        (_, i) => discipline.awayPlayers[i] ?? '',
+      ),
+      sets: discipline.sets.map((s) => ({ ...s })),
+    };
+    if (JSON.stringify(normalized) === JSON.stringify(draftRef.current)) {
+      return;
+    }
+    draftRef.current = normalized;
+    setDraft(normalized);
+    setRemoteSyncNotice(true);
+    const timer = window.setTimeout(() => setRemoteSyncNotice(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [discipline, meta.playerSlots]);
+
   const persist = async (next: DisciplineMatch) => {
+    lastLocalSaveAtRef.current = Date.now();
     draftRef.current = next;
     setDraft(next);
     await onSave(next);
@@ -357,6 +389,14 @@ export function CourtScorerDrawer({
                       </option>
                     ))}
                   </select>
+                  {remoteSyncNotice && (
+                    <span
+                      role="status"
+                      className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-200"
+                    >
+                      Von anderem Gerät aktualisiert
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

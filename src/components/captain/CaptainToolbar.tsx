@@ -24,6 +24,7 @@ interface CaptainToolbarProps {
   onOpenLineupWizard?: () => void;
   onOpenOpponentShare?: () => void;
   onShareLiveLink?: () => void;
+  onResetMatch?: () => Promise<void>;
   onUpdateTie: (next: Tie) => Promise<void>;
   onExportJson: () => string;
   onImportJson: (raw: string) => Promise<ImportResult>;
@@ -44,6 +45,7 @@ export function CaptainToolbar({
   onOpenLineupWizard,
   onOpenOpponentShare,
   onShareLiveLink,
+  onResetMatch,
   onUpdateTie,
   onExportJson,
   onImportJson,
@@ -130,13 +132,26 @@ export function CaptainToolbar({
     }
   };
 
+  const handleResetMatch = async () => {
+    if (!onResetMatch) return;
+    const ok = window.confirm(
+      'Diese Begegnung komplett zurücksetzen? Alle Spielstände, Spielernamen und der Gegner-Link werden auf allen Geräten geleert.',
+    );
+    if (!ok) return;
+    await onResetMatch();
+    setMessage({
+      type: 'ok',
+      text: 'Begegnung auf allen Geräten zurückgesetzt.',
+    });
+  };
+
   const handleReset = async () => {
     const ok = window.confirm(
-      'Alle lokalen Änderungen im Browser verwerfen und Standarddaten wiederherstellen?',
+      'Nur den lokalen Browser-Cache leeren? Cloud-Spielstände bleiben erhalten und werden neu geladen.',
     );
     if (!ok) return;
     await onResetLocal();
-    setMessage({ type: 'ok', text: 'Lokale Änderungen zurückgesetzt.' });
+    setMessage({ type: 'ok', text: 'Browser-Cache geleert.' });
   };
 
   return (
@@ -326,13 +341,24 @@ export function CaptainToolbar({
               onChange={(e) => void handleImportFile(e)}
             />
 
+            {onResetMatch && (
+              <button
+                type="button"
+                onClick={() => void handleResetMatch()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Begegnung zurücksetzen (Testdaten)</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => void handleReset()}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Zurücksetzen</span>
+              <span>Browser-Cache leeren</span>
             </button>
           </div>
         )}

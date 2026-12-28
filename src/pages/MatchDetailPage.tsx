@@ -30,7 +30,10 @@ import {
   mergeGuestLineupIntoDisciplines,
 } from '../domain/guestLineup';
 import { createEmptyDisciplines } from '../domain/scoring';
-import { subscribeGuestLineup } from '../services/data/guestLineupService';
+import {
+  clearGuestLineup,
+  subscribeGuestLineup,
+} from '../services/data/guestLineupService';
 import { generateMatchReportPdf } from '../services/pdf/matchReportPdf';
 import {
   getDisciplineOrderForTie,
@@ -244,6 +247,55 @@ export function MatchDetailPage() {
     window.setTimeout(() => setPdfFeedback(null), 4000);
   };
 
+  const handleClearGuestLineup = async () => {
+    const nowIso = new Date().toISOString();
+    const oppKey = tie.isHome ? 'awayPlayers' : 'homePlayers';
+    const hasGuestMarked = opponentSlotsFromGuest.size > 0;
+    const clearedDisciplines = mergedDisciplines.map((d) => {
+      if (hasGuestMarked && !opponentSlotsFromGuest.has(d.code)) {
+        return d;
+      }
+      return {
+        ...d,
+        [oppKey]: d[oppKey].map(() => ''),
+        updatedAt: nowIso,
+      };
+    });
+    await clearGuestLineup(seasonId, tie);
+    setGuestLineup(null);
+    await saveTie({
+      ...tie,
+      disciplines: clearedDisciplines,
+    });
+    setPdfFeedback(
+      'Gegner-Aufstellung geleert (auf allen Geräten synchronisiert).',
+    );
+    window.setTimeout(() => setPdfFeedback(null), 4000);
+  };
+
+  const handleResetMatchTestData = async () => {
+    const nowIso = new Date().toISOString();
+    const clearedDisciplines = createEmptyDisciplines(scoringFormat).map(
+      (d) => ({
+        ...d,
+        updatedAt: nowIso,
+      }),
+    );
+    await clearGuestLineup(seasonId, tie);
+    setGuestLineup(null);
+    await saveTie({
+      ...tie,
+      status: 'scheduled',
+      tieWalkover: null,
+      guestLineupToken: null,
+      disciplines: clearedDisciplines,
+    });
+    setPdfFeedback(
+      'Begegnung zurückgesetzt (Spielstände, Spieler & Gegner-Link auf allen Geräten geleert).',
+    );
+    window.setTimeout(() => setPdfFeedback(null), 4500);
+  };
+
   const handleExportIcs = () => {
     const ics = buildSingleTieIcs({
       tie,
@@ -414,6 +466,7 @@ export function MatchDetailPage() {
           onOpenLineupWizard={() => setShowLineupWizard(true)}
           onOpenOpponentShare={() => void handleOpenOpponentShare()}
           onShareLiveLink={() => void handleShare()}
+          onResetMatch={handleResetMatchTestData}
           onUpdateTie={async (next) => {
             await saveTie(next);
           }}
@@ -650,6 +703,7 @@ export function MatchDetailPage() {
             seasonId={seasonId}
             token={tie.guestLineupToken}
             guestLineup={guestLineup}
+            onClearGuestLineup={handleClearGuestLineup}
             onRevokeToken={handleRevokeGuestToken}
             onClose={() => setShowOpponentShare(false)}
           />

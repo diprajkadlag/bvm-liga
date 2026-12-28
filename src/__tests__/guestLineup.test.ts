@@ -129,4 +129,71 @@ describe('guestLineup pure domain engine', () => {
     expect(untouched).toEqual(baseDisciplines);
     expect(opponentSlotsFromGuest.size).toBe(0);
   });
+
+  it('never resurrects an older guest lineup after captain clears opponent slots to blank', () => {
+    const olderGuest: GuestLineup = {
+      tieId: 'tie-1',
+      season: '2026/27',
+      guestToken: 'Abc123Def456',
+      lineup: {
+        '1HD': ['Test A', 'Test B'],
+      },
+      submittedBy: 'Guest',
+      updatedAt: '2027-01-23T18:10:00.000Z',
+    };
+
+    const homeCleared: DisciplineMatch[] = [
+      {
+        code: '1HD',
+        homePlayers: ['BVM Eins', 'BVM Zwei'],
+        awayPlayers: ['', ''],
+        sets: [],
+        outcome: 'pending',
+        updatedAt: '2027-01-23T18:15:00.000Z',
+      },
+    ];
+    const homeRes = mergeGuestLineupIntoDisciplines(
+      homeCleared,
+      olderGuest,
+      true,
+    );
+    expect(homeRes.opponentSlotsFromGuest.size).toBe(0);
+    expect(homeRes.disciplines[0]?.awayPlayers).toEqual(['', '']);
+
+    const awayCleared: DisciplineMatch[] = [
+      {
+        code: '1HD',
+        homePlayers: ['', ''],
+        awayPlayers: ['BVM Eins', 'BVM Zwei'],
+        sets: [],
+        outcome: 'pending',
+        updatedAt: '2027-01-23T18:15:00.000Z',
+      },
+    ];
+    const awayRes = mergeGuestLineupIntoDisciplines(
+      awayCleared,
+      olderGuest,
+      false,
+    );
+    expect(awayRes.opponentSlotsFromGuest.size).toBe(0);
+    expect(awayRes.disciplines[0]?.homePlayers).toEqual(['', '']);
+
+    // Untouched seed discipline (no updatedAt) still accepts the guest lineup
+    const seedBlank: DisciplineMatch[] = [
+      {
+        code: '1HD',
+        homePlayers: ['BVM Eins', 'BVM Zwei'],
+        awayPlayers: ['', ''],
+        sets: [],
+        outcome: 'pending',
+      },
+    ];
+    const seedRes = mergeGuestLineupIntoDisciplines(
+      seedBlank,
+      olderGuest,
+      true,
+    );
+    expect(seedRes.opponentSlotsFromGuest.has('1HD')).toBe(true);
+    expect(seedRes.disciplines[0]?.awayPlayers).toEqual(['Test A', 'Test B']);
+  });
 });

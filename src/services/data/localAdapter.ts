@@ -492,6 +492,21 @@ export class LocalStorageAdapter implements DataAdapter {
     seasonId: string = this.activeSeasonId,
   ): Promise<void> {
     writeLocalOverrides({}, seasonId);
+    try {
+      const prefix = `bvm_liga_guest_lineup_${seasonId}_`;
+      const toRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(prefix)) {
+          toRemove.push(key);
+        }
+      }
+      for (const key of toRemove) {
+        localStorage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage access failures
+    }
     this.emit('idle', seasonId);
   }
 

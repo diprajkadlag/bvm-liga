@@ -102,12 +102,22 @@ test('senior-friendly 8-match lineup wizard, opponent lineup-only share link, re
   await page.getByText('1. HD').locator('visible=true').first().click();
   await expect(page.getByRole('dialog', { name: /1\. Herrendoppel/i })).toHaveCount(0);
 
-  // 4. Captain revokes the opponent link -> old guest link becomes inactive
+  // 4. Captain clears the submitted guest lineup and confirms it never resurrects after reload
   await page.goto('#/match/2026-27-bvm-7-m3833');
   await page.getByRole('button', { name: 'Live-Eingabe' }).click();
   await page.getByLabel('Team-PIN').fill('2026');
   await page.getByRole('button', { name: 'Entsperren' }).click();
 
+  await page.getByRole('button', { name: /Gegner-Link \(nur Aufstellung\)/i }).click();
+  await page.getByRole('button', { name: /Gegner-Aufstellung leeren/i }).click();
+  await expect(page.getByText(/Gegner-Aufstellung geleert/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Dialog schließen' }).click();
+
+  await page.reload();
+  await expect(page.getByText('Otto Gegner')).toHaveCount(0);
+  await expect(page.getByText('Karl Gegner')).toHaveCount(0);
+
+  // 5. Captain revokes the opponent link -> old guest link becomes inactive
   await page.getByRole('button', { name: /Gegner-Link \(nur Aufstellung\)/i }).click();
   await page.getByRole('button', { name: /Gegner-Link sperren/i }).click();
   await expect(page.getByText(/Gegner-Link gesperrt/i)).toBeVisible();

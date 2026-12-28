@@ -100,8 +100,9 @@ export function mergeGuestLineupIntoDisciplines(
     const currentOpp = d[oppKey];
     const currentAllBlank = currentOpp.every((n) => !n.trim());
     const discTime = d.updatedAt ? new Date(d.updatedAt).getTime() : 0;
+    const captainEditedAfterGuest = discTime > 0 && discTime > guestTime;
 
-    if (currentAllBlank || guestTime >= discTime) {
+    if (!captainEditedAfterGuest && (currentAllBlank || guestTime >= discTime)) {
       opponentSlotsFromGuest.add(d.code);
       const slotCount = currentOpp.length || cleaned.length;
       const padded = Array.from(

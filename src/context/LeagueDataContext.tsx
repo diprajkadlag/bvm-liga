@@ -143,6 +143,16 @@ export function LeagueDataProvider({
   const seedTiesRef = useRef<Tie[]>([]);
   const tiesRef = useRef<Tie[]>([]);
   const unsubscribeRef = useRef<(() => void) | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      unsubscribeRef.current?.();
+      unsubscribeRef.current = null;
+    };
+  }, []);
 
   const currentSeason = useMemo(() => {
     const found = seasons.find((s) => s.id === selectedSeasonId);
@@ -196,6 +206,7 @@ export function LeagueDataProvider({
       try {
         const targetSeasonId = requestedSeasonId ?? selectedSeasonId;
         const dataset = await adapterRef.current.loadDataset(targetSeasonId);
+        if (!mountedRef.current) return;
         setSeasons(dataset.seasons);
         setClubConfig(dataset.clubConfig);
         setVenues(dataset.venues);
@@ -213,11 +224,13 @@ export function LeagueDataProvider({
         unsubscribeRef.current = adapterRef.current.subscribeTies(
           dataset.ties,
           (nextTies, status) => {
+            if (!mountedRef.current) return;
             commitTies(nextTies);
             setSyncStatus(status);
             setPendingCount(adapterRef.current.getPendingCount(dataset.seasonId));
           },
           () => {
+            if (!mountedRef.current) return;
             setSyncStatus('offline_queued');
             setPendingCount(adapterRef.current.getPendingCount(dataset.seasonId));
           },
@@ -225,6 +238,7 @@ export function LeagueDataProvider({
           dataset.season.status,
         );
       } catch (err) {
+        if (!mountedRef.current) return;
         setError(
           err instanceof Error
             ? err.message
@@ -232,7 +246,9 @@ export function LeagueDataProvider({
         );
         setSyncStatus('sync_error');
       } finally {
-        setLoading(false);
+        if (mountedRef.current) {
+          setLoading(false);
+        }
       }
     },
     [commitTies, selectedSeasonId],
@@ -257,7 +273,9 @@ export function LeagueDataProvider({
       } else {
         void load(DEFAULT_SEASON_ID);
       }
-      return;
+      return () => {
+        unsubscribeRef.current?.();
+      };
     }
     void load(selectedSeasonId);
     return () => {

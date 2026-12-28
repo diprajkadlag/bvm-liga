@@ -1,6 +1,6 @@
 import { TieSchema } from '../../domain/schemas';
 import {
-  DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type DisciplineCode,
   type DisciplineMatch,
   type SeasonManifestEntry,
@@ -148,9 +148,12 @@ function mergeCloudDisciplinesOntoSeed(
     }
   }
 
-  return DISCIPLINE_ORDER.map((code) => baseByCode.get(code)).filter(
-    (d): d is DisciplineMatch => Boolean(d),
+  const order = getDisciplineOrderForTie(
+    seedTie ?? Array.from(baseByCode.values()),
   );
+  return order
+    .map((code) => baseByCode.get(code))
+    .filter((d): d is DisciplineMatch => Boolean(d));
 }
 
 /**
@@ -413,6 +416,10 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
 
           const localOverrides = isArchived ? {} : readLocalOverrides(seasonId);
           const combined: Record<string, Tie> = { ...localOverrides };
+          const isServerSnapshot = !snapshot.metadata.fromCache;
+          const pendingTieIds = isArchived
+            ? new Set<string>()
+            : new Set(readPendingQueue(seasonId).map((q) => q.tieId));
           let localNeedsPersist = false;
           for (const [id, cloudTie] of Object.entries(cloudOverrides)) {
             const localTie = combined[id];
@@ -420,18 +427,18 @@ export class FirebaseFirestoreAdapter implements DataAdapter {
             const localTime = localTie
               ? new Date(localTie.updatedAt).getTime()
               : -Infinity;
-            if (
+            const shouldAcceptCloud =
+              (isServerSnapshot && !pendingTieIds.has(id)) ||
               !localTie ||
               cloudTie.revision > localTie.revision ||
-              (cloudTie.revision === localTie.revision && cloudTime >= localTime)
-            ) {
-              const strictlyNewer =
+              (cloudTie.revision === localTie.revision && cloudTime >= localTime);
+            if (shouldAcceptCloud) {
+              const differsFromLocal =
                 !localTie ||
-                cloudTie.revision > localTie.revision ||
-                (cloudTie.revision === localTie.revision &&
-                  cloudTime > localTime);
+                localTie.revision !== cloudTie.revision ||
+                localTie.updatedAt !== cloudTie.updatedAt;
               combined[id] = cloudTie;
-              if (strictlyNewer && !isArchived) {
+              if (differsFromLocal && !isArchived) {
                 localNeedsPersist = true;
               }
             }

@@ -6,6 +6,7 @@ import {
   Lock,
   MessageCircle,
   ShieldCheck,
+  Trash2,
   X,
 } from 'lucide-react';
 import {
@@ -20,6 +21,7 @@ interface OpponentLineupShareModalProps {
   seasonId: string;
   token: string;
   guestLineup: GuestLineup | null;
+  onClearGuestLineup?: () => Promise<void>;
   onRevokeToken: () => Promise<void>;
   onClose: () => void;
 }
@@ -29,10 +31,12 @@ export function OpponentLineupShareModal({
   seasonId,
   token,
   guestLineup,
+  onClearGuestLineup,
   onRevokeToken,
   onClose,
 }: OpponentLineupShareModalProps) {
   const [copied, setCopied] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [revoking, setRevoking] = useState(false);
 
   useEffect(() => {
@@ -58,6 +62,13 @@ export function OpponentLineupShareModal({
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2500);
+  };
+
+  const handleClear = async () => {
+    if (!onClearGuestLineup) return;
+    setClearing(true);
+    await onClearGuestLineup();
+    setClearing(false);
   };
 
   const handleRevoke = async () => {
@@ -188,6 +199,20 @@ export function OpponentLineupShareModal({
               </>
             )}
           </button>
+
+          {submittedCount > 0 && onClearGuestLineup && (
+            <button
+              type="button"
+              disabled={clearing}
+              onClick={() => void handleClear()}
+              className="touch-manipulation flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-60 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {clearing ? 'Leert…' : 'Gegner-Aufstellung leeren'}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
