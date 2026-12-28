@@ -134,14 +134,14 @@ export function HallDirectoryView({
             return (
               <article
                 key={hall.id}
-                className={`flex flex-col rounded-2xl border bg-white p-5 shadow-xs transition-colors dark:bg-[#111827] ${
+                className={`flex min-w-0 flex-col rounded-2xl border bg-white p-4 shadow-xs transition-colors sm:p-5 dark:bg-[#111827] ${
                   hall.isHomeHall
                     ? 'border-bvm-crimson/40 ring-1 ring-bvm-crimson/15 dark:border-red-900/70'
                     : 'border-slate-200 dark:border-slate-800'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {hall.isHomeHall && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-bvm-crimson px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white dark:bg-bvm-crimson-dark">
@@ -150,7 +150,7 @@ export function HallDirectoryView({
                         </span>
                       )}
                       {hall.clubAffiliation && (
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="max-w-full break-words rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                           {hall.clubAffiliation}
                         </span>
                       )}
@@ -160,7 +160,7 @@ export function HallDirectoryView({
                         </span>
                       )}
                     </div>
-                    <h2 className="mt-2 text-base font-black tracking-tight text-slate-950 dark:text-white">
+                    <h2 className="mt-2 break-words text-base font-black tracking-tight text-slate-950 dark:text-white">
                       {hall.name}
                     </h2>
                   </div>
@@ -178,7 +178,7 @@ export function HallDirectoryView({
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bvm-crimson dark:text-bvm-crimson-accent"
                     aria-hidden="true"
                   />
-                  <span>
+                  <span className="min-w-0 break-words">
                     {hall.street ? `${hall.street}, ` : ''}
                     {hall.postalCode} {hall.city}
                   </span>
@@ -238,12 +238,12 @@ export function HallDirectoryView({
                       {hallTies.slice(0, 3).map((tie) => {
                         const tMeta = teamsById.get(tie.teamId);
                         return (
-                          <li key={tie.id}>
+                          <li key={tie.id} className="min-w-0">
                             <Link
                               to={withSeasonParam(`/match/${tie.id}`)}
-                              className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800"
+                              className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800"
                             >
-                              <span className="truncate">
+                              <span className="min-w-0 flex-1 truncate">
                                 <strong className="text-slate-950 dark:text-white">
                                   {tMeta?.shortName ?? tie.teamId}
                                 </strong>{' '}
