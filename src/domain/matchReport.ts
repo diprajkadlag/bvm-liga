@@ -103,7 +103,7 @@ export interface BuildReportOptions {
   details?: ReportDetails;
 }
 
-// Words that belong to the last name: "Thijs van den Berg" -> "van den Berg, Thijs"
+// Words that belong to the last name: "Jan van den Muster" -> "van den Muster, Jan"
 const LAST_NAME_PARTICLES = new Set([
   'al',
   'bin',
@@ -160,7 +160,7 @@ function splitName(fullName: string): NameParts {
   };
 }
 
-/** "Hendrik Josch-Pieper" -> "Josch-Pieper, Hendrik", as the form asks for it. */
+/** "Anna Muster-Beispiel" -> "Muster-Beispiel, Anna", as the form asks for it. */
 export function toReportName(
   name: string,
   known: Map<string, NameParts> = new Map(),

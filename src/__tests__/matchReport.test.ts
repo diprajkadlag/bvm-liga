@@ -188,8 +188,8 @@ describe('Special results', () => {
 
 describe('Names on the form', () => {
   it.each([
-    ['Hendrik Josch-Pieper', 'Josch-Pieper, Hendrik'],
-    ['Thijs van den Berg', 'van den Berg, Thijs'],
+    ['Anna Muster-Beispiel', 'Muster-Beispiel, Anna'],
+    ['Jan van den Muster', 'van den Muster, Jan'],
     ['  Eva   Lena  Muster ', 'Muster, Eva Lena'],
     ['Muster, Eva', 'Muster, Eva'],
     ['Pelé', 'Pelé'],
