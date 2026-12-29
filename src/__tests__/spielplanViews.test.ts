@@ -138,7 +138,13 @@ describe('Club crest specifications (clubCrests.ts)', () => {
     const withLocalLogo = known.filter(
       (club) => Boolean(getClubCrestSpec(`${club} 1`).localLogoPath),
     );
-    expect(withLocalLogo.length).toBe(35);
+    expect(withLocalLogo.length).toBe(50);
+    // No file is left over: every phone stores this folder for the time without internet
+    expect(fs.readdirSync(path.resolve(process.cwd(), 'public/logos')).sort()).toEqual(
+      withLocalLogo
+        .map((club) => path.basename(getClubCrestSpec(`${club} 1`).localLogoPath!))
+        .sort(),
+    );
 
     for (const club of withLocalLogo) {
       const spec = getClubCrestSpec(`${club} 1`);

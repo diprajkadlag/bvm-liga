@@ -24,7 +24,7 @@ export const CLUB_SOURCES = [
   { slug: 'bc-herringen', name: 'BC Herringen', urls: ['https://www.bcherringen.de/'] },
   { slug: 'bc-phoenix-hoevelhof', name: 'BC Phönix Hövelhof', urls: ['https://badminton-hoevelhof.de/'] },
   { slug: 'bc-rw-borbeck', name: 'BC RW Borbeck', urls: ['https://www.rot-weiss-borbeck.de/'] },
-  { slug: 'bottroper-bg', name: 'Bottroper BG', urls: ['https://www.bottroperbg.de/'] },
+  { slug: 'bottroper-bg', name: 'Bottroper BG', urls: ['https://www.bottroperbg.de/home.html', 'https://www.bottroperbg.de/'] },
   { slug: 'djk-adler-oberhausen', name: 'DJK Adler Oberhausen', urls: ['https://www.adler-oberhausen.de/badminton/', 'https://www.adler-oberhausen.de/'] },
   { slug: 'dsc-kaiserberg', name: 'DSC Kaiserberg', urls: ['https://dsc-kaiserberg.de/'] },
   { slug: 'eintracht-emmerich', name: 'Eintracht Emmerich', urls: ['https://www.eintracht-emmerich.de/badminton/', 'https://www.eintracht-emmerich.de/'] },
@@ -37,9 +37,9 @@ export const CLUB_SOURCES = [
   { slug: 'spvgg-sterkrade-nord', name: 'Spvgg Sterkrade-Nord', urls: ['https://www.nordler-badminton.de/'] },
   { slug: 'ssv-wbg-bochum', name: 'SSV WBG Bochum', urls: ['https://ssv-wbg.de/'] },
   { slug: 'sv-rees', name: 'SV Rees', urls: ['https://bs-svrees.de/', 'https://www.sv-rees.de/'] },
-  { slug: 'tbd-osterfeld', name: 'Tbd. Osterfeld', urls: ['https://turnerbund-osterfeld.de/badminton/', 'https://turnerbund-osterfeld.de/'] },
+  { slug: 'tbd-osterfeld', name: 'Tbd. Osterfeld', urls: ['https://turnerbund-osterfeld.de/portfolio-item/badminton/', 'https://turnerbund-osterfeld.de/badminton/', 'https://turnerbund-osterfeld.de/'] },
   { slug: 'tsv-heimaterde-mh', name: 'TSV Heimaterde MH', urls: ['https://www.tsv-heimaterde.de/'] },
-  { slug: 'tus-friedrichsdorf', name: 'TuS Friedrichsdorf', urls: ['https://www.tus-friedrichsdorf.de/'] },
+  { slug: 'tus-friedrichsdorf', name: 'TuS Friedrichsdorf', urls: ['https://www.tus-friedrichsdorf.de/badminton/', 'https://www.tus-friedrichsdorf.de/'] },
   { slug: 'vfb-gw-muelheim', name: 'VfB GW Mülheim', urls: ['https://www.gw-mh.de/'] },
   { slug: 'vfl-gladbeck-1921', name: 'VfL Gladbeck 1921', urls: ['https://vflgladbeck.de/'] },
   // 2025-26-only (11 clubs)
@@ -54,6 +54,22 @@ export const CLUB_SOURCES = [
   { slug: 'tv-datteln', name: 'TV Datteln', urls: ['https://tvd-badminton.de/', 'https://www.tv-datteln-09.de/'] },
   { slug: 'tv-refrath', name: 'TV Refrath', urls: ['https://tv-refrath.de/', 'https://tvr-badminton.de/'] },
   { slug: 'tv-stoppenberg', name: 'TV Stoppenberg', urls: ['https://www.tv-stoppenberg.de/'] },
+  // Opponents of the Bundesliga teams, the youth teams and new clubs (logos found on 2026-12-29)
+  { slug: '1-bc-recklinghausen', name: '1. BC Recklinghausen', urls: ['https://www.bc-recklinghausen.de/'] },
+  { slug: '1-bc-sbr-bischmisheim', name: '1. BC Sbr.-Bischmisheim', urls: ['https://bc-bischmisheim.de/', 'https://www.badminton.de/bundesliga/1-bundesliga/'] },
+  { slug: 'badminton-club-kleve', name: 'Badminton Club Kleve', urls: ['https://www.bc-kleve.de/'] },
+  { slug: 'bc-preussenpark', name: 'BC PreussenPark', urls: ['https://www.bcpp09.de/'] },
+  { slug: 'bc-westfalia-herne', name: 'BC Westfalia Herne', urls: ['https://bcw-herne.de/'] },
+  { slug: 'blau-weiss-wittorf-nms', name: 'Blau-Weiss Wittorf-NMS', urls: ['https://www.blau-weiss-wittorf.de/bwwn/'] },
+  { slug: 'bvh-dorsten', name: 'BVH Dorsten', urls: ['https://bvhervest-dorsten.de/'] },
+  { slug: 'sg-duisburg-sued', name: 'SG Duisburg-Süd', urls: ['https://www.sg-duisburg-sued.de/badminton/'] },
+  { slug: 'sg-neukirchen-vluyn', name: 'SG Neukirchen-Vluyn', urls: ['https://www.sg-nv.de/'] },
+  { slug: 'stc-blau-weiss-solingen', name: 'STC Blau-Weiss Solingen', urls: ['https://www.stcbw.de/'] },
+  { slug: 'sv-berliner-brauereien', name: 'SV Berliner Brauereien', urls: ['https://www.svbb-badminton.net/'] },
+  { slug: 'sv-fun-ball-dortelweil', name: 'SV Fun-Ball Dortelweil', urls: ['https://www.vsz-fun-ball.de/'] },
+  { slug: 'sv-straelen', name: 'SV Straelen', urls: ['https://sv19straelen.de/'] },
+  { slug: 'tsv-trittau', name: 'TSV Trittau', urls: ['https://www.tsv-trittau.de/badminton/'] },
+  { slug: 'tsv-viktoria-muelheim', name: 'TSV Viktoria Mülheim', urls: ['https://www.tsv-viktoria.de/'] },
 ];
 
 async function fetchWithTimeout(url, timeoutMs = 12_000) {
