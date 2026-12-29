@@ -85,7 +85,7 @@ export function LiveTieHeroCard({
             </span>
           )}
           <span className="font-medium text-slate-300">
-            {team?.division ?? 'BLV-NRW'} · ST {tie.matchday}
+            {team?.division ?? 'BLV-NRW'} · Spieltag {tie.matchday}
           </span>
         </div>
 
