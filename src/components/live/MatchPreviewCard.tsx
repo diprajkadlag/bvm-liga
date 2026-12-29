@@ -18,7 +18,7 @@ interface MatchPreviewCardProps {
 }
 
 const CORNER_CLS =
-  'inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-slate-200 px-3 font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200';
+  'inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border border-slate-200 px-3 font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200';
 
 /** Small card of the Live page: the next match and its place, or the last result. */
 export function MatchPreviewCard({ tie, venue }: MatchPreviewCardProps) {

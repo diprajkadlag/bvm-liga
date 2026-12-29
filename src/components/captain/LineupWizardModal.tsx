@@ -763,7 +763,7 @@ export function LineupWizardModal({
                     handleAddCustomBvm();
                   }
                 }}
-                placeholder="Anderen Namen eintippen (z. B. Jugend-Ersatz)…"
+                placeholder="Anderer Name…"
                 className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
               <button

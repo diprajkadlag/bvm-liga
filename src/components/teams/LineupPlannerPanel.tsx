@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { createEmptyDisciplines } from '../../domain/scoring';
 import { isCurrentOrAhead } from '../../domain/tieStatus';
+import { formatGermanShortDate, formatGermanTime } from '../../domain/timezone';
 import {
   DISCIPLINE_META,
   DISCIPLINE_ORDER,
@@ -728,7 +729,7 @@ function LineupPlanner({
                           onChange={(e) =>
                             handleSlotChange(code, slotIdx, e.target.value)
                           }
-                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-bvm-crimson focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-1.5 text-xs font-semibold text-slate-900 focus:border-bvm-crimson sm:px-2.5 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                         >
                           <option value="">— {slotLabel} wählen —</option>
                           {pool.map((p) => {
@@ -850,8 +851,9 @@ function LineupPlanner({
             ) : (
               editableTies.map((t) => (
                 <option key={t.id} value={t.id}>
-                  ST {t.matchday} · {DATE_FMT.format(new Date(t.scheduledAt))} ·{' '}
-                  {t.isHome ? 'Heim vs.' : 'Auswärts @'} {t.opponentName}
+                  {formatGermanShortDate(t.scheduledAt)} ·{' '}
+                  {t.isHome ? 'Heim vs.' : 'Auswärts @'} {t.opponentName} ·{' '}
+                  {formatGermanTime(t.scheduledAt)} · {t.matchday}. Spieltag
                 </option>
               ))
             )}

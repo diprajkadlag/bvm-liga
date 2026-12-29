@@ -110,7 +110,7 @@ export function HallDirectoryView({
           aria-label="Halle oder Ort suchen"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Halle, Verein, Straße oder Stadt suchen…"
+          placeholder="Halle, Verein oder Stadt…"
           className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-2 text-sm text-slate-900 placeholder:text-xs placeholder:text-slate-400 focus:border-bvm-crimson focus:outline-none dark:border-slate-800 dark:bg-[#111827] dark:text-white dark:placeholder:text-slate-500"
         />
       </div>

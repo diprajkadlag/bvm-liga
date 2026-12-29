@@ -27,7 +27,7 @@ interface MatchFreeHeroProps {
 const HEADING_CLS =
   'text-xs font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400';
 const LINK_CLS =
-  'touch-manipulation py-1 text-xs font-semibold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent';
+  'touch-manipulation -my-1 inline-flex min-h-10 items-center text-xs font-semibold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent';
 
 const byStart = (a: Tie, b: Tie) =>
   new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();

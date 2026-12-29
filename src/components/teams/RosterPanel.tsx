@@ -107,9 +107,9 @@ export function RosterPanel({
                   <th className="whitespace-nowrap px-2 py-2.5 first:pl-3.5 last:pr-3.5 sm:px-4">
                     Rang
                   </th>
-                  <th className="min-w-[132px] px-2 py-2.5 sm:min-w-[140px] sm:px-3">Name</th>
+                  <th className="px-2 py-2.5 sm:min-w-[140px] sm:px-3">Name</th>
                   <th className="whitespace-nowrap px-2 py-2.5 sm:px-3">Aktiv</th>
-                  <th className="min-w-[110px] px-2 py-2.5 sm:px-3">Bemerkungen</th>
+                  <th className="hidden min-w-[110px] px-3 py-2.5 sm:table-cell">Bemerkungen</th>
                   <th className="whitespace-nowrap px-2 py-2.5 text-right last:pr-3.5 sm:px-4">
                     Bilanz
                   </th>
@@ -142,6 +142,11 @@ export function RosterPanel({
                       </td>
                       <td className="px-2 py-2.5 font-semibold sm:px-3 text-slate-900 dark:text-slate-100">
                         {formatPlayerName(fullName, playerNameMode)}
+                        {p.bemerkungen && (
+                          <span className="block text-2xs font-normal text-slate-500 sm:hidden dark:text-slate-400">
+                            {p.bemerkungen}
+                          </span>
+                        )}
                       </td>
                       <td className="whitespace-nowrap px-2 py-2.5 sm:px-3">
                         {p.aktiv ? (
@@ -154,7 +159,7 @@ export function RosterPanel({
                           </span>
                         )}
                       </td>
-                      <td className="px-2 py-2.5 text-2xs sm:px-3 text-slate-500 dark:text-slate-400">
+                      <td className="hidden px-3 py-2.5 text-2xs text-slate-500 sm:table-cell dark:text-slate-400">
                         {p.bemerkungen || '—'}
                       </td>
                       <td className="whitespace-nowrap px-2 py-2.5 text-right last:pr-3.5 sm:px-4">

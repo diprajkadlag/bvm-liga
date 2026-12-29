@@ -11,7 +11,9 @@ test.describe('Meldeliste', () => {
   test('shows rank and name, but no player ID and no birth year, also not to a captain', async ({
     page,
   }) => {
-    const columns = ['Rang', 'Name', 'Aktiv', 'Bemerkungen', 'Bilanz'];
+    // On a phone the remark stands under the name, so that the record fits into the card
+    const isPhone = (page.viewportSize()?.width ?? 0) < 640;
+    const columns = ['Rang', 'Name', 'Aktiv', ...(isPhone ? [] : ['Bemerkungen']), 'Bilanz'];
 
     await page.goto('#/teams?tab=meldeliste&team=bvm-7');
     await expect(page.getByRole('heading', { name: 'Herren' })).toBeVisible();
@@ -25,6 +27,10 @@ test.describe('Meldeliste', () => {
     await expect(men.getByRole('row', { name: '7-53' })).toContainText('Peter M.');
     await expect(men.getByRole('row', { name: '7-60' })).toContainText('Kadlag D.');
     await expectNoHorizontalScroll(page);
+    const hiddenWidth = await page
+      .getByRole('region', { name: 'Meldeliste Herren' })
+      .evaluate((table) => table.scrollWidth - table.clientWidth);
+    expect(hiddenWidth).toBe(0);
 
     await unlockCaptainInNavigation(page);
     await expect(page.getByRole('columnheader')).toHaveText([...columns, ...columns]);
