@@ -241,7 +241,7 @@ describe('Team names', () => {
   // The number at the end tells the teams apart, so no view may cut it
   it.each([
     ['Live, matchday', '#/live', MATCHDAY, [makeTie({ status: 'live' })]],
-    ['Live, last results', '#/live', '2027-01-20T12:00:00+01:00', [makeTie(won)]],
+    ['Live, last result', '#/live', '2027-01-20T12:00:00+01:00', [makeTie(won)]],
     ['Liste', '#/spielplan?view=liste', NOW, [makeTie()]],
     ['Wochenende', '#/spielplan?view=wochenende', NOW, [makeTie()]],
   ])('are never cut (%s)', async (_view, hash, now, ties) => {
@@ -260,9 +260,10 @@ describe('A match that is "Beendet" without any result', () => {
 
   it('is no defeat on the Live page', async () => {
     openPage('#/live', ties, undefined, AFTER);
-    const list = (await screen.findByText('Letzte Ergebnisse')).closest('section')!;
-    expect(list).toHaveTextContent('– : –Offen');
-    expect(list).not.toHaveTextContent('Niederlage');
+    const card = (await screen.findByText('Letztes Ergebnis')).closest('section')!;
+    expect(card).toHaveTextContent('Offen');
+    expect(within(card).getAllByText('–')).toHaveLength(2);
+    expect(card).not.toHaveTextContent('Niederlage');
   });
 
   it.each(['karten', 'liste', 'wochenende'])('is "Offen" (%s)', async (view) => {

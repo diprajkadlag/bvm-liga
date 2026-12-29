@@ -28,7 +28,7 @@ const NEW_OPPONENT = 'Tbd. Osterfeld 9';
 
 const PAGES: [address: string, text: string][] = [
   ['#/teams', '1. BV Mülheim 7'],
-  ['#/live', 'Nächstes Spiel im Blick'],
+  ['#/live', 'Heute spielfrei'],
   ['#/spielplan?view=karten', 'September 2026'],
   ['#/match/2026-27-bvm-7-m3819', 'Spielbericht · 8 Disziplinen'],
   ['#/impressum', 'Impressum'],

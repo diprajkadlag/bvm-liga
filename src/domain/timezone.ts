@@ -181,29 +181,9 @@ export function formatIsoDateForFilename(iso: string): string {
   return key || 'datum';
 }
 
-export interface CountdownParts {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  isPast: boolean;
-}
-
-export function getCountdownParts(
-  targetIso: string,
-  now: Date = new Date(),
-): CountdownParts {
-  const targetMs = new Date(targetIso).getTime();
-  const diffMs = targetMs - now.getTime();
-  if (Number.isNaN(targetMs) || diffMs <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, isPast: true };
-  }
-  const totalSeconds = Math.floor(diffMs / 1000);
-  const days = Math.floor(totalSeconds / 86400);
-  const hours = Math.floor((totalSeconds % 86400) / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  return { days, hours, minutes, seconds, isPast: false };
+/** Days from one date (`YYYY-MM-DD`) to a later one, as they stand in a calendar. */
+export function countDaysBetween(fromKey: string, toKey: string): number {
+  return Math.round((Date.parse(toKey) - Date.parse(fromKey)) / 86_400_000);
 }
 
 export function buildGoogleMapsUrl(venue: Venue): string {

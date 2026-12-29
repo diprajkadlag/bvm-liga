@@ -22,7 +22,7 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
   expect(navLabels).toEqual(['Teams', 'Live', 'Spielplan', 'Feedback & More']);
 
   await page.goto('#/live');
-  await expect(page.getByText('Nächstes Spiel im Blick')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Heute spielfrei' })).toBeVisible();
 
   // Verify robots noindex meta tag and local club-logo favicon
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
@@ -70,7 +70,7 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
     )
     .toBe(true);
   await page.reload();
-  await expect(page.getByText('Nächstes Spiel im Blick')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Heute spielfrei' })).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.classList.contains('dark')),
   ).toBe(true);

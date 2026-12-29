@@ -59,8 +59,9 @@ test('Meine Mannschaft wählen persists and auto-selects & highlights the team a
   // 3. Navigate to Live -> BVM 7 auto-selected in MatchFreeHero & shows its fixture
   await nav.getByRole('link', { name: 'Live' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Nächstes Spiel im Blick' }),
+    page.getByRole('heading', { name: 'Heute spielfrei' }),
   ).toBeVisible();
+  await expect(page.getByText('Nächster Spieltag von BVM 7 in 19 Tagen')).toBeVisible();
   await expect(
     page.getByText('1. BV Mülheim 7').locator('visible=true').first(),
   ).toBeVisible();

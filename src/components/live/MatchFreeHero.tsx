@@ -1,21 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  CalendarClock,
-  ExternalLink,
-  MapPin,
-  Star,
-  Trophy,
-} from 'lucide-react';
+import { CalendarX2, Star } from 'lucide-react';
 import { useLeagueData } from '../../context/LeagueDataContext';
-import { summarizeTie } from '../../domain/aggregation';
+import { filterTiesForDate } from '../../domain/liveDateStrip';
 import { isCurrentOrAhead } from '../../domain/tieStatus';
-import {
-  buildGoogleMapsUrl,
-  formatGermanDate,
-  formatGermanTime,
-} from '../../domain/timezone';
+import { countDaysBetween, getBerlinDateKey } from '../../domain/timezone';
 import {
   getTeamChipLabel,
   sortTeamsCanonical,
@@ -23,319 +12,188 @@ import {
   type Tie,
   type Venue,
 } from '../../types/domain';
-import { ClubLogo } from '../brand/ClubLogo';
-import { CountdownClock } from './CountdownClock';
-import { RESULT_LOOK } from './resultLook';
+import { useTabInView } from '../ui/useTabInView';
+import { MatchPreviewCard } from './MatchPreviewCard';
 
 interface MatchFreeHeroProps {
   teams: Team[];
   ties: Tie[];
   teamsById: Map<string, Team>;
   venuesById: Map<string, Venue>;
+  todayKey: string;
+  onShowDay: (dateKey: string) => void;
 }
 
+const HEADING_CLS =
+  'text-xs font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400';
+const LINK_CLS =
+  'touch-manipulation py-1 text-xs font-semibold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent';
+
+const byStart = (a: Tie, b: Tie) =>
+  new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
+
+/**
+ * The Live page on a day without a match. "Heute spielfrei" is the main thing.
+ * The next match and the last result are only small cards below it.
+ */
 export function MatchFreeHero({
   teams,
   ties,
   teamsById,
   venuesById,
+  todayKey,
+  onShowDay,
 }: MatchFreeHeroProps) {
-  const { myTeamId, myTeam } = useLeagueData();
+  const { myTeamId, myTeam, withSeasonParam } = useLeagueData();
   const [manualTeamId, setManualTeamId] = useState<string | null>(null);
-  const nowMs = Date.now();
 
   const orderedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
-  const selectedTeamId =
-    manualTeamId ??
-    (myTeam && orderedTeams.some((t) => t.id === myTeam.id)
-      ? myTeam.id
-      : 'all');
+  const teamId = manualTeamId ?? myTeam?.id;
+  // No team: the page is about the whole club
+  const team = orderedTeams.find((t) => t.id === teamId);
+  const chipBarRef = useTabInView(team?.id ?? 'all');
 
-  const scopedTies = useMemo(
-    () =>
-      selectedTeamId === 'all'
-        ? ties
-        : ties.filter((t) => t.teamId === selectedTeamId),
-    [ties, selectedTeamId],
-  );
+  const { nextDay, nextTies, lastTie } = useMemo(() => {
+    const own = team ? ties.filter((t) => t.teamId === team.id) : ties;
+    const dayOf = (tie: Tie) => getBerlinDateKey(tie.scheduledAt);
+    const day = own
+      .filter((t) => isCurrentOrAhead(t) && dayOf(t) > todayKey)
+      .map(dayOf)
+      .sort()[0];
+    return {
+      nextDay: day,
+      nextTies: day
+        ? filterTiesForDate(own, day, todayKey, null, teamsById)
+        : [],
+      // A walkover can have its result long before the day of the match
+      lastTie: own
+        .filter((t) => t.status === 'completed' && dayOf(t) <= todayKey)
+        .sort(byStart)
+        .at(-1),
+    };
+  }, [ties, team, teamsById, todayKey]);
 
-  const nextTie = useMemo(
-    () =>
-      scopedTies
-        .filter((t) => isCurrentOrAhead(t, nowMs))
-        .sort(
-          (a, b) =>
-            new Date(a.scheduledAt).getTime() -
-            new Date(b.scheduledAt).getTime(),
-        )[0],
-    [scopedTies, nowMs],
-  );
+  const daysLeft = nextDay ? countDaysBetween(todayKey, nextDay) : null;
+  const outlook =
+    daysLeft === null
+      ? `${team ? `Für ${team.shortName} ist` : 'Zurzeit ist'} kein weiterer Spieltag geplant`
+      : `Nächster Spieltag${team ? ` von ${team.shortName}` : ''} ${
+          daysLeft === 1 ? 'morgen' : `in ${daysLeft} Tagen`
+        }`;
+  const openTies = nextTies.filter((t) => isCurrentOrAhead(t));
+  // The club can have many matches on one day: the first one stands for all
+  const shownTies = team ? openTies : openTies.slice(0, 1);
 
-  const recentCompleted = useMemo(
-    () =>
-      scopedTies
-        .filter((t) => t.status === 'completed')
-        .sort(
-          (a, b) =>
-            new Date(b.scheduledAt).getTime() -
-            new Date(a.scheduledAt).getTime(),
-        )
-        .slice(0, selectedTeamId === 'all' ? 3 : 1),
-    [scopedTies, selectedTeamId],
-  );
-
-  const nextTeam = nextTie ? teamsById.get(nextTie.teamId) : undefined;
-  const nextVenue = nextTie
-    ? nextTie.venueOverride ?? venuesById.get(nextTie.venueId)
-    : undefined;
+  const chips = [
+    { id: 'all', label: 'Alle', isMyTeam: false },
+    ...orderedTeams.map((t) => ({
+      id: t.id,
+      label: getTeamChipLabel(t),
+      isMyTeam: t.id === myTeamId,
+    })),
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Main Broadcast Hero */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#111827]">
-        {/* Crisp solid architectural header with hairline red accent */}
-        <div className="bg-slate-950 px-5 py-4 text-white sm:px-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3.5">
-              <ClubLogo
-                size="lg"
-                surface="dark"
-                className="h-11 w-11 shrink-0 sm:h-12 sm:w-12"
-              />
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-2xs font-bold uppercase tracking-[0.14em] text-slate-400">
-                  <CalendarClock className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
-                  Heute spielfrei
-                </span>
-                <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">
-                  Nächstes Spiel im Blick
-                </h1>
-              </div>
-            </div>
-          </div>
-
-          {/* Equal Club-Wide Team Selector (Alle, BVM 1–7, J1–M5) */}
-          <div
-            className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap"
-            role="group"
-            aria-label="Mannschaft wählen"
+    <div className="space-y-5">
+      <section className="overflow-hidden rounded-2xl bg-slate-950 text-center text-white shadow-xs dark:ring-1 dark:ring-slate-800">
+        <div className="px-4 py-8 sm:py-11">
+          <CalendarX2
+            className="mx-auto h-10 w-10 text-slate-500 sm:h-12 sm:w-12"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <h1 className="mt-3 text-balance text-3xl font-black tracking-tight min-[360px]:text-4xl sm:text-5xl">
+            Heute spielfrei
+          </h1>
+          <p
+            className="mt-2 text-balance text-base font-semibold text-slate-300 sm:text-lg"
+            aria-live="polite"
           >
-            <button
-              type="button"
-              aria-pressed={selectedTeamId === 'all'}
-              onClick={() => setManualTeamId('all')}
-              className={`touch-manipulation min-h-[34px] shrink-0 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
-                selectedTeamId === 'all'
-                  ? 'bg-white text-slate-950'
-                  : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
-              }`}
-            >
-              Alle
-            </button>
-            {orderedTeams.map((team) => {
-              const isMy = team.id === myTeamId;
-              const active = selectedTeamId === team.id;
-              return (
-                <button
-                  key={team.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setManualTeamId(team.id)}
-                  className={`touch-manipulation inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
-                    active
-                      ? 'bg-white text-slate-950'
-                      : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
-                  }`}
-                >
-                  {isMy && (
-                    <Star
-                      className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{getTeamChipLabel(team)}</span>
-                </button>
-              );
-            })}
-          </div>
+            {outlook}
+          </p>
         </div>
-        <div className="h-[2px] bg-bvm-crimson dark:bg-bvm-red-dark" />
-
-        <div className="p-5 sm:p-7">
-          {nextTie ? (
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                  <span
-                    className={`rounded-md px-2 py-0.5 ${
-                      nextTie.isHome
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-                        : 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300'
-                    }`}
-                  >
-                    {nextTie.isHome ? 'Heim' : 'Auswärts'}
-                  </span>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {nextTeam?.division ?? 'BLV-NRW'} · Spieltag{' '}
-                    {nextTie.matchday}
-                  </span>
-                </div>
-
-                <div>
-                  <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl dark:text-white">
-                    <span className="inline-block">{nextTie.homeTeamName}</span>
-                    <span className="mx-2 text-base font-medium text-slate-400">
-                      vs.
-                    </span>
-                    <span className="inline-block">{nextTie.awayTeamName}</span>
-                  </h2>
-                  <p className="tabular-nums mt-1.5 text-sm font-medium text-slate-600 dark:text-slate-300">
-                    {formatGermanDate(nextTie.scheduledAt)} ·{' '}
-                    {formatGermanTime(nextTie.scheduledAt)}
-                  </p>
-                </div>
-
-                {nextVenue && (
-                  <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                    <span className="inline-flex items-start gap-1.5">
-                      <MapPin
-                        className="mt-0.5 h-4 w-4 shrink-0 text-bvm-crimson dark:text-bvm-crimson-accent"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        <strong className="font-semibold text-slate-950 dark:text-white">
-                          {nextVenue.name === 'Sporthalle' && nextVenue.street
-                            ? `Sporthalle ${nextVenue.street}`
-                            : nextVenue.name}
-                        </strong>
-                        {nextVenue.name === 'Sporthalle' && nextVenue.street
-                          ? ''
-                          : `, ${nextVenue.street}`}, {nextVenue.postalCode}{' '}
-                        {nextVenue.city}
-                      </span>
-                    </span>
-                    <a
-                      href={buildGoogleMapsUrl(nextVenue)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="press-scale inline-flex min-h-[32px] items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      <span>Maps</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-col items-start gap-4 lg:items-end">
-                <div>
-                  <div className="mb-1.5 text-3xs font-bold uppercase tracking-[0.14em] text-slate-400 lg:text-right">
-                    Countdown bis Aufschlag
-                  </div>
-                  <CountdownClock targetIso={nextTie.scheduledAt} />
-                </div>
-
-                <Link
-                  to={`/match/${nextTie.id}`}
-                  className="press-scale touch-manipulation inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-bvm-crimson px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-bvm-crimson-hover dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
-                >
-                  <span>Zur Spielvorschau</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-              {selectedTeamId === 'all'
-                ? 'In dieser Saison sind aktuell keine offenen Termine hinterlegt.'
-                : 'Für diese Mannschaft sind in dieser Staffel aktuell keine offenen Termine hinterlegt.'}
-            </div>
-          )}
-        </div>
+        <div className="h-[3px] bg-bvm-crimson dark:bg-bvm-red-dark" />
       </section>
 
-      {/* Recent Results Strip (Flat hairline rows, zero nested box clutter) */}
-      {recentCompleted.length > 0 && (
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-              <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-              Letzte Ergebnisse
-            </h2>
-            <Link
-              to={
-                selectedTeamId === 'all'
-                  ? '/spielplan?cat=all&team=all&status=completed'
-                  : `/spielplan?team=${selectedTeamId}&status=completed`
-              }
-              className="text-xs font-semibold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent"
+      <div
+        ref={chipBarRef}
+        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:justify-center"
+        role="group"
+        aria-label="Mannschaft wählen"
+      >
+        {chips.map(({ id, label, isMyTeam }) => {
+          const active = id === (team?.id ?? 'all');
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setManualTeamId(id)}
+              className={`touch-manipulation inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-lg border px-3 text-xs font-bold transition-colors ${
+                active
+                  ? 'border-transparent bg-slate-950 text-white dark:bg-white dark:text-slate-950'
+                  : 'border-slate-200 bg-white text-slate-600 hover:text-slate-950 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'
+              }`}
             >
-              Alle ansehen
-            </Link>
-          </div>
+              {isMyTeam && (
+                <Star
+                  className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400"
+                  aria-hidden="true"
+                />
+              )}
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
 
-          <div className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#111827]">
-            {recentCompleted.map((tie) => {
-              const summary = summarizeTie(tie);
-              const tMeta = teamsById.get(tie.teamId);
-              const look = RESULT_LOOK[summary.bvmOutcome];
-
-              return (
-                <Link
+      {(nextDay || lastTie) && (
+        <div className="grid grid-cols-1 gap-5 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+          {nextDay && (
+            <section className="min-w-0 space-y-2">
+              <div className="flex min-h-7 items-center justify-between gap-3 px-1">
+                <h2 className={HEADING_CLS}>Als Nächstes</h2>
+                {nextTies.length > shownTies.length && (
+                  <button
+                    type="button"
+                    onClick={() => onShowDay(nextDay)}
+                    className={LINK_CLS}
+                  >
+                    Alle {nextTies.length} Spiele
+                  </button>
+                )}
+              </div>
+              {shownTies.map((tie) => (
+                <MatchPreviewCard
                   key={tie.id}
-                  to={`/match/${tie.id}`}
-                  className={`flex items-center justify-between gap-3 border-l-4 ${look.stripe} px-4 py-3.5 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40`}
+                  tie={tie}
+                  venue={venuesById.get(tie.venueId)}
+                />
+              ))}
+            </section>
+          )}
+          {lastTie && (
+            <section className="min-w-0 space-y-2">
+              <div className="flex min-h-7 items-center justify-between gap-3 px-1">
+                <h2 className={HEADING_CLS}>Letztes Ergebnis</h2>
+                <Link
+                  to={withSeasonParam(
+                    team
+                      ? `/spielplan?team=${team.id}&status=completed`
+                      : '/spielplan?cat=all&team=all&status=completed',
+                  )}
+                  className={LINK_CLS}
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2 text-2xs font-semibold text-slate-500 dark:text-slate-400">
-                      <span className="tabular-nums">
-                        {formatGermanDate(tie.scheduledAt)}
-                      </span>
-                      {tMeta && (
-                        <span className="text-slate-700 dark:text-slate-300">
-                          {tMeta.shortName}
-                        </span>
-                      )}
-                      <span
-                        className={
-                          tie.isHome
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-sky-700 dark:text-sky-400'
-                        }
-                      >
-                        {tie.isHome ? 'Heim' : 'Auswärts'}
-                      </span>
-                    </div>
-                    <div className="text-sm font-bold text-slate-950 dark:text-white">
-                      <span className="inline-block">{tie.homeTeamName}</span>{' '}
-                      <span className="font-normal text-slate-400">vs.</span>{' '}
-                      <span className="inline-block">{tie.awayTeamName}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-3">
-                    <div className="text-right">
-                      <div className="tabular-nums text-base font-black text-slate-950 dark:text-white">
-                        {summary.bvmOutcome === 'pending'
-                          ? '– : –'
-                          : `${summary.homeMatches} : ${summary.awayMatches}`}
-                      </div>
-                      <div
-                        className={`text-3xs font-bold uppercase tracking-wider ${look.text}`}
-                      >
-                        {look.label}
-                      </div>
-                    </div>
-                    <ArrowRight
-                      className="hidden h-4 w-4 text-slate-300 sm:block dark:text-slate-600"
-                      aria-hidden="true"
-                    />
-                  </div>
+                  Alle ansehen
                 </Link>
-              );
-            })}
-          </div>
-        </section>
+              </div>
+              <MatchPreviewCard
+                tie={lastTie}
+                venue={venuesById.get(lastTie.venueId)}
+              />
+            </section>
+          )}
+        </div>
       )}
     </div>
   );

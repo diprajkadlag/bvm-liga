@@ -4,7 +4,7 @@ const TIES = '**/data/2026-27/ties.json';
 
 for (const { name, address, content } of [
   { name: 'Teams', address: '#/teams', content: 'Mannschaften' },
-  { name: 'Live', address: '#/live', content: 'Nächstes Spiel im Blick' },
+  { name: 'Live', address: '#/live', content: 'Heute spielfrei' },
   { name: 'Spielplan', address: '#/spielplan', content: 'Spielplan' },
   { name: 'Match', address: '#/match/2026-27-bvm-7-m3802', content: 'Tbd. Osterfeld 2' },
 ]) {

@@ -16,7 +16,7 @@ const ADDRESSES: Record<string, [address: string, text: string][]> = {
     ['#/gibt-es-nicht', '1. BV Mülheim 7'],
   ],
   Live: [
-    ['#/live', 'Nächstes Spiel im Blick'],
+    ['#/live', 'Heute spielfrei'],
     ['#/live?date=2026-12-19', '10 Begegnungen an diesem Spieltag'],
     ['#/live?date=2027-01-16', '6 Begegnungen an diesem Spieltag'],
   ],

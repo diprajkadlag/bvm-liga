@@ -141,8 +141,8 @@ export const DOC_SCREENSHOTS: Record<DocScreenshotKey, DocScreenshotMeta> = {
   },
   liveTab: {
     src: assetUrl('docs/06-live-tab.webp'),
-    alt: 'BVM Liga Live-Tab mit scrollbarer Datumsleiste, Team-Auswahl und Vorschau auf das nächste Spiel',
-    caption: 'Live-Tab mit scrollbarer Datumsleiste & Vorschau',
+    alt: 'BVM Liga Live-Tab an einem spielfreien Tag mit Datumsleiste, Team-Auswahl, nächstem Spiel und letztem Ergebnis',
+    caption: 'Live-Tab an einem spielfreien Tag',
   },
   lineupPlanner: {
     src: assetUrl('docs/07-lineup-planner.webp'),

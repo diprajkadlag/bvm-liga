@@ -768,8 +768,10 @@ export function AppDocumentationSection() {
                 <p>
                   Der Tab <strong>Live</strong> zeigt alle Spiele von heute,
                   laufende Spiele in Echtzeit und ganz oben. Ist heute kein
-                  Spiel, siehst du <strong>„Heute spielfrei“</strong> mit
-                  Countdown zum nächsten Aufschlag und den letzten Ergebnissen.
+                  Spiel, steht dort groß <strong>„Heute spielfrei“</strong>.
+                  Darunter siehst du, in wie vielen Tagen der nächste Spieltag
+                  ist, das nächste Spiel mit seiner Halle und das letzte
+                  Ergebnis.
                 </p>
                 <ol className="space-y-2.5">
                   <DocStep num="1">
@@ -784,9 +786,9 @@ export function AppDocumentationSection() {
                     hier schon automatisch ausgewählt.
                   </DocStep>
                   <DocStep num="3">
-                    Tippe auf <strong>„Zur Spielvorschau →“</strong> (oder eine
-                    laufende Begegnung), um sofort den Live-Stand aller
-                    Einzelspiele zu sehen.
+                    Tippe auf ein <strong>Spiel</strong>, um alle Einzelspiele
+                    zu sehen. Läuft das Spiel gerade, siehst du den Live-Stand.{' '}
+                    <strong>„Route“</strong> zeigt dir den Weg zur Halle.
                   </DocStep>
                 </ol>
                 <DocTippBox>

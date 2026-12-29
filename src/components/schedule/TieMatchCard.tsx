@@ -36,6 +36,7 @@ import {
 import { buildSingleTieIcs, downloadIcsFile } from '../../utils/icsExport';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
 import { OfficialCommentList } from '../match/OfficialCommentList';
+import { StreetAndCity } from './StreetAndCity';
 
 interface TieMatchCardProps {
   tie: Tie;
@@ -150,11 +151,6 @@ export const TieMatchCard = memo(function TieMatchCard({
           ? `Sporthalle ${displayVenue.street}`
           : displayVenue.name
       }${displayVenue.city ? `, ${displayVenue.city}` : ''}`
-    : getNoHallText(tie);
-  const address = displayVenue
-    ? [displayVenue.street || displayVenue.name, displayVenue.city]
-        .filter(Boolean)
-        .join(', ')
     : getNoHallText(tie);
 
   const handleDownloadIcs = () => {
@@ -390,7 +386,7 @@ export const TieMatchCard = memo(function TieMatchCard({
           }`}
         >
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 text-balance break-words">{address}</span>
+          <StreetAndCity tie={tie} venue={venue} />
         </p>
 
         {/* Footer Metadata & Zero-Navigation Quick Actions */}

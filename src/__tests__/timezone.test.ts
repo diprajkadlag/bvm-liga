@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countDaysBetween,
   formatGermanDate,
   formatGermanShortDate,
   formatGermanTime,
@@ -9,7 +10,6 @@ import {
   formatReportDateTime,
   getBerlinDateKey,
   getBerlinMonthKey,
-  getCountdownParts,
   isMatchTodayBerlin,
 } from '../domain/timezone';
 
@@ -84,35 +84,13 @@ describe('German date of a match', () => {
   });
 });
 
-describe('Countdown to the next match', () => {
-  it('counts real hours over the change to summer time', () => {
-    // From 18:00 to 18:00 of the next day the night has one hour less
-    expect(
-      getCountdownParts(
-        '2027-03-28T18:00:00+02:00',
-        new Date('2027-03-27T18:00:00+01:00'),
-      ),
-    ).toEqual({ days: 0, hours: 23, minutes: 0, seconds: 0, isPast: false });
-  });
-
-  it('counts real hours over the change to winter time', () => {
-    expect(
-      getCountdownParts(
-        '2026-10-25T18:00:00+01:00',
-        new Date('2026-10-24T18:00:00+02:00'),
-      ),
-    ).toEqual({ days: 1, hours: 1, minutes: 0, seconds: 0, isPast: false });
-  });
-
-  it('is over at the start of the match and with a broken date', () => {
-    const over = { days: 0, hours: 0, minutes: 0, seconds: 0, isPast: true };
-    const start = '2027-01-16T17:00:00+01:00';
-    expect(getCountdownParts(start, new Date(start))).toEqual(over);
-    expect(getCountdownParts('bald', new Date(start))).toEqual(over);
-    expect(getCountdownParts(start, new Date('2027-01-16T15:59:59Z'))).toEqual({
-      ...over,
-      seconds: 1,
-      isPast: false,
-    });
+describe('Days until the next matchday', () => {
+  it.each([
+    ['the next day', '2027-01-16', '2027-01-17', 1],
+    ['over the new year', '2026-12-29', '2027-01-09', 11],
+    ['over the change to summer time', '2027-03-27', '2027-03-29', 2],
+    ['over the change to winter time', '2026-10-24', '2026-10-26', 2],
+  ])('are counted like in a calendar (%s)', (_name, from, to, days) => {
+    expect(countDaysBetween(from, to)).toBe(days);
   });
 });

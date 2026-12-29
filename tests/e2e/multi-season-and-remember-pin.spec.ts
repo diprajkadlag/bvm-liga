@@ -6,7 +6,7 @@ test('switches seasons, locks archived season read-only with PDF export, and per
   page,
 }) => {
   await page.goto('#/live');
-  await expect(page.getByText('Nächstes Spiel im Blick')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Heute spielfrei' })).toBeVisible();
 
   // Season switcher must fit cleanly with zero horizontal overflow on 375px & 1280px
   const switcher = page.getByLabel('Saison wählen');

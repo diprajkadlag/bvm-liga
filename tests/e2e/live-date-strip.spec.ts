@@ -48,6 +48,6 @@ test('Live page date strip scrolls horizontally and opens past & upcoming matchd
     'true',
   );
   await expect(
-    page.getByRole('heading', { name: 'Nächstes Spiel im Blick' }),
+    page.getByRole('heading', { name: 'Heute spielfrei' }),
   ).toBeVisible();
 });

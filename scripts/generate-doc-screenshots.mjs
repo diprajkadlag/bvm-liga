@@ -492,7 +492,7 @@ async function main() {
 
     // 6. Live Tab with horizontal date strip
     await page.goto(`${BASE_URL}#/live`, { waitUntil: 'domcontentloaded' });
-    await page.getByText('Nächstes Spiel im Blick').waitFor();
+    await page.getByRole('heading', { name: 'Heute spielfrei' }).waitFor();
     await page.evaluate(() => window.scrollTo(0, 0));
     await captureAnnotatedShot(page, converterPage, {
       name: '06-live-tab',
@@ -513,7 +513,7 @@ async function main() {
         },
         {
           num: 3,
-          locator: page.getByRole('link', { name: /Zur Spielvorschau/i }),
+          locator: page.getByRole('article').first(),
           pos: 'top-right',
           offsetX: -4,
         },

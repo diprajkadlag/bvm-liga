@@ -115,8 +115,111 @@ describe('Live page on a matchday (Saturday, 16 January 2027)', () => {
     ]);
     expect(await screen.findByText('Heute spielfrei')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /VfB GW Mülheim 5/ }),
+      screen.getByRole('link', { name: /VfB GW Mülheim 5/ }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Live page on a day without a match (Friday, 15 January 2027)', () => {
+  const NOW = '2027-01-15T20:00:00+01:00';
+  const TEAM_5 = makeTeam({
+    id: 'bvm-5',
+    number: 5,
+    name: '1. BV Mülheim 5',
+    shortName: 'BVM 5',
+  });
+  const teams = [TEAM_5, TEAM_6, makeTeam()];
+  const nextOf6 = makeTie({
+    id: 'next-6',
+    teamId: 'bvm-6',
+    homeTeamName: '1. BV Mülheim 6',
+    awayTeamName: 'Homberger TV 2',
+    scheduledAt: '2027-01-16T18:00:00+01:00',
+  });
+  const lastOf7 = makeTie({
+    id: 'last-7',
+    status: 'completed',
+    disciplines: WON,
+    scheduledAt: '2026-12-19T17:00:00+01:00',
+  });
+  const section = (name: string) =>
+    within(screen.getByRole('heading', { name }).closest('section')!);
+
+  it('tells how many days are left, for the club and for each team', async () => {
+    openPage(
+      '#/live',
+      NOW,
+      [
+        nextOf6,
+        makeTie({ id: 'next-7', scheduledAt: '2027-01-23T17:00:00+01:00' }),
+        lastOf7,
+      ],
+      teams,
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Heute spielfrei' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Nächster Spieltag morgen')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'BVM 7' }));
+    expect(
+      screen.getByText('Nächster Spieltag von BVM 7 in 8 Tagen'),
+    ).toBeInTheDocument();
+    expect(
+      section('Als Nächstes').getByRole('link', { name: /Tbd\. Osterfeld 2/ }),
+    ).toHaveAttribute('href', '#/match/next-7');
+    expect(section('Letztes Ergebnis').getByText('Sieg')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'BVM 5' }));
+    expect(
+      screen.getByText('Für BVM 5 ist kein weiterer Spieltag geplant'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Als Nächstes')).not.toBeInTheDocument();
+    expect(screen.queryByText('Letztes Ergebnis')).not.toBeInTheDocument();
+  });
+
+  it('shows the place of the next match and the way to the hall', async () => {
+    openPage('#/live', NOW, [makeTie()]);
+    await screen.findByText('Heute spielfrei');
+    const next = section('Als Nächstes');
+    expect(next.getByRole('article')).toHaveTextContent(
+      'Ludwig-Wolker-Str. 35, Mülheim an der Ruhr',
+    );
+    expect(next.getByRole('link', { name: 'Route zu Sporthalle' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('google.com/maps'),
+    );
+  });
+
+  it('opens all matches of the next matchday, also with a favourite team', async () => {
+    localStorage.setItem('bvm_liga_my_team_v1', 'bvm-7');
+    openPage('#/live', NOW, [nextOf6, makeTie({ id: 'next-7' })], teams);
+    expect(
+      await screen.findByText('Nächster Spieltag von BVM 7 morgen'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Alle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Alle 2 Spiele' }));
+
+    await screen.findByRole('heading', { name: 'Samstag, 16. Januar 2027' });
+    expect(screen.getByRole('button', { name: 'Alle (2)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+  });
+
+  it('does not take a walkover of a later day for the last result', async () => {
+    openPage('#/live', NOW, [
+      makeTie({ status: 'completed', disciplines: WON }),
+      lastOf7,
+    ]);
+    expect(
+      await screen.findByText('Zurzeit ist kein weiterer Spieltag geplant'),
+    ).toBeInTheDocument();
+    expect(section('Letztes Ergebnis').getByRole('link', { name: /Osterfeld/ })).toHaveAttribute(
+      'href',
+      '#/match/last-7',
+    );
   });
 });
 

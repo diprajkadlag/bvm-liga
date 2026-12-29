@@ -246,6 +246,13 @@ export function LivePage() {
             ties={ties}
             teamsById={teamsById}
             venuesById={venuesById}
+            todayKey={todayKey}
+            onShowDay={(dateKey) => {
+              handleSelectDate(dateKey);
+              // The reader asked for all matches of the day, not only for "my team"
+              setShowAllActive(true);
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }}
           />
         )
       ) : (

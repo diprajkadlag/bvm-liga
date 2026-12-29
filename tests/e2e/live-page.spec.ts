@@ -71,6 +71,41 @@ test.describe('Saturday 16 January 2027, 19:30', () => {
   });
 });
 
+test('a day without a match says so first, and shows the next matches and the last result', async ({
+  page,
+}) => {
+  await page.goto('#/live');
+  const title = page.getByRole('heading', { level: 1, name: HERO_WITHOUT_MATCH });
+  await expect(title).toBeVisible();
+  await expect(page.getByText('Nächster Spieltag in 12 Tagen')).toBeVisible();
+
+  // No other text of the page is as large as this one
+  const larger = await title.evaluate((heading) => {
+    const sizeOf = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+    return Array.from(document.querySelectorAll('main *'))
+      .filter((el) => el !== heading && sizeOf(el) >= sizeOf(heading))
+      .map((el) => el.outerHTML.slice(0, 80));
+  });
+  expect(larger).toEqual([]);
+
+  const next = page.locator('section', { has: page.getByRole('heading', { name: 'Als Nächstes' }) });
+  const last = page.locator('section', { has: page.getByRole('heading', { name: 'Letztes Ergebnis' }) });
+  await expect(next.getByRole('article')).toHaveCount(1);
+  await expect(last.getByRole('article')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'BVM 7', exact: true }).click();
+  await expect(page.getByText('Nächster Spieltag von BVM 7 in 19 Tagen')).toBeVisible();
+  await expect(next.getByRole('article')).toContainText('Friesenplatz 1, Duisburg');
+  await expect(next.getByRole('link', { name: /^Route zu/ })).toBeVisible();
+  await expect(last.locator('a[href="#/match/2026-27-bvm-7-m3802"]')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Alle', exact: true }).click();
+  await next.getByRole('button', { name: 'Alle 7 Spiele' }).click();
+  await expect(page).toHaveURL(/#\/live\?date=2027-01-09$/);
+  await expect(page.getByText('7 Begegnungen an diesem Spieltag')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Sa 9.1.' })).toBeInViewport();
+});
+
 test('a live match appears today, also when it was planned for another day', async ({ page }) => {
   await page.goto('#/live');
   await expect(page.getByText(HERO_WITHOUT_MATCH)).toBeVisible();

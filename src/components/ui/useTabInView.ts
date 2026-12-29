@@ -7,7 +7,7 @@ import { useLayoutEffect, useState } from 'react';
 export function useTabInView(activeTab: string) {
   const [bar, setBar] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    const tab = bar?.querySelector('[aria-selected="true"]');
+    const tab = bar?.querySelector('[aria-selected="true"], [aria-pressed="true"]');
     if (!bar || !tab) return;
     const barBox = bar.getBoundingClientRect();
     const tabBox = tab.getBoundingClientRect();
