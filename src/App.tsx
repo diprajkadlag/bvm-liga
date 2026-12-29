@@ -67,7 +67,8 @@ function MatchRoute() {
     next.set('season', season.id);
     return <Navigate to={`/match/${tieId}?${next}`} replace />;
   }
-  return <MatchDetailPage />;
+  // A link to another match starts anew: no window of the first match stays open
+  return <MatchDetailPage key={tieId} />;
 }
 
 /** The link "Anleitung" also works when the page is already open. */

@@ -80,8 +80,12 @@ const waitForHistory = () =>
  * Opens the app on a match and unlocks it with the demo PIN. `entered` is what the
  * captain has already entered on this phone.
  */
-async function openMatchAsCaptain(tie: Tie, entered?: Partial<Tie>) {
-  stubLeagueFetch({ ties: [tie], teams: [TEAM] });
+async function openMatchAsCaptain(
+  tie: Tie,
+  entered?: Partial<Tie>,
+  otherTies: Tie[] = [],
+) {
+  stubLeagueFetch({ ties: [tie, ...otherTies], teams: [TEAM] });
   if (entered) {
     localStorage.setItem(
       getSeasonStorageKey(),
@@ -737,6 +741,25 @@ describe('Match page of a captain', () => {
     await pressBack();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByText('Kapitän-Steuerung')).toBeVisible();
+  });
+
+  it('a link to another match closes the window of the first match', async () => {
+    const other = makeTie({ id: '2026-27-bvm-7-m101', awayTeamName: 'SV Hamborn 2' });
+    const { user } = await openMatchAsCaptain(makeTie(), undefined, [other]);
+    await user.click(screen.getByRole('button', { name: /^Aufstellung \(alle 8/ }));
+    await user.type(
+      screen.getByLabelText('Anderen BVM-Spielernamen eingeben'),
+      'Lukas Weber{Enter}',
+    );
+    // Also when the captain does not want to lose the names: they would go to the wrong match
+    confirm.mockReturnValue(false);
+    await act(async () => {
+      window.location.hash = `#/match/${other.id}`;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect((await screen.findAllByText('SV Hamborn 2'))[0]).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(readLocalOverrides()).toEqual({});
   });
 
   it('a running match runs again when "Kampflos" is taken back', async () => {
