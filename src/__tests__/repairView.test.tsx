@@ -88,11 +88,17 @@ describe('Long schedule', () => {
 
   it('is complete when somebody prints at once', async () => {
     openPage('#/spielplan', manyTies);
-    await screen.findByText('Gegner 0');
-    act(() => {
+    // The print comes in the same moment in which the first match appears
+    let printed = 0;
+    const observer = new MutationObserver(() => {
+      if (printed > 0 || matchCount() === 0) return;
       window.dispatchEvent(new Event('beforeprint'));
+      printed = matchCount();
     });
-    expect(matchCount()).toBe(60);
+    observer.observe(document.body, { childList: true, subtree: true });
+    await waitFor(() => expect(printed).toBeGreaterThan(0));
+    observer.disconnect();
+    expect(printed).toBe(60);
   });
 });
 

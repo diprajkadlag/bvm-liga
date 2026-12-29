@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSavedScrollY } from '../layout/usePageChange';
 
@@ -34,14 +34,17 @@ export function useGrowingCount(
     const timer = window.setTimeout(() =>
       setDrawn({ listKey, count: count + STEP }),
     );
-    // A print does not wait for the next steps
+    return () => window.clearTimeout(timer);
+  }, [isComplete, listKey, count, total]);
+
+  // A print does not wait for the next steps. A layout effect listens from the
+  // first moment, so no print can come too early.
+  useLayoutEffect(() => {
+    if (isComplete) return;
     const drawAll = () => flushSync(() => setDrawn({ listKey, count: total }));
     window.addEventListener('beforeprint', drawAll);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('beforeprint', drawAll);
-    };
-  }, [isComplete, listKey, count, total]);
+    return () => window.removeEventListener('beforeprint', drawAll);
+  }, [isComplete, listKey, total]);
 
   return isComplete ? total : count;
 }
