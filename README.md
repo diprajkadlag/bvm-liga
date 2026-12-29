@@ -152,7 +152,7 @@ Dank **Hash Routing** (`#/live`, `#/spielplan`, `#/match/...`) und zentralem `as
 
 `scripts/sync-schedule.mjs` holt Spielplan, Ergebnisse, Tabellen, Hallen, Meldelisten und Kommentare von dbv.turnier.de. GitHub startet das Skript mit `.github/workflows/sync-data.yml` jeden Tag gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr (im Sommer eine Stunde später). Zwischendurch geht es von Hand: auf GitHub unter **Actions → Sync Schedule & Official Results → Run workflow** oder am eigenen Rechner mit `npm run sync:dbv`.
 
-Für jeden Gegner, gegen den noch ein Spiel ansteht, liest das Skript auch die Meldeliste. In `public/data/<saison>/opponents.json` stehen davon nur Ranglistennummer und Name. Nach dem letzten Spiel gegen eine Mannschaft fällt ihre Liste weg.
+Für jeden Gegner, gegen den noch ein Spiel ansteht, liest das Skript auch die Meldeliste. In den letzten 8 Tagen vor einem Spiel liest es die Liste bei jedem Lauf, sonst einmal pro Woche. In `public/data/<saison>/opponents.json` stehen davon nur Ranglistennummer und Name. Nach dem letzten Spiel gegen eine Mannschaft fällt ihre Liste weg.
 
 So bleiben richtige Daten erhalten:
 1. **Nur die aktive Saison:** Welche Saison, welches Turnier und welcher Verein gemeint sind, steht nur in `public/data/seasons.json`. Eine archivierte Saison ändert der automatische Abgleich nicht.

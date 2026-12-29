@@ -545,9 +545,31 @@ export function mergeMatchComments(previous, incoming, ties, isUnread) {
 /** Nobody plays this match any more. */
 const isOver = (tie) => tie.status === 'completed' || tie.status === 'cancelled';
 
+const DAY_MS = 24 * 3_600_000;
+
 /**
- * Player lists of the opponents in matches that are still open. A list that is not
- * readable this time, or that is empty, does not replace the one of the last run.
+ * The opponents whose player list is read in this run: a missing list, the lists for the
+ * matches of the next 8 days, and a seventh of the others. So turnier.de gets few
+ * requests, and no list is older than a week.
+ */
+export function selectOpponentsToRead(ties, stored, now = Date.now()) {
+  const open = ties.filter((t) => !isOver(t));
+  const soon = new Set(
+    open
+      .filter((t) => Date.parse(t.scheduledAt) - now < 8 * DAY_MS)
+      .map((t) => t.opponentName),
+  );
+  const weekday = Math.floor(now / DAY_MS) % 7;
+  const weekdayOf = (name) =>
+    [...name].reduce((sum, letter) => sum + letter.codePointAt(0), 0) % 7;
+  return [...new Set(open.map((t) => t.opponentName))].filter(
+    (name) => !stored[name] || soon.has(name) || weekdayOf(name) === weekday,
+  );
+}
+
+/**
+ * Player lists of the opponents in matches that are still open. A list that was not
+ * read this time, or that is empty, does not replace the stored one.
  */
 export function mergeOpponents(previous, incoming, ties) {
   const isFilled = (list) => Boolean(list?.men.length || list?.women.length);
@@ -1443,6 +1465,7 @@ async function syncFromDbvTurnier(
   clubId,
   seasonMeta,
   knownTeams = [],
+  knownOpponents = {},
 ) {
   const { load } = await import('cheerio');
   const baseUrl = 'https://dbv.turnier.de';
@@ -1995,9 +2018,9 @@ async function syncFromDbvTurnier(
   }
 
   // 7. Fetch the players of the opponents, only for the matches that are still open
-  const opponentNames = [
-    ...new Set(cleanTies.filter((t) => !isOver(t)).map((t) => t.opponentName)),
-  ].filter((name) => !clubTeamsMeta.some((t) => t.name === name));
+  const opponentNames = selectOpponentsToRead(cleanTies, knownOpponents).filter(
+    (name) => !clubTeamsMeta.some((t) => t.name === name),
+  );
   const unknownOpponents = opponentNames.filter((name) => !teamNumberByName.has(name));
   if (unknownOpponents.length > 0) {
     warn(
@@ -2022,7 +2045,7 @@ async function syncFromDbvTurnier(
     },
   );
   console.log(
-    `[sync:dbv] Meldelisten von ${Object.keys(opponents).length} der ${opponentNames.length} Gegner mit offenen Spielen.`,
+    `[sync:dbv] Meldelisten von ${Object.keys(opponents).length} Gegnern gelesen. Jede andere Liste kommt innerhalb einer Woche dran.`,
   );
 
   return {
@@ -2164,6 +2187,7 @@ async function runCli() {
       clubId,
       { id: activeSeason.id, shortLabel: seasonLabel },
       readExisting(teamsPath),
+      readExisting(opponentsPath),
     );
 
     if (synced.ties.length === 0) {

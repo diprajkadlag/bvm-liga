@@ -313,8 +313,19 @@ describe('Next sync: the association changed a result', () => {
 describe('Player lists of the opponents', () => {
   const NAME = 'Homberger TV 2';
   const readOpponents = () => OpponentPlayersSchema.parse(readFile('opponents'));
+  const RealDate = Date;
+  const setDaysBeforeMatch = (days: number) => {
+    const now = RealDate.parse('2027-01-16T17:00:00+01:00') - days * 24 * 3_600_000;
+    vi.stubGlobal(
+      'Date',
+      class extends RealDate {
+        static now = () => now;
+      },
+    );
+  };
 
   beforeEach(() => {
+    setDaysBeforeMatch(6);
     // Each team name in the table of the group links to the page of the team
     site.table = TABLE_PAGE.replace(
       'Tbd. Osterfeld 2',
@@ -354,6 +365,21 @@ describe('Player lists of the opponents', () => {
     expect(lines.join('\n')).toContain(`Gegner ohne Eintrag in einer Tabelle`);
     expect(lines.join('\n')).toContain(NAME);
     expect(readOpponents()).toEqual(before);
+  });
+
+  it('reads a stored list again before the match, and else once in a week', async () => {
+    const isReadBefore = async (days: number) => {
+      setDaysBeforeMatch(days);
+      site.requested.length = 0;
+      await runSync();
+      return site.requested.some((r) => /^teamrankingplayers.*tid=309$/.test(r));
+    };
+    expect(await isReadBefore(60)).toBe(true);
+    const nextWeek = [];
+    for (let days = 59; days > 52; days--) nextWeek.push(await isReadBefore(days));
+    expect(nextWeek.filter(Boolean)).toHaveLength(1);
+    expect(await isReadBefore(7)).toBe(true);
+    expect(await isReadBefore(6)).toBe(true);
   });
 
   it('drops the list after the last match against this team', async () => {
