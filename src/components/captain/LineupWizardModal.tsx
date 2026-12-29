@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -16,12 +17,14 @@ import {
   collectEnteredOpponentNames,
   countPlayerNominations,
 } from '../../domain/guestLineup';
+import { getOwnPlayerChoices, playersForGame } from '../../domain/playerChoices';
 import {
   DISCIPLINE_META,
   getDisciplineOrderForTie,
   type DisciplineCode,
   type DisciplineMatch,
-  type RankedRosterEntry,
+  type PlayerChoice,
+  type PlayerChoices,
   type Team,
   type TeamRoster,
 } from '../../types/domain';
@@ -42,6 +45,8 @@ interface LineupWizardModalProps {
   bvmTeam?: Team;
   allTeams: Team[];
   rostersByTeamId: Map<string, TeamRoster>;
+  /** Not there when turnier.de has no list of this team */
+  opponentPlayers?: PlayerChoices;
   opponentSlotsFromGuest: Set<DisciplineCode>;
   /** Off after the end of a match: nobody can change its lineup any more */
   checkRules?: boolean;
@@ -78,55 +83,6 @@ function hasSameNames(a: string[], b: string[]): boolean {
   );
 }
 
-function getRosterEntries(
-  team: Team | undefined,
-  rostersByTeamId: Map<string, TeamRoster>,
-): { men: RankedRosterEntry[]; women: RankedRosterEntry[] } {
-  if (!team) return { men: [], women: [] };
-  const fromMap = rostersByTeamId.get(team.id);
-  if (fromMap) return { men: fromMap.men, women: fromMap.women };
-  return {
-    men: team.roster
-      .filter((p) => p.gender === 'm')
-      .map((p, idx) => {
-        const localRank = p.rank ?? idx + 1;
-        return {
-          id: p.id,
-          teamNumber: team.number,
-          vrlRank: localRank,
-          rangCode: `${team.number}-${localRank}`,
-          teamLocalRank: localRank,
-          rank: localRank,
-          gender: 'M' as const,
-          name: `${p.firstName} ${p.lastName}`,
-          firstName: p.firstName,
-          lastName: p.lastName,
-          aktiv: true,
-          bemerkungen: '',
-        };
-      }),
-    women: team.roster
-      .filter((p) => p.gender === 'w')
-      .map((p, idx) => {
-        const localRank = p.rank ?? idx + 1;
-        return {
-          id: p.id,
-          teamNumber: team.number,
-          vrlRank: localRank,
-          rangCode: `${team.number}-${localRank}`,
-          teamLocalRank: localRank,
-          rank: localRank,
-          gender: 'F' as const,
-          name: `${p.firstName} ${p.lastName}`,
-          firstName: p.firstName,
-          lastName: p.lastName,
-          aktiv: true,
-          bemerkungen: '',
-        };
-      }),
-  };
-}
-
 export function LineupWizardModal({
   disciplines,
   homeTeamName,
@@ -136,6 +92,7 @@ export function LineupWizardModal({
   bvmTeam,
   allTeams,
   rostersByTeamId,
+  opponentPlayers,
   opponentSlotsFromGuest,
   checkRules = true,
   onSaveAll,
@@ -150,6 +107,7 @@ export function LineupWizardModal({
   const bodyRef = useRef<HTMLDivElement>(null);
   const stepTitleRef = useRef<HTMLHeadingElement>(null);
   const customNameRef = useRef<HTMLInputElement>(null);
+  const opponentTitleRef = useRef<HTMLHeadingElement>(null);
 
   const [stepIdx, setStepIdx] = useState(0);
   const [draft, setDraft] = useState<DisciplineMatch[]>(() =>
@@ -225,8 +183,8 @@ export function LineupWizardModal({
     () => countPlayerNominations(draft, isHomeBvm),
     [draft, isHomeBvm],
   );
-  const enteredOpponentNames = useMemo(
-    () => collectEnteredOpponentNames(draft, isHomeBvm),
+  const opponentNominationCounts = useMemo(
+    () => countPlayerNominations(draft, !isHomeBvm),
     [draft, isHomeBvm],
   );
 
@@ -239,22 +197,34 @@ export function LineupWizardModal({
     [draft, bvmKey],
   );
 
-  const primaryRoster = useMemo(
-    () => getRosterEntries(bvmTeam, rostersByTeamId),
+  const ownChoices = useMemo(
+    () => getOwnPlayerChoices(bvmTeam, rostersByTeamId),
     [bvmTeam, rostersByTeamId],
   );
+  const ownHelpers = playersForGame(activeCode, ownChoices.fromOtherTeams);
+  const opponentList = playersForGame(activeCode, opponentPlayers);
+  const opponentHelpers = playersForGame(
+    activeCode,
+    opponentPlayers?.fromOtherTeams,
+  );
 
-  const lowerTeamSubs = useMemo(() => {
-    if (!bvmTeam) return [];
-    return lowerTeamsOf(bvmTeam, allTeams).flatMap((t) => {
-      const r = getRosterEntries(t, rostersByTeamId);
-      return [...r.men, ...r.women]
-        .filter((p) =>
-          activeMeta.allowedGenders.includes(p.gender.toLowerCase() as 'm' | 'w'),
-        )
-        .map((p) => ({ ...p, teamShort: t.shortName }));
-    });
-  }, [bvmTeam, allTeams, rostersByTeamId, activeMeta.allowedGenders]);
+  const helperNames = ownHelpers.map((p) => p.name);
+  const lowerTeamSubs = bvmTeam
+    ? lowerTeamsOf(bvmTeam, allTeams).flatMap((t) =>
+        playersForGame(activeCode, getOwnPlayerChoices(t, rostersByTeamId))
+          .filter((p) => !helperNames.includes(p.name))
+          .map((p) => ({ ...p, teamShort: t.shortName })),
+      )
+    : [];
+
+  // Names that the lists do not offer, for example typed by hand
+  const listedOpponentNames = [...opponentList, ...opponentHelpers].map(
+    (p) => p.name,
+  );
+  const otherOpponentNames = collectEnteredOpponentNames(
+    draft,
+    isHomeBvm,
+  ).filter((name) => !listedOpponentNames.includes(name));
 
   const ruleCheck = useMemo(() => {
     if (!bvmTeam || !checkRules) return null;
@@ -302,21 +272,17 @@ export function LineupWizardModal({
     setDraft((prev) => prev.map((d, i) => (i === stepIdx ? updater(d) : d)));
   };
 
-  const toggleBvmPlayer = (fullName: string) => {
+  const togglePlayer = (side: typeof bvmKey, name: string) => {
     updateActiveDisc((d) => {
-      const next = [...d[bvmKey]];
-      const existingIdx = next.findIndex((p) => p === fullName);
+      const next = [...d[side]];
+      const existingIdx = next.indexOf(name);
       if (existingIdx !== -1) {
         next[existingIdx] = '';
       } else {
         const emptyIdx = next.findIndex((p) => !p.trim());
-        if (emptyIdx !== -1) {
-          next[emptyIdx] = fullName;
-        } else {
-          next[next.length - 1] = fullName;
-        }
+        next[emptyIdx !== -1 ? emptyIdx : next.length - 1] = name;
       }
-      return { ...d, [bvmKey]: next };
+      return { ...d, [side]: next };
     });
   };
 
@@ -336,17 +302,6 @@ export function LineupWizardModal({
     });
   };
 
-  const tapOpponentReuseChip = (name: string) => {
-    updateActiveDisc((d) => {
-      const next = [...d[oppKey]];
-      if (next.includes(name)) return d;
-      const emptyIdx = next.findIndex((p) => !p.trim());
-      if (emptyIdx !== -1) next[emptyIdx] = name;
-      else next[next.length - 1] = name;
-      return { ...d, [oppKey]: next };
-    });
-  };
-
   const typeCustomBvmName = (name: string) => {
     setCustomBvmName(name);
     setShowNoPlaceHint(false);
@@ -355,7 +310,7 @@ export function LineupWizardModal({
   const handleAddCustomBvm = () => {
     const name = customBvmName.trim();
     if (!name) return;
-    if (!bvmPlayers.includes(name)) toggleBvmPlayer(name);
+    if (!bvmPlayers.includes(name)) togglePlayer(bvmKey, name);
     typeCustomBvmName('');
   };
 
@@ -388,6 +343,12 @@ export function LineupWizardModal({
     if (takeTypedName()) setStepIdx(nextIdx);
   };
 
+  // The own list can be long, and the opponent stands below it
+  const goToOpponent = () => {
+    opponentTitleRef.current?.scrollIntoView?.({ block: 'start' });
+    opponentTitleRef.current?.focus({ preventScroll: true });
+  };
+
   const handleSave = async () => {
     const complete = takeTypedName();
     if (!complete) return;
@@ -418,19 +379,32 @@ export function LineupWizardModal({
     }
   };
 
-  const renderRosterButtons = (entries: RankedRosterEntry[]) => (
+  const renderCount = (count: number, selected: boolean) =>
+    count > 0 && (
+      <span
+        className={`tabular-nums rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+          selected
+            ? 'bg-white/20'
+            : count >= 2
+              ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300'
+              : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+        }`}
+      >
+        {count}×
+      </span>
+    );
+
+  const renderOwnPlayers = (players: PlayerChoice[], showPlace = true) => (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {entries.map((p) => {
-        const fullName = `${p.firstName} ${p.lastName}`;
-        const selected = bvmPlayers.includes(fullName);
-        const count = nominationCounts.get(fullName) ?? 0;
+      {players.map((p, idx) => {
+        const selected = bvmPlayers.includes(p.name);
 
         return (
           <button
-            key={p.id}
+            key={`${p.rangCode} ${p.name}`}
             type="button"
             aria-pressed={selected}
-            onClick={() => toggleBvmPlayer(fullName)}
+            onClick={() => togglePlayer(bvmKey, p.name)}
             className={`press-scale touch-manipulation flex min-h-[50px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left text-sm font-bold transition-colors ${
               selected
                 ? 'border-bvm-crimson bg-bvm-crimson text-white shadow-xs dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
@@ -438,14 +412,16 @@ export function LineupWizardModal({
             }`}
           >
             <span className="flex min-w-0 items-center gap-2">
-              <span
-                className={`tabular-nums text-xs font-extrabold ${
-                  selected ? 'text-white/80' : 'text-slate-400'
-                }`}
-              >
-                {p.rank}.
-              </span>
-              <span className="truncate">{fullName}</span>
+              {showPlace && (
+                <span
+                  className={`tabular-nums text-xs font-extrabold ${
+                    selected ? 'text-white/80' : 'text-slate-400'
+                  }`}
+                >
+                  {idx + 1}.
+                </span>
+              )}
+              <span className="truncate">{p.name}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1">
               <span
@@ -457,25 +433,71 @@ export function LineupWizardModal({
               >
                 {p.rangCode}
               </span>
-              {count > 0 && (
-                <span
-                  className={`tabular-nums rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
-                    selected
-                      ? 'bg-white/20 text-white'
-                      : count >= 2
-                        ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300'
-                        : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                  }`}
-                >
-                  {count}×
-                </span>
-              )}
+              {renderCount(nominationCounts.get(p.name) ?? 0, selected)}
             </span>
           </button>
         );
       })}
     </div>
   );
+
+  const renderOpponentPlayers = (players: PlayerChoice[]) => (
+    <div className="flex flex-wrap gap-1.5">
+      {players.map((p) => {
+        const selected = oppPlayers.includes(p.name);
+        return (
+          <button
+            key={`${p.rangCode} ${p.name}`}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => togglePlayer(oppKey, p.name)}
+            className={`touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 py-1 text-left text-xs font-bold transition-colors ${
+              selected
+                ? 'border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+            }`}
+          >
+            <span className="tabular-nums shrink-0 opacity-70">{p.rangCode}</span>
+            <span>{p.name}</span>
+            {renderCount(opponentNominationCounts.get(p.name) ?? 0, selected)}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const renderHeading = (text: string) => (
+    <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+      {text}
+    </div>
+  );
+
+  /** Men and women stand under their own heading when both can play the game. */
+  const renderByGender = (
+    lists: PlayerChoices | undefined,
+    renderPlayers: (players: PlayerChoice[]) => ReactNode,
+  ) => {
+    if (activeMeta.allowedGenders.length === 1) {
+      return renderPlayers(playersForGame(activeCode, lists));
+    }
+    return [
+      {
+        heading: isMiniFormat ? 'Jungen / Herren' : 'Herren (1 wählen)',
+        players: lists?.men ?? [],
+      },
+      {
+        heading: isMiniFormat ? 'Mädchen / Damen' : 'Damen (1 wählen)',
+        players: lists?.women ?? [],
+      },
+    ]
+      .filter(({ players }) => players.length > 0)
+      .map(({ heading, players }) => (
+        <div key={heading}>
+          {renderHeading(heading)}
+          {renderPlayers(players)}
+        </div>
+      ));
+  };
 
   return (
     <motion.div
@@ -609,9 +631,19 @@ export function LineupWizardModal({
             </div>
           )}
           <div>
-            <span className="rounded-md bg-slate-950 px-2.5 py-1 text-xs font-extrabold text-white dark:bg-slate-800">
-              {activeMeta.shortLabel}
-            </span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="rounded-md bg-slate-950 px-2.5 py-1 text-xs font-extrabold text-white dark:bg-slate-800">
+                {activeMeta.shortLabel}
+              </span>
+              <button
+                type="button"
+                onClick={goToOpponent}
+                className="touch-manipulation -my-2.5 inline-flex min-h-11 items-center gap-1 text-xs font-bold text-bvm-crimson underline-offset-2 hover:underline dark:text-bvm-crimson-accent"
+              >
+                Zum Gegner
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
             <h3
               ref={stepTitleRef}
               tabIndex={-1}
@@ -679,25 +711,13 @@ export function LineupWizardModal({
               )}
             </div>
 
-            {activeCode === 'GD' || isMiniFormat ? (
-              <div className="space-y-3">
-                <div>
-                  <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    {isMiniFormat ? 'Jungen / Herren' : 'Herren (1 wählen)'}
-                  </div>
-                  {renderRosterButtons(primaryRoster.men)}
-                </div>
-                <div>
-                  <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    {isMiniFormat ? 'Mädchen / Damen' : 'Damen (1 wählen)'}
-                  </div>
-                  {renderRosterButtons(primaryRoster.women)}
-                </div>
+            {renderByGender(ownChoices, renderOwnPlayers)}
+
+            {ownHelpers.length > 0 && (
+              <div>
+                {renderHeading('Spieler aus anderen Mannschaften')}
+                {renderOwnPlayers(ownHelpers, false)}
               </div>
-            ) : activeMeta.allowedGenders.includes('m') ? (
-              renderRosterButtons(primaryRoster.men)
-            ) : (
-              renderRosterButtons(primaryRoster.women)
             )}
 
             {showSubs && lowerTeamSubs.length > 0 && (
@@ -707,14 +727,13 @@ export function LineupWizardModal({
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {lowerTeamSubs.map((p) => {
-                    const fullName = `${p.firstName} ${p.lastName}`;
-                    const selected = bvmPlayers.includes(fullName);
+                    const selected = bvmPlayers.includes(p.name);
                     return (
                       <button
-                        key={`${p.teamShort}-${p.id}`}
+                        key={`${p.teamShort} ${p.rangCode} ${p.name}`}
                         type="button"
                         aria-pressed={selected}
-                        onClick={() => toggleBvmPlayer(fullName)}
+                        onClick={() => togglePlayer(bvmKey, p.name)}
                         className={`touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
                           selected
                             ? 'border-bvm-crimson bg-bvm-crimson text-white'
@@ -722,7 +741,7 @@ export function LineupWizardModal({
                         }`}
                       >
                         <span className="opacity-70">{p.teamShort}</span>
-                        <span>{fullName}</span>
+                        <span>{p.name}</span>
                       </button>
                     );
                   })}
@@ -769,9 +788,13 @@ export function LineupWizardModal({
           {/* Opponent Section */}
           <div className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <h4
+                ref={opponentTitleRef}
+                tabIndex={-1}
+                className="scroll-mt-4 text-xs font-extrabold uppercase tracking-wider text-slate-600 outline-none dark:text-slate-300"
+              >
                 Gegner · {opponentName}
-              </span>
+              </h4>
               {opponentSlotsFromGuest.has(activeCode) && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
                   <Check className="h-3 w-3" aria-hidden="true" />
@@ -794,17 +817,35 @@ export function LineupWizardModal({
               ))}
             </div>
 
-            {enteredOpponentNames.length > 0 && (
+            {listedOpponentNames.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Meldeliste des Gegners</span>
+                </div>
+                {renderByGender(opponentPlayers, renderOpponentPlayers)}
+                {opponentHelpers.length > 0 && (
+                  <div>
+                    {renderHeading('Spieler aus anderen Mannschaften')}
+                    {renderOpponentPlayers(opponentHelpers)}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {otherOpponentNames.length > 0 && (
               <div className="space-y-1.5">
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   Bereits eingegebene Gegner-Namen (antippen zum Übernehmen):
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {enteredOpponentNames.map((name) => (
+                  {otherOpponentNames.map((name) => (
                     <button
                       key={name}
                       type="button"
-                      onClick={() => tapOpponentReuseChip(name)}
+                      onClick={() => {
+                        if (!oppPlayers.includes(name)) togglePlayer(oppKey, name);
+                      }}
                       className="touch-manipulation min-h-[36px] rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                       + {name}

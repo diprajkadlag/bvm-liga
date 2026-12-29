@@ -1,6 +1,7 @@
 import {
   ClubConfigSchema,
   HallArraySchema,
+  OpponentPlayersSchema,
   SeasonCommentsSchema,
   SeasonManifestArraySchema,
   TeamArraySchema,
@@ -15,6 +16,7 @@ import type {
   DisciplineCode,
   DisciplineMatch,
   Hall,
+  PlayerChoices,
   SeasonComments,
   SeasonManifestEntry,
   SeasonStatus,
@@ -113,6 +115,16 @@ export function loadSeasonComments(
   return fetchOptionalJsonValidated(
     `data/${seasonId}/comments.json`,
     SeasonCommentsSchema,
+  );
+}
+
+/** Players of the other teams, by team name. `null` when they are not reachable. */
+export function loadOpponentPlayers(
+  seasonId: string,
+): Promise<Record<string, PlayerChoices> | null> {
+  return fetchOptionalJsonValidated(
+    `data/${seasonId}/opponents.json`,
+    OpponentPlayersSchema,
   );
 }
 

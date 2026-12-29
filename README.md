@@ -12,7 +12,7 @@ Mobile-first sports-broadcast Matchcenter, Live-Scoring-App, Multi-Saison-Archiv
 - **Live (`#/` / `#/live`):** Aktive Begegnungen mit pulsierender Live-Anzeige und laufenden Feldern. An spielfreien Tagen erscheint der **„Heute spielfrei“**-Hero mit Countdown, Hallenlink (Google Maps) und Recap.
 - **Spielplan (`#/spielplan`):** Filter nach Team (`Alle Teams`, `M1–M7`), `Heim`/`Auswärts` und `Anstehend`/`Beendet`. `Beendet` sortiert neueste Spiele zuerst, alle anderen Filter chronologisch aufsteigend.
 - **8-Disziplinen-Spielbericht (`#/match/:tieId`):** Authentische BLV-NRW-Reihenfolge (`1. HD`, `2. HD`, `DD`, `1. HE`, `2. HE`, `3. HE`, `DE`, `GD`) mit strenger Regelprüfung (21 Punkte, ≥ 2 Punkte Vorsprung, Sudden-Death-Cap **30:28 / 30:29**, `kampflos`, beidseitig `w.o.`, `Aufgabe`).
-- **Kapitän / Live-Eingabe (nur PIN, keine Benutzerkonten):** Einhändiger Court-Side-Zähler (`+1` / `-1`, Direkteingabe, Kader-Schnellauswahl, Sonderwertungen) mit **„Auf diesem Gerät merken“**. Die Demo-PIN **`2026`** gilt nur, bis der Verein eine eigene PIN setzt (siehe [Kapitän-PIN](#kapitän-pin)).
+- **Kapitän / Live-Eingabe (nur PIN, keine Benutzerkonten):** Einhändiger Court-Side-Zähler (`+1` / `-1`, Direkteingabe, Kader-Schnellauswahl, Sonderwertungen) mit **„Auf diesem Gerät merken“**. Für die Aufstellung stehen die Meldelisten beider Mannschaften zur Auswahl, auch mit „Spieler aus anderen Mannschaften“. Die Demo-PIN **`2026`** gilt nur, bis der Verein eine eigene PIN setzt (siehe [Kapitän-PIN](#kapitän-pin)).
 - **Spielbericht als PDF:** Der A4-Bericht ist aufgebaut wie der offizielle Spielberichtsbogen des Badminton-Landesverbands NRW, für Senioren (8 Spiele) und Mini-Teams (6 Spiele). Sieger, gewonnene Sätze und das Endergebnis stehen fett. Beide Mannschaftsführer unterschreiben im Kapitän-Modus mit dem Finger auf dem Handy. Die Unterschriften bleiben auf diesem Gerät und stehen im PDF.
 - **Kommentare von turnier.de:** Alle Kommentare zu einer Begegnung stehen vollständig im Spielplan und im Spielbericht. Der Abgleich speichert sie in `public/data/<saison>/comments.json`. Telefonnummern und E-Mail-Adressen übernimmt er nicht.
 - **Öffentliches Feedback-Board (`#/feedback`):** Vereins-Feedback mit Echtzeit-Firestore-Sync, Auto-Flush lokaler Einträge und Status-Triage für Kapitäne.
@@ -151,6 +151,8 @@ Dank **Hash Routing** (`#/live`, `#/spielplan`, `#/match/...`) und zentralem `as
 ## Ausfallsichere `turnier.de` Synchronisation
 
 `scripts/sync-schedule.mjs` holt Spielplan, Ergebnisse, Tabellen, Hallen, Meldelisten und Kommentare von dbv.turnier.de. GitHub startet das Skript mit `.github/workflows/sync-data.yml` jeden Tag gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr (im Sommer eine Stunde später). Zwischendurch geht es von Hand: auf GitHub unter **Actions → Sync Schedule & Official Results → Run workflow** oder am eigenen Rechner mit `npm run sync:dbv`.
+
+Für jeden Gegner, gegen den noch ein Spiel ansteht, liest das Skript auch die Meldeliste. In `public/data/<saison>/opponents.json` stehen davon nur Ranglistennummer und Name. Nach dem letzten Spiel gegen eine Mannschaft fällt ihre Liste weg.
 
 So bleiben richtige Daten erhalten:
 1. **Nur die aktive Saison:** Welche Saison, welches Turnier und welcher Verein gemeint sind, steht nur in `public/data/seasons.json`. Eine archivierte Saison ändert der automatische Abgleich nicht.

@@ -3,6 +3,7 @@ import { computeTeamRecord, summarizeTie } from '../domain/aggregation';
 import {
   ClubConfigSchema,
   HallArraySchema,
+  OpponentPlayersSchema,
   SeasonManifestArraySchema,
   TeamArraySchema,
   TeamRosterArraySchema,
@@ -130,6 +131,24 @@ describe.each(seasons)('Season $id: rules that hold after each sync', (season) =
       data.teams.filter((t) => !hallIds.has(t.defaultVenueId)).map((t) => t.id),
     ).toEqual([]);
   });
+
+  it.runIf(season.status === 'active')(
+    'has player lists only of the teams that we still play against',
+    () => {
+      const lists = OpponentPlayersSchema.parse(readPublicData(`${season.id}/opponents.json`));
+      const stillToPlay = new Set(
+        data.ties
+          .filter((t) => t.status !== 'completed' && t.status !== 'cancelled')
+          .map((t) => t.opponentName),
+      );
+      expect(Object.keys(lists).filter((name) => !stillToPlay.has(name))).toEqual([]);
+      expect(
+        Object.entries(lists)
+          .filter(([, { men, women }]) => men.length + women.length === 0)
+          .map(([name]) => name),
+      ).toEqual([]);
+    },
+  );
 
   it('has one table and one roster for each team, with the season of the folder', () => {
     const teamIds = data.teams.map((t) => t.id).sort();

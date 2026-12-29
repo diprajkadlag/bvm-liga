@@ -51,7 +51,7 @@ function findPersonalData(
 ): string[] {
   const found: string[] = [];
   // These files hold persons and small ranks only, so a year in them is a birth year
-  const holdsPersons = /^(rosters|teams)\.json$/.test(fileName);
+  const holdsPersons = /^(rosters|teams|opponents)\.json$/.test(fileName);
   const isBirthYear = (year: number) =>
     year >= 1920 && year <= seasonStartYear - 4;
 
@@ -77,7 +77,8 @@ function findPersonalData(
     }
     if (typeof value !== 'object' || value === null) return;
 
-    const isPerson = 'firstName' in value || 'lastName' in value;
+    const isPerson =
+      'firstName' in value || 'lastName' in value || 'rangCode' in value;
     for (const [key, child] of Object.entries(value)) {
       if (FORBIDDEN_FIELD_NAMES.some((re) => re.test(key))) {
         found.push(`${where}.${key}: verbotenes Feld`);
@@ -173,6 +174,18 @@ describe('The check above finds personal data under any field name', () => {
         2026,
       ),
     ).not.toEqual([]);
+  });
+
+  it('a player of another club with more than number and name', () => {
+    const find = (extra: object) =>
+      findPersonalData(
+        'opponents.json',
+        { 'Homberger TV 2': { men: [{ rangCode: '2-5', name: 'Kai Lindner', ...extra }] } },
+        2026,
+      );
+    expect(find({})).toEqual([]);
+    expect(find({ verein: 'Homberger TV' })).toHaveLength(1);
+    expect(find({ name: 'Kai Lindner (2011)' })).toHaveLength(1);
   });
 
   it('a separate list of birth years, and IDs in the match file', () => {

@@ -1137,8 +1137,9 @@ export function AppDocumentationSection() {
                   </DocStep>
                   <DocStep num="2">
                     <strong>Aufstellung (alle 6 / 8 Spiele):</strong> Öffne den
-                    geführten Assistenten und wähle alle eigenen Spieler per
-                    Klick aus der Meldeliste — inkl. BLV-NRW-Regelcheck.
+                    geführten Assistenten und wähle die Spieler beider
+                    Mannschaften per Klick aus ihren Meldelisten — für das
+                    eigene Team inkl. BLV-NRW-Regelcheck.
                   </DocStep>
                   <DocStep num="3">
                     <strong>Gegner-Link (nur Aufstellung):</strong> Sende dem

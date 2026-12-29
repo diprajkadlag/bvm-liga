@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Check, Minus, Plus, Users, X } from 'lucide-react';
+import { AlertCircle, Check, Minus, Plus, X } from 'lucide-react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { getOwnPlayerChoices, playersForGame } from '../../domain/playerChoices';
 import { MAX_NOTE_LENGTH } from '../../domain/schemas';
 import {
   canIncrementScore,
@@ -15,12 +16,15 @@ import {
   DISCIPLINE_META,
   type DisciplineMatch,
   type DisciplineOutcome,
+  type PlayerChoice,
+  type PlayerChoices,
   type SetScore,
   type Team,
   type TeamRoster,
 } from '../../types/domain';
 import { lowerTeamsOf } from '../../utils/lineupRules';
 import { RollingNumber } from '../ui/RollingNumber';
+import { PlayerPickBox } from './PlayerPickBox';
 
 interface CourtScorerDrawerProps {
   discipline: DisciplineMatch;
@@ -30,6 +34,8 @@ interface CourtScorerDrawerProps {
   bvmTeam?: Team;
   allTeams?: Team[];
   rostersByTeamId?: Map<string, TeamRoster>;
+  /** Not there when turnier.de has no list of this team */
+  opponentPlayers?: PlayerChoices;
   /** The final result comes from turnier.de. The scorer asks once before it changes it. */
   isOfficialResult?: boolean;
   /** Gives back a short text when the entry was not saved or not sent. */
@@ -121,14 +127,13 @@ export function CourtScorerDrawer({
   bvmTeam,
   allTeams = [],
   rostersByTeamId,
+  opponentPlayers,
   isOfficialResult = false,
   onSave,
   onClose,
 }: CourtScorerDrawerProps) {
   const meta = DISCIPLINE_META[discipline.code];
   const [tab, setTab] = useState<ScorerTab>('live');
-  const [rosterFilter, setRosterFilter] = useState('');
-  const [showSubs, setShowSubs] = useState(false);
   const [draft, setDraft] = useState<DisciplineMatch>(() =>
     withAllPlayerSlots(discipline, meta.playerSlots),
   );
@@ -204,7 +209,9 @@ export function CourtScorerDrawer({
     draft.outcome === 'away_walkover_win' ||
     draft.outcome === 'double_walkover';
 
-  const bvmPlayers = isHomeBvm ? draft.homePlayers : draft.awayPlayers;
+  const [bvmKey, oppKey] = isHomeBvm
+    ? (['homePlayers', 'awayPlayers'] as const)
+    : (['awayPlayers', 'homePlayers'] as const);
   const dupWarningHome = findDuplicatePlayers(draft.homePlayers);
   const dupWarningAway = findDuplicatePlayers(draft.awayPlayers);
 
@@ -365,20 +372,15 @@ export function CourtScorerDrawer({
     change({ ...latest, [key]: nextPlayers });
   };
 
-  const handleRosterQuickPick = (playerFullName: string) => {
+  const handlePlayerPick = (key: 'homePlayers' | 'awayPlayers', name: string) => {
     const latest = draftRef.current;
-    const key = isHomeBvm ? 'homePlayers' : 'awayPlayers';
     const nextPlayers = [...latest[key]];
-    const existingIdx = nextPlayers.indexOf(playerFullName);
+    const existingIdx = nextPlayers.indexOf(name);
     if (existingIdx !== -1) {
       nextPlayers[existingIdx] = '';
     } else {
       const emptyIdx = nextPlayers.findIndex((p) => !p.trim());
-      if (emptyIdx !== -1) {
-        nextPlayers[emptyIdx] = playerFullName;
-      } else {
-        nextPlayers[nextPlayers.length - 1] = playerFullName;
-      }
+      nextPlayers[emptyIdx !== -1 ? emptyIdx : nextPlayers.length - 1] = name;
     }
     change({ ...latest, [key]: nextPlayers });
   };
@@ -398,54 +400,26 @@ export function CourtScorerDrawer({
     change({ ...draftRef.current, note: note || undefined });
   };
 
-  const rosterQuery = rosterFilter.trim().toLowerCase();
-  const teamRoster = bvmTeam ? rostersByTeamId?.get(bvmTeam.id) : undefined;
-  const primaryPool = teamRoster
-    ? [...teamRoster.men, ...teamRoster.women]
-    : (bvmTeam?.roster ?? []).map((p, idx) => ({
-        id: p.id,
-        rank: p.rank ?? idx + 1,
-        firstName: p.firstName,
-        lastName: p.lastName,
-        gender: p.gender,
-      }));
+  const withPlace = (players: PlayerChoice[]) =>
+    players.map((p, idx) => ({ ...p, label: `#${idx + 1}` }));
+  const withNumber = (players: PlayerChoice[]) =>
+    players.map((p) => ({ ...p, label: p.rangCode }));
 
-  const filteredRoster = primaryPool
-    .filter((p) =>
-      meta.allowedGenders.includes(p.gender.toLowerCase() as 'm' | 'w'),
-    )
-    .filter((p) => {
-      if (!rosterQuery) return true;
-      return `${p.firstName} ${p.lastName}`.toLowerCase().includes(rosterQuery);
-    });
-
+  const ownChoices = getOwnPlayerChoices(bvmTeam, rostersByTeamId);
+  const ownPlayers = playersForGame(discipline.code, {
+    men: withPlace(ownChoices.men),
+    women: withPlace(ownChoices.women),
+  });
+  const ownHelpers = withNumber(
+    playersForGame(discipline.code, ownChoices.fromOtherTeams),
+  );
+  const helperNames = ownHelpers.map((p) => p.name);
   const lowerTeamSubs = bvmTeam
-    ? lowerTeamsOf(bvmTeam, allTeams).flatMap((t) => {
-        const r = rostersByTeamId?.get(t.id);
-        const list = r
-          ? [...r.men, ...r.women]
-          : t.roster.map((p, idx) => ({
-              id: p.id,
-              rank: p.rank ?? idx + 1,
-              firstName: p.firstName,
-              lastName: p.lastName,
-              gender: p.gender,
-            }));
-        return list
-          .filter((p) =>
-            meta.allowedGenders.includes(p.gender.toLowerCase() as 'm' | 'w'),
-          )
-          .filter((p) => {
-            if (!rosterQuery) return true;
-            return `${p.firstName} ${p.lastName}`
-              .toLowerCase()
-              .includes(rosterQuery);
-          })
-          .map((p) => ({
-            ...p,
-            teamShort: t.shortName,
-          }));
-      })
+    ? lowerTeamsOf(bvmTeam, allTeams).flatMap((t) =>
+        playersForGame(discipline.code, getOwnPlayerChoices(t, rostersByTeamId))
+          .filter((p) => !helperNames.includes(p.name))
+          .map((p) => ({ ...p, label: t.shortName })),
+      )
     : [];
 
   return (
@@ -811,91 +785,24 @@ export function CourtScorerDrawer({
               </div>
 
               {/* Quick-Pick BVM Meldeliste + Substitutes from lower BVM teams */}
-              {(filteredRoster.length > 0 || lowerTeamSubs.length > 0 || rosterFilter) && (
-                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                      Meldeliste {bvmTeam?.shortName}
-                    </div>
-                    {lowerTeamSubs.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setShowSubs((prev) => !prev)}
-                        className="text-[11px] font-bold text-bvm-crimson underline-offset-2 hover:underline dark:text-bvm-crimson-accent"
-                      >
-                        {showSubs ? 'Ersatz ausblenden' : `Ersatz (+${lowerTeamSubs.length})`}
-                      </button>
-                    )}
-                  </div>
-
-                  <input
-                    type="search"
-                    aria-label="Spieler in Meldeliste suchen"
-                    value={rosterFilter}
-                    onChange={(e) => setRosterFilter(e.target.value)}
-                    placeholder="Aus Meldeliste filtern…"
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-bvm-crimson focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                  />
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {filteredRoster.map((p) => {
-                      const fullName = `${p.firstName} ${p.lastName}`;
-                      const selected = bvmPlayers.includes(fullName);
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => handleRosterQuickPick(fullName)}
-                          className={`touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                            selected
-                              ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                          }`}
-                        >
-                          <span className="tabular-nums text-[10px] opacity-75">
-                            #{p.rank}
-                          </span>
-                          <span>{fullName}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {showSubs && lowerTeamSubs.length > 0 && (
-                    <div className="space-y-1.5 border-t border-slate-200 pt-2.5 dark:border-slate-700">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Ersatz aus tieferen BVM-Teams
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {lowerTeamSubs.map((p) => {
-                          const fullName = `${p.firstName} ${p.lastName}`;
-                          const selected = bvmPlayers.includes(fullName);
-                          return (
-                            <button
-                              key={`${p.teamShort}-${p.id}`}
-                              type="button"
-                              aria-pressed={selected}
-                              onClick={() => handleRosterQuickPick(fullName)}
-                              className={`touch-manipulation inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                                selected
-                                  ? 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
-                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                              }`}
-                            >
-                              <span className="text-[10px] opacity-70">
-                                {p.teamShort}
-                              </span>
-                              <span>{fullName}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+              <PlayerPickBox
+                title={`Meldeliste ${bvmTeam?.shortName ?? 'BVM'}`}
+                players={ownPlayers}
+                fromOtherTeams={ownHelpers}
+                substitutes={lowerTeamSubs}
+                chosenNames={draft[bvmKey]}
+                onPick={(name) => handlePlayerPick(bvmKey, name)}
+              />
+              <PlayerPickBox
+                title={`Meldeliste ${isHomeBvm ? awayTeamName : homeTeamName}`}
+                isOpponent
+                players={withNumber(playersForGame(discipline.code, opponentPlayers))}
+                fromOtherTeams={withNumber(
+                  playersForGame(discipline.code, opponentPlayers?.fromOtherTeams),
+                )}
+                chosenNames={draft[oppKey]}
+                onPick={(name) => handlePlayerPick(oppKey, name)}
+              />
             </div>
           )}
 

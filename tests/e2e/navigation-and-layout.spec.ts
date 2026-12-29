@@ -92,6 +92,8 @@ test('loads logo, favicon, robots noindex, routes, reload safety, themes, and ke
 
   await nav.getByRole('link', { name: 'Teams' }).click();
   await expect(page.getByRole('heading', { name: 'Mannschaften' })).toBeVisible();
+  // The page before can still be on its way out, and it has the same team names
+  await expect(page.getByRole('heading', { name: 'Spielplan' })).toBeHidden();
   // Confirm compact expandable flat banners & Alle / Senioren / Jugend filter
   const catGroup = page.getByRole('group', { name: 'Kategorie wählen' });
   await expect(catGroup.getByRole('button', { name: /Alle/ })).toBeVisible();

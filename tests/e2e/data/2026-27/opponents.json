@@ -1,0 +1,122 @@
+{
+  "Homberger TV 2": {
+    "men": [
+      {
+        "rangCode": "2-5",
+        "name": "Kai Lindner"
+      },
+      {
+        "rangCode": "2-6",
+        "name": "Rolf Steiger"
+      },
+      {
+        "rangCode": "2-7",
+        "name": "Hendrik Paulsen"
+      },
+      {
+        "rangCode": "2-8",
+        "name": "Marius Feldmann"
+      },
+      {
+        "rangCode": "2-9",
+        "name": "Uwe Tillmann"
+      },
+      {
+        "rangCode": "2-10",
+        "name": "Jannis Overbeck"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "2-3",
+        "name": "Silke Brandt"
+      },
+      {
+        "rangCode": "2-4",
+        "name": "Nadine Hoffmeister"
+      },
+      {
+        "rangCode": "2-5",
+        "name": "Carla Wieland"
+      }
+    ]
+  },
+  "Tbd. Osterfeld 2": {
+    "men": [
+      {
+        "rangCode": "2-8",
+        "name": "Stefan Becker"
+      },
+      {
+        "rangCode": "2-9",
+        "name": "Thomas Braun"
+      },
+      {
+        "rangCode": "2-10",
+        "name": "Oliver Krüger"
+      },
+      {
+        "rangCode": "2-11",
+        "name": "Maximilian von Hohenberg-Lüdenscheidt"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "2-3",
+        "name": "Petra Sommer"
+      },
+      {
+        "rangCode": "2-4",
+        "name": "Jule Winter"
+      },
+      {
+        "rangCode": "2-5",
+        "name": "Heike Lorenz"
+      }
+    ],
+    "fromOtherTeams": {
+      "men": [
+        {
+          "rangCode": "M1-1",
+          "name": "Levin Hartwig"
+        }
+      ],
+      "women": [
+        {
+          "rangCode": "3-6",
+          "name": "Tanja Ebert"
+        }
+      ]
+    }
+  },
+  "Badminton Club Kleve M2": {
+    "men": [
+      {
+        "rangCode": "M2-8",
+        "name": "Finn Jansen"
+      },
+      {
+        "rangCode": "M2-9",
+        "name": "Mats de Vries"
+      },
+      {
+        "rangCode": "M2-10",
+        "name": "Ole Peters"
+      },
+      {
+        "rangCode": "M2-11",
+        "name": "Jonte Kamps"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "M2-12",
+        "name": "Lotta Janssen"
+      },
+      {
+        "rangCode": "M2-13",
+        "name": "Ida Wolters"
+      }
+    ]
+  }
+}

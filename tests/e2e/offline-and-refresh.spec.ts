@@ -214,6 +214,14 @@ test('after the first visit each page opens without internet', async ({
   expect(answers).toEqual([200, 200, 200, 200]);
   expect(site.requests, 'Nothing came from the web server').toEqual([]);
 
+  // Captains also choose the players of both teams there
+  await openMatchAsCaptain(page, NEXT_MATCH);
+  await page.getByRole('button', { name: /Aufstellung \(alle 8 Spiele\)/ }).click();
+  const wizard = page.getByRole('dialog', { name: /Aufstellung \(alle 8 Spiele\)/ });
+  await expect(wizard.getByRole('button', { name: '2-8 Stefan Becker' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(wizard).toBeHidden();
+
   await context.setOffline(false);
   await page.goto('#/spielplan?view=karten');
   await page.reload();
@@ -255,8 +263,14 @@ test('a slow network does not keep the person waiting', async ({ page, site }) =
   await expectText(page, OLD_OPPONENT);
 
   answer();
-  await comeBack(page);
-  await expectText(page, NEW_OPPONENT);
+  // For 10 seconds after a slow start the app still prefers its stored files
+  await expect(async () => {
+    await comeBack(page);
+    const main = page.getByRole('main');
+    await expect(
+      main.getByText(NEW_OPPONENT).filter({ visible: true }).first(),
+    ).toBeVisible({ timeout: 1_500 });
+  }).toPass({ timeout: 15_000 });
 });
 
 test('new data does not touch an open dialog', async ({ page, site }) => {

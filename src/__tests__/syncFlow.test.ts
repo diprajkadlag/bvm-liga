@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   HallArraySchema,
+  OpponentPlayersSchema,
   TeamArraySchema,
   TeamRosterArraySchema,
   TeamStandingsArraySchema,
@@ -16,9 +17,12 @@ import {
   openOfficialSite,
   PLAYED_SCORECARD,
   readSeason,
+  ROSTER_PAGE,
   runSync,
   SCORE,
   scoreOf,
+  TABLE_PAGE,
+  team7Page,
 } from './helpers/officialSite';
 
 /** Runs the whole sync script in memory, see `helpers/officialSite`. */
@@ -45,6 +49,7 @@ describe('First sync of a season', () => {
     expect([...disk.keys()]).toEqual(
       expect.arrayContaining([
         '2026-27/halls.json',
+        '2026-27/opponents.json',
         '2026-27/rosters.json',
         '2026-27/standings.json',
         '2026-27/teams.json',
@@ -302,6 +307,62 @@ describe('Next sync: the association changed a result', () => {
     ]);
     await runSync();
     expect(tieOf(6).scheduledAt).toBe('2027-03-27T17:00:00+01:00');
+  });
+});
+
+describe('Player lists of the opponents', () => {
+  const NAME = 'Homberger TV 2';
+  const readOpponents = () => OpponentPlayersSchema.parse(readFile('opponents'));
+
+  beforeEach(() => {
+    // Each team name in the table of the group links to the page of the team
+    site.table = TABLE_PAGE.replace(
+      'Tbd. Osterfeld 2',
+      `<a class="teamname" href="team.aspx?id=X&amp;team=309">${NAME}</a>`,
+    ).replace('1. BV Mülheim 7', '<a href="team.aspx?id=X&amp;team=107">1. BV Mülheim 7</a>');
+    site.rosters['309'] = ROSTER_PAGE.replace('<td>1994</td><td>ja</td>', '<td>1994</td><td>nein</td>');
+  });
+
+  it('has the active players of each team that we still play against, with number and name only', async () => {
+    await runSync();
+    expect(readFile('opponents')).toEqual({
+      [NAME]: {
+        men: [{ rangCode: '7-55', name: 'Lukas Weber' }],
+        women: [{ rangCode: '7-31', name: 'Laura Schulz' }],
+        fromOtherTeams: { men: [{ rangCode: '6-49', name: 'Max Ersatz' }], women: [] },
+      },
+    });
+  });
+
+  it('keeps the list when the page of the opponent is empty or fails', async () => {
+    await runSync();
+    const before = readOpponents();
+    site.rosters['309'] = EMPTY_PAGE;
+    await runSync();
+    expect(readOpponents()).toEqual(before);
+    delete site.rosters['309'];
+    const { exitCode } = await runSync();
+    expect(exitCode).toBe(0);
+    expect(readOpponents()).toEqual(before);
+  });
+
+  it('keeps the list and names the team when the table does not have it', async () => {
+    await runSync();
+    const before = readOpponents();
+    site.table = TABLE_PAGE;
+    const { lines } = await runSync();
+    expect(lines.join('\n')).toContain(`Gegner ohne Eintrag in einer Tabelle`);
+    expect(lines.join('\n')).toContain(NAME);
+    expect(readOpponents()).toEqual(before);
+  });
+
+  it('drops the list after the last match against this team', async () => {
+    await runSync();
+    site.matches['107'] = team7Page({ 6: { score: SCORE.normal('5-3') } });
+    site.scorecards['6'] = PLAYED_SCORECARD;
+    await runSync();
+    expect(tieOf(6).status).toBe('completed');
+    expect(readOpponents()).toEqual({});
   });
 });
 

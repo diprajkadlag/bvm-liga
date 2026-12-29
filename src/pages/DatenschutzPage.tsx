@@ -79,7 +79,9 @@ export function DatenschutzPage() {
             . Sensible Meldelisten-Felder (<strong>Spieler-ID</strong> und{' '}
             <strong>Geburtsjahr</strong>, insbesondere bei Jugendspielerinnen
             und -spielern) werden von dieser App weder gespeichert noch
-            angezeigt. Kommentare zu Begegnungen übernimmt die App von
+            angezeigt. Von den Meldelisten der Gegner speichert die App nur
+            Ranglistennummer und Name, und nur solange noch ein Spiel gegen die
+            Mannschaft ansteht. Kommentare zu Begegnungen übernimmt die App von
             dbv.turnier.de. Telefonnummern und E-Mail-Adressen lässt sie dabei
             weg.
           </p>

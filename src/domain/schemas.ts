@@ -107,6 +107,19 @@ export const TeamRosterSchema = z.object({
     .optional(),
 });
 
+const PlayerChoiceGroupsSchema = z.object({
+  men: z.array(RankedRosterEntrySchema.pick({ rangCode: true, name: true })),
+  women: z.array(RankedRosterEntrySchema.pick({ rangCode: true, name: true })),
+});
+
+/** Players of the other clubs, by the name of their team. */
+export const OpponentPlayersSchema = z.record(
+  z.string(),
+  PlayerChoiceGroupsSchema.extend({
+    fromOtherTeams: PlayerChoiceGroupsSchema.optional(),
+  }),
+);
+
 export const RosterPlayerSchema = z.object({
   id: z.string().min(1),
   firstName: z.string().min(1),

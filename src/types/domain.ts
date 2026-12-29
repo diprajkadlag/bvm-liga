@@ -273,6 +273,17 @@ export interface TeamRoster {
   fromOtherTeams?: { men: RankedRosterEntry[]; women: RankedRosterEntry[] };
 }
 
+/** What a captain needs to choose a player: the number in the official list and the name. */
+export type PlayerChoice = Pick<RankedRosterEntry, 'rangCode' | 'name'>;
+
+/** The players that a captain can choose for one team. A `TeamRoster` fits, too. */
+export interface PlayerChoices {
+  men: PlayerChoice[];
+  women: PlayerChoice[];
+  /** Registered for another team, but played for this one. */
+  fromOtherTeams?: { men: PlayerChoice[]; women: PlayerChoice[] };
+}
+
 export interface RosterPlayer {
   id: string;
   firstName: string;

@@ -42,6 +42,7 @@ const SEASON_FILES = [
   'standings.json',
   'ties.json',
   'comments.json',
+  'opponents.json',
 ];
 
 function resolveScopedUrl(relPath) {

@@ -44,6 +44,7 @@ import {
 } from '../services/data/guestLineupService';
 import { readCaptainGuestToken } from '../services/data/firestoreAuthProof';
 import { readWaitingEntries } from '../services/data/offlineQueue';
+import { useOpponentPlayers } from '../hooks/useOpponentPlayers';
 import { createReportFile } from '../services/report/createReportFile';
 import { getReportState, loadReport } from '../services/report/reportStorage';
 import {
@@ -204,6 +205,7 @@ export function MatchDetailPage() {
 
   const canEditScores =
     isUnlocked && !isArchivedSeason && !guestTokenParam;
+  const opponentPlayers = useOpponentPlayers(tie?.opponentName, canEditScores);
 
   // Halls often have no network. Loading the PDF library early puts it into
   // the offline storage before the captain needs it.
@@ -817,6 +819,7 @@ export function MatchDetailPage() {
             bvmTeam={team}
             allTeams={teams}
             rostersByTeamId={rostersByTeamId}
+            opponentPlayers={opponentPlayers}
             isOfficialResult={isOfficialResult}
             onSave={async (nextDiscipline) => {
               const { status } = await saveDiscipline(
@@ -847,6 +850,7 @@ export function MatchDetailPage() {
             bvmTeam={team}
             allTeams={teams}
             rostersByTeamId={rostersByTeamId}
+            opponentPlayers={opponentPlayers}
             opponentSlotsFromGuest={opponentSlotsFromGuest}
             checkRules={isLineupChecked}
             onSaveAll={async (nextDisciplines) => {

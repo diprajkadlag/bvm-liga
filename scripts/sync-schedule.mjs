@@ -5,7 +5,8 @@
  * Supported sources: `turnierDeConfig.sourceType` in seasons.json, or by hand with
  * `--source=` or env `SYNC_SOURCE_TYPE`:
  * - `dbv-turnier` : Full official sync from dbv.turnier.de (all teams of the club, rosters,
- *                   venues, schedules & complete scorecards with GDPR cookie handshake)
+ *                   players of the next opponents, venues, schedules & complete scorecards
+ *                   with GDPR cookie handshake)
  * - `json`        : JSON feed matching partial fixture objects
  * - `csv`         : Published Google Sheet CSV
  * - `turnier`     : Legacy opt-in simple HTML parser (fail-soft)
@@ -86,6 +87,7 @@ export function validateSyncPayload({
   ties,
   standings,
   rosters,
+  opponents,
   halls,
 }) {
   const errors = [];
@@ -156,6 +158,14 @@ export function validateSyncPayload({
       )
     ) {
       errors.push('Mindestens eine Meldeliste hat fehlende Pflichtfelder (teamId/men/women).');
+    }
+  }
+
+  if (opponents !== undefined) {
+    const isList = (players) =>
+      Array.isArray(players) && players.every((p) => p?.rangCode && p?.name);
+    if (Object.values(opponents).some((o) => !isList(o?.men) || !isList(o?.women))) {
+      errors.push('Mindestens eine Meldeliste eines Gegners hat fehlende Pflichtfelder (rangCode/name).');
     }
   }
 
@@ -530,6 +540,26 @@ export function mergeMatchComments(previous, incoming, ties, isUnread) {
     if (list?.length) merged[tie.id] = list;
   }
   return merged;
+}
+
+/** Nobody plays this match any more. */
+const isOver = (tie) => tie.status === 'completed' || tie.status === 'cancelled';
+
+/**
+ * Player lists of the opponents in matches that are still open. A list that is not
+ * readable this time, or that is empty, does not replace the one of the last run.
+ */
+export function mergeOpponents(previous, incoming, ties) {
+  const isFilled = (list) => Boolean(list?.men.length || list?.women.length);
+  const names = [
+    ...new Set(ties.filter((t) => !isOver(t)).map((t) => t.opponentName)),
+  ].sort((a, b) => a.localeCompare(b, 'de'));
+  return Object.fromEntries(
+    names.flatMap((name) => {
+      const list = isFilled(incoming[name]) ? incoming[name] : previous[name];
+      return isFilled(list) ? [[name, list]] : [];
+    }),
+  );
 }
 
 /**
@@ -1255,6 +1285,43 @@ function parseStandingsFromDrawHtml($d) {
   return rows;
 }
 
+/** Each team name in a table links to its page: name -> team number on turnier.de. */
+function parseTeamLinks($d) {
+  const links = [];
+  $d(STANDINGS_TABLE)
+    .first()
+    .find('tbody tr a[href*="team="]')
+    .each((_, a) => {
+      const id = ($d(a).attr('href') || '').match(/[?&]team=(\d+)/)?.[1];
+      if (id) links.push([cleanText($d(a).text()), id]);
+    });
+  return links;
+}
+
+/**
+ * Player page of another club. A captain only needs the number and the name to
+ * choose a player, so nothing else of these persons gets into the public files.
+ */
+export function parseOpponentPlayers($, teamName) {
+  const badgeCode = teamName.split(' ').at(-1);
+  const { men, women, fromOtherTeams } = parsePlayerLists($, {
+    id: 'gegner',
+    teamNum: 1,
+    badgeCode,
+  });
+  const toChoices = (players) =>
+    players.filter((p) => p.aktiv).map(({ rangCode, name }) => ({ rangCode, name }));
+  const other = {
+    men: toChoices(fromOtherTeams?.men ?? []),
+    women: toChoices(fromOtherTeams?.women ?? []),
+  };
+  return {
+    men: toChoices(men),
+    women: toChoices(women),
+    ...(other.men.length + other.women.length > 0 ? { fromOtherTeams: other } : {}),
+  };
+}
+
 function buildEnrichedHalls(venues, ties) {
   const homeClubs = new Map();
   for (const tie of ties) {
@@ -1868,6 +1935,7 @@ async function syncFromDbvTurnier(
 
   // 6. Fetch official division standings (draw.aspx) for each team
   const standings = [];
+  const teamNumberByName = new Map();
   const nowIso = new Date().toISOString();
   for (const meta of clubTeamsMeta) {
     try {
@@ -1897,6 +1965,7 @@ async function syncFromDbvTurnier(
         TABLE_HEADINGS.standings,
       );
       const rows = parseStandingsFromDrawHtml($d);
+      for (const [name, id] of parseTeamLinks($d)) teamNumberByName.set(name, id);
 
       standings.push({
         teamId: meta.id,
@@ -1925,10 +1994,42 @@ async function syncFromDbvTurnier(
     }
   }
 
+  // 7. Fetch the players of the opponents, only for the matches that are still open
+  const opponentNames = [
+    ...new Set(cleanTies.filter((t) => !isOver(t)).map((t) => t.opponentName)),
+  ].filter((name) => !clubTeamsMeta.some((t) => t.name === name));
+  const unknownOpponents = opponentNames.filter((name) => !teamNumberByName.has(name));
+  if (unknownOpponents.length > 0) {
+    warn(
+      `Gegner ohne Eintrag in einer Tabelle. Ihre gespeicherten Meldelisten bleiben: ${unknownOpponents.join(', ')}`,
+    );
+  }
+  const opponents = {};
+  await mapWithConcurrency(
+    opponentNames.filter((name) => teamNumberByName.has(name)),
+    3,
+    async (name) => {
+      try {
+        const $p = await loadPage(
+          `/sport/teamrankingplayers.aspx?id=${tournamentId}&tid=${teamNumberByName.get(name)}`,
+          'table.ruler',
+          TABLE_HEADINGS.players,
+        );
+        opponents[name] = parseOpponentPlayers($p, name);
+      } catch (err) {
+        keepOldData(`Meldeliste ${name}`, err);
+      }
+    },
+  );
+  console.log(
+    `[sync:dbv] Meldelisten von ${Object.keys(opponents).length} der ${opponentNames.length} Gegner mit offenen Spielen.`,
+  );
+
   return {
     venues: Array.from(venuesMap.values()),
     teams,
     rosters,
+    opponents,
     standings,
     ties: cleanTies,
     comments,
@@ -2020,6 +2121,7 @@ async function runCli() {
   const rostersPath = path.join(activeDataDir, 'rosters.json');
   const standingsPath = path.join(activeDataDir, 'standings.json');
   const commentsPath = path.join(activeDataDir, 'comments.json');
+  const opponentsPath = path.join(activeDataDir, 'opponents.json');
 
   console.log(
     requestedSeasonId
@@ -2122,12 +2224,18 @@ async function runCli() {
       ...readExisting(venuesPath).filter((v) => !known.has(v.id) && needed.has(v.id)),
     ].sort((a, b) => a.city.localeCompare(b.city, 'de'));
     const halls = buildEnrichedHalls(venues, ties);
+    const opponents = mergeOpponents(
+      readExisting(opponentsPath),
+      synced.opponents,
+      ties,
+    );
 
     const postValidation = validateSyncPayload({
       venues,
       halls,
       teams,
       rosters,
+      opponents,
       standings,
       ties,
     });
@@ -2145,7 +2253,7 @@ async function runCli() {
     );
 
     console.log(
-      `[sync:dbv] Ergebnis (${activeSeason.id}): ${halls.length} Hallen, ${teams.length} Teams, ${standings.length} Tabellen, ${rosters.length} Meldelisten, ${ties.length} Begegnungen (+${addedCount} neu, ${updatedCount} aktualisiert, ${skippedLockedCount} durch Kapitän geschützt), Kommentare zu ${Object.keys(comments).length} Begegnungen.`,
+      `[sync:dbv] Ergebnis (${activeSeason.id}): ${halls.length} Hallen, ${teams.length} Teams, ${standings.length} Tabellen, ${rosters.length} Meldelisten (dazu ${Object.keys(opponents).length} von Gegnern), ${ties.length} Begegnungen (+${addedCount} neu, ${updatedCount} aktualisiert, ${skippedLockedCount} durch Kapitän geschützt), Kommentare zu ${Object.keys(comments).length} Begegnungen.`,
     );
 
     if (dryRun) {
@@ -2158,11 +2266,12 @@ async function runCli() {
     writeJsonAtomic(hallsPath, halls);
     writeJsonAtomic(teamsPath, teams);
     writeJsonAtomic(rostersPath, rosters);
+    writeJsonAtomic(opponentsPath, opponents);
     writeJsonAtomic(standingsPath, standings);
     writeJsonAtomic(tiesPath, ties);
     writeJsonAtomic(commentsPath, { matchUrl: synced.matchUrl, comments });
     console.log(
-      `[sync:dbv] Atomar gespeichert in public/data/${activeSeason.id}/ (venues, halls, teams, rosters, standings, ties, comments).`,
+      `[sync:dbv] Atomar gespeichert in public/data/${activeSeason.id}/ (venues, halls, teams, rosters, opponents, standings, ties, comments).`,
     );
     return;
   }

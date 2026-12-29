@@ -200,16 +200,23 @@ function LineupPlanner({
     }
   };
 
+  const playersFromOtherTeams = useMemo(() => {
+    const { men = [], women = [] } = roster.fromOtherTeams ?? {};
+    return [...men, ...women].filter((p) => includeInactive || p.aktiv);
+  }, [roster, includeInactive]);
+
   const lowerTeamPlayers = useMemo(() => {
     const rosters = lowerTeamsOf(team, allTeams).flatMap(
       (t) => rostersByTeamId.get(t.id) ?? [],
     );
-    const isShown = (p: RankedRosterEntry) => includeInactive || p.aktiv;
+    const isShown = (p: RankedRosterEntry) =>
+      (includeInactive || p.aktiv) &&
+      !playersFromOtherTeams.some((other) => other.name === p.name);
     return {
       men: rosters.flatMap((r) => r.men).filter(isShown),
       women: rosters.flatMap((r) => r.women).filter(isShown),
     };
-  }, [team, allTeams, rostersByTeamId, includeInactive]);
+  }, [team, allTeams, rostersByTeamId, includeInactive, playersFromOtherTeams]);
 
   const visibleOwnMen = useMemo(
     () => roster.men.filter((p) => includeInactive || p.aktiv),
@@ -532,6 +539,14 @@ function LineupPlanner({
             </div>
             {renderCheckInChips(visibleOwnWomen)}
           </div>
+          {playersFromOtherTeams.length > 0 && (
+            <div>
+              <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Spieler aus anderen Mannschaften
+              </div>
+              {renderCheckInChips(playersFromOtherTeams)}
+            </div>
+          )}
 
           {includeLowerSubs &&
             (lowerTeamPlayers.men.length > 0 ||

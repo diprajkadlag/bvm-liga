@@ -139,13 +139,21 @@ export function stubLeagueFetch({
   ties = [],
   teams = [makeTeam()],
   venues = [HOME_HALL],
-}: { ties?: Tie[]; teams?: Team[]; venues?: Venue[] } = {}) {
+  moreFiles = {},
+}: {
+  ties?: Tie[];
+  teams?: Team[];
+  venues?: Venue[];
+  /** File name and content, for example of `rosters.json` */
+  moreFiles?: Record<string, unknown>;
+} = {}) {
   const files = new Map<string, unknown>([
     ['seasons.json', DEMO_SEASONS],
     ['club-config.json', DEMO_CLUB_CONFIG],
     ['venues.json', venues],
     ['teams.json', teams],
     ['ties.json', ties],
+    ...Object.entries(moreFiles),
   ]);
   const failing = new Set<string>();
   const fetchMock = vi.fn(async (input: string | URL) => {
