@@ -325,7 +325,7 @@ export function CalendarScheduleView({
                       return (
                         <div
                           key={t.id}
-                          className={`flex flex-wrap items-center justify-between gap-x-1 rounded px-1.5 py-0.5 text-3xs font-bold text-white ${
+                          className={`flex flex-wrap items-center justify-between gap-x-1 rounded px-1 py-0.5 text-4xs font-bold text-white xl:px-1.5 xl:text-3xs ${
                             t.status === 'cancelled'
                               ? 'line-through opacity-50'
                               : ''

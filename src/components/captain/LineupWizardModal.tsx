@@ -558,7 +558,7 @@ export function LineupWizardModal({
                 )}
               </div>
               <p className="mt-0.5 text-xs text-slate-300">
-                Schritt {stepIdx + 1} von {disciplineOrder.length} — einfach Spielernamen antippen.
+                Schritt {stepIdx + 1} von {disciplineOrder.length}: Namen antippen.
               </p>
             </div>
             <button
@@ -764,7 +764,7 @@ export function LineupWizardModal({
                   }
                 }}
                 placeholder="Anderer Name…"
-                className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
               <button
                 type="button"

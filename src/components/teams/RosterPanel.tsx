@@ -104,13 +104,13 @@ export function RosterPanel({
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/60 text-3xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
-                  <th className="whitespace-nowrap px-2 py-2.5 first:pl-3.5 last:pr-3.5 sm:px-4">
+                  <th className="whitespace-nowrap px-2 py-2.5 max-sm:pl-3.5 max-[389px]:px-1.5 max-[389px]:pl-3 sm:px-4">
                     Rang
                   </th>
-                  <th className="px-2 py-2.5 sm:min-w-[140px] sm:px-3">Name</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 sm:px-3">Aktiv</th>
+                  <th className="px-2 py-2.5 max-[389px]:px-1.5 sm:min-w-[140px] sm:px-3">Name</th>
+                  <th className="whitespace-nowrap px-2 py-2.5 max-[389px]:px-1.5 sm:px-3">Aktiv</th>
                   <th className="hidden min-w-[110px] px-3 py-2.5 sm:table-cell">Bemerkungen</th>
-                  <th className="whitespace-nowrap px-2 py-2.5 text-right last:pr-3.5 sm:px-4">
+                  <th className="whitespace-nowrap px-2 py-2.5 text-right max-sm:pr-3.5 max-[389px]:px-1.5 max-[389px]:pr-3 sm:px-4">
                     Bilanz
                   </th>
                 </tr>
@@ -128,19 +128,19 @@ export function RosterPanel({
                         !p.aktiv ? 'opacity-70' : ''
                       }`}
                     >
-                      <td className="whitespace-nowrap px-2 py-2.5 first:pl-3.5 last:pr-3.5 sm:px-4">
+                      <td className="whitespace-nowrap px-2 py-2.5 max-sm:pl-3.5 max-[389px]:px-1.5 max-[389px]:pl-3 sm:px-4">
                         <div className="flex items-center gap-1.5">
                           <span className="tabular-nums rounded-md bg-slate-950 px-1.5 py-0.5 text-2xs font-black text-white dark:bg-slate-800">
                             {p.rangCode}
                           </span>
                           {isOwnTeam && (
-                            <span className="tabular-nums text-3xs font-semibold text-slate-400">
+                            <span className="tabular-nums text-3xs font-semibold text-slate-400 max-[389px]:hidden">
                               #{p.teamLocalRank}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-2 py-2.5 font-semibold sm:px-3 text-slate-900 dark:text-slate-100">
+                      <td className="hyphens-auto px-2 py-2.5 font-semibold wrap-anywhere text-slate-900 [hyphenate-limit-chars:10] max-[389px]:px-1.5 sm:px-3 dark:text-slate-100">
                         {formatPlayerName(fullName, playerNameMode)}
                         {p.bemerkungen && (
                           <span className="block text-2xs font-normal text-slate-500 sm:hidden dark:text-slate-400">
@@ -148,7 +148,7 @@ export function RosterPanel({
                           </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 sm:px-3">
+                      <td className="whitespace-nowrap px-2 py-2.5 max-[389px]:px-1.5 sm:px-3">
                         {p.aktiv ? (
                           <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-3xs font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-900/70">
                             Aktiv
@@ -162,7 +162,7 @@ export function RosterPanel({
                       <td className="hidden px-3 py-2.5 text-2xs text-slate-500 sm:table-cell dark:text-slate-400">
                         {p.bemerkungen || '—'}
                       </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-right last:pr-3.5 sm:px-4">
+                      <td className="whitespace-nowrap px-2 py-2.5 text-right max-sm:pr-3.5 max-[389px]:px-1.5 max-[389px]:pr-3 sm:px-4">
                         {rec ? (
                           <button
                             type="button"

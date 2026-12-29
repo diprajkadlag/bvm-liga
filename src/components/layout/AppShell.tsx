@@ -359,7 +359,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={id}
                   to={withSeasonParam(to)}
                   aria-label={label}
-                  className={`touch-manipulation relative flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold transition-colors sm:text-2xs ${
+                  className={`touch-manipulation relative flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold transition-colors ${
                     isActive
                       ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -394,7 +394,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {isArchivedSeason ? (
               <span
-                className="flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold text-amber-700 sm:text-2xs dark:text-amber-300"
+                className="flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold text-amber-700 dark:text-amber-300"
                 title="Archivierte Saison (schreibgeschützt)"
               >
                 <Archive className="h-[22px] w-[22px]" aria-hidden="true" />
@@ -404,7 +404,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => (isUnlocked ? lock() : openPinModal())}
-                className={`touch-manipulation flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold transition-colors sm:text-2xs ${
+                className={`touch-manipulation flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold transition-colors ${
                   isUnlocked
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'

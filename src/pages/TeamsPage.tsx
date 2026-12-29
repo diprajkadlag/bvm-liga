@@ -352,7 +352,7 @@ export function TeamsPage() {
                   type="button"
                   aria-selected={active}
                   onClick={() => updateParams({ tab: id })}
-                  className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors sm:px-3.5 ${
+                  className={`relative touch-manipulation inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors sm:px-2.5 md:px-3.5 ${
                     active
                       ? 'text-white'
                       : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'

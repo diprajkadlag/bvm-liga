@@ -165,7 +165,7 @@ export function SeasonArchiveRecap({
 
         <div className="space-y-5 p-5 sm:p-7">
           <div className="grid grid-cols-2 divide-x divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/70 sm:grid-cols-4 sm:divide-y-0 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/50">
-            <div className="p-3.5 text-center">
+            <div className="px-1.5 py-3.5 text-center">
               <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Bilanz (S-U-N)
               </div>
@@ -173,15 +173,15 @@ export function SeasonArchiveRecap({
                 {totals.wins}-{totals.draws}-{totals.losses}
               </div>
             </div>
-            <div className="p-3.5 text-center">
+            <div className="px-1.5 py-3.5 text-center">
               <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Tabellenpunkte
+                Tabellen&shy;punkte
               </div>
               <div className="tabular-nums mt-1 text-xl font-black text-slate-950 dark:text-white">
                 {totals.points}
               </div>
             </div>
-            <div className="p-3.5 text-center">
+            <div className="px-1.5 py-3.5 text-center">
               <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Spiele
               </div>
@@ -189,7 +189,7 @@ export function SeasonArchiveRecap({
                 {totals.matchesFor}:{totals.matchesAgainst}
               </div>
             </div>
-            <div className="p-3.5 text-center">
+            <div className="px-1.5 py-3.5 text-center">
               <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Begegnungen
               </div>
