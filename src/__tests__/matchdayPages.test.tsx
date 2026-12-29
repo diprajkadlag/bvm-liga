@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import type { Team, Tie } from '../types/domain';
@@ -168,7 +168,13 @@ describe('Live page on a day without a match (Friday, 15 January 2027)', () => {
     expect(
       section('Als Nächstes').getByRole('link', { name: /Tbd\. Osterfeld 2/ }),
     ).toHaveAttribute('href', '#/match/next-7');
-    expect(section('Letztes Ergebnis').getByText('Sieg')).toBeInTheDocument();
+    const last = section('Letztes Ergebnis');
+    expect(last.getByText('Sieg')).toBeInTheDocument();
+    expect(last.getByText('Heim')).toBeInTheDocument();
+    expect(last.getByRole('link', { name: 'Alle ansehen' })).toHaveAttribute(
+      'href',
+      '#/spielplan?team=bvm-7&status=completed',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'BVM 5' }));
     expect(
@@ -206,6 +212,66 @@ describe('Live page on a day without a match (Friday, 15 January 2027)', () => {
       'true',
     );
     expect(screen.getAllByRole('article')).toHaveLength(2);
+  });
+
+  it('goes back to "Heute spielfrei" from the matches of another day', async () => {
+    openPage('#/live', NOW, [nextOf6, makeTie({ id: 'next-7' })], teams);
+    fireEvent.click(await screen.findByRole('button', { name: 'Alle 2 Spiele' }));
+    await screen.findByRole('heading', { name: 'Samstag, 16. Januar 2027' });
+    // The button is gone, so the keyboard and the screen reader start in the new view
+    expect(screen.getByRole('main', { name: 'Live' })).toHaveFocus();
+
+    act(() => window.history.back());
+    expect(await screen.findByText('Heute spielfrei')).toBeInTheDocument();
+  });
+
+  it('keeps the chosen team in the address', async () => {
+    localStorage.setItem('bvm_liga_my_team_v1', 'bvm-7');
+    const { unmount } = openPage('#/live?team=bvm-6', NOW, [nextOf6, makeTie()], teams);
+    expect(
+      await screen.findByText('Nächster Spieltag von BVM 6 morgen'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Alle' }));
+    expect(screen.getByText('Nächster Spieltag morgen')).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/live?team=all');
+    unmount();
+
+    openPage('#/live?team=unbekannt', NOW, [nextOf6, makeTie()], teams);
+    expect(await screen.findByText('Nächster Spieltag morgen')).toBeInTheDocument();
+  });
+
+  it('shows both matches when a team plays two times on one day', async () => {
+    openPage('#/live?team=bvm-7', NOW, [
+      makeTie({ id: 'noon', scheduledAt: '2027-01-16T12:00:00+01:00' }),
+      makeTie({
+        id: 'evening',
+        isHome: false,
+        homeTeamName: 'Homberger TV 2',
+        awayTeamName: '1. BV Mülheim 7',
+      }),
+      // A walkover is not played, so it is not a match that comes next
+      makeTie({ id: 'walkover', status: 'completed', tieWalkover: 'home_walkover_win' }),
+    ]);
+    await screen.findByText('Nächster Spieltag von BVM 7 morgen');
+    const next = section('Als Nächstes');
+    const [noon, evening] = next.getAllByRole('article');
+    expect(next.getAllByRole('article')).toHaveLength(2);
+    expect(noon).toHaveTextContent('Sa., 16.01. · 12:00 UhrHeim');
+    expect(evening).toHaveTextContent('Sa., 16.01. · 17:00 UhrAuswärts');
+    expect(next.queryByRole('button', { name: /^Alle/ })).not.toBeInTheDocument();
+  });
+
+  it('does not count the days to the old date of a moved match', async () => {
+    openPage('#/live', NOW, [
+      makeTie({ id: 'moved', status: 'postponed' }),
+      makeTie({ id: 'fixed', scheduledAt: '2027-01-23T17:00:00+01:00' }),
+    ]);
+    expect(
+      await screen.findByText('Nächster Spieltag in 8 Tagen'),
+    ).toBeInTheDocument();
+    expect(
+      section('Als Nächstes').getByRole('link', { name: /Osterfeld/ }),
+    ).toHaveAttribute('href', '#/match/fixed');
   });
 
   it('does not take a walkover of a later day for the last result', async () => {

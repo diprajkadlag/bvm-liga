@@ -16,21 +16,21 @@ describe('Match that is running or still to come', () => {
     expect(isCurrentOrAhead(live, at('2027-01-17T00:30:00+01:00'))).toBe(true);
   });
 
-  it.each(['scheduled', 'postponed'] as const)(
-    'counts a %s match until one hour after its start',
+  it('counts a planned match until one hour after its start', () => {
+    const tie = startsAt(START);
+    expect(isCurrentOrAhead(tie, at('2026-12-28T12:00:00+01:00'))).toBe(true);
+    expect(isCurrentOrAhead(tie, at('2027-01-16T18:00:00+01:00'))).toBe(true);
+    expect(isCurrentOrAhead(tie, at('2027-01-16T18:00:01+01:00'))).toBe(false);
+  });
+
+  // "Verlegt" comes from the league: the match lost its date and has no new one yet
+  it.each(['completed', 'cancelled', 'postponed'] as const)(
+    'never counts a %s match, also when its date is ahead',
     (status) => {
-      const tie = startsAt(START, status);
-      expect(isCurrentOrAhead(tie, at('2026-12-28T12:00:00+01:00'))).toBe(true);
-      expect(isCurrentOrAhead(tie, at('2027-01-16T18:00:00+01:00'))).toBe(true);
-      expect(isCurrentOrAhead(tie, at('2027-01-16T18:00:01+01:00'))).toBe(false);
+      const before = at('2026-12-28T12:00:00+01:00');
+      expect(isCurrentOrAhead(startsAt(START, status), before)).toBe(false);
     },
   );
-
-  it('never counts a finished or cancelled match, also when its date is ahead', () => {
-    const before = at('2026-12-28T12:00:00+01:00');
-    expect(isCurrentOrAhead(startsAt(START, 'completed'), before)).toBe(false);
-    expect(isCurrentOrAhead(startsAt(START, 'cancelled'), before)).toBe(false);
-  });
 });
 
 describe('Match that is over but has no result ("Offen")', () => {

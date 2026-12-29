@@ -72,7 +72,9 @@ export function LivePage() {
     [dateEntries, selectedDateKey],
   );
 
-  const handleSelectDate = (nextKey: string) => {
+  // The date strip replaces the address. A button in the page opens a new step,
+  // so "back" returns to the view before it.
+  const handleSelectDate = (nextKey: string, isNewStep = false) => {
     setShowAllActive(false);
     const next = new URLSearchParams(searchParams);
     if (nextKey === todayKey) {
@@ -80,7 +82,7 @@ export function LivePage() {
     } else {
       next.set('date', nextKey);
     }
-    setSearchParams(next, { replace: true });
+    setSearchParams(next, { replace: !isNewStep });
   };
 
   const dayTies = useMemo(
@@ -122,7 +124,7 @@ export function LivePage() {
         <LiveDateStrip
           entries={dateEntries}
           selectedDateKey={selectedDateKey}
-          onSelectDate={handleSelectDate}
+          onSelectDate={(dateKey) => handleSelectDate(dateKey)}
         />
       )}
 
@@ -248,10 +250,9 @@ export function LivePage() {
             venuesById={venuesById}
             todayKey={todayKey}
             onShowDay={(dateKey) => {
-              handleSelectDate(dateKey);
+              handleSelectDate(dateKey, true);
               // The reader asked for all matches of the day, not only for "my team"
               setShowAllActive(true);
-              window.scrollTo({ top: 0, behavior: 'instant' });
             }}
           />
         )
@@ -311,7 +312,7 @@ export function LivePage() {
 
               <button
                 type="button"
-                onClick={() => handleSelectDate(todayKey)}
+                onClick={() => handleSelectDate(todayKey, true)}
                 className="press-scale touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <RotateCcw

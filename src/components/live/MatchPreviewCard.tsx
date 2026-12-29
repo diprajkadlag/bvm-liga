@@ -27,6 +27,7 @@ export function MatchPreviewCard({ tie, venue }: MatchPreviewCardProps) {
   const place = tie.venueOverride ?? venue;
   const isOver = tie.status === 'completed';
   const look = RESULT_LOOK[summary.bvmOutcome];
+  const hasScore = isOver && summary.bvmOutcome !== 'pending';
   const sides = [
     {
       name: tie.homeTeamName,
@@ -47,9 +48,10 @@ export function MatchPreviewCard({ tie, venue }: MatchPreviewCardProps) {
           {formatGermanShortDate(tie.scheduledAt)}
           {!isOver && ` · ${formatGermanTime(tie.scheduledAt)}`}
         </span>
-        {isOver ? (
-          <span className={`font-bold ${look.text}`}>{look.label}</span>
-        ) : (
+        <span className="flex items-center gap-2">
+          {isOver && (
+            <span className={`font-bold ${look.text}`}>{look.label}</span>
+          )}
           <span
             className={`rounded-full px-2 py-0.5 text-2xs font-bold ${
               tie.isHome
@@ -59,12 +61,19 @@ export function MatchPreviewCard({ tie, venue }: MatchPreviewCardProps) {
           >
             {tie.isHome ? 'Heim' : 'Auswärts'}
           </span>
-        )}
+        </span>
       </div>
 
       {/* The link lies over the whole card */}
       <Link
         to={withSeasonParam(`/match/${tie.id}`)}
+        aria-label={[
+          `${tie.homeTeamName} gegen ${tie.awayTeamName}`,
+          hasScore && `${summary.homeMatches} zu ${summary.awayMatches}`,
+          isOver && look.label,
+        ]
+          .filter(Boolean)
+          .join(', ')}
         className="block space-y-2 px-4 py-3 after:absolute after:inset-0 after:rounded-2xl sm:px-5"
       >
         {sides.map(({ name, score, hasLost }) => (
@@ -82,7 +91,7 @@ export function MatchPreviewCard({ tie, venue }: MatchPreviewCardProps) {
             </span>
             {isOver && (
               <span className="tabular-nums text-xl leading-none">
-                {summary.bvmOutcome === 'pending' ? '–' : score}
+                {hasScore ? score : '–'}
               </span>
             )}
           </span>
@@ -96,7 +105,7 @@ export function MatchPreviewCard({ tie, venue }: MatchPreviewCardProps) {
         </span>
         {isOver ? (
           <span className={CORNER_CLS} aria-hidden="true">
-            Spielbericht
+            <span className="max-[309px]:hidden">Spielbericht</span>
             <ArrowRight className="h-3 w-3" />
           </span>
         ) : (

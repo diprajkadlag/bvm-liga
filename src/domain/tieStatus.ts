@@ -8,10 +8,12 @@ const RESULT_EXPECTED_AFTER_HOURS = 4;
 /**
  * True for a match that is running, or that is planned and did not start more
  * than one hour ago. Finished, cancelled and long past matches return false.
+ * "Verlegt" returns false too: such a match still has its old date, and the new
+ * date is not known yet.
  */
 export function isCurrentOrAhead(tie: Tie, nowMs: number = Date.now()): boolean {
   if (tie.status === 'live') return true;
-  if (tie.status !== 'scheduled' && tie.status !== 'postponed') return false;
+  if (tie.status !== 'scheduled') return false;
   return new Date(tie.scheduledAt).getTime() >= nowMs - HOUR_MS;
 }
 

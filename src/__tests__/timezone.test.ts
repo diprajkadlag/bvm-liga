@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   countDaysBetween,
   formatGermanDate,
@@ -85,12 +85,23 @@ describe('German date of a match', () => {
 });
 
 describe('Days until the next matchday', () => {
-  it.each([
-    ['the next day', '2027-01-16', '2027-01-17', 1],
-    ['over the new year', '2026-12-29', '2027-01-09', 11],
-    ['over the change to summer time', '2027-03-27', '2027-03-29', 2],
-    ['over the change to winter time', '2026-10-24', '2026-10-26', 2],
-  ])('are counted like in a calendar (%s)', (_name, from, to, days) => {
-    expect(countDaysBetween(from, to)).toBe(days);
+  afterEach(() => vi.unstubAllEnvs());
+
+  // GitHub runs the tests in UTC, which has no summer time
+  describe.each([
+    ['UTC', 0],
+    ['Europe/Berlin', -120],
+    ['America/New_York', 240],
+  ])('on a device in the time zone %s', (zone, summerOffset) => {
+    it.each([
+      ['the next day', '2027-01-16', '2027-01-17', 1],
+      ['over the new year', '2026-12-29', '2027-01-09', 11],
+      ['over the change to summer time', '2027-03-27', '2027-03-29', 2],
+      ['over the change to winter time', '2026-10-24', '2026-10-26', 2],
+    ])('are counted like in a calendar (%s)', (_name, from, to, days) => {
+      vi.stubEnv('TZ', zone);
+      expect(new Date('2027-07-01T12:00:00Z').getTimezoneOffset()).toBe(summerOffset);
+      expect(countDaysBetween(from, to)).toBe(days);
+    });
   });
 });

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarX2, Star } from 'lucide-react';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { filterTiesForDate } from '../../domain/liveDateStrip';
@@ -25,7 +25,7 @@ interface MatchFreeHeroProps {
 }
 
 const HEADING_CLS =
-  'text-xs font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400';
+  'text-xs font-bold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-400';
 const LINK_CLS =
   'touch-manipulation -my-1 inline-flex min-h-10 items-center text-xs font-semibold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent';
 
@@ -45,13 +45,20 @@ export function MatchFreeHero({
   onShowDay,
 }: MatchFreeHeroProps) {
   const { myTeamId, myTeam, withSeasonParam } = useLeagueData();
-  const [manualTeamId, setManualTeamId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const orderedTeams = useMemo(() => sortTeamsCanonical(teams), [teams]);
-  const teamId = manualTeamId ?? myTeam?.id;
+  // The choice is in the address, so "back" from a match returns to it
+  const teamId = searchParams.get('team') ?? myTeam?.id;
   // No team: the page is about the whole club
   const team = orderedTeams.find((t) => t.id === teamId);
   const chipBarRef = useTabInView(team?.id ?? 'all');
+
+  const chooseTeam = (id: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('team', id);
+    setSearchParams(next, { replace: true });
+  };
 
   const { nextDay, nextTies, lastTie } = useMemo(() => {
     const own = team ? ties.filter((t) => t.teamId === team.id) : ties;
@@ -128,7 +135,7 @@ export function MatchFreeHero({
               key={id}
               type="button"
               aria-pressed={active}
-              onClick={() => setManualTeamId(id)}
+              onClick={() => chooseTeam(id)}
               className={`touch-manipulation inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-lg border px-3 text-xs font-bold transition-colors ${
                 active
                   ? 'border-transparent bg-slate-950 text-white dark:bg-white dark:text-slate-950'
@@ -153,7 +160,7 @@ export function MatchFreeHero({
             <section className="min-w-0 space-y-2">
               <div className="flex min-h-7 items-center justify-between gap-3 px-1">
                 <h2 className={HEADING_CLS}>Als Nächstes</h2>
-                {nextTies.length > shownTies.length && (
+                {!team && nextTies.length > shownTies.length && (
                   <button
                     type="button"
                     onClick={() => onShowDay(nextDay)}

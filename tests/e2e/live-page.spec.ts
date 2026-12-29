@@ -96,14 +96,30 @@ test('a day without a match says so first, and shows the next matches and the la
   await page.getByRole('button', { name: 'BVM 7', exact: true }).click();
   await expect(page.getByText('Nächster Spieltag von BVM 7 in 19 Tagen')).toBeVisible();
   await expect(next.getByRole('article')).toContainText('Friesenplatz 1, Duisburg');
-  await expect(next.getByRole('link', { name: /^Route zu/ })).toBeVisible();
-  await expect(last.locator('a[href="#/match/2026-27-bvm-7-m3802"]')).toBeVisible();
+  await expect(next.getByRole('article')).toContainText('Sa., 16.01. · 18:00 UhrAuswärts');
+  await expect(next.getByRole('link', { name: /^Route zu/ })).toHaveAttribute('href', /Friesenplatz/);
+  const result = last.locator('a[href="#/match/2026-27-bvm-7-m3802"]');
+  await expect(result).toHaveAccessibleName(
+    'Tbd. Osterfeld 2 gegen 1. BV Mülheim 7, 6 zu 2, Niederlage',
+  );
+  await expect(result).toHaveText('Tbd. Osterfeld 261. BV Mülheim 72');
+  await expect(last.getByRole('article')).toContainText('NiederlageAuswärts');
+  await expect(last.getByRole('link', { name: 'Alle ansehen' })).toHaveAttribute('href', /team=bvm-7/);
+
+  // "Back" from the match returns to the chosen team
+  await result.click();
+  await expect(page).toHaveURL(/#\/match\/2026-27-bvm-7-m3802/);
+  await page.goBack();
+  await expect(page.getByText('Nächster Spieltag von BVM 7 in 19 Tagen')).toBeVisible();
 
   await page.getByRole('button', { name: 'Alle', exact: true }).click();
   await next.getByRole('button', { name: 'Alle 7 Spiele' }).click();
-  await expect(page).toHaveURL(/#\/live\?date=2027-01-09$/);
+  await expect(page).toHaveURL(/#\/live\?team=all&date=2027-01-09$/);
   await expect(page.getByText('7 Begegnungen an diesem Spieltag')).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Sa 9.1.' })).toBeInViewport();
+
+  await page.goBack();
+  await expect(title).toBeVisible();
 });
 
 test('a live match appears today, also when it was planned for another day', async ({ page }) => {

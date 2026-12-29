@@ -98,8 +98,9 @@ export function buildMonthGrid(year: number, month: number): CalendarCell[] {
 
 /**
  * Returns the Berlin date (`YYYY-MM-DD`) of the next matchday: the earliest day
- * from today on with a match that is planned, moved or live. Returns null when
- * the season has no such day.
+ * from today on with a match that is planned or live. "Verlegt" does not count,
+ * because its new date is not known yet. Returns null when the season has no
+ * such day.
  */
 export function findNextMatchDateKey(
   ties: Tie[],
@@ -108,13 +109,7 @@ export function findNextMatchDateKey(
   const todayKey = getBerlinDateKey(nowIso);
   let nextKey: string | null = null;
   for (const tie of ties) {
-    if (
-      tie.status !== 'scheduled' &&
-      tie.status !== 'live' &&
-      tie.status !== 'postponed'
-    ) {
-      continue;
-    }
+    if (tie.status !== 'scheduled' && tie.status !== 'live') continue;
     const key = getBerlinDateKey(tie.scheduledAt);
     if (key < todayKey) continue;
     if (nextKey === null || key < nextKey) nextKey = key;

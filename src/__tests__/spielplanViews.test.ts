@@ -257,10 +257,16 @@ describe('Next matchday in the calendar', () => {
     ).toBe('2027-02-20');
   });
 
-  it('finds a moved match and a match at midnight', () => {
-    const moved = makeTie('moved', '2027-01-10T00:00:00+01:00', 'postponed');
-    expect(findNextMatchDateKey([JANUARY, moved], NOW)).toBe('2027-01-10');
-    expect(groupTiesByBerlinDate([moved]).has('2027-01-10')).toBe(true);
+  it('finds a match at midnight', () => {
+    const midnight = makeTie('midnight', '2027-01-10T00:00:00+01:00');
+    expect(findNextMatchDateKey([JANUARY, midnight], NOW)).toBe('2027-01-10');
+    expect(groupTiesByBerlinDate([midnight]).has('2027-01-10')).toBe(true);
+  });
+
+  it('is never the old date of a moved match that has no new date yet', () => {
+    const moved = makeTie('moved', '2027-01-10T17:00:00+01:00', 'postponed');
+    expect(findNextMatchDateKey([moved, JANUARY], NOW)).toBe('2027-01-16');
+    expect(findNextMatchDateKey([moved], NOW)).toBeNull();
   });
 
   it('opens the last month of a finished season, in any order of the list', () => {
