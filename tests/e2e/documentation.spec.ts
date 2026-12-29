@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { expectNoHorizontalScroll } from './helpers';
 
-test('renders full BVM Liga documentation with 8 annotated screenshots, lightbox, TOC scrollspy & mobile drawer', async ({
+test('renders full BVM Liga documentation with 10 annotated screenshots, lightbox, TOC scrollspy & mobile drawer', async ({
   page,
   isMobile,
 }) => {
@@ -20,10 +20,10 @@ test('renders full BVM Liga documentation with 8 annotated screenshots, lightbox
   });
   await expect(quickChips.getByRole('button')).toHaveCount(8);
 
-  // Scroll each doc screenshot into view (lazy loaded) and confirm ALL 8 load cleanly under /bvm-liga/
+  // Scroll each doc screenshot into view (lazy loaded) and confirm ALL 10 load cleanly under /bvm-liga/
   const docImgs = docSection.locator('img[src*="docs/"]');
-  await expect(docImgs).toHaveCount(8);
-  for (let i = 0; i < 8; i++) {
+  await expect(docImgs).toHaveCount(10);
+  for (let i = 0; i < 10; i++) {
     await docImgs.nth(i).scrollIntoViewIfNeeded();
   }
   await expect
@@ -33,7 +33,7 @@ test('renders full BVM Liga documentation with 8 annotated screenshots, lightbox
           document.querySelectorAll('#dokumentation img[src*="docs/"]'),
         ) as HTMLImageElement[];
         return (
-          imgs.length === 8 &&
+          imgs.length === 10 &&
           imgs.every((img) => img.complete && img.naturalWidth > 0)
         );
       }),

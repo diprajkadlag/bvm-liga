@@ -10,6 +10,132 @@ const BASE_URL = `http://localhost:${PORT}/bvm-liga/`;
 const VIEWPORT = { width: 390, height: 780 };
 const MAX_WIDTH = 640;
 const WEBP_QUALITY = 0.88;
+const DATA_DIR = path.join(REPO_DIR, 'public', 'data');
+
+// The pictures are public, so every person in them has an invented name
+const MEN = [
+  'Max', 'Ben', 'Tim', 'Jonas', 'Paul', 'Felix', 'Lukas', 'Noah', 'Emil', 'Jan', 'Nils', 'Tom',
+  'Leon', 'Finn', 'Luis', 'Anton', 'Karl', 'Theo', 'Moritz', 'David', 'Erik', 'Ole', 'Jakob', 'Henry',
+];
+const WOMEN = [
+  'Anna', 'Lea', 'Mia', 'Emma', 'Lena', 'Clara', 'Ida', 'Nora', 'Paula', 'Frieda', 'Marie', 'Sofia',
+  'Ella', 'Lina', 'Luisa', 'Greta', 'Hanna', 'Julia', 'Laura', 'Sara', 'Pia', 'Romy', 'Tilda', 'Vera',
+];
+const LAST = ['Beispiel', 'Muster', 'Probe', 'Test', 'Demo', 'Vorlage', 'Entwurf', 'Modell'];
+/** Notes of the player lists that name nobody */
+const HARMLESS_REMARKS = ['', 'nachgemeldet', 'Änderung durch STB'];
+/** These come first, so that the players in the pictures get the short names */
+const SHOWN_TEAMS = ['bvm-7', 'bvm-3', 'Homberger TV 2', 'SSV WBG Bochum 2', 'Tbd. Osterfeld 2'];
+
+/**
+ * Reads the data of the app and gives every person an invented name. Returns the
+ * changed files and the real names, which must not stand on any picture.
+ */
+async function buildInventedData() {
+  const invented = new Map();
+  const used = { m: 0, f: 0 };
+  const invent = (real, gender) => {
+    const key = (real ?? '').trim();
+    if (!key) return real;
+    if (!invented.has(key)) {
+      const side = gender === 'f' ? 'f' : 'm';
+      const i = used[side]++;
+      const names = side === 'f' ? WOMEN : MEN;
+      const first = names[i % names.length];
+      const round = Math.floor(i / names.length);
+      let last = LAST[(i + round) % LAST.length];
+      // Only a long list needs a double name
+      const long = Math.floor(round / LAST.length);
+      if (long > 0) last = `${LAST[(long - 1) % LAST.length]}-${last}`;
+      invented.set(key, `${first} ${last}`);
+    }
+    return invented.get(key);
+  };
+  const rank = (key) => {
+    const i = SHOWN_TEAMS.indexOf(key);
+    return i === -1 ? SHOWN_TEAMS.length : i;
+  };
+  const renamePerson = (person, gender) => {
+    const real = person.name ?? `${person.firstName} ${person.lastName}`;
+    const name = invent(real, gender);
+    const [first, ...rest] = name.split(' ');
+    if ('name' in person) person.name = name;
+    if ('firstName' in person) person.firstName = first;
+    if ('lastName' in person) person.lastName = rest.join(' ');
+    if (!HARMLESS_REMARKS.includes(person.bemerkungen ?? '')) person.bemerkungen = '';
+  };
+  // By rank, so that the best players of a team get different first names
+  const byRank = (people = []) =>
+    [...people].sort((a, b) => parseFloat(a.vrlRank ?? 0) - parseFloat(b.vrlRank ?? 0));
+  const renameList = (list) => {
+    for (const person of byRank(list?.men)) renamePerson(person, 'm');
+    for (const person of byRank(list?.women)) renamePerson(person, 'f');
+  };
+
+  const files = new Map();
+  // The newest season first: its ranks decide who gets which name
+  const seasons = (await fs.readdir(DATA_DIR, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .sort((a, b) => b.name.localeCompare(a.name));
+  for (const season of seasons) {
+    // An old season does not have every file
+    const read = async (file, empty) => {
+      try {
+        return JSON.parse(await fs.readFile(path.join(DATA_DIR, season.name, file), 'utf8'));
+      } catch (error) {
+        if (error.code === 'ENOENT') return empty;
+        throw error;
+      }
+    };
+    const keep = (file, data) =>
+      files.set(`data/${season.name}/${file}`, JSON.stringify(data));
+
+    const rosters = await read('rosters.json', []);
+    const opponents = await read('opponents.json', {});
+    // The lists of the teams in the pictures first, in the order of `SHOWN_TEAMS`
+    const lists = [
+      ...rosters.map((roster) => [roster.teamId, roster]),
+      ...Object.entries(opponents),
+    ].sort(([a], [b]) => rank(a) - rank(b));
+    for (const [, list] of lists) {
+      renameList(list);
+      renameList(list.fromOtherTeams);
+    }
+    keep('rosters.json', rosters);
+    keep('opponents.json', opponents);
+
+    const teams = await read('teams.json', []);
+    for (const team of teams) {
+      for (const person of team.roster ?? []) renamePerson(person, person.gender);
+    }
+    keep('teams.json', teams);
+
+    const ties = await read('ties.json', []);
+    for (const tie of ties) {
+      for (const game of tie.disciplines) {
+        game.homePlayers = game.homePlayers.map((name) => invent(name));
+        game.awayPlayers = game.awayPlayers.map((name) => invent(name));
+        delete game.note; // notes can name players
+      }
+    }
+    keep('ties.json', ties);
+    keep('comments.json', {}); // comments are signed with names
+  }
+  return { files, realNames: [...invented.keys()] };
+}
+
+async function assertNoRealName(page, name, realNames) {
+  const text = await page.evaluate(() =>
+    [
+      document.body.innerText,
+      ...Array.from(document.querySelectorAll('input, textarea'), (el) => el.value),
+    ].join('\n'),
+  );
+  const found = realNames.filter((real) => real.includes(' ') && text.includes(real));
+  if (found.length > 0) {
+    throw new Error(`[${name}] ${found.length} real name(s) on the page`);
+  }
+}
 
 function killTree(pid) {
   if (!pid) return;
@@ -71,6 +197,69 @@ async function waitReady(page) {
   await page.waitForTimeout(250);
 }
 
+/** Puts `locator` directly below the bars that stay at the top of the screen. */
+async function scrollBelowBars(page, locator) {
+  await locator.evaluate((element) => {
+    element.scrollIntoView({ behavior: 'instant', block: 'start' });
+    const bars = Array.from(document.querySelectorAll('body *')).filter((el) => {
+      const { position, top } = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return (position === 'sticky' || position === 'fixed') && top !== 'auto' && box.top < 120 && box.height > 0 && box.height < 160;
+    });
+    const bottom = Math.max(0, ...bars.map((el) => el.getBoundingClientRect().bottom));
+    window.scrollBy(0, element.getBoundingClientRect().top - bottom - 8);
+  });
+}
+
+/** Draws a wave on the signature pad, as a finger would do. */
+async function drawWave(page, pad) {
+  await page.waitForTimeout(400);
+  const box = await pad.boundingBox();
+  // On an upright phone the pad lies on its side: along the line is down the screen
+  const point = (t) => ({
+    x: box.x + box.width * (0.38 - 0.16 * Math.sin(t * Math.PI * 5) * (1 - t / 2)),
+    y: box.y + box.height * (0.22 + 0.56 * t),
+  });
+  const start = point(0);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 60; i++) {
+    const { x, y } = point(i / 60);
+    await page.mouse.move(x, y);
+  }
+  await page.mouse.up();
+}
+
+/** The four numbers of the steps in section 5 of the help page. */
+function signatureMarks(report) {
+  const cardOf = (name) =>
+    report
+      .getByRole('button', { name })
+      .locator('xpath=ancestor::div[contains(@class, "rounded-xl")][1]');
+  return [
+    {
+      num: 1,
+      boxes: [
+        report.getByText(/^Sieger:/).locator('xpath=ancestor::div[contains(@class, "gap-4")][1]'),
+        report.locator('fieldset').first(),
+      ],
+      pos: 'top-right',
+      offsetX: -6,
+    },
+    { num: 2, locator: cardOf('Neu unterschreiben (Heim)'), pos: 'top-left', pad: 3 },
+    { num: 3, locator: cardOf('Unterschreiben (Gast)'), pos: 'top-right', pad: 3 },
+    {
+      num: 4,
+      boxes: [
+        report.getByRole('button', { name: 'PDF herunterladen' }),
+        report.getByRole('button', { name: 'PDF teilen' }),
+      ],
+      pos: 'top-right',
+      offsetX: -6,
+    },
+  ];
+}
+
 async function convertPngToWebp(converterPage, pngBuffer, maxWidth, quality) {
   const base64 = pngBuffer.toString('base64');
   const dataUrl = await converterPage.evaluate(
@@ -121,9 +310,9 @@ async function resolveUnionBox(locators) {
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 }
 
-function clampRect(box, pad, clipTop, clipBottom) {
-  const vw = VIEWPORT.width;
-  const vh = VIEWPORT.height;
+function clampRect(box, pad, clipTop, clipBottom, size) {
+  const vw = size.width;
+  const vh = size.height;
   const minTop = clipTop ?? 4;
   const maxBottom = clipBottom ?? vh - 4;
   const x = Math.max(4, Math.round(box.x - pad));
@@ -138,20 +327,24 @@ function clampRect(box, pad, clipTop, clipBottom) {
   };
 }
 
+let realNames = [];
+
 async function captureAnnotatedShot(
   page,
   converterPage,
   { name, annotations, clip, pad = 4 },
 ) {
   await waitReady(page);
+  await assertNoRealName(page, name, realNames);
   const clipTop = clip ? clip.y + 4 : 4;
-  // A mark must not lie over the menu at the bottom of the phone
-  const menu = await resolveBox(
-    page.getByRole('navigation', { name: 'Mobile Navigation' }),
-  );
+  // A mark must not lie over the menu at the bottom of the phone. A window covers it.
+  const menu =
+    (await page.getByRole('dialog').count()) > 0
+      ? null
+      : await resolveBox(page.getByRole('navigation', { name: 'Mobile Navigation' }));
   const clipBottom = clip
     ? clip.y + clip.height - 4
-    : (menu?.y ?? VIEWPORT.height) - 4;
+    : (menu?.y ?? page.viewportSize().height) - 4;
 
   const rects = [];
   for (const anno of annotations) {
@@ -161,7 +354,7 @@ async function captureAnnotatedShot(
     if (!raw) {
       throw new Error(`[${name}] Missing locator for annotation #${anno.num}`);
     }
-    const r = clampRect(raw, anno.pad ?? pad, clipTop, clipBottom);
+    const r = clampRect(raw, anno.pad ?? pad, clipTop, clipBottom, page.viewportSize());
     rects.push({
       num: anno.num,
       pos: anno.pos ?? 'top-left',
@@ -262,6 +455,8 @@ async function captureAnnotatedShot(
 
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
+  const invented = await buildInventedData();
+  realNames = invented.realNames;
 
   const server = spawn(
     'npx',
@@ -285,6 +480,14 @@ async function main() {
       deviceScaleFactor: 2,
       isMobile: true,
       hasTouch: true,
+      // Otherwise the service worker answers, and the names cannot be replaced
+      serviceWorkers: 'block',
+    });
+    await context.route(/\/data\/.+\.json/, async (route) => {
+      const { pathname } = new URL(route.request().url());
+      const body = invented.files.get(pathname.slice(pathname.indexOf('data/')));
+      if (body === undefined) await route.continue();
+      else await route.fulfill({ contentType: 'application/json', body });
     });
     const page = await context.newPage();
 
@@ -295,14 +498,18 @@ async function main() {
       } catch {
         // ignore storage errors
       }
+      // A phone can share a PDF, so the picture shows that button too
+      navigator.canShare = () => true;
     });
 
-    // 1. Teams home (expand BVM 3 so next match & inline metrics show!)
+    // 1. Teams home, with the banner of BVM 3 opened
     await page.goto(`${BASE_URL}#/teams`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'Mannschaften' }).waitFor();
     await page.getByRole('button', { name: /1\. BV Mülheim 3/ }).click();
     await page.waitForTimeout(200);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    // A bit taller, so that the menu does not cut the next and the last match
+    await page.setViewportSize({ width: VIEWPORT.width, height: 842 });
+    await scrollBelowBars(page, page.getByRole('group', { name: 'Kategorie wählen' }));
     await captureAnnotatedShot(page, converterPage, {
       name: '01-teams-home',
       annotations: [
@@ -335,7 +542,8 @@ async function main() {
       ],
     });
 
-    // 2. Team details -> Tabelle for BVM 7 (scroll so dropdown, tabs & BVM 7 row all fit!)
+    // 2. Table of BVM 7: team selection, tabs and the row of BVM 7
+    await page.setViewportSize(VIEWPORT);
     await page.goto(`${BASE_URL}#/teams?tab=tabelle&team=bvm-7`, {
       waitUntil: 'domcontentloaded',
     });
@@ -374,7 +582,7 @@ async function main() {
       ],
     });
 
-    // 3. Spielplan Karten (filtered to Senioren -> BVM 7, scrolled to show full first card!)
+    // 3. Spielplan as cards, only BVM 7
     await page.goto(`${BASE_URL}#/spielplan?cat=senioren`, {
       waitUntil: 'domcontentloaded',
     });
@@ -422,17 +630,15 @@ async function main() {
       ],
     });
 
-    // 4. Spielplan Kalender (jump to Januar 2027 showing upcoming cards below)
+    // 4. Calendar of the month with the next match, and its card below
     await page.getByRole('tab', { name: 'Kalender' }).click();
     await page.waitForTimeout(350);
     await page.getByRole('heading', { name: 'Januar 2027' }).waitFor();
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2,h3')).find((el) =>
-        el.textContent?.includes('Januar 2027'),
-      );
-      if (h) h.scrollIntoView({ behavior: 'instant', block: 'start' });
-      window.scrollBy(0, -84);
-    });
+    await page.setViewportSize({ width: VIEWPORT.width, height: 960 });
+    await scrollBelowBars(
+      page,
+      page.getByRole('heading', { name: 'Januar 2027' }).locator('..'),
+    );
     await waitReady(page);
     await captureAnnotatedShot(page, converterPage, {
       name: '04-spielplan-kalender',
@@ -460,11 +666,12 @@ async function main() {
     });
 
     // 5. Match detail & PDF / .ics / Share
+    await page.setViewportSize(VIEWPORT);
     await page.goto(`${BASE_URL}#/match/2026-27-bvm-7-m3802`, {
       waitUntil: 'domcontentloaded',
     });
     await page.getByText('Spielbericht · 8 Disziplinen').waitFor();
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await scrollBelowBars(page, page.getByRole('button', { name: /Teilen/i }).first());
     await captureAnnotatedShot(page, converterPage, {
       name: '05-match-detail',
       annotations: [
@@ -563,7 +770,7 @@ async function main() {
       ],
     });
 
-    // 8. Captain Mode Live Scoring (PIN 2026 on upcoming match m3800)
+    // 8. Captain controls of an upcoming match (demo PIN 2026)
     await page.goto(`${BASE_URL}#/match/2026-27-bvm-7-m3800`, {
       waitUntil: 'domcontentloaded',
     });
@@ -575,8 +782,12 @@ async function main() {
     await page.getByLabel('Team-PIN').fill('2026');
     await page.getByRole('button', { name: 'Entsperren' }).click();
     await page.getByRole('group', { name: 'Begegnungsstatus' }).waitFor();
-    await page.getByRole('group', { name: 'Begegnungsstatus' }).scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, -90));
+    await scrollBelowBars(
+      page,
+      page.locator('section').filter({
+        has: page.getByRole('group', { name: 'Begegnungsstatus' }),
+      }),
+    );
     await captureAnnotatedShot(page, converterPage, {
       name: '08-captain-scoring',
       annotations: [
@@ -611,7 +822,59 @@ async function main() {
       ],
     });
 
-    console.log('All 8 documentation screenshots captured successfully.');
+    // 9. The captain chooses the players of both teams (taller, so that both lists fit)
+    await page.setViewportSize({ width: VIEWPORT.width, height: 1440 });
+    await page.goto(`${BASE_URL}#/match/2026-27-bvm-3-m216`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await page.getByRole('button', { name: /Aufstellung \(alle 8 Spiele\)/i }).click();
+    const wizard = page.getByRole('dialog');
+    await wizard.getByRole('button', { name: 'DD', exact: true }).click();
+    const ownList = wizard
+      .getByText('Meldeliste BVM 3', { exact: true })
+      .locator('xpath=ancestor::div[contains(@class, "space-y-3")][1]');
+    const opponents = wizard
+      .getByRole('heading', { name: /^Gegner ·/ })
+      .locator('xpath=ancestor::div[contains(@class, "space-y-3")][1]');
+    for (const list of [ownList, opponents]) {
+      const players = list.locator('button[aria-pressed]');
+      await players.nth(0).click();
+      await players.nth(1).click();
+    }
+    // Back to the top of the window: the own list stands above the other team
+    await ownList.evaluate((element) => {
+      let parent = element.parentElement;
+      while (parent && parent.scrollTop === 0) parent = parent.parentElement;
+      if (parent) parent.scrollTop = 0;
+    });
+    await captureAnnotatedShot(page, converterPage, {
+      name: '09-spieler-waehlen',
+      pad: 8,
+      annotations: [
+        { num: 2, locator: ownList, pos: 'top-right', offsetX: -6 },
+        { num: 2, locator: opponents, pos: 'top-right', offsetX: -6 },
+      ],
+    });
+
+    // 10. Both captains sign the match report
+    await page.setViewportSize({ width: VIEWPORT.width, height: 1030 });
+    await page.goto(`${BASE_URL}#/match/2026-27-bvm-7-m3802`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await page.getByRole('button', { name: 'Spielbericht als PDF' }).click();
+    const report = page.getByRole('dialog');
+    await report.getByRole('button', { name: 'Unterschreiben' }).first().click();
+    const pad = page.getByTestId('signature-pad');
+    await pad.waitFor();
+    await drawWave(page, pad);
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await report.getByRole('button', { name: 'Neu' }).waitFor();
+    await captureAnnotatedShot(page, converterPage, {
+      name: '10-unterschrift',
+      annotations: signatureMarks(report),
+    });
+
+    console.log('All 10 documentation screenshots captured successfully.');
   } finally {
     if (browser) await browser.close();
     killTree(server.pid);

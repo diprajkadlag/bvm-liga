@@ -335,9 +335,8 @@ export function AppDocumentationSection() {
             />
             <div className="mt-4 space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
               <p>
-                BVM Liga funktioniert als installierbare Web-App (PWA) direkt im
-                Browser — ohne App-Store, kostenlos und blitzschnell auf dem
-                Startbildschirm.
+                BVM Liga ist eine Web-App. Du brauchst keinen App-Store. Sie ist
+                kostenlos, und du kannst sie auf den Startbildschirm legen.
               </p>
 
               {/* Original BVM Liga App Icon Preview Tile */}
@@ -428,9 +427,9 @@ export function AppDocumentationSection() {
               </ol>
 
               <DocTippBox>
-                Wenn du nach einem App-Update auf dem Handy noch eine ältere
-                Ansicht siehst, schließe die App komplett und öffne sie erneut —
-                BVM Liga lädt die neueste Version automatisch im Hintergrund.
+                Erscheint unten <strong>„Neue Version verfügbar“</strong>, tippe
+                auf <strong>„Jetzt laden“</strong>. Siehst du noch eine alte
+                Ansicht, schließe die App ganz und öffne sie neu.
               </DocTippBox>
             </div>
           </article>
@@ -477,8 +476,9 @@ export function AppDocumentationSection() {
                   <DocStep num="4">
                     Tippe auf ein <strong>Team-Banner</strong>, um es
                     aufzuklappen: Sofort erscheinen{' '}
-                    <strong>S–U–N, Punkte, Spiele, Sätze</strong> sowie
-                    Schnelllinks zu Tabelle, Bilanzen, Meldeliste und Spielplan.
+                    <strong>S–U–N, Punkte, Spiele, Sätze</strong>, das nächste und
+                    das letzte Spiel sowie Schnelllinks zu Tabelle, Bilanzen,
+                    Meldeliste, Planer (nur bei 8 Spielen), Spielplan und DBV.
                   </DocStep>
                 </ol>
                 <DocTippBox>
@@ -509,7 +509,9 @@ export function AppDocumentationSection() {
                 <p>
                   Jede Mannschaft besitzt eine eigene Detailansicht mit
                   aktueller Ligatabelle, automatisch berechneten
-                  Spieler-Bilanzen und der offiziellen DBV-Meldeliste.
+                  Spieler-Bilanzen und der offiziellen DBV-Meldeliste. Bei den
+                  Bundesliga-Teams (BVM 1 und 2) ist es der Kader von
+                  badminton.de.
                 </p>
                 <ol className="space-y-2.5">
                   <DocStep num="1">
@@ -521,8 +523,8 @@ export function AppDocumentationSection() {
                   </DocStep>
                   <DocStep num="2">
                     Über das schwarze <strong>Mannschafts-Dropdown</strong>{' '}
-                    wechselst du blitzschnell zwischen allen Teams der aktiven
-                    Saison (auch aus anderen Kategorien).
+                    wechselst du direkt zu einem anderen Team. Es zeigt die
+                    Teams der gewählten Kategorie.
                   </DocStep>
                   <DocStep num="3">
                     In der <strong>Tabelle</strong> ist die eigene{' '}
@@ -544,7 +546,9 @@ export function AppDocumentationSection() {
                     offizieller Vereinsrangliste (z. B. <code>7-53</code>),
                     Aktiv-Status, Bemerkungen und Saison-Bilanz (inkl.
                     Schalter{' '}
-                    <em>„Nur aktive Spieler“</em>).
+                    <em>„Nur aktive Spieler“</em>). Wer aus einem anderen Team
+                    aushilft, steht darunter bei{' '}
+                    <em>„Spieler aus anderen Mannschaften“</em>.
                   </li>
                 </ul>
               </div>
@@ -582,20 +586,23 @@ export function AppDocumentationSection() {
                   </DocStep>
                   <DocStep num="2">
                     Wechsle zwischen den <strong>5 Ansichten</strong>:{' '}
-                    <strong>Karten</strong> (Standard mit großen Wappen &amp;
-                    Hinweisen), <strong>Liste</strong>,{' '}
+                    <strong>Karten</strong> (Standard), <strong>Liste</strong>,{' '}
                     <strong>Kalender</strong>, <strong>Wochenende</strong> und{' '}
                     <strong>Hallen</strong>.
                   </DocStep>
                   <DocStep num="3">
-                    Grenze Spiele blitzschnell ein nach{' '}
+                    Grenze Spiele ein nach{' '}
                     <strong>Alle / Heim / Auswärts</strong>,{' '}
                     <strong>Alle / Anstehend / Beendet</strong> und schalte
                     zwischen <strong>Teamfarben</strong> und{' '}
                     <strong>Vereinsrot</strong> um.
                   </DocStep>
                   <DocStep num="4">
-                    In den Begegnungs-Karten siehst du sofort den Unterschied:
+                    Jede Karte zeigt Datum und Uhrzeit, beide Teams mit Wappen,
+                    das Ergebnis oder <strong>„Anstehend“</strong>, Straße und Ort
+                    der Halle, den Spieltag, die Liga und{' '}
+                    <strong>„Heim“</strong> oder <strong>„Auswärts“</strong>. So
+                    unterscheiden sich die Karten:
                     <ul className="mt-1.5 space-y-1 text-xs">
                       <li>
                         • <strong>Beendet:</strong> Helle weiße Karte mit
@@ -619,8 +626,9 @@ export function AppDocumentationSection() {
                     </ul>
                   </DocStep>
                   <DocStep num="5">
-                    <strong>Details:</strong> Ein Tipp darauf zeigt alle
-                    Spiele, Sätze und Bälle. Darunter stehen Hinweise und die
+                    <strong>„Details“:</strong> Ein Tipp darauf zeigt alle
+                    Spiele, Sätze und Bälle. Gibt es noch keine Spiele, siehst du
+                    die Halle. Darunter stehen Hinweise und die
                     Kommentare von turnier.de in voller Länge. In der Liste
                     zeigt eine kleine Zahl, wie viele davon es gibt.
                   </DocStep>
@@ -659,8 +667,8 @@ export function AppDocumentationSection() {
                 <ol className="space-y-2.5">
                   <DocStep num="1">
                     Mit <strong>„Nur Woche zeigen“</strong> schaltest du den
-                    Monatskalender auf eine kompakte Wochenleiste um (und wieder
-                    zurück auf den ganzen Monat).
+                    Monatskalender auf eine kompakte Wochenleiste um. Mit{' '}
+                    <strong>„Ganzen Monat zeigen“</strong> geht es zurück.
                   </DocStep>
                   <DocStep num="2">
                     Tippe auf <strong>„Nächster Spieltag“</strong>, um direkt
@@ -669,8 +677,8 @@ export function AppDocumentationSection() {
                   </DocStep>
                   <DocStep num="3">
                     Direkt <strong>unter dem Kalender</strong> erscheinen alle
-                    Begegnungen des ausgewählten Tages als vollwertige Karten
-                    (anstehende Spiele wieder im grauen, gestrichelten Stil).
+                    Begegnungen des ausgewählten Tages als Karten (anstehende
+                    Spiele wieder im grauen, gestrichelten Stil).
                   </DocStep>
                 </ol>
                 <ul className="space-y-1.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-900/50">
@@ -683,8 +691,8 @@ export function AppDocumentationSection() {
                   <li>
                     <strong>• Hallen (Hallenverzeichnis):</strong> Durchsuchbare
                     Liste aller Spielorte (BVM-Heimhalle oben angepinnt) mit{' '}
-                    <strong>Google Maps Route</strong>,{' '}
-                    <strong>Adresse kopieren</strong> und Anzahl kommender
+                    <strong>„Route (Google Maps)“</strong>,{' '}
+                    <strong>„Adresse kopieren“</strong> und Anzahl kommender
                     Spiele.
                   </li>
                 </ul>
@@ -710,10 +718,13 @@ export function AppDocumentationSection() {
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
               <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
-                  Ein Tipp auf eine beliebige Begegnung öffnet die komplette
-                  Detailseite mit allen Disziplinen (<strong>8 Standard</strong>{' '}
-                  bzw. <strong>6 Mini-Spiele</strong>: 1D/2D, 1E–4E),
-                  Spielernamen, Satzergebnissen und Hallendaten.
+                  Ein Tipp auf den Spielstand oder auf{' '}
+                  <strong>„Spielbericht“</strong> öffnet die komplette Detailseite
+                  mit allen Disziplinen (<strong>8 Standard</strong>,{' '}
+                  <strong>6 Mini-Spiele</strong>: 1D/2D, 1E–4E oder{' '}
+                  <strong>7 Spiele</strong> in der Bundesliga), Spielernamen,
+                  Satzergebnissen und Hallendaten. In der Bundesliga zählt ein
+                  Satz bis 11, und eine Halle fehlt manchmal.
                 </p>
                 <ol className="space-y-2.5">
                   <DocStep num="1">
@@ -724,8 +735,8 @@ export function AppDocumentationSection() {
                   </DocStep>
                   <DocStep num="2">
                     <strong>In Kalender speichern (.ics):</strong> Legt genau
-                    diese Begegnung inkl. Hallenadresse und direktem App-Link in
-                    deinem Kalender an.
+                    diese Begegnung inkl. Hallenadresse (wenn sie bekannt ist)
+                    und direktem App-Link in deinem Kalender an.
                   </DocStep>
                   <DocStep num="3">
                     <strong>Spielbericht als PDF:</strong> Erstellt ein
@@ -736,13 +747,13 @@ export function AppDocumentationSection() {
                     Die dunkle <strong>Spielstand-Kopfzeile</strong> zeigt live{' '}
                     <strong>Spiele, Sätze, Bälle &amp; Punkte</strong> sowie
                     Datum, Uhrzeit und den direkten <strong>Maps-Link</strong>{' '}
-                    zur Halle.
+                    zur Halle, wenn die Halle bekannt ist.
                   </DocStep>
                 </ol>
                 <DocTippBox>
-                  Jede Begegnung hat eine eigene URL (z. B.{' '}
-                  <code>#/match/…</code>) — geteilte Links öffnen auch nach
-                  einem Neuladen exakt diese eine Partie.
+                  Jede Begegnung hat einen eigenen Link (z. B.{' '}
+                  <code>#/match/…</code>). Ein geteilter Link öffnet immer genau
+                  dieses eine Spiel.
                 </DocTippBox>
               </div>
               <DocScreenshotFigure
@@ -778,15 +789,23 @@ export function AppDocumentationSection() {
                     Wische in der horizontalen <strong>Datumsleiste</strong>{' '}
                     links/rechts (oder nutze am Desktop die Pfeile), um zwischen
                     vergangenen, heutigen und kommenden Spieltagen zu wechseln.
+                    Mit <strong>„Zurück zu Heute“</strong> kommst du wieder
+                    zurück.
                   </DocStep>
                   <DocStep num="2">
-                    Filtere mit den <strong>Team-Buttons</strong> (
-                    <em>Alle, BVM 1, BVM 2 …</em>) direkt auf deine Mannschaft.
-                    Hast du unter <em>Teams</em> dein Team gespeichert, ist es
-                    hier schon automatisch ausgewählt.
+                    An spielfreien Tagen wählst du mit den{' '}
+                    <strong>Team-Buttons</strong> (<em>Alle, BVM 1, BVM 2 …</em>)
+                    deine Mannschaft. Hast du unter <em>Teams</em> dein Team
+                    gespeichert, ist es hier schon automatisch ausgewählt.{' '}
+                    <strong>„Alle … Spiele“</strong> zeigt den ganzen nächsten
+                    Spieltag, <strong>„Alle ansehen“</strong> alle Ergebnisse.
+                    Spielt dein Team an einem Tag mit anderen, wechselst du
+                    zwischen <strong>„Nur …“</strong> (mit dem Namen deines Teams)
+                    und <strong>„Alle“</strong>.
                   </DocStep>
                   <DocStep num="3">
-                    Tippe auf ein <strong>Spiel</strong>, um alle Einzelspiele
+                    Tippe auf ein <strong>Spiel</strong> (an Spieltagen auf{' '}
+                    <strong>„Spielbericht öffnen“</strong>), um alle Einzelspiele
                     zu sehen. Läuft das Spiel gerade, siehst du den Live-Stand.{' '}
                     <strong>„Route“</strong> zeigt dir den Weg zur Halle.
                   </DocStep>
@@ -820,7 +839,8 @@ export function AppDocumentationSection() {
               <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Unter <strong>Teams → Aufstellungs-Planer</strong> planst du
-                  vor dem Spieltag die komplette 8-Spiele-Aufstellung mit
+                  vor dem Spieltag die komplette 8-Spiele-Aufstellung (für
+                  Teams mit 8 Spielen) mit
                   sofortiger Prüfung der wichtigsten BLV-NRW-Regeln. Einsätze in
                   anderen Mannschaften und Spielberechtigungen prüft die App
                   nicht.
@@ -840,8 +860,10 @@ export function AppDocumentationSection() {
                     die Reihenfolge der Rangliste.
                   </DocStep>
                   <DocStep num="3">
-                    Weise in den <strong>Disziplin-Feldern</strong> die
-                    verfügbaren Spieler zu — kontrolliert werden zusätzlich{' '}
+                    Tippe zuerst unter <strong>„Wer ist dabei?“</strong> an, wer
+                    spielen kann. Die Stammkräfte sind schon ausgewählt. Weise
+                    dann in den <strong>Disziplin-Feldern</strong> diese Spieler
+                    zu — kontrolliert werden zusätzlich{' '}
                     <strong>max. 2 Spiele pro Person</strong>, Geschlecht,
                     Doppelnennungen, Inaktive (Warnung), höhere Teams (Sperre)
                     &amp; Ersatz aus tieferen Teams.
@@ -872,84 +894,111 @@ export function AppDocumentationSection() {
               title="Spielbericht als PDF, .ics & Teilen"
               id="doc-5"
             />
-            <div className="mt-4 space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
-              <div className="flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-bvm-crimson px-3 py-1.5 text-xs font-bold text-white shadow-2xs dark:bg-bvm-crimson-dark">
-                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Spielbericht als PDF</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                  <CalendarPlus
-                    className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent"
-                    aria-hidden="true"
-                  />
-                  <span>In Kalender (.ics)</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                  <Share2
-                    className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400"
-                    aria-hidden="true"
-                  />
-                  <span>Live-Link teilen</span>
-                </span>
-              </div>
-
-              <ul className="space-y-2.5">
-                <li className="flex items-start gap-2.5">
-                  <FileDown
-                    className="mt-0.5 h-4 w-4 shrink-0 text-bvm-crimson dark:text-bvm-crimson-accent"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <strong>Spielbericht wie der offizielle Bogen:</strong> Das
-                    A4-PDF hat den Aufbau des Spielberichtsbogens vom
-                    Badminton-Landesverband NRW, für 8 Spiele und für Mini-Teams
-                    mit 6 Spielen. Die Sieger, die gewonnenen Sätze und das
-                    Endergebnis stehen fett. Es klappt für jede Begegnung, auch
-                    im Archiv und ohne Internet.
+            <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
+                <div className="flex flex-wrap gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-bvm-crimson px-3 py-1.5 text-xs font-bold text-white shadow-2xs dark:bg-bvm-crimson-dark">
+                    <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Spielbericht als PDF</span>
                   </span>
-                </li>
-                <li className="flex items-start gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <CalendarPlus
+                      className="h-3.5 w-3.5 text-bvm-crimson dark:text-bvm-crimson-accent"
+                      aria-hidden="true"
+                    />
+                    <span>In Kalender speichern (.ics)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <Share2
+                      className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400"
+                      aria-hidden="true"
+                    />
+                    <span>Live-Link teilen</span>
+                  </span>
+                </div>
+
+                <ul className="space-y-2.5">
+                  <li className="flex items-start gap-2.5">
+                    <FileDown
+                      className="mt-0.5 h-4 w-4 shrink-0 text-bvm-crimson dark:text-bvm-crimson-accent"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong>Spielbericht wie der offizielle Bogen:</strong> Das
+                      A4-PDF hat den Aufbau des Spielberichtsbogens vom
+                      Badminton-Landesverband NRW, für 8 Spiele und für Mini-Teams
+                      mit 6 Spielen. Für die Bundesliga hat es 7 Spiele, dort ist
+                      es kein amtlicher Bogen. Die Sieger, die gewonnenen Sätze und das
+                      Endergebnis stehen fett. Es klappt für jede Begegnung, auch
+                      im Archiv und ohne Internet.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CalendarPlus
+                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong>Kalender-Export (.ics):</strong> Einzelne Spiele
+                      direkt aus dem Spielbericht oder den gesamten Team-Spielplan
+                      über <strong>„Spielplan als .ics exportieren“</strong> in
+                      Google Calendar, Apple Kalender oder Outlook importieren.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Share2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong>Zuschauer-Link vs. Gegner-Link:</strong> Der normale{' '}
+                      <strong>Live-Link</strong> zeigt allen den aktuellen Stand
+                      ohne Bearbeitungsrechte. Nur der spezielle{' '}
+                      <strong>Gegner-Link</strong> erlaubt dem Kapitän der anderen
+                      Mannschaft das Eintragen seiner eigenen Spielernamen.
+                    </span>
+                  </li>
+                </ul>
+
+                <p className="flex items-start gap-2.5">
                   <PenLine
                     className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
                     aria-hidden="true"
                   />
                   <span>
-                    <strong>Unterschriften beider Mannschaftsführer:</strong>{' '}
-                    Nach dem letzten Spiel tippt der Kapitän (mit PIN) auf{' '}
-                    <strong>„Zum Spielbericht“</strong> und dann auf{' '}
-                    <strong>„Unterschreiben“</strong>. Das Feld füllt den ganzen
-                    Bildschirm. Erst unterschreibt die eine Seite mit dem
-                    Finger, dann die andere auf demselben Handy. Beide
-                    Unterschriften stehen danach im PDF.
+                    <strong>Unterschriften beider Mannschaftsführer:</strong> Nach
+                    dem letzten Spiel tippt der Kapitän (mit PIN) auf{' '}
+                    <strong>„Zum Spielbericht“</strong>. Dann geht es so:
                   </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CalendarPlus
-                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <strong>Kalender-Export (.ics):</strong> Einzelne Spiele
-                    direkt aus dem Spielbericht oder den gesamten Team-Spielplan
-                    über <strong>„Spielplan als .ics exportieren“</strong> in
-                    Google Calendar, Apple Kalender oder Outlook importieren.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Share2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <strong>Zuschauer-Link vs. Gegner-Link:</strong> Der normale{' '}
-                    <strong>Live-Link</strong> zeigt allen den aktuellen Stand
-                    ohne Bearbeitungsrechte. Nur der spezielle{' '}
-                    <strong>Gegner-Link</strong> erlaubt dem Gastkapitän das
-                    Eintragen seiner eigenen Spielernamen.
-                  </span>
-                </li>
-              </ul>
+                </p>
+                <ol className="space-y-2.5">
+                  <DocStep num="1">
+                    Prüfe das Ergebnis. Trage bei Bedarf{' '}
+                    <strong>„Besondere Vorkommnisse“</strong> oder{' '}
+                    <strong>„Ersatzspieler“</strong> ein. Nach der ersten
+                    Unterschrift kannst du sie nicht mehr ändern.
+                  </DocStep>
+                  <DocStep num="2">
+                    Eine Seite (<strong>Heim</strong> oder <strong>Gast</strong>)
+                    tippt auf <strong>„Unterschreiben“</strong>. Das Feld füllt den
+                    ganzen Bildschirm. Unterschreibe mit dem Finger und tippe auf{' '}
+                    <strong>„Fertig“</strong>.
+                  </DocStep>
+                  <DocStep num="3">
+                    Gib das Handy weiter. Die andere Seite unterschreibt genauso
+                    auf demselben Handy.
+                  </DocStep>
+                  <DocStep num="4">
+                    Tippe auf <strong>„PDF herunterladen“</strong> oder{' '}
+                    <strong>„PDF teilen“</strong>. Beide Unterschriften stehen im
+                    PDF. Sie bleiben nur auf diesem Handy und im PDF.
+                  </DocStep>
+                </ol>
+              </div>
+              <DocScreenshotFigure
+                shot={DOC_SCREENSHOTS.signature}
+                onZoom={setZoomShot}
+              />
             </div>
           </article>
 
@@ -999,7 +1048,7 @@ export function AppDocumentationSection() {
                     Uhr
                   </strong>
                   ;
-                  Live-Spiele in Echtzeit).
+                  in der Sommerzeit eine Stunde später. Live-Spiele in Echtzeit).
                 </div>
               </div>
               <div className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300">
@@ -1011,10 +1060,9 @@ export function AppDocumentationSection() {
                   <strong className="text-slate-950 dark:text-white">
                     Offline-Reserven in der Halle:
                   </strong>{' '}
-                  Bereits geladene Spielpläne bleiben offline verfügbar;
-                  Kapitän-Eingaben werden als{' '}
-                  <strong>Offline gepuffert</strong> gesichert und später
-                  automatisch synchronisiert.
+                  Spielpläne, die du schon geladen hast, siehst du auch ohne
+                  Internet. Eingaben des Kapitäns bleiben dann auf dem Handy. Die
+                  App sendet sie später von selbst.
                 </div>
               </div>
               <div className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300">
@@ -1028,7 +1076,8 @@ export function AppDocumentationSection() {
                   </strong>{' '}
                   Über das Mond-/Sonnensymbol oben rechts wechselst du das
                   Design. Im Kapitän-Modus stehen zusätzlich{' '}
-                  <strong>JSON-Export &amp; Import</strong> bereit.
+                  <strong>„Export JSON“</strong> und{' '}
+                  <strong>„Import JSON“</strong> bereit.
                 </div>
               </div>
             </div>
@@ -1059,9 +1108,9 @@ export function AppDocumentationSection() {
                     aria-hidden="true"
                   />
                   <span>
-                    Wähle Kategorie (<em>Verbesserung, Fehler, Vorschlag, Lob</em>
-                    ), trage deinen Namen und optional den Bereich ein — alle
-                    Einträge sind für das Team transparent sichtbar.
+                    Wähle Kategorie (<em>Verbesserung, Fehler / Bug, Vorschlag, Lob</em>
+                    ), trage deinen Namen und optional den Bereich ein. Alle
+                    Einträge kann jeder lesen, der die App öffnet.
                   </span>
                 </li>
                 <li>
@@ -1140,10 +1189,14 @@ export function AppDocumentationSection() {
                     <strong>Beendet</strong>.
                   </DocStep>
                   <DocStep num="2">
-                    <strong>Aufstellung (alle 6 / 8 Spiele):</strong> Öffne den
-                    geführten Assistenten und wähle die Spieler beider
-                    Mannschaften per Klick aus ihren Meldelisten — für das
-                    eigene Team inkl. BLV-NRW-Regelcheck.
+                    <strong>„Aufstellung (alle 8 Spiele)“</strong> (Mini: 6,
+                    Bundesliga: 7): Öffne den geführten Assistenten und tippe die
+                    Spieler beider Mannschaften in ihren Meldelisten an. Dort
+                    stehen auch die <em>„Spieler aus anderen Mannschaften“</em>.
+                    Mit <strong>„Zum Gegner“</strong> springst du zur anderen
+                    Mannschaft. Für das eigene Team prüft die App die
+                    BLV-NRW-Regeln (nicht in der Bundesliga). Tippe am Ende auf{' '}
+                    <strong>„Aufstellung speichern“</strong>.
                   </DocStep>
                   <DocStep num="3">
                     <strong>Gegner-Link (nur Aufstellung):</strong> Sende dem
@@ -1154,10 +1207,20 @@ export function AppDocumentationSection() {
                   <DocStep num="4">
                     <strong>Live-Link teilen (Zuschauer):</strong> Teile den
                     reinen Zuschauer-Link. Tippe anschließend unten auf eine
-                    Disziplin, um mit großen <strong>+1 / -1 Tasten</strong>{' '}
-                    oder direkter Eingabe zu zählen (automatische Prüfung:{' '}
+                    Disziplin. Im <strong>„Live-Zähler“</strong> zählst du mit{' '}
+                    <strong>„+ 1 Punkt“</strong> und{' '}
+                    <strong>„− 1 Korrektur“</strong>, oder du nutzt die{' '}
+                    <strong>„Direkteingabe“</strong> (automatische Prüfung:{' '}
                     <code>21</code>, 2 Vorsprung, max. <code>30:29</code>,{' '}
-                    <em>kampflos</em> &amp; <em>Aufgabe</em>).
+                    <em>kampflos</em> &amp; <em>Aufgabe</em>). In der Bundesliga
+                    zählst du nicht selbst: Die Ergebnisse kommen von
+                    badminton.de.
+                  </DocStep>
+                  <DocStep num="5">
+                    <strong>Unterschreiben:</strong> Nach dem letzten Spiel
+                    tippst du auf <strong>„Zum Spielbericht“</strong>. Beide
+                    Mannschaftsführer unterschreiben auf demselben Handy (siehe
+                    Abschnitt 5).
                   </DocStep>
                 </ol>
                 <DocTippBox>
@@ -1168,10 +1231,16 @@ export function AppDocumentationSection() {
                   <em>Browser-Cache leeren</em>.
                 </DocTippBox>
               </div>
-              <DocScreenshotFigure
-                shot={DOC_SCREENSHOTS.captainScoring}
-                onZoom={setZoomShot}
-              />
+              <div className="space-y-4">
+                <DocScreenshotFigure
+                  shot={DOC_SCREENSHOTS.captainScoring}
+                  onZoom={setZoomShot}
+                />
+                <DocScreenshotFigure
+                  shot={DOC_SCREENSHOTS.playerChoice}
+                  onZoom={setZoomShot}
+                />
+              </div>
             </div>
           </article>
         </div>

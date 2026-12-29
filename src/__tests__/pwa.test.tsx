@@ -499,6 +499,41 @@ describe('Service worker: weak network', () => {
   });
 });
 
+describe('Service worker: help pictures', () => {
+  const openHelpOnce = async () => {
+    const worker = startWorker();
+    await worker.install();
+    worker.server.set('./docs/help.webp', 'old picture');
+    await worker.ask('./docs/help.webp');
+    worker.server.set('./docs/help.webp', 'new picture');
+    return worker;
+  };
+
+  it('takes the new picture from the server although an old one is stored', async () => {
+    const worker = await openHelpOnce();
+    expect(await worker.ask('./docs/help.webp')).toBe('new picture');
+  });
+
+  it('shows the stored picture without internet', async () => {
+    const worker = await openHelpOnce();
+    worker.state.isOffline = true;
+    expect(await worker.ask('./docs/help.webp')).toBe('old picture');
+  });
+
+  it('finds the stored copy for an address with a version number', async () => {
+    const worker = await openHelpOnce();
+    worker.state.isOffline = true;
+    expect(await worker.ask('./docs/help.webp?v=2')).toBe('old picture');
+  });
+
+  it('still takes a club logo from the storage first', async () => {
+    const worker = startWorker();
+    await worker.install();
+    worker.server.set('./logos/club.png', 'new logo');
+    expect(await worker.ask('./logos/club.png')).toBe('logo');
+  });
+});
+
 describe('Service worker: a release after the last visit', () => {
   beforeEach(() => {
     vi.useFakeTimers();

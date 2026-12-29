@@ -296,6 +296,14 @@ async function getPicture(event) {
   return (await findStored(DATA_CACHE, event.request)) ?? network;
 }
 
+/** The help pictures must show the app of today: first the network, as for data. */
+async function getHelpPicture(event, url) {
+  // One copy per file, also when the address has a query string
+  const key = url.origin + url.pathname;
+  const network = loadAndStore(event, DATA_CACHE, key);
+  return networkFirst(network, await findStored(DATA_CACHE, key), DATA_TIMEOUT_MS);
+}
+
 function offlineResponse() {
   return new Response('Offline — Datei nicht zwischengespeichert.', {
     status: 503,
@@ -327,6 +335,8 @@ self.addEventListener('fetch', (event) => {
     answer = getData(event, url);
   } else if (url.pathname.includes('/assets/')) {
     answer = getBuiltFile(event);
+  } else if (url.pathname.includes('/docs/')) {
+    answer = getHelpPicture(event, url);
   } else {
     answer = getPicture(event);
   }
