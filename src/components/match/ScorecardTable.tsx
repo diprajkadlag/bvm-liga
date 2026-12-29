@@ -45,7 +45,7 @@ export function ScorecardTable({
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#111827]">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
+          <tr className="border-b border-slate-200 bg-slate-50 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
             <th className="w-20 px-4 py-3">Disz.</th>
             <th className="px-4 py-3">Heim</th>
             <th className="px-4 py-3">Gast</th>
@@ -139,7 +139,7 @@ export function ScorecardTable({
                     {meta.shortLabel}
                   </div>
                   {match.court && (
-                    <div className="text-[10px] font-medium text-slate-400">
+                    <div className="text-3xs font-medium text-slate-400">
                       Feld {match.court}
                     </div>
                   )}
@@ -155,7 +155,7 @@ export function ScorecardTable({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span>{formatPlayerPair(match.homePlayers, playerNameMode, emptyText)}</span>
                     {!isHomeBvm && opponentSlotsFromGuest?.has(code) && (
-                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-3xs font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
                         Gegner
                       </span>
                     )}
@@ -178,13 +178,13 @@ export function ScorecardTable({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span>{formatPlayerPair(match.awayPlayers, playerNameMode, emptyText)}</span>
                     {isHomeBvm && opponentSlotsFromGuest?.has(code) && (
-                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-3xs font-bold text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300">
                         Gegner
                       </span>
                     )}
                   </div>
                   {match.note && (
-                    <div className="mt-0.5 text-[11px] font-normal text-slate-400">
+                    <div className="mt-0.5 text-2xs font-normal text-slate-400">
                       {match.note}
                     </div>
                   )}

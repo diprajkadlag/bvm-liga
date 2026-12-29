@@ -99,7 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-[100dvh] flex-col bg-[#F6F7F9] text-slate-900 transition-colors dark:bg-[#090D16] dark:text-slate-50">
       {/* Desktop & Mobile Top Header */}
       <header className="doc-print-hide sticky top-0 z-40 border-b border-slate-200/90 bg-white/92 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090D16]/92">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 md:max-[949px]:gap-2 md:max-[949px]:px-3 lg:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 max-[359px]:px-2 sm:h-16 sm:gap-3 sm:px-5 md:max-[949px]:gap-2 md:max-[949px]:px-3 lg:px-6">
           <Link
             to={withSeasonParam('/teams')}
             className="press-scale flex h-8 min-w-8 flex-wrap content-start items-center gap-x-2 gap-y-2 overflow-hidden [overflow-clip-margin:3px] focus-visible:rounded-lg supports-[overflow:clip]:overflow-clip sm:h-10 sm:gap-x-2.5 md:shrink-0"
@@ -110,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="h-8 w-8 sm:h-10 sm:w-10"
             />
             <div className="leading-tight">
-              <div className="flex items-center gap-1.5 text-[14px] font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
+              <div className="flex items-center gap-1.5 text-sm/tight font-black tracking-tight text-slate-950 sm:text-base dark:text-white">
                 <span>
                   BVM{' '}
                   <span className="text-bvm-crimson dark:text-bvm-crimson-accent">
@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </span>
                 </span>
               </div>
-              <div className="hidden text-[11px] font-medium text-slate-500 xl:block dark:text-slate-400">
+              <div className="hidden text-2xs font-medium text-slate-500 xl:block dark:text-slate-400">
                 {clubConfig.clubName} Matchcenter
               </div>
             </div>
@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={id}
                     to={withSeasonParam(to)}
                     aria-label={label}
-                    className={`relative inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg px-2 text-[13px] max-[799px]:px-1.5 font-semibold transition-colors min-[950px]:px-2.5 lg:px-3 lg:text-sm ${
+                    className={`relative inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg px-2 text-xs max-[799px]:px-1.5 font-semibold transition-colors min-[950px]:px-2.5 lg:px-3 lg:text-sm ${
                       isActive
                         ? 'text-white dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </LayoutGroup>
 
           {/* Header Controls */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 md:min-w-0 md:shrink">
+          <div className="flex shrink-0 items-center gap-1.5 max-[359px]:gap-1 sm:gap-2 md:min-w-0 md:shrink">
             <SeasonSwitcher />
 
             <div className="hidden shrink-0 xl:block">
@@ -268,7 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Discreet Prototype Notice Strip (controlled by clubConfig.isPrototypeMode) */}
         {clubConfig.isPrototypeMode && (
-          <div className="border-t border-amber-200/80 bg-amber-50/90 px-4 py-1 text-center text-[11px] font-semibold text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-200">
+          <div className="border-t border-amber-200/80 bg-amber-50/90 px-4 py-1 text-center text-2xs font-semibold text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-200">
             <span className="inline-block truncate max-w-full align-middle">
               {clubConfig.prototypeNoticeText}
             </span>
@@ -359,7 +359,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={id}
                   to={withSeasonParam(to)}
                   aria-label={label}
-                  className={`touch-manipulation relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
+                  className={`touch-manipulation relative flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold transition-colors sm:text-2xs ${
                     isActive
                       ? 'text-bvm-crimson dark:text-bvm-crimson-accent'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -373,7 +373,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     />
                   )}
                   <span className="relative">
-                    <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
+                    <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
                     {id === 'live' && liveCount > 0 && (
                       <span className="animate-bvm-pulse absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#090D16]" />
                     )}
@@ -394,26 +394,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {isArchivedSeason ? (
               <span
-                className="flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-amber-700 sm:text-[11px] dark:text-amber-300"
+                className="flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold text-amber-700 sm:text-2xs dark:text-amber-300"
                 title="Archivierte Saison (schreibgeschützt)"
               >
-                <Archive className="h-[19px] w-[19px]" aria-hidden="true" />
+                <Archive className="h-[22px] w-[22px]" aria-hidden="true" />
                 <span className="whitespace-nowrap">Archiv</span>
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => (isUnlocked ? lock() : openPinModal())}
-                className={`touch-manipulation flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${
+                className={`touch-manipulation flex min-h-[54px] min-w-0 flex-1 max-[359px]:flex-auto flex-col items-center justify-start gap-1 rounded-xl px-0.5 pt-2 pb-1.5 text-3xs font-semibold transition-colors sm:text-2xs ${
                   isUnlocked
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 }`}
               >
                 {isUnlocked ? (
-                  <ShieldCheck className="h-[19px] w-[19px]" aria-hidden="true" />
+                  <ShieldCheck className="h-[22px] w-[22px]" aria-hidden="true" />
                 ) : (
-                  <Lock className="h-[19px] w-[19px]" aria-hidden="true" />
+                  <Lock className="h-[22px] w-[22px]" aria-hidden="true" />
                 )}
                 <span className="whitespace-nowrap">{isUnlocked ? 'Aktiv' : 'Kapitän'}</span>
               </button>

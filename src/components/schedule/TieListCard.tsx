@@ -141,7 +141,7 @@ export const TieListCard = memo(function TieListCard({
                 : { borderRightColor: teamColor.accentHex }),
             }
       }
-      className={`press-scale group flex items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors sm:p-4 ${
+      className={`press-scale group flex items-center justify-between gap-3 rounded-xl border p-3 transition-colors sm:p-4 ${
         isUpcomingUnplayed
           ? 'upcoming-card-surface border-dashed'
           : 'bg-white hover:border-slate-300 hover:bg-slate-50/60 dark:bg-[#111827] dark:hover:border-slate-700 dark:hover:bg-slate-900/60'
@@ -153,8 +153,8 @@ export const TieListCard = memo(function TieListCard({
             : 'border-slate-200 dark:border-slate-800'
       } ${upcomingEdgeClass}`}
     >
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold">
+      <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-2xs font-semibold sm:gap-x-2">
           <span
             className={`tabular-nums ${
               isUpcomingUnplayed
@@ -166,7 +166,7 @@ export const TieListCard = memo(function TieListCard({
           </span>
           {team && (
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-3xs font-extrabold ${
                 isUpcomingUnplayed
                   ? 'bg-slate-300/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   : teamColor.pillCls
@@ -181,7 +181,7 @@ export const TieListCard = memo(function TieListCard({
             </span>
           )}
           {isMyTeam && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-700/70">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-3xs font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-700/70">
               <Star
                 className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
                 aria-hidden="true"
@@ -190,7 +190,7 @@ export const TieListCard = memo(function TieListCard({
             </span>
           )}
           <span
-            className={`rounded-full px-2 py-0.5 ${
+            className={`rounded-full px-1.5 py-0.5 sm:px-2 ${
               isUpcomingUnplayed
                 ? 'bg-slate-300/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 : tie.isHome
@@ -204,7 +204,7 @@ export const TieListCard = memo(function TieListCard({
         </div>
 
         <div
-          className={`flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-bold transition-colors group-hover:text-red-600 sm:text-[15px] dark:group-hover:text-red-400 ${
+          className={`flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-bold transition-colors group-hover:text-red-600 sm:text-md dark:group-hover:text-red-400 ${
             isUpcomingUnplayed
               ? 'text-slate-700 dark:text-slate-300'
               : 'text-slate-950 dark:text-white'
@@ -234,14 +234,14 @@ export const TieListCard = memo(function TieListCard({
         </div>
 
         <div
-          className={`flex items-center gap-1.5 truncate text-xs ${
+          className={`flex items-start gap-1.5 text-xs leading-snug ${
             isUpcomingUnplayed
               ? 'text-slate-600 dark:text-slate-400'
               : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 text-balance break-words">
             {displayVenue
               ? `${
                   displayVenue.name === 'Sporthalle' && displayVenue.street
@@ -261,7 +261,7 @@ export const TieListCard = memo(function TieListCard({
             {resultBadge.text}
           </div>
           {resultBadge.sub && (
-            <div className="mt-0.5 flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider opacity-90">
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-3xs font-bold uppercase tracking-wider opacity-90">
               {isLive && (
                 <span className="animate-bvm-pulse h-1.5 w-1.5 rounded-full bg-red-500" />
               )}

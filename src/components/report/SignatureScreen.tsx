@@ -267,11 +267,11 @@ export function SignatureScreen({
           <div className="min-w-0 flex-1">
             <h2
               id="signature-title"
-              className="text-sm leading-tight font-black text-slate-950 dark:text-white"
+              className="text-sm leading-snug font-black text-slate-950 dark:text-white"
             >
               Unterschrift {teamName}
             </h2>
-            <p className="text-xs leading-tight text-slate-600 dark:text-slate-300">
+            <p className="text-xs leading-snug text-slate-600 dark:text-slate-300">
               {summary}
             </p>
           </div>

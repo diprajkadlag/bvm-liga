@@ -22,6 +22,7 @@ import { PlayerStatsPanel } from '../components/teams/PlayerStatsPanel';
 import { RosterPanel } from '../components/teams/RosterPanel';
 import { StandingsTable } from '../components/teams/StandingsTable';
 import { TeamBannerRow } from '../components/teams/TeamBannerRow';
+import { useTabInView } from '../components/ui/useTabInView';
 import { useCaptainAuth } from '../context/CaptainAuthContext';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { computeTeamRecord } from '../domain/aggregation';
@@ -119,6 +120,7 @@ export function TeamsPage() {
     rawTab === 'spielplan'
       ? rawTab
       : 'overview';
+  const tabBarRef = useTabInView(activeTab);
 
   const paramTeamId = searchParams.get('team');
   const firstTeamWithStandings = useMemo(
@@ -336,6 +338,7 @@ export function TeamsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <LayoutGroup id="teams-subtabs">
           <div
+            ref={tabBarRef}
             role="tablist"
             aria-label="Mannschafts-Ansicht"
             className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-slate-200/90 bg-slate-100/90 p-1 sm:inline-flex dark:border-slate-800 dark:bg-slate-900/90"
@@ -401,13 +404,13 @@ export function TeamsPage() {
         ) : activeCategory === 'all' && youthTeams.length > 0 ? (
           <div className="space-y-5">
             <section className="space-y-2">
-              <h2 className="px-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              <h2 className="px-1 text-2xs font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                 Senioren ({seniorTeams.length})
               </h2>
               {renderBannerList(seniorTeams)}
             </section>
             <section className="space-y-2">
-              <h2 className="px-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              <h2 className="px-1 text-2xs font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                 Jugend &amp; Schüler ({youthTeams.length})
               </h2>
               {renderBannerList(youthTeams)}

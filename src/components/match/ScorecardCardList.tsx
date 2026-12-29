@@ -34,7 +34,7 @@ export function ScorecardCardList({
   onEditDiscipline,
 }: ScorecardCardListProps) {
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       {getDisciplineOrderForTie(disciplines).map((code, cardIdx) => {
         const meta = DISCIPLINE_META[code];
         const match = disciplines.find((d) => d.code === code) ?? {
@@ -97,7 +97,7 @@ export function ScorecardCardList({
                   {meta.shortLabel}
                 </span>
                 {match.court && (
-                  <span className="text-[11px] font-medium text-slate-400">
+                  <span className="text-2xs font-medium text-slate-400">
                     Feld {match.court}
                   </span>
                 )}
@@ -122,7 +122,7 @@ export function ScorecardCardList({
                   </span>
                 )}
                 {editable && (
-                  <span className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <span className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-2xs font-bold text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                     <Pencil className="h-3 w-3" aria-hidden="true" />
                     Zählen
                   </span>
@@ -133,10 +133,10 @@ export function ScorecardCardList({
             {/* Players */}
             <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
               <div className="min-w-0">
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="flex items-center gap-1 text-3xs font-bold uppercase tracking-wider text-slate-400">
                   <span>Heim</span>
                   {!isHomeBvm && opponentSlotsFromGuest?.has(code) && (
-                    <span className="rounded bg-emerald-50 px-1 py-0.5 text-[9px] font-bold normal-case text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <span className="rounded bg-emerald-50 px-1 py-0.5 text-4xs font-bold normal-case text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                       Gegner
                     </span>
                   )}
@@ -152,9 +152,9 @@ export function ScorecardCardList({
                 </div>
               </div>
               <div className="min-w-0 text-right">
-                <div className="flex items-center justify-end gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="flex items-center justify-end gap-1 text-3xs font-bold uppercase tracking-wider text-slate-400">
                   {isHomeBvm && opponentSlotsFromGuest?.has(code) && (
-                    <span className="rounded bg-emerald-50 px-1 py-0.5 text-[9px] font-bold normal-case text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <span className="rounded bg-emerald-50 px-1 py-0.5 text-4xs font-bold normal-case text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                       Gegner
                     </span>
                   )}
@@ -220,7 +220,7 @@ export function ScorecardCardList({
                   )}
                 </div>
                 {match.note && (
-                  <span className="text-[11px] text-slate-500 wrap-anywhere dark:text-slate-400">
+                  <span className="text-2xs text-slate-500 wrap-anywhere dark:text-slate-400">
                     {match.note}
                   </span>
                 )}

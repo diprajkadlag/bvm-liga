@@ -37,7 +37,7 @@ export function DocScreenshotFigure({
           <ZoomIn className="h-3.5 w-3.5" />
         </span>
       </button>
-      <figcaption className="mt-2 px-1 text-center text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+      <figcaption className="mt-2 px-1 text-center text-2xs leading-snug text-slate-500 dark:text-slate-400">
         {shot.caption}
       </figcaption>
     </figure>

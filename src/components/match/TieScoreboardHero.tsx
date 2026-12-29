@@ -80,7 +80,7 @@ export function TieScoreboardHero({
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-sm">
       <div className="h-[3px] bg-bvm-crimson dark:bg-bvm-red-dark" />
-      <div className="p-5 sm:p-7">
+      <div className="p-4 sm:p-7">
         {/* Top Meta Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
@@ -92,7 +92,7 @@ export function TieScoreboardHero({
           </div>
           {outcomePill && (
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${outcomePill.cls}`}
+              className={`rounded-full px-2.5 py-0.5 text-2xs font-bold ${outcomePill.cls}`}
             >
               {outcomePill.label}
             </span>
@@ -100,7 +100,7 @@ export function TieScoreboardHero({
         </div>
 
         {/* Center Scoreboard with @number-flow rolling digits & dual club crests */}
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 sm:items-center sm:gap-6">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 max-[309px]:gap-1 sm:items-center sm:gap-6">
           {/* On a phone (upright or on its side) the crest stands above the
               name. Side by side, the name has no room and breaks inside a
               word. Words with up to 10 letters fit into one line, only longer
@@ -108,32 +108,32 @@ export function TieScoreboardHero({
           <div className="flex min-w-0 flex-col items-start gap-2 text-left md:flex-row md:items-center md:gap-3.5">
             <TeamClubCrest teamName={tie.homeTeamName} size="lg" surface="dark" />
             <div className="w-full min-w-0 md:w-auto">
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="text-3xs font-bold uppercase tracking-[0.14em] text-slate-400">
                 Heim
               </span>
-              <h1 className="mt-1 hyphens-auto text-balance break-words text-sm font-black leading-tight [hyphenate-limit-chars:9] min-[350px]:[hyphenate-limit-chars:11] min-[375px]:text-[15px] sm:text-2xl lg:text-3xl">
+              <h1 className="mt-1 hyphens-auto text-balance break-words text-sm font-black leading-tight [hyphenate-limit-chars:9] min-[350px]:[hyphenate-limit-chars:11] min-[375px]:text-md sm:text-2xl lg:text-3xl">
                 {tie.homeTeamName}
               </h1>
             </div>
           </div>
 
-          <div className="self-center rounded-2xl bg-white/[0.06] px-4 py-3 text-center ring-1 ring-white/10 sm:px-8 sm:py-4">
+          <div className="self-center rounded-2xl bg-white/[0.06] px-2.5 py-3 text-center max-[309px]:px-2 ring-1 ring-white/10 sm:px-8 sm:py-4">
             <div className="flex items-center justify-center gap-2 text-3xl font-black tracking-tight sm:text-5xl">
               <RollingNumber value={summary.homeMatches} />
               <span className="text-slate-500">:</span>
               <RollingNumber value={summary.awayMatches} />
             </div>
-            <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <div className="mt-1 text-3xs font-bold uppercase tracking-[0.14em] text-slate-400">
               Spiele
             </div>
           </div>
 
           <div className="flex min-w-0 flex-col-reverse items-end justify-end gap-2 text-right md:flex-row md:items-center md:gap-3.5">
             <div className="w-full min-w-0 md:w-auto">
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="text-3xs font-bold uppercase tracking-[0.14em] text-slate-400">
                 Gast
               </span>
-              <div className="mt-1 hyphens-auto text-balance break-words text-sm font-black leading-tight [hyphenate-limit-chars:9] min-[350px]:[hyphenate-limit-chars:11] min-[375px]:text-[15px] sm:text-2xl lg:text-3xl">
+              <div className="mt-1 hyphens-auto text-balance break-words text-sm font-black leading-tight [hyphenate-limit-chars:9] min-[350px]:[hyphenate-limit-chars:11] min-[375px]:text-md sm:text-2xl lg:text-3xl">
                 {tie.awayTeamName}
               </div>
             </div>
@@ -144,30 +144,30 @@ export function TieScoreboardHero({
         {/* Flat Hairline Totals Strip */}
         <div className="mt-6 grid grid-cols-3 divide-x divide-white/10 border-y border-white/10 py-3 text-center sm:py-3.5">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <div className="text-3xs font-bold uppercase tracking-[0.14em] text-slate-400">
               Sätze
             </div>
-            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold sm:text-lg">
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold max-[359px]:gap-0.5 max-[359px]:text-sm sm:text-lg">
               <RollingNumber value={summary.homeSets} />
               <span className="text-slate-500">:</span>
               <RollingNumber value={summary.awaySets} />
             </div>
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <div className="text-3xs font-bold uppercase tracking-[0.14em] text-slate-400">
               Bälle
             </div>
-            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold sm:text-lg">
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold max-[359px]:gap-0.5 max-[359px]:text-sm sm:text-lg">
               <RollingNumber value={summary.homePoints} />
               <span className="text-slate-500">:</span>
               <RollingNumber value={summary.awayPoints} />
             </div>
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <div className="text-3xs font-bold uppercase tracking-[0.14em] text-slate-400">
               Punkte
             </div>
-            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold sm:text-lg">
+            <div className="mt-0.5 flex items-center justify-center gap-1 text-base font-extrabold max-[359px]:gap-0.5 max-[359px]:text-sm sm:text-lg">
               {summary.winner === 'pending' ? (
                 <span className="text-slate-400">– : –</span>
               ) : (
@@ -250,12 +250,12 @@ export function TieScoreboardHero({
               <div className="flex flex-wrap items-center gap-2 font-bold text-white">
                 <span>{displayVenue.name}</span>
                 {displayVenue.clubAffiliation && (
-                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-3xs font-semibold text-slate-200">
                     {displayVenue.clubAffiliation}
                   </span>
                 )}
                 {displayVenue.courtCount && (
-                  <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                  <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-3xs font-semibold text-sky-200">
                     {displayVenue.courtCount} Felder
                   </span>
                 )}
@@ -265,7 +265,7 @@ export function TieScoreboardHero({
                 {displayVenue.postalCode} {displayVenue.city}
               </div>
               {displayVenue.notes && (
-                <div className="flex items-start gap-1.5 pt-0.5 text-[11px] text-slate-300">
+                <div className="flex items-start gap-1.5 pt-0.5 text-2xs text-slate-300">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
                   <span>{displayVenue.notes}</span>
                 </div>
@@ -275,7 +275,7 @@ export function TieScoreboardHero({
               <button
                 type="button"
                 onClick={() => void handleCopyAddress()}
-                className="press-scale inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white/20"
+                className="press-scale inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-2xs font-semibold text-white hover:bg-white/20"
               >
                 {copiedAddr ? (
                   <>
@@ -293,7 +293,7 @@ export function TieScoreboardHero({
                 href={buildGoogleMapsUrl(displayVenue)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="press-scale inline-flex items-center gap-1 rounded-lg bg-bvm-crimson px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-bvm-crimson-hover"
+                className="press-scale inline-flex items-center gap-1 rounded-lg bg-bvm-crimson px-2.5 py-1.5 text-2xs font-bold text-white hover:bg-bvm-crimson-hover"
               >
                 <span>Route</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />

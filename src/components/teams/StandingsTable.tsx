@@ -20,7 +20,7 @@ function RankBadge({ rank }: { rank: number }) {
           : 'text-slate-700 dark:text-slate-300';
   return (
     <span
-      className={`tabular-nums inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-black ${medalCls}`}
+      className={`tabular-nums inline-flex h-6 w-6 items-center justify-center rounded-full text-2xs font-black ${medalCls}`}
     >
       {rank}
     </span>
@@ -69,7 +69,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
           <h3 className="text-sm font-black tracking-tight text-slate-950 dark:text-white">
             Tabelle · {standings.division}
           </h3>
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <p className="text-2xs font-medium text-slate-500 dark:text-slate-400">
             Saison {standings.season}
             {standings.staffelCode ? ` · ${standings.staffelCode}` : ''}
           </p>
@@ -80,7 +80,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
             href={standings.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-2xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
             <span>Quelle DBV</span>
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -92,7 +92,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
       <div className="hidden md:block">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+            <tr className="border-b border-slate-200 bg-slate-50/70 text-3xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
               <th className="py-2.5 pl-4 pr-2 text-center w-12">Pl.</th>
               <th className="px-2 py-2.5">Mannschaft</th>
               <th className="px-2 py-2.5 text-center">Sp.</th>
@@ -164,14 +164,14 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
 
       {/* Mobile Compact 375px-Safe Table (tap row to expand S-U-N, Sätze, Bälle) */}
       <div className="md:hidden">
-        <table className="w-full table-fixed text-left text-[11px]">
+        <table className="w-full table-fixed text-left text-2xs">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
-              <th className="w-9 py-2 pl-2.5 pr-1 text-center">Pl.</th>
+            <tr className="border-b border-slate-200 whitespace-nowrap bg-slate-50/70 text-3xs font-bold uppercase max-[309px]:tracking-tight min-[360px]:tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+              <th className="w-9 py-2 pl-1.5 pr-1 text-center max-[309px]:w-8">Pl.</th>
               <th className="px-1 py-2">Mannschaft</th>
-              <th className="w-8 px-1 py-2 text-center">Sp.</th>
-              <th className="w-12 px-1 py-2 text-center">Pkt.</th>
-              <th className="w-14 py-2 pl-1 pr-2 text-right">Spiele</th>
+              <th className="w-8 px-1 py-2 text-center max-[309px]:w-7">Sp.</th>
+              <th className="w-12 px-1 py-2 text-center max-[309px]:w-10">Pkt.</th>
+              <th className="w-16 py-2 pl-0.5 pr-2 text-right max-[359px]:w-14">Spiele</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -200,7 +200,9 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
                     <td className="px-1 py-2.5">
                       <div className="flex items-center justify-between gap-1">
                         <span className="flex min-w-0 items-center gap-1.5">
-                          <TeamClubCrest teamName={row.teamName} size="xs" />
+                          <span className="inline-flex shrink-0 max-[309px]:hidden">
+                            <TeamClubCrest teamName={row.teamName} size="xs" />
+                          </span>
                           <span
                             className={`min-w-0 hyphens-auto break-words leading-tight [hyphenate-limit-chars:9] ${
                               row.isBvm
@@ -249,7 +251,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
                   {isOpen && (
                     <tr className="bg-slate-50/90 dark:bg-slate-900/60">
                       <td colSpan={5} className="px-3 py-2">
-                        <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
+                        <div className="grid grid-cols-3 gap-2 text-center text-3xs">
                           <div>
                             <div className="font-bold uppercase tracking-wider text-slate-400">
                               S–U–N
@@ -287,7 +289,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
 
       {/* Promotion / Relegation Legend */}
       {hasZones && (
-        <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-2xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" aria-hidden="true" />
             <span>Aufstieg</span>
@@ -296,7 +298,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
             <span className="h-2.5 w-2.5 rounded-xs bg-rose-500" aria-hidden="true" />
             <span>Abstieg</span>
           </span>
-          <span className="ml-auto hidden text-[10px] text-slate-400 sm:inline">
+          <span className="ml-auto hidden text-3xs text-slate-400 sm:inline">
             {isBundesliga
               ? 'Stand: offizielle Wertung der Bundesliga'
               : 'Stand: offizielle BLV-NRW Wertung'}

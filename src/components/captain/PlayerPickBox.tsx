@@ -59,7 +59,7 @@ export function PlayerPickBox({
                   : 'border-bvm-crimson bg-bvm-crimson text-white dark:border-bvm-crimson-dark dark:bg-bvm-crimson-dark'
             }`}
           >
-            <span className="tabular-nums shrink-0 text-[10px] opacity-75">
+            <span className="tabular-nums shrink-0 text-3xs opacity-75">
               {label}
             </span>
             <span>{name}</span>
@@ -71,7 +71,7 @@ export function PlayerPickBox({
 
   const renderGroup = (heading: string, list: PickablePlayer[], sizeClass: string) => (
     <div className="space-y-1.5 border-t border-slate-200 pt-2.5 dark:border-slate-700">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <div className="text-3xs font-bold uppercase tracking-wider text-slate-400">
         {heading}
       </div>
       {renderPlayers(list, sizeClass)}
@@ -81,7 +81,7 @@ export function PlayerPickBox({
   return (
     <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {title}
         </div>
@@ -89,7 +89,7 @@ export function PlayerPickBox({
           <button
             type="button"
             onClick={() => setShowSubs((prev) => !prev)}
-            className="text-[11px] font-bold text-bvm-crimson underline-offset-2 hover:underline dark:text-bvm-crimson-accent"
+            className="text-2xs font-bold text-bvm-crimson underline-offset-2 hover:underline dark:text-bvm-crimson-accent"
           >
             {showSubs ? 'Ersatz ausblenden' : `Ersatz (+${shownSubs.length})`}
           </button>
@@ -119,7 +119,7 @@ export function PlayerPickBox({
         renderGroup(
           'Ersatz aus tieferen BVM-Teams',
           shownSubs,
-          'min-h-[34px] px-2.5 text-[11px]',
+          'min-h-[34px] px-2.5 text-2xs',
         )}
     </div>
   );

@@ -13,12 +13,12 @@ export function OfficialCommentList({ tieId }: { tieId: string }) {
         {(comments[tieId] ?? []).map((comment) => (
           <li
             key={`${comment.postedAt}-${comment.text}`}
-            className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900/50"
+            className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 sm:py-2.5 dark:border-slate-800 dark:bg-slate-900/50"
           >
             <p className="whitespace-pre-line break-words text-xs leading-relaxed text-slate-800 dark:text-slate-200">
               {comment.text}
             </p>
-            <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-2xs text-slate-500 dark:text-slate-400">
               <span className="font-bold">{comment.author}</span>
               {' · '}
               <time dateTime={comment.postedAt} className="tabular-nums">
@@ -34,7 +34,7 @@ export function OfficialCommentList({ tieId }: { tieId: string }) {
           href={`${matchUrl}${matchNumber}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[32px] items-center gap-1 px-1 text-[11px] font-bold text-slate-600 hover:text-slate-950 hover:underline dark:text-slate-400 dark:hover:text-white"
+          className="inline-flex min-h-[32px] items-center gap-1 px-1 text-2xs font-bold text-slate-600 hover:text-slate-950 hover:underline dark:text-slate-400 dark:hover:text-white"
         >
           <span>Begegnung auf turnier.de öffnen</span>
           <ExternalLink className="h-3 w-3" aria-hidden="true" />

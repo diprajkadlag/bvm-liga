@@ -91,7 +91,7 @@ export function TeamBannerRow({
         type="button"
         aria-expanded={expanded}
         onClick={onToggle}
-        className="touch-manipulation flex min-h-[62px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-slate-50/70 sm:gap-3.5 sm:px-4 dark:hover:bg-slate-800/40"
+        className="touch-manipulation flex min-h-[62px] w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-slate-50/70 sm:gap-3.5 sm:px-4 dark:hover:bg-slate-800/40"
       >
         {/* Solid team-colored badge: `1..7` for Senioren, stacked `J1 / U19` for Jugend */}
         <span
@@ -102,14 +102,14 @@ export function TeamBannerRow({
           <span
             className={
               isYouth
-                ? 'text-[13px] font-black leading-none tracking-tight'
+                ? 'text-xsm font-black leading-none tracking-tight'
                 : 'tabular-nums text-base font-black leading-none'
             }
           >
             {badgeTop}
           </span>
           {isYouth && team.ageGroup && (
-            <span className="mt-0.5 text-[8.5px] font-bold leading-none opacity-90">
+            <span className="mt-0.5 text-4xs font-bold leading-none opacity-90">
               {team.ageGroup}
             </span>
           )}
@@ -117,12 +117,12 @@ export function TeamBannerRow({
 
         {/* Center metadata: team name + division, in the archive also the season record */}
         <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <h3 className="truncate text-sm font-black max-[309px]:whitespace-normal tracking-tight text-slate-950 sm:text-[15px] dark:text-white">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
+            <h3 className="min-w-0 break-words text-sm font-black tracking-tight text-slate-950 sm:text-md dark:text-white">
               {team.name}
             </h3>
             {isMyTeam && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-700/70">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-3xs font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-700/70">
                 <Star
                   className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
                   aria-hidden="true"
@@ -131,13 +131,13 @@ export function TeamBannerRow({
               </span>
             )}
             {isMini && (
-              <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-600 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
+              <span className="shrink-0 rounded bg-slate-100 px-1 py-0.5 text-4xs font-extrabold uppercase sm:px-1.5 sm:tracking-wider text-slate-600 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
                 6er Mini
               </span>
             )}
           </div>
 
-          <div className="tabular-nums truncate text-[11px] font-medium text-slate-600 dark:text-slate-400">
+          <div className="tabular-nums text-balance break-words text-2xs font-medium text-slate-600 dark:text-slate-400">
             {team.division}
             {isArchivedSeason &&
               record.played > 0 &&
@@ -154,13 +154,13 @@ export function TeamBannerRow({
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {rank && (
             <span
-              className={`tabular-nums inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-extrabold ${rankBadgeTone(rank)}`}
+              className={`tabular-nums inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-extrabold ${rankBadgeTone(rank)}`}
             >
               Pl. {rank}
             </span>
           )}
           {record.played > 0 && (
-            <span className="tabular-nums hidden rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-extrabold text-slate-800 sm:inline dark:bg-slate-800 dark:text-slate-100">
+            <span className="tabular-nums hidden rounded-md bg-slate-100 px-2 py-0.5 text-2xs font-extrabold text-slate-800 sm:inline dark:bg-slate-800 dark:text-slate-100">
               {formatLeaguePoints(record)}
             </span>
           )}
@@ -179,7 +179,7 @@ export function TeamBannerRow({
           {/* Metrics Strip */}
           <div className="grid grid-cols-4 divide-x divide-slate-200 rounded-xl border border-slate-200/80 bg-white py-2.5 text-center dark:divide-slate-800 dark:border-slate-800 dark:bg-[#111827]">
             <div>
-              <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="text-4xs font-bold uppercase tracking-wider text-slate-400">
                 S-U-N
               </div>
               <div className="tabular-nums mt-0.5 text-xs font-black text-slate-950 sm:text-sm dark:text-white">
@@ -187,7 +187,7 @@ export function TeamBannerRow({
               </div>
             </div>
             <div>
-              <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="text-4xs font-bold uppercase tracking-wider text-slate-400">
                 Punkte
               </div>
               <div className="tabular-nums mt-0.5 text-xs font-black text-slate-950 sm:text-sm dark:text-white">
@@ -195,7 +195,7 @@ export function TeamBannerRow({
               </div>
             </div>
             <div>
-              <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="text-4xs font-bold uppercase tracking-wider text-slate-400">
                 Spiele
               </div>
               <div className="tabular-nums mt-0.5 text-xs font-black text-slate-950 sm:text-sm dark:text-white">
@@ -203,7 +203,7 @@ export function TeamBannerRow({
               </div>
             </div>
             <div>
-              <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="text-4xs font-bold uppercase tracking-wider text-slate-400">
                 Sätze
               </div>
               <div className="tabular-nums mt-0.5 text-xs font-black text-slate-950 sm:text-sm dark:text-white">
@@ -277,10 +277,10 @@ export function TeamBannerRow({
                   to={withSeasonParam(`/match/${nextTie.id}`)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:border-slate-300 hover:text-bvm-crimson dark:border-slate-800 dark:bg-[#111827] dark:text-slate-200"
                 >
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <span className="text-3xs font-extrabold uppercase tracking-wider text-slate-400">
                     Nächstes
                   </span>
-                  <span className="truncate">
+                  <span className="min-w-0 break-words">
                     {nextTie.isHome ? 'vs.' : 'bei'} {nextTie.opponentName}
                   </span>
                   <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -291,10 +291,10 @@ export function TeamBannerRow({
                   to={withSeasonParam(`/match/${lastTie.id}`)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:border-slate-300 hover:text-bvm-crimson dark:border-slate-800 dark:bg-[#111827] dark:text-slate-200"
                 >
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <span className="text-3xs font-extrabold uppercase tracking-wider text-slate-400">
                     Letztes
                   </span>
-                  <span className="truncate">
+                  <span className="min-w-0 break-words">
                     {lastTie.isHome ? 'vs.' : 'bei'} {lastTie.opponentName}
                   </span>
                   <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -306,7 +306,7 @@ export function TeamBannerRow({
           {/* Compact Roster Preview */}
           {team.roster.length > 0 && (
             <div className="rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-[#111827]">
-              <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="mb-2 flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <Users className="h-3 w-3" aria-hidden="true" />
                 <span>
                   Kader ({team.roster.length} Spieler · {team.division}
@@ -315,14 +315,14 @@ export function TeamBannerRow({
               </div>
               <div className="grid gap-2.5 text-xs sm:grid-cols-2">
                 <div>
-                  <div className="mb-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="mb-1 text-4xs font-bold uppercase tracking-wider text-slate-400">
                     {isYouth ? 'Jungen' : 'Herren'} ({men.length})
                   </div>
                   <div className="flex flex-wrap gap-1">
                     {men.slice(0, 12).map((p) => (
                       <span
                         key={p.id}
-                        className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        className="rounded-md bg-slate-100 px-2 py-0.5 text-2xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {formatPlayerName(
                           `${p.firstName} ${p.lastName}`,
@@ -331,21 +331,21 @@ export function TeamBannerRow({
                       </span>
                     ))}
                     {men.length > 12 && (
-                      <span className="px-1 py-0.5 text-[11px] font-bold text-slate-400">
+                      <span className="px-1 py-0.5 text-2xs font-bold text-slate-400">
                         +{men.length - 12}
                       </span>
                     )}
                   </div>
                 </div>
                 <div>
-                  <div className="mb-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="mb-1 text-4xs font-bold uppercase tracking-wider text-slate-400">
                     {isYouth ? 'Mädchen' : 'Damen'} ({women.length})
                   </div>
                   <div className="flex flex-wrap gap-1">
                     {women.slice(0, 12).map((p) => (
                       <span
                         key={p.id}
-                        className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        className="rounded-md bg-slate-100 px-2 py-0.5 text-2xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {formatPlayerName(
                           `${p.firstName} ${p.lastName}`,
@@ -354,7 +354,7 @@ export function TeamBannerRow({
                       </span>
                     ))}
                     {women.length > 12 && (
-                      <span className="px-1 py-0.5 text-[11px] font-bold text-slate-400">
+                      <span className="px-1 py-0.5 text-2xs font-bold text-slate-400">
                         +{women.length - 12}
                       </span>
                     )}

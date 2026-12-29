@@ -201,7 +201,7 @@ export function CalendarScheduleView({
 
         {/* Team Color Legend for Current Month */}
         {teamsInMonth.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-slate-100 bg-white px-4 py-2 text-[11px] font-bold text-slate-600 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-slate-100 bg-white px-4 py-2 text-2xs font-bold text-slate-600 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300">
             {teamsInMonth.map((tm) => {
               const color = getTeamColor(tm, undefined, undefined, colorMode);
               return (
@@ -219,7 +219,7 @@ export function CalendarScheduleView({
         )}
 
         {/* Weekday Header */}
-        <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/70 text-center text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+        <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/70 text-center text-3xs font-extrabold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
           {WEEKDAYS.map((wd) => (
             <div key={wd} className="py-2">
               {wd}
@@ -261,7 +261,7 @@ export function CalendarScheduleView({
               >
                 <div className="flex items-center justify-between gap-0.5">
                   <span
-                    className={`tabular-nums inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-bold ${
+                    className={`tabular-nums inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-2xs font-bold ${
                       isToday
                         ? 'bg-bvm-crimson text-white dark:bg-bvm-crimson-dark'
                         : isSelected
@@ -272,7 +272,7 @@ export function CalendarScheduleView({
                     {cell.dayOfMonth}
                   </span>
                   {hasMatches && (
-                    <span className="tabular-nums hidden rounded bg-slate-100 px-1 text-[9px] font-extrabold text-slate-600 sm:inline dark:bg-slate-800 dark:text-slate-300">
+                    <span className="tabular-nums hidden rounded bg-slate-100 px-1 text-4xs font-extrabold text-slate-600 sm:inline dark:bg-slate-800 dark:text-slate-300">
                       {dayTies.length}
                     </span>
                   )}
@@ -300,7 +300,7 @@ export function CalendarScheduleView({
                       );
                     })}
                     {dayTies.length > 5 && (
-                      <span className="text-[8px] font-black text-slate-400">
+                      <span className="text-4xs font-black text-slate-400">
                         +
                       </span>
                     )}
@@ -325,19 +325,19 @@ export function CalendarScheduleView({
                       return (
                         <div
                           key={t.id}
-                          className={`flex items-center justify-between gap-1 truncate rounded px-1.5 py-0.5 text-[10px] font-bold text-white ${
+                          className={`flex flex-wrap items-center justify-between gap-x-1 rounded px-1.5 py-0.5 text-3xs font-bold text-white ${
                             t.status === 'cancelled'
                               ? 'line-through opacity-50'
                               : ''
                           }`}
                           style={{ backgroundColor: color.accentHex }}
                         >
-                          <span className="tabular-nums truncate">
+                          <span className="tabular-nums min-w-0">
                             {team ? getTeamChipLabel(team) : 'BVM'} ·{' '}
                             {formatGermanTime(t.scheduledAt).replace(' Uhr', '')}
                           </span>
                           {showScore && (
-                            <span className="tabular-nums shrink-0 rounded bg-black/25 px-1 text-[9px] font-black">
+                            <span className="tabular-nums shrink-0 rounded bg-black/25 px-1 text-4xs font-black">
                               {summary.homeMatches}:{summary.awayMatches}
                             </span>
                           )}
@@ -345,7 +345,7 @@ export function CalendarScheduleView({
                       );
                     })}
                     {dayTies.length > 3 && (
-                      <div className="px-1 text-[9px] font-bold text-slate-500 dark:text-slate-400">
+                      <div className="px-1 text-4xs font-bold text-slate-500 dark:text-slate-400">
                         +{dayTies.length - 3} weitere
                       </div>
                     )}
@@ -390,7 +390,7 @@ export function CalendarScheduleView({
               : 'Ausgewählter Tag'}
           </h3>
           {activeDayTies.length > 0 && (
-            <span className="tabular-nums text-[11px] font-bold text-slate-500 dark:text-slate-400">
+            <span className="tabular-nums text-2xs font-bold text-slate-500 dark:text-slate-400">
               {activeDayTies.length}{' '}
               {activeDayTies.length === 1 ? 'Begegnung' : 'Begegnungen'}
             </span>

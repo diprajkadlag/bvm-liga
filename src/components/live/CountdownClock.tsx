@@ -45,7 +45,7 @@ export function CountdownClock({ targetIso }: CountdownClockProps) {
                 format={{ minimumIntegerDigits: 2 }}
               />
             </div>
-            <div className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="mt-1 text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {tile.label}
             </div>
           </div>

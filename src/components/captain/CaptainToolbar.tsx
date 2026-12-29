@@ -261,7 +261,7 @@ export function CaptainToolbar({
               <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Aufstellung (alle {totalMatches} Spiele)</span>
             </span>
-            <span className="tabular-nums shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-extrabold dark:bg-slate-950/15">
+            <span className="tabular-nums shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-2xs font-extrabold dark:bg-slate-950/15">
               {filledLineupCount}/{totalMatches}
             </span>
           </button>
@@ -278,7 +278,7 @@ export function CaptainToolbar({
               <span>Gegner-Link (nur Aufstellung)</span>
             </span>
             {guestLinkActive && (
-              <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-3xs font-extrabold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                 {guestSubmitted ? '✓ Gesendet' : 'Aktiv'}
               </span>
             )}

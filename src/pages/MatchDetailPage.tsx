@@ -612,7 +612,7 @@ export function MatchDetailPage() {
           role="status"
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
         >
-          <div className="flex min-w-0 flex-1 items-start gap-2">
+          <div className="flex min-w-0 flex-[1_1_14rem] items-start gap-2">
             <PenLine
               className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300"
               aria-hidden="true"
@@ -779,7 +779,7 @@ export function MatchDetailPage() {
 
       {/* Discipline Scorecard Section */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 px-1">
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
             Spielbericht · {disciplineOrder.length} Disziplinen
           </h2>

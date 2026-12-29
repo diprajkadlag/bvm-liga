@@ -458,13 +458,13 @@ export function CourtScorerDrawer({
                 <h2 id="court-scorer-title" className="text-sm font-bold">
                   {meta.fullLabel}
                 </h2>
-                <div className="flex items-center gap-2 text-[11px] text-slate-300">
+                <div className="flex items-center gap-2 text-2xs text-slate-300">
                   <label htmlFor="court-select">Feld:</label>
                   <select
                     id="court-select"
                     value={draft.court ?? ''}
                     onChange={(e) => handleCourtChange(e.target.value)}
-                    className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-white focus-visible:outline-white"
+                    className="rounded bg-slate-800 px-1.5 py-0.5 text-2xs font-semibold text-white focus-visible:outline-white"
                   >
                     <option value="">–</option>
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -476,7 +476,7 @@ export function CourtScorerDrawer({
                   {remoteSyncNotice && (
                     <span
                       role="status"
-                      className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-200"
+                      className="rounded-full bg-sky-500/20 px-2 py-0.5 text-3xs font-bold text-sky-200"
                     >
                       Von anderem Gerät aktualisiert
                     </span>
@@ -546,7 +546,7 @@ export function CourtScorerDrawer({
                           : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                       } disabled:cursor-not-allowed disabled:opacity-40`}
                     >
-                      <div className="text-[10px] font-bold uppercase tracking-wider">
+                      <div className="text-3xs font-bold uppercase tracking-wider">
                         Satz {idx + 1}
                       </div>
                       <div className="tabular-nums mt-0.5 text-sm font-extrabold">
@@ -582,24 +582,24 @@ export function CourtScorerDrawer({
                       return (
                         <div
                           key={side}
-                          className={`rounded-2xl border p-3 text-center ${
+                          className={`flex flex-col rounded-2xl border p-3 text-center max-[359px]:p-2 ${
                             isSetWinSide
                               ? 'border-emerald-400 bg-emerald-50/70 dark:border-emerald-700 dark:bg-emerald-950/30'
                               : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/50'
                           }`}
                         >
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          <div className="text-3xs font-bold uppercase tracking-wider text-slate-400">
                             {isHome ? 'Heim' : 'Gast'}
                           </div>
-                          <div className="truncate text-xs font-bold text-slate-700 dark:text-slate-200">
+                          <div className="text-balance break-words text-xs font-bold text-slate-700 dark:text-slate-200">
                             {label}
                           </div>
-                          <div className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          <div className="mt-0.5 break-words text-2xs text-slate-500 dark:text-slate-400">
                             {players || 'Aufstellung offen'}
                           </div>
 
                           <div
-                            className="my-3 text-5xl font-black text-slate-950 dark:text-white"
+                            className="mb-3 mt-auto pt-3 text-5xl font-black text-slate-950 dark:text-white"
                             aria-label={`${isHome ? 'Heim' : 'Gast'} Punkte`}
                           >
                             <RollingNumber value={score} />
@@ -611,9 +611,9 @@ export function CourtScorerDrawer({
                             aria-disabled={!canAdd}
                             aria-label={`${isHome ? 'Heim' : 'Gast'} +1`}
                             onClick={() => handleLiveStep(side, 1)}
-                            className="press-scale touch-manipulation flex min-h-[84px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-950 text-lg font-black text-white shadow-xs transition-colors hover:bg-slate-800 aria-disabled:pointer-events-none aria-disabled:opacity-35 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
+                            className="press-scale touch-manipulation flex min-h-[84px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-950 text-lg font-black max-[309px]:gap-1 max-[309px]:text-base text-white shadow-xs transition-colors hover:bg-slate-800 aria-disabled:pointer-events-none aria-disabled:opacity-35 dark:bg-bvm-crimson-dark dark:hover:bg-red-800"
                           >
-                            <Plus className="h-6 w-6 shrink-0" aria-hidden="true" />
+                            <Plus className="h-6 w-6 shrink-0 max-[309px]:h-5 max-[309px]:w-5" aria-hidden="true" />
                             <span>1 Punkt</span>
                           </button>
 
@@ -622,9 +622,9 @@ export function CourtScorerDrawer({
                             aria-disabled={score <= 0}
                             aria-label={`${isHome ? 'Heim' : 'Gast'} -1`}
                             onClick={() => handleLiveStep(side, -1)}
-                            className="press-scale touch-manipulation mt-2 flex min-h-[52px] w-full items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 aria-disabled:pointer-events-none aria-disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            className="press-scale touch-manipulation mt-2 flex min-h-[52px] w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-slate-300 max-[309px]:gap-0.5 bg-white text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 aria-disabled:pointer-events-none aria-disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                           >
-                            <Minus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <Minus className="h-4 w-4 shrink-0 max-[309px]:h-3.5 max-[309px]:w-3.5" aria-hidden="true" />
                             <span>1 Korrektur</span>
                           </button>
                         </div>
@@ -823,7 +823,7 @@ export function CourtScorerDrawer({
             <div>
               <label
                 htmlFor="discipline-outcome-select"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                className="mb-1 block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
               >
                 Sonderwertung / Status
               </label>
@@ -856,14 +856,14 @@ export function CourtScorerDrawer({
               <div className="mb-1 flex items-baseline justify-between gap-2">
                 <label
                   htmlFor="discipline-note-input"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                  className="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
                 >
                   Notiz (optional)
                 </label>
                 <p
                   id="discipline-note-hint"
                   role="status"
-                  className="text-right text-[11px] font-medium text-amber-700 dark:text-amber-400"
+                  className="text-right text-2xs font-medium text-amber-700 dark:text-amber-400"
                 >
                   {noteHint}
                 </p>
@@ -885,7 +885,7 @@ export function CourtScorerDrawer({
         {/* Sticky Footer with iOS/Android safe-area inset */}
         <div className="relative z-10 flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] dark:border-slate-800 dark:bg-slate-900/70">
           <span
-            className={`text-[11px] font-medium ${
+            className={`text-2xs font-medium ${
               problem
                 ? 'text-amber-700 dark:text-amber-400'
                 : 'text-emerald-700 dark:text-emerald-400'

@@ -190,7 +190,7 @@ export function OpponentLineupPanel({
   return (
     <section className="overflow-hidden rounded-2xl border-2 border-emerald-500/70 bg-white shadow-sm dark:border-emerald-700 dark:bg-[#111827]">
       <div className="bg-slate-950 px-5 py-4 text-white sm:px-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-2xs font-bold text-emerald-300">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           Nur Aufstellung · Spielstände trägt der BVM ein
         </span>

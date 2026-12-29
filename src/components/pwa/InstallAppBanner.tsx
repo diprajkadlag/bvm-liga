@@ -39,7 +39,7 @@ export function InstallAppBanner() {
                   ? 'BVM Liga als App installieren'
                   : 'Auf den Home-Bildschirm legen'}
               </div>
-              <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 Schneller Zugriff & Offline-Spielplan direkt vom Smartphone
               </div>
             </div>

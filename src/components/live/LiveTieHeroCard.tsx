@@ -104,7 +104,7 @@ export function LiveTieHeroCard({
       <div className="p-4 sm:p-6">
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
           <div className="min-w-0 text-left">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="text-3xs font-bold uppercase tracking-wider text-slate-400">
               Heim
             </div>
             <div className="mt-0.5 hyphens-auto text-balance break-words text-sm font-extrabold leading-tight tracking-tight text-slate-950 [hyphenate-limit-chars:9] min-[350px]:text-base min-[350px]:[hyphenate-limit-chars:11] sm:text-xl dark:text-white">
@@ -118,7 +118,7 @@ export function LiveTieHeroCard({
               <span className="text-slate-400">:</span>
               <RollingNumber value={summary.awayMatches} />
             </div>
-            <div className="tabular-nums mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="tabular-nums mt-0.5 text-2xs font-medium text-slate-500 dark:text-slate-400">
               {/* Two lines on a phone, so that the names keep enough room */}
               <span className="block sm:inline">
                 Sätze <RollingNumber value={summary.homeSets} />:
@@ -133,7 +133,7 @@ export function LiveTieHeroCard({
           </div>
 
           <div className="min-w-0 text-right">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="text-3xs font-bold uppercase tracking-wider text-slate-400">
               Gast
             </div>
             <div className="mt-0.5 hyphens-auto text-balance break-words text-sm font-extrabold leading-tight tracking-tight text-slate-950 [hyphenate-limit-chars:9] min-[350px]:text-base min-[350px]:[hyphenate-limit-chars:11] sm:text-xl dark:text-white">

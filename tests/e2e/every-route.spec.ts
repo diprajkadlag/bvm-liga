@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { expectNoHorizontalScroll, openMatchAsCaptain, openScorer } from './helpers';
 
@@ -134,4 +135,49 @@ test('dialogs of the captain: no sideways scroll on a small phone', async ({ pag
   await page.getByRole('button', { name: 'Unterschreiben (Heim)' }).click();
   await expect(page.getByTestId('signature-pad')).toBeVisible();
   await expectNoHorizontalScroll(page);
+});
+
+/** Visible texts below a size, e.g. `11 px "Heim"`. One or two characters may be a bit smaller. */
+function findSmallTexts(page: Page, minPx: number): Promise<string[]> {
+  return page.evaluate((min) => {
+    const found = new Set<string>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent?.trim();
+      const el = node.parentElement;
+      if (!text || !el?.checkVisibility() || el.closest('.sr-only')) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (size < (text.length <= 2 ? 10.5 : min)) found.add(`${size} px "${text}"`);
+    }
+    return [...found];
+  }, minPx);
+}
+
+test('phone: the text is large enough to read', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The sizes for phones');
+  await page.setViewportSize({ width: 393, height: 851 });
+  for (const [address, text] of Object.values(ADDRESSES).flat()) {
+    await page.goto(address);
+    await expect(
+      page.getByRole('main').getByText(text).filter({ visible: true }).first(),
+      address,
+    ).toBeVisible();
+    expect(await findSmallTexts(page, 11.5), address).toEqual([]);
+  }
+  const menu = page.getByRole('navigation', { name: 'Mobile Navigation' });
+  for (const label of ['Teams', 'Live', 'Spielplan', 'Feedback']) {
+    const size = await menu
+      .getByText(label)
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(size, label).toBeGreaterThanOrEqual(12);
+  }
+});
+
+test('print keeps its own text sizes', async ({ page }) => {
+  await page.goto('#/spielplan?view=liste');
+  const sizeOf = (variable: string) =>
+    page.evaluate((v) => getComputedStyle(document.documentElement).getPropertyValue(v), variable);
+  await page.emulateMedia({ media: 'print' });
+  expect(parseFloat(await sizeOf('--text-xs')) * 16).toBe(12);
+  expect(parseFloat(await sizeOf('--text-2xs')) * 16).toBe(11);
 });

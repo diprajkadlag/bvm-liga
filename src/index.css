@@ -14,6 +14,71 @@
   --color-surface-light: #f6f7f9;
   --color-surface-dark: #090d16;
   --color-card-dark: #111827;
+
+  /* The small text sizes. These values count for print. The sizes on a screen
+     are in the next block. 1rem = 16 px. */
+  --text-4xs: 0.5625rem;
+  --text-3xs: 0.625rem;
+  --text-2xs: 0.6875rem;
+  --text-xsm: 0.84375rem;
+  --text-md: 0.9375rem;
+}
+
+/* ALL TEXT SIZES ON A SCREEN. To make the text larger or smaller, change the
+   numbers here: 0.0625rem = 1 px, the comment behind each line says the px.
+   The first block is for tablets and computers, the second one for phones, the
+   third one for very narrow phones. The line height follows on its own. */
+@layer theme {
+  @media screen {
+    :root {
+      --text-4xs: 0.6875rem; /* 11 */
+      --text-3xs: 0.71875rem; /* 11.5 */
+      --text-2xs: 0.75rem; /* 12 */
+      --text-xs: 0.8125rem; /* 13 */
+      --text-xsm: 0.875rem; /* 14 */
+      --text-sm: 0.90625rem; /* 14.5 */
+      --text-md: 0.9375rem; /* 15 */
+      --text-base: 1rem; /* 16 */
+    }
+  }
+
+  @media screen and (width < 48rem) {
+    :root {
+      --text-4xs: 0.71875rem; /* 11.5 */
+      --text-3xs: 0.75rem; /* 12 */
+      --text-2xs: 0.8125rem; /* 13 */
+      --text-xs: 0.875rem; /* 14 */
+      --text-xsm: 0.9375rem; /* 15 */
+      --text-sm: 0.96875rem; /* 15.5 */
+      --text-md: 1rem; /* 16 */
+      --text-base: 1.0625rem; /* 17 */
+      --text-lg: 1.1875rem; /* 19 */
+      --text-xl: 1.3125rem; /* 21 */
+      --text-2xl: 1.5625rem; /* 25 */
+      --text-3xl: 1.9375rem; /* 31 */
+      --text-4xl: 2.3125rem; /* 37 */
+      --text-5xl: 3.0625rem; /* 49 */
+    }
+  }
+
+  @media screen and (width < 22.5rem) {
+    :root {
+      --text-4xs: 0.65625rem; /* 10.5 */
+      --text-3xs: 0.6875rem; /* 11 */
+      --text-2xs: 0.75rem; /* 12 */
+      --text-xs: 0.8125rem; /* 13 */
+      --text-xsm: 0.875rem; /* 14 */
+      --text-sm: 0.90625rem; /* 14.5 */
+      --text-md: 0.9375rem; /* 15 */
+      --text-base: 1rem; /* 16 */
+      --text-lg: 1.125rem; /* 18 */
+      --text-xl: 1.25rem; /* 20 */
+      --text-2xl: 1.5rem; /* 24 */
+      --text-3xl: 1.875rem; /* 30 */
+      --text-4xl: 2.25rem; /* 36 */
+      --text-5xl: 3rem; /* 48 */
+    }
+  }
 }
 
 @layer base {

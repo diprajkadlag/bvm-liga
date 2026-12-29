@@ -24,6 +24,7 @@ import { ScheduleStandingsSidebar } from '../components/schedule/ScheduleStandin
 import { TeamSelectorDropdown } from '../components/schedule/TeamSelectorDropdown';
 import { WeekendScheduleView } from '../components/schedule/WeekendScheduleView';
 import { CategorySwitch } from '../components/teams/CategorySwitch';
+import { useTabInView } from '../components/ui/useTabInView';
 import type { TeamColorMode } from '../config/teamColors';
 import { useLeagueData } from '../context/LeagueDataContext';
 import { sortScheduleTies } from '../domain/scheduleSort';
@@ -98,6 +99,7 @@ export function SchedulePage() {
     rawView === 'hallen'
       ? rawView
       : 'karten';
+  const tabBarRef = useTabInView(viewMode);
   const enableYouth = clubConfig?.enableYouthCategory ?? false;
   const hasExplicitCat = searchParams.has('cat');
   const hasExplicitTeam = searchParams.has('team');
@@ -321,6 +323,7 @@ export function SchedulePage() {
         <LayoutGroup id="schedule-subtabs">
           <div className="relative max-w-full">
             <div
+              ref={tabBarRef}
               role="tablist"
               aria-label="Spielplan-Ansicht"
               className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-slate-200/90 bg-slate-100/90 p-1 pr-6 sm:inline-flex sm:pr-1 dark:border-slate-800 dark:bg-slate-900/90"

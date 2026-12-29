@@ -382,7 +382,7 @@ export function LineupWizardModal({
   const renderCount = (count: number, selected: boolean) =>
     count > 0 && (
       <span
-        className={`tabular-nums rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+        className={`tabular-nums rounded-full px-2 py-0.5 text-2xs font-extrabold ${
           selected
             ? 'bg-white/20'
             : count >= 2
@@ -421,11 +421,11 @@ export function LineupWizardModal({
                   {idx + 1}.
                 </span>
               )}
-              <span className="truncate">{p.name}</span>
+              <span className="min-w-0 break-words">{p.name}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1">
               <span
-                className={`tabular-nums rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                className={`tabular-nums rounded px-1.5 py-0.5 text-3xs font-bold ${
                   selected
                     ? 'bg-white/15 text-white/90'
                     : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
@@ -467,7 +467,7 @@ export function LineupWizardModal({
   );
 
   const renderHeading = (text: string) => (
-    <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+    <div className="mb-1.5 text-2xs font-bold uppercase tracking-wider text-slate-400">
       {text}
     </div>
   );
@@ -531,7 +531,7 @@ export function LineupWizardModal({
                 >
                   Aufstellung (alle {disciplineOrder.length} Spiele)
                 </h2>
-                <span className="tabular-nums rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                <span className="tabular-nums rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-2xs font-bold text-emerald-300">
                   {filledBvmCount} von {disciplineOrder.length} besetzt
                 </span>
                 {ruleCheck && (
@@ -542,7 +542,7 @@ export function LineupWizardModal({
                       setShowCheck((prev) => !prev);
                       if (bodyRef.current) bodyRef.current.scrollTop = 0;
                     }}
-                    className={`touch-manipulation inline-flex min-h-6 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold focus-visible:outline-white ${CHECK_BADGE[ruleCheck.tone]}`}
+                    className={`touch-manipulation inline-flex min-h-6 items-center gap-1 rounded-full px-2.5 py-0.5 text-2xs font-bold focus-visible:outline-white ${CHECK_BADGE[ruleCheck.tone]}`}
                   >
                     {ruleCheck.tone === 'ok' ? (
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -670,10 +670,10 @@ export function LineupWizardModal({
                 }`}
               >
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {bvmTeamLabel} · Spieler {idx + 1}
                   </div>
-                  <div className="truncate text-sm font-black text-slate-950 dark:text-white">
+                  <div className="break-words text-sm font-black text-slate-950 dark:text-white">
                     {val.trim() || 'Noch nicht gewählt'}
                   </div>
                 </div>
@@ -722,7 +722,7 @@ export function LineupWizardModal({
 
             {showSubs && lowerTeamSubs.length > 0 && (
               <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="text-2xs font-bold uppercase tracking-wider text-slate-500">
                   Ersatz aus tieferen BVM-Teams
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -764,7 +764,7 @@ export function LineupWizardModal({
                   }
                 }}
                 placeholder="Anderen Namen eintippen (z. B. Jugend-Ersatz)…"
-                className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
               <button
                 type="button"
@@ -796,7 +796,7 @@ export function LineupWizardModal({
                 Gegner · {opponentName}
               </h4>
               {opponentSlotsFromGuest.has(activeCode) && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-2xs font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
                   <Check className="h-3 w-3" aria-hidden="true" />
                   Vom Gegner eingetragen
                 </span>
@@ -835,7 +835,7 @@ export function LineupWizardModal({
 
             {otherOpponentNames.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <div className="text-2xs font-semibold text-slate-500 dark:text-slate-400">
                   Bereits eingegebene Gegner-Namen (antippen zum Übernehmen):
                 </div>
                 <div className="flex flex-wrap gap-1.5">

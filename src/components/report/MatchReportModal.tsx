@@ -44,7 +44,7 @@ interface MatchReportModalProps {
 }
 
 const labelClass =
-  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
+  'mb-1 block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
 // 16 px on a phone: an iPhone enlarges the page for a field with smaller text
 const inputClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 disabled:opacity-60 sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
@@ -249,10 +249,10 @@ export function MatchReportModal({
         key={slot}
         className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60"
       >
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {side}
         </div>
-        <div className="truncate text-sm font-black text-slate-950 dark:text-white">
+        <div className="break-words text-sm font-black text-slate-950 dark:text-white">
           {teamName}
         </div>
         {signature && (
@@ -261,7 +261,7 @@ export function MatchReportModal({
               signature={signature}
               label={`Unterschrift ${teamName}`}
             />
-            <div className="text-center text-[11px] text-slate-500">
+            <div className="text-center text-2xs text-slate-500">
               {formatGermanTimestamp(signature.signedAt)}
             </div>
           </div>
@@ -415,7 +415,7 @@ export function MatchReportModal({
                     <button
                       type="button"
                       onClick={() => updateDetails({ incidents: null })}
-                      className="touch-manipulation mb-1 text-[11px] font-bold text-bvm-crimson underline-offset-2 hover:underline dark:text-bvm-crimson-accent"
+                      className="touch-manipulation mb-1 text-2xs font-bold text-bvm-crimson underline-offset-2 hover:underline dark:text-bvm-crimson-accent"
                     >
                       Text der App nehmen
                     </button>
@@ -466,7 +466,7 @@ export function MatchReportModal({
                   {content.rows.map(({ code }) => (
                     <label
                       key={code}
-                      className="text-center text-[11px] font-bold text-slate-500 dark:text-slate-400"
+                      className="text-center text-2xs font-bold text-slate-500 dark:text-slate-400"
                     >
                       {reportLabel(code)}
                       <input

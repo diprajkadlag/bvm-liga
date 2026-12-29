@@ -39,7 +39,7 @@ export function CategorySwitch({
         <span>{label}</span>
         {count !== undefined && (
           <span
-            className={`tabular-nums text-[10px] font-bold ${
+            className={`tabular-nums text-3xs font-bold ${
               active
                 ? 'text-white/75 dark:text-slate-600'
                 : 'text-slate-400 dark:text-slate-500'

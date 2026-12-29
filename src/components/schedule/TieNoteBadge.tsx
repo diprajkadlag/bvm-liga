@@ -15,7 +15,7 @@ export function TieNoteBadge({ tie }: { tie: Tie }) {
       : `${count} Kommentare und Hinweise`;
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+      className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-3xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
       title={label}
     >
       <MessageSquareText className="h-3 w-3" aria-hidden="true" />

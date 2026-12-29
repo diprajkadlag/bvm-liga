@@ -59,27 +59,27 @@ export function ScheduleStandingsSidebar({
               style={{ backgroundColor: selectedColor?.accentHex }}
               aria-hidden="true"
             />
-            <h3 className="truncate text-xs font-black text-slate-950 dark:text-white">
+            <h3 className="min-w-0 break-words text-xs font-black text-slate-950 dark:text-white">
               {selectedStandings.division}
             </h3>
           </div>
-          <p className="mt-0.5 truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-3xs font-medium text-slate-500 dark:text-slate-400">
             Tabelle · {selectedTeamMeta.shortName}
           </p>
         </div>
         <button
           type="button"
           onClick={() => onSelectTeam('all')}
-          className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="shrink-0 rounded-md px-1.5 py-0.5 text-3xs font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
         >
           Alle
         </button>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[11px]">
+        <table className="w-full border-collapse text-left text-2xs">
           <thead>
-            <tr className="border-y border-slate-100 bg-slate-50/80 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+            <tr className="border-y border-slate-100 bg-slate-50/80 text-4xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
               <th className="py-1.5 pl-3 pr-1">Pl.</th>
               <th className="px-1 py-1.5">Team</th>
               <th className="px-1 py-1.5 text-center">Sp.</th>
@@ -140,7 +140,7 @@ export function ScheduleStandingsSidebar({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-2.5 dark:border-slate-800">
-        <div className="flex items-center gap-2 text-[9px] font-semibold text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-2 text-4xs font-semibold text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 rounded-xs bg-emerald-500" />
             Aufstieg
@@ -152,7 +152,7 @@ export function ScheduleStandingsSidebar({
         </div>
         <Link
           to={withSeasonParam(`/teams?tab=tabelle&team=${selectedTeamMeta.id}`)}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent"
+          className="inline-flex items-center gap-1 text-2xs font-bold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent"
         >
           <span>Details</span>
           <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -171,7 +171,7 @@ export function ScheduleStandingsSidebar({
             Mannschaften &amp; Staffeln
           </h3>
         </div>
-        <span className="tabular-nums text-[10px] font-bold text-slate-400">
+        <span className="tabular-nums text-3xs font-bold text-slate-400">
           {orderedTeams.length}
         </span>
       </div>
@@ -195,7 +195,7 @@ export function ScheduleStandingsSidebar({
           return (
             <div key={team.id}>
               {showCategoryDivider && (
-                <div className="bg-slate-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+                <div className="bg-slate-50 px-3 py-1.5 text-3xs font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
                   Jugend &amp; Schüler
                 </div>
               )}
@@ -213,12 +213,12 @@ export function ScheduleStandingsSidebar({
                       {team.shortName}
                     </span>
                     {rank && (
-                      <span className="tabular-nums rounded bg-slate-100 px-1 py-0.5 text-[9px] font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="tabular-nums rounded bg-slate-100 px-1 py-0.5 text-4xs font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         Pl. {rank}
                       </span>
                     )}
                   </div>
-                  <div className="truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  <div className="break-words text-3xs font-medium text-slate-500 dark:text-slate-400">
                     {team.division}
                   </div>
                 </div>
@@ -226,19 +226,19 @@ export function ScheduleStandingsSidebar({
                 <div className="shrink-0 text-right">
                   {hasExternalOnly ? (
                     <>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         extern
                       </div>
-                      <div className="text-[9px] font-semibold text-slate-400">
+                      <div className="text-4xs font-semibold text-slate-400">
                         DBV
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="tabular-nums text-[11px] font-extrabold text-slate-900 dark:text-slate-100">
+                      <div className="tabular-nums text-2xs font-extrabold text-slate-900 dark:text-slate-100">
                         {formatLeaguePoints(rec)}
                       </div>
-                      <div className="tabular-nums text-[9px] font-semibold text-slate-400">
+                      <div className="tabular-nums text-4xs font-semibold text-slate-400">
                         {rec.wins}-{rec.draws}-{rec.losses}
                       </div>
                     </>
@@ -253,7 +253,7 @@ export function ScheduleStandingsSidebar({
       <div className="border-t border-slate-100 px-3.5 py-2.5 text-right dark:border-slate-800">
         <Link
           to={withSeasonParam('/teams?tab=tabelle')}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent"
+          className="inline-flex items-center gap-1 text-2xs font-bold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent"
         >
           <span>Alle Tabellen</span>
           <ArrowRight className="h-3 w-3" aria-hidden="true" />

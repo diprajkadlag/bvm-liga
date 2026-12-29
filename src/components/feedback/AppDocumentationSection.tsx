@@ -67,7 +67,7 @@ function DocStep({
     <li className="grid grid-cols-[1.35rem_minmax(0,1fr)] items-start gap-1">
       <span
         aria-hidden="true"
-        className="tabular-nums pt-[1px] text-[13px] font-bold text-slate-400 dark:text-slate-500"
+        className="tabular-nums pt-[1px] text-xsm font-bold text-slate-400 dark:text-slate-500"
       >
         {num}.
       </span>
@@ -200,7 +200,7 @@ export function AppDocumentationSection() {
                 className="mt-0.5 h-10 w-10 shrink-0"
               />
               <div className="min-w-0">
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-bvm-crimson dark:text-bvm-crimson-accent">
+                <div className="text-2xs font-extrabold uppercase tracking-[0.14em] text-bvm-crimson dark:text-bvm-crimson-accent">
                   1. BV Mülheim · BVM Liga
                 </div>
                 <h2
@@ -209,7 +209,7 @@ export function AppDocumentationSection() {
                 >
                   Dokumentation
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-[13px] dark:text-slate-300">
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-xsm dark:text-slate-300">
                   Teams, Spielplan, Live-Stand, Aufstellungs-Planer &amp;
                   Kapitän-Modus — Schritt für Schritt
                 </p>
@@ -229,7 +229,7 @@ export function AppDocumentationSection() {
         <div className="h-[3px] bg-bvm-crimson dark:bg-bvm-red-dark" />
 
         <div className="space-y-4 px-5 py-5 sm:px-7">
-          <p className="max-w-3xl text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+          <p className="max-w-3xl text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
             BVM Liga zeigt alle Spielpläne, Tabellen, Bilanzen, Meldelisten und
             Live-Spielstände des <strong>1. BV Mülheim</strong> (
             <span className="font-semibold text-slate-900 dark:text-white">
@@ -264,7 +264,7 @@ export function AppDocumentationSection() {
                 >
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-bvm-crimson text-[10px] font-black text-white dark:bg-bvm-crimson-dark"
+                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-bvm-crimson text-3xs font-black text-white dark:bg-bvm-crimson-dark"
                   >
                     {chip.num}
                   </span>
@@ -284,7 +284,7 @@ export function AppDocumentationSection() {
           className="doc-print-hide hidden lg:sticky lg:top-24 lg:block"
         >
           <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs [scrollbar-width:thin] dark:border-slate-800 dark:bg-[#111827]">
-            <div className="px-2 pb-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+            <div className="px-2 pb-2 text-3xs font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
               Anleitung
             </div>
             <ul className="space-y-0.5">
@@ -303,7 +303,7 @@ export function AppDocumentationSection() {
                     >
                       <span
                         aria-hidden="true"
-                        className={`mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-black transition-colors ${
+                        className={`mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-3xs font-black transition-colors ${
                           isActive
                             ? 'bg-bvm-crimson text-white dark:bg-bvm-crimson-dark'
                             : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
@@ -333,7 +333,7 @@ export function AppDocumentationSection() {
               title="App aufs Handy holen"
               id="doc-1"
             />
-            <div className="mt-4 space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+            <div className="mt-4 space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
               <p>
                 BVM Liga funktioniert als installierbare Web-App (PWA) direkt im
                 Browser — ohne App-Store, kostenlos und blitzschnell auf dem
@@ -346,7 +346,7 @@ export function AppDocumentationSection() {
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700">
                     <ClubLogo size="md" surface="light" className="h-12 w-12" />
                   </div>
-                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                  <span className="text-2xs font-bold text-slate-700 dark:text-slate-200">
                     BVM Liga
                   </span>
                 </div>
@@ -393,7 +393,7 @@ export function AppDocumentationSection() {
                 </DocStep>
                 <DocStep num="2">
                   Füge die Seite zum Startbildschirm hinzu:
-                  <ol className="mt-2.5 space-y-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-[13px] dark:border-slate-800 dark:bg-slate-900/50">
+                  <ol className="mt-2.5 space-y-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xsm dark:border-slate-800 dark:bg-slate-900/50">
                     <DocSubStep letter="a">
                       <strong>Android (Chrome):</strong> Tippe oben rechts auf
                       das Drei-Punkte-Menü (<code>⋮</code>) und wähle{' '}
@@ -447,7 +447,7 @@ export function AppDocumentationSection() {
               id="doc-2-1"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
-              <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Die Startseite <strong>Teams</strong> listet alle
                   Mannschaften des 1. BV Mülheim kompakt und übersichtlich auf —
@@ -505,7 +505,7 @@ export function AppDocumentationSection() {
               id="doc-2-2"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
-              <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Jede Mannschaft besitzt eine eigene Detailansicht mit
                   aktueller Ligatabelle, automatisch berechneten
@@ -567,7 +567,7 @@ export function AppDocumentationSection() {
               id="doc-3-1"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
-              <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Im <strong>Spielplan</strong> findest du alle Begegnungen der
                   Saison mit <strong>5 Ansichten</strong>, Vereinswappen und
@@ -651,7 +651,7 @@ export function AppDocumentationSection() {
               id="doc-3-2"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
-              <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Neben Karten und Liste bietet der Spielplan drei praktische
                   Spezialansichten für die Saisonplanung und Auswärtsfahrten:
@@ -708,7 +708,7 @@ export function AppDocumentationSection() {
               id="doc-3-3"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
-              <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Ein Tipp auf eine beliebige Begegnung öffnet die komplette
                   Detailseite mit allen Disziplinen (<strong>8 Standard</strong>{' '}
@@ -764,7 +764,7 @@ export function AppDocumentationSection() {
               id="doc-4-1"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
-              <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Der Tab <strong>Live</strong> zeigt alle Spiele von heute,
                   laufende Spiele in Echtzeit und ganz oben. Ist heute kein
@@ -815,7 +815,7 @@ export function AppDocumentationSection() {
               id="doc-4-2"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
-              <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Unter <strong>Teams → Aufstellungs-Planer</strong> planst du
                   vor dem Spieltag die komplette 8-Spiele-Aufstellung mit
@@ -870,7 +870,7 @@ export function AppDocumentationSection() {
               title="Spielbericht als PDF, .ics & Teilen"
               id="doc-5"
             />
-            <div className="mt-4 space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+            <div className="mt-4 space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
               <div className="flex flex-wrap gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-bvm-crimson px-3 py-1.5 text-xs font-bold text-white shadow-2xs dark:bg-bvm-crimson-dark">
                   <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1043,7 +1043,7 @@ export function AppDocumentationSection() {
               title="Feedback & Verbesserungsvorschläge"
               id="doc-7"
             />
-            <div className="mt-4 space-y-3 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+            <div className="mt-4 space-y-3 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
               <p>
                 Hast du einen Fehler entdeckt, fehlt eine Halle oder hast du
                 eine Idee für eine neue Funktion? Direkt über das Formular ganz
@@ -1082,7 +1082,7 @@ export function AppDocumentationSection() {
               title="Kapitän-Modus entsperren"
               id="doc-8-1"
             />
-            <div className="mt-4 space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+            <div className="mt-4 space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
               <p>
                 Mannschaftsführer benötigen <strong>keinen eigenen Account</strong>{' '}
                 und keine E-Mail-Registrierung — zum Schutz vor versehentlichen
@@ -1124,7 +1124,7 @@ export function AppDocumentationSection() {
               id="doc-8-2"
             />
             <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_236px] md:items-start md:gap-7 xl:grid-cols-[minmax(0,1fr)_256px]">
-              <div className="space-y-4 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-xsm leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
                   Sobald der Kapitän-Modus entsperrt ist, erscheint in jeder
                   Begegnung der aktiven Saison die große, seniorengerechte{' '}
@@ -1220,7 +1220,7 @@ export function AppDocumentationSection() {
             </div>
             <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-5 pb-3 pt-1 dark:border-slate-800">
               <div>
-                <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-bvm-crimson dark:text-bvm-crimson-accent">
+                <div className="text-3xs font-extrabold uppercase tracking-[0.14em] text-bvm-crimson dark:text-bvm-crimson-accent">
                   Anleitung
                 </div>
                 <div className="text-base font-black text-slate-950 dark:text-white">
@@ -1244,7 +1244,7 @@ export function AppDocumentationSection() {
                     <button
                       type="button"
                       onClick={() => handleJump(item.id)}
-                      className={`flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] leading-snug transition-colors ${
+                      className={`flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left text-xsm leading-snug transition-colors ${
                         isActive
                           ? 'bg-red-50 font-bold text-bvm-crimson dark:bg-red-950/45 dark:text-bvm-crimson-accent'
                           : 'font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
@@ -1252,7 +1252,7 @@ export function AppDocumentationSection() {
                     >
                       <span
                         aria-hidden="true"
-                        className={`mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-black ${
+                        className={`mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-3xs font-black ${
                           isActive
                             ? 'bg-bvm-crimson text-white dark:bg-bvm-crimson-dark'
                             : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'

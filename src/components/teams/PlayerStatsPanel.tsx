@@ -75,7 +75,7 @@ export function PlayerStatsPanel({
         </div>
 
         <div
-          className="flex items-center gap-1 text-[11px]"
+          className="flex items-center gap-1 text-2xs"
           role="group"
           aria-label="Sortierung"
         >
@@ -124,21 +124,21 @@ export function PlayerStatsPanel({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-black text-slate-950 dark:text-white">
+                  <span className="min-w-0 break-words text-sm font-black text-slate-950 dark:text-white">
                     {formatPlayerName(row.playerName, playerNameMode)}
                   </span>
                   {teamId === 'all' &&
                     row.teams.map((tid) => (
                       <span
                         key={tid}
-                        className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                        className="rounded bg-slate-100 px-1.5 py-0.5 text-3xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {teamsById.get(tid)?.shortName ?? tid}
                       </span>
                     ))}
                   {row.walkoverCount > 0 && (
                     <span
-                      className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-900/60"
+                      className="rounded bg-amber-50 px-1.5 py-0.5 text-3xs font-bold text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-900/60"
                       title="Enthält kampflose Wertung(en) — Ballpunkte daraus werden fairerweise nicht verzerrt"
                     >
                       {row.walkoverCount}× k.l.
@@ -160,15 +160,15 @@ export function PlayerStatsPanel({
                       style={{ width: `${Math.min(100, row.winRate)}%` }}
                     />
                   </div>
-                  <span className="tabular-nums text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                  <span className="tabular-nums text-2xs font-bold text-slate-600 dark:text-slate-300">
                     {row.winRate.toFixed(1)}%
                   </span>
                 </div>
               </div>
 
-              <div className="grid shrink-0 grid-cols-4 gap-3 text-center text-[11px] sm:gap-5 sm:text-right">
+              <div className="grid shrink-0 grid-cols-4 gap-3 text-center text-2xs sm:gap-5 sm:text-right">
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-slate-400">
                     Sp.
                   </div>
                   <div className="tabular-nums font-bold text-slate-900 dark:text-white">
@@ -176,7 +176,7 @@ export function PlayerStatsPanel({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-slate-400">
                     S–N
                   </div>
                   <div className="tabular-nums font-black text-slate-950 dark:text-white">
@@ -184,7 +184,7 @@ export function PlayerStatsPanel({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-slate-400">
                     Sätze
                   </div>
                   <div
@@ -200,7 +200,7 @@ export function PlayerStatsPanel({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-slate-400">
                     Bälle
                   </div>
                   <div

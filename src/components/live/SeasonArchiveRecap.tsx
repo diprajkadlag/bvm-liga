@@ -106,7 +106,7 @@ export function SeasonArchiveRecap({
               className="h-11 w-11 shrink-0 sm:h-12 sm:w-12"
             />
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
+              <span className="inline-flex items-center gap-1.5 text-2xs font-bold uppercase tracking-[0.14em] text-amber-300">
                 <Archive className="h-3.5 w-3.5" aria-hidden="true" />
                 Archiv · {season.label}
               </span>
@@ -166,7 +166,7 @@ export function SeasonArchiveRecap({
         <div className="space-y-5 p-5 sm:p-7">
           <div className="grid grid-cols-2 divide-x divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/70 sm:grid-cols-4 sm:divide-y-0 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/50">
             <div className="p-3.5 text-center">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Bilanz (S-U-N)
               </div>
               <div className="tabular-nums mt-1 text-xl font-black text-slate-950 dark:text-white">
@@ -174,7 +174,7 @@ export function SeasonArchiveRecap({
               </div>
             </div>
             <div className="p-3.5 text-center">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Tabellenpunkte
               </div>
               <div className="tabular-nums mt-1 text-xl font-black text-slate-950 dark:text-white">
@@ -182,7 +182,7 @@ export function SeasonArchiveRecap({
               </div>
             </div>
             <div className="p-3.5 text-center">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Spiele
               </div>
               <div className="tabular-nums mt-1 text-xl font-black text-slate-950 dark:text-white">
@@ -190,7 +190,7 @@ export function SeasonArchiveRecap({
               </div>
             </div>
             <div className="p-3.5 text-center">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-3xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Begegnungen
               </div>
               <div className="tabular-nums mt-1 text-xl font-black text-slate-950 dark:text-white">
@@ -237,7 +237,7 @@ export function SeasonArchiveRecap({
                   className={`flex items-center justify-between gap-3 border-l-4 ${look.stripe} px-4 py-3.5 transition-colors hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/40`}
                 >
                   <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="flex flex-wrap items-center gap-2 text-2xs font-semibold text-slate-500 dark:text-slate-400">
                       <span className="tabular-nums">
                         {formatGermanDate(tie.scheduledAt)}
                       </span>
@@ -262,7 +262,7 @@ export function SeasonArchiveRecap({
                           : `${summary.homeMatches} : ${summary.awayMatches}`}
                       </div>
                       <div
-                        className={`text-[10px] font-bold uppercase tracking-wider ${look.text}`}
+                        className={`text-3xs font-bold uppercase tracking-wider ${look.text}`}
                       >
                         {look.label}
                       </div>

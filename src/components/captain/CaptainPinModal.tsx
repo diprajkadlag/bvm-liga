@@ -201,7 +201,7 @@ export function CaptainPinModal() {
                 {submitting ? 'Prüfe PIN…' : 'Entsperren'}
               </button>
 
-              <p className="text-center text-[11px] leading-relaxed text-slate-400">
+              <p className="text-center text-2xs leading-relaxed text-slate-400">
                 Hinweis: Diese PIN schützt vor versehentlichen Änderungen.
               </p>
             </form>

@@ -391,7 +391,7 @@ function LineupPlanner({
             }`}
           >
             <span
-              className={`tabular-nums rounded px-1 py-0.5 text-[10px] font-black ${
+              className={`tabular-nums rounded px-1 py-0.5 text-3xs font-black ${
                 checked
                   ? 'bg-white/20 text-white'
                   : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
@@ -401,10 +401,10 @@ function LineupPlanner({
             </span>
             <span>{p.name}</span>
             {labelPrefix && (
-              <span className="text-[10px] opacity-75">{labelPrefix}</span>
+              <span className="text-3xs opacity-75">{labelPrefix}</span>
             )}
             {!p.aktiv && (
-              <span className="rounded bg-amber-200/80 px-1 text-[9px] font-black text-amber-950">
+              <span className="rounded bg-amber-200/80 px-1 text-4xs font-black text-amber-950">
                 inaktiv
               </span>
             )}
@@ -447,7 +447,7 @@ function LineupPlanner({
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-[#111827]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-bvm-crimson dark:text-bvm-crimson-accent">
+            <span className="text-3xs font-extrabold uppercase tracking-wider text-bvm-crimson dark:text-bvm-crimson-accent">
               Schritt 1
             </span>
             <h2 className="text-base font-black text-slate-950 dark:text-white">
@@ -484,14 +484,14 @@ function LineupPlanner({
           <button
             type="button"
             onClick={handleSelectDefaults}
-            className="touch-manipulation rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="touch-manipulation rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-2xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           >
             Stammkräfte (4H/2D) wählen
           </button>
           <button
             type="button"
             onClick={handleClearAll}
-            className="touch-manipulation rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+            className="touch-manipulation rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-2xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
           >
             Auswahl leeren
           </button>
@@ -500,7 +500,7 @@ function LineupPlanner({
             role="switch"
             aria-checked={includeInactive}
             onClick={() => setIncludeInactive((prev) => !prev)}
-            className={`touch-manipulation rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+            className={`touch-manipulation rounded-lg border px-2.5 py-1.5 text-2xs font-bold transition-colors ${
               includeInactive
                 ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
                 : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
@@ -515,7 +515,7 @@ function LineupPlanner({
               role="switch"
               aria-checked={includeLowerSubs}
               onClick={() => setIncludeLowerSubs((prev) => !prev)}
-              className={`touch-manipulation rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+              className={`touch-manipulation rounded-lg border px-2.5 py-1.5 text-2xs font-bold transition-colors ${
                 includeLowerSubs
                   ? 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200'
                   : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
@@ -528,20 +528,20 @@ function LineupPlanner({
 
         <div className="space-y-3">
           <div>
-            <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="mb-1.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Herren ({team.shortName})
             </div>
             {renderCheckInChips(visibleOwnMen)}
           </div>
           <div>
-            <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="mb-1.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Damen ({team.shortName})
             </div>
             {renderCheckInChips(visibleOwnWomen)}
           </div>
           {playersFromOtherTeams.length > 0 && (
             <div>
-              <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="mb-1.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Spieler aus anderen Mannschaften
               </div>
               {renderCheckInChips(playersFromOtherTeams)}
@@ -552,12 +552,12 @@ function LineupPlanner({
             (lowerTeamPlayers.men.length > 0 ||
               lowerTeamPlayers.women.length > 0) && (
               <div className="space-y-2.5 rounded-xl border border-sky-200/80 bg-sky-50/50 p-3 dark:border-sky-900/70 dark:bg-sky-950/20">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-sky-900 dark:text-sky-300">
+                <div className="text-2xs font-bold uppercase tracking-wider text-sky-900 dark:text-sky-300">
                   Ersatzspieler aus tieferen BVM-Teams
                 </div>
                 {lowerTeamPlayers.men.length > 0 && (
                   <div>
-                    <div className="mb-1 text-[10px] font-bold text-slate-500">
+                    <div className="mb-1 text-3xs font-bold text-slate-500">
                       Herren
                     </div>
                     {renderCheckInChips(lowerTeamPlayers.men)}
@@ -565,7 +565,7 @@ function LineupPlanner({
                 )}
                 {lowerTeamPlayers.women.length > 0 && (
                   <div>
-                    <div className="mb-1 text-[10px] font-bold text-slate-500">
+                    <div className="mb-1 text-3xs font-bold text-slate-500">
                       Damen
                     </div>
                     {renderCheckInChips(lowerTeamPlayers.women)}
@@ -580,7 +580,7 @@ function LineupPlanner({
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-[#111827]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-bvm-crimson dark:text-bvm-crimson-accent">
+            <span className="text-3xs font-extrabold uppercase tracking-wider text-bvm-crimson dark:text-bvm-crimson-accent">
               Schritt 2
             </span>
             <h2 className="text-base font-black text-slate-950 dark:text-white">
@@ -627,10 +627,10 @@ function LineupPlanner({
                 className="flex items-center justify-between gap-2 rounded-lg bg-white/80 px-3 py-2 ring-1 ring-slate-200/70 dark:bg-slate-950/60 dark:ring-slate-800"
               >
                 <div className="min-w-0">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <div className="text-3xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {label}
                   </div>
-                  <div className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <div className="break-words text-xs font-bold text-slate-900 dark:text-slate-100">
                     {pair
                       .map((p) => (p ? `${p.firstName} (${p.rangCode})` : 'offen'))
                       .join(' + ')}
@@ -681,7 +681,7 @@ function LineupPlanner({
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-slate-950 px-2 py-0.5 text-[11px] font-black text-white dark:bg-slate-800">
+                    <span className="rounded-md bg-slate-950 px-2 py-0.5 text-2xs font-black text-white dark:bg-slate-800">
                       {meta.shortLabel}
                     </span>
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -689,12 +689,12 @@ function LineupPlanner({
                     </span>
                   </div>
                   {(code === '1HD' && hdComp.hd1Sum !== null) && (
-                    <span className="tabular-nums text-[11px] font-extrabold text-slate-600 dark:text-slate-300">
+                    <span className="tabular-nums text-2xs font-extrabold text-slate-600 dark:text-slate-300">
                       Σ {hdComp.hd1Sum}
                     </span>
                   )}
                   {(code === '2HD' && hdComp.hd2Sum !== null) && (
-                    <span className="tabular-nums text-[11px] font-extrabold text-slate-600 dark:text-slate-300">
+                    <span className="tabular-nums text-2xs font-extrabold text-slate-600 dark:text-slate-300">
                       Σ {hdComp.hd2Sum}
                     </span>
                   )}
@@ -786,7 +786,7 @@ function LineupPlanner({
               <h3 className={`text-sm font-black ${checkTone.title}`}>
                 {check.title}
               </h3>
-              <span className="tabular-nums rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-950/60 dark:text-slate-200">
+              <span className="tabular-nums rounded-full bg-white/80 px-2.5 py-0.5 text-2xs font-bold text-slate-700 dark:bg-slate-950/60 dark:text-slate-200">
                 {validation.filledSlots}/{validation.totalSlots} Plätze besetzt
               </span>
             </div>
@@ -834,7 +834,7 @@ function LineupPlanner({
         <div className="flex-1 space-y-1.5 sm:min-w-[240px]">
           <label
             htmlFor="planner-target-tie"
-            className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+            className="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
           >
             Ziel-Begegnung (optional für WhatsApp / Spielbericht)
           </label>

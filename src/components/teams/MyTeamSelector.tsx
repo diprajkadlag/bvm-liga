@@ -52,17 +52,17 @@ export function MyTeamSelector() {
         }`}
       >
         <span
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-black text-white shadow-2xs"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-3xs font-black text-white shadow-2xs"
           style={{ backgroundColor: color.accentHex }}
           aria-hidden="true"
         >
           {badgeLabel}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-extrabold">
+          <span className="block text-xs font-extrabold">
             {team.name}
           </span>
-          <span className="block truncate text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+          <span className="block text-3xs font-medium text-slate-500 dark:text-slate-400">
             {getTeamChipLabel(team)}
             {team.ageGroup ? ` · ${team.ageGroup}` : ''} · {team.division}
           </span>
@@ -115,7 +115,7 @@ export function MyTeamSelector() {
                 style={{ backgroundColor: myTeamColor.accentHex }}
                 aria-hidden="true"
               />
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 text-left">
                 <span className="hidden font-semibold text-amber-800 sm:inline dark:text-amber-300">
                   Meine Mannschaft:{' '}
                 </span>
@@ -123,7 +123,7 @@ export function MyTeamSelector() {
               </span>
             </>
           ) : (
-            <span className="truncate">Meine Mannschaft wählen</span>
+            <span className="min-w-0 text-left">Meine Mannschaft wählen</span>
           )}
           <ChevronDown
             className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-200 ${
@@ -147,7 +147,7 @@ export function MyTeamSelector() {
       </div>
 
       {!myTeam && (
-        <span className="hidden text-[11px] font-medium text-slate-500 sm:inline dark:text-slate-400">
+        <span className="hidden text-2xs font-medium text-slate-500 sm:inline dark:text-slate-400">
           Wird automatisch in Spielplan &amp; Live vorausgewählt
         </span>
       )}
@@ -174,10 +174,10 @@ export function MyTeamSelector() {
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-xs font-extrabold">
+                <span className="block text-xs font-extrabold">
                   Alle Mannschaften (keine Auswahl)
                 </span>
-                <span className="block text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+                <span className="block text-3xs font-medium text-slate-500 dark:text-slate-400">
                   Standardansicht ohne Vorauswahl
                 </span>
               </span>
@@ -195,7 +195,7 @@ export function MyTeamSelector() {
           <div className="space-y-2">
             {seniorTeams.length > 0 && (
               <div className="space-y-0.5">
-                <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                <div className="px-2.5 py-1 text-3xs font-extrabold uppercase tracking-[0.12em] text-slate-400">
                   Senioren
                 </div>
                 {seniorTeams.map(renderTeamOption)}
@@ -203,7 +203,7 @@ export function MyTeamSelector() {
             )}
             {youthTeams.length > 0 && (
               <div className="space-y-0.5">
-                <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                <div className="px-2.5 py-1 text-3xs font-extrabold uppercase tracking-[0.12em] text-slate-400">
                   Jugend &amp; Schüler
                 </div>
                 {youthTeams.map(renderTeamOption)}

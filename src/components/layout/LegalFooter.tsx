@@ -57,11 +57,11 @@ export function LegalFooter() {
               {clubName} · {seasonLabel}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-2xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               {adapterMode === 'firebase' ? 'Cloud Live-Sync' : 'Lokal-Modus'}
             </span>
             {brandConfig.isPrototypeMode && (
-              <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-900/60">
+              <span className="rounded bg-amber-50 px-1.5 py-0.5 text-2xs font-medium text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-900/60">
                 {brandConfig.prototypeNoticeText}
               </span>
             )}
@@ -69,7 +69,7 @@ export function LegalFooter() {
 
           <nav
             aria-label="Rechtliche Hinweise"
-            className="flex flex-wrap items-center justify-center gap-4"
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 sm:gap-4"
           >
             {showInstallLink && (
               <button
@@ -116,7 +116,7 @@ export function LegalFooter() {
 
         {/* Bottom-corner data freshness & regular sync schedule */}
         <div className="flex items-start justify-center border-t border-slate-200/70 pt-3 sm:justify-start dark:border-slate-800/80">
-          <div className="flex items-start gap-2 text-left text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+          <div className="flex items-start gap-2 text-left text-2xs leading-snug text-slate-500 dark:text-slate-400">
             <RefreshCw
               className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500"
               aria-hidden="true"
@@ -127,7 +127,7 @@ export function LegalFooter() {
                   ? `Stand ${sources}: ${syncStamp}`
                   : `Stand ${sources}`}
               </div>
-              <div className="mt-0.5 text-[10.5px] text-slate-500 dark:text-slate-400">
+              <div className="mt-0.5 text-3xs text-slate-500 dark:text-slate-400">
                 {isArchivedSeason
                   ? `BLV-NRW ${currentSeason.shortLabel} · Saison abgeschlossen (Archiv)`
                   : `BLV-NRW ${currentSeason.shortLabel} · Abgleich: täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30 Uhr${

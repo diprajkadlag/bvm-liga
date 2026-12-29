@@ -161,7 +161,7 @@ export function OpponentLineupShareModal({
         <div className="mt-3">
           <label
             htmlFor="guest-lineup-url-box"
-            className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+            className="mb-1 block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
           >
             Link für den Gegner
           </label>
@@ -171,7 +171,7 @@ export function OpponentLineupShareModal({
             readOnly
             value={guestUrl}
             onFocus={(e) => e.currentTarget.select()}
-            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-2xs text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           />
         </div>
 

@@ -92,7 +92,7 @@ const WeekendSection = memo(function WeekendSection({
           />
           <span className="tabular-nums">{weekend.label}</span>
         </h2>
-        <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200/80 dark:bg-slate-950 dark:text-slate-300 dark:ring-slate-800">
+        <span className="rounded-full bg-white px-2.5 py-0.5 text-2xs font-bold text-slate-600 ring-1 ring-slate-200/80 dark:bg-slate-950 dark:text-slate-300 dark:ring-slate-800">
           {weekend.ties.length}{' '}
           {weekend.ties.length === 1 ? 'Spiel' : 'Spiele'}
         </span>
@@ -107,7 +107,7 @@ const WeekendSection = memo(function WeekendSection({
               className="space-y-2"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-bvm-crimson px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white dark:bg-bvm-crimson-dark">
+                <span className="inline-flex items-center gap-1 rounded-full bg-bvm-crimson px-2.5 py-0.5 text-3xs font-extrabold uppercase tracking-wider text-white dark:bg-bvm-crimson-dark">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   Heimspieltag-Übersicht
                 </span>
@@ -200,20 +200,20 @@ const WeekendSection = memo(function WeekendSection({
                         : { borderRightColor: teamColor.accentHex }),
                     }
               }
-              className={`group flex items-center justify-between gap-3 px-4 py-3 transition-colors sm:px-5 ${
+              className={`group flex items-center justify-between gap-3 px-4 py-2.5 transition-colors sm:px-5 sm:py-3 ${
                 isUpcomingUnplayed
                   ? 'upcoming-card-surface'
                   : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
               } ${upcomingEdgeClass}`}
             >
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-2xs sm:gap-x-2 font-semibold text-slate-500 dark:text-slate-400">
                   <span className="tabular-nums text-slate-700 dark:text-slate-300">
                     {formatGermanDate(tie.scheduledAt)} ·{' '}
                     {formatGermanTime(tie.scheduledAt)}
                   </span>
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                    className={`rounded px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wide sm:tracking-wider ${
                       isUpcomingUnplayed
                         ? 'bg-slate-300/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                         : tie.isHome
@@ -225,7 +225,7 @@ const WeekendSection = memo(function WeekendSection({
                   </span>
                   {tMeta && (
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-3xs font-extrabold ${
                         isUpcomingUnplayed
                           ? 'bg-slate-300/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                           : teamColor.pillCls
@@ -241,7 +241,7 @@ const WeekendSection = memo(function WeekendSection({
                   )}
                   <TieNoteBadge tie={tie} />
                   {venue && (
-                    <span className="truncate text-slate-500 dark:text-slate-400">
+                    <span className="text-slate-500 dark:text-slate-400">
                       {venue.city}
                     </span>
                   )}
@@ -282,7 +282,7 @@ const WeekendSection = memo(function WeekendSection({
                         : 'bg-slate-100/90 text-slate-700 ring-slate-400/80 dark:bg-slate-900/85 dark:text-slate-300 dark:ring-slate-600'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 text-3xs font-extrabold uppercase tracking-wider">
                       <Clock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                       <span>
                         {tie.status === 'postponed'
@@ -292,12 +292,12 @@ const WeekendSection = memo(function WeekendSection({
                             : 'Anstehend'}
                       </span>
                     </span>
-                    <span className="tabular-nums text-[10px] font-semibold opacity-80">
+                    <span className="tabular-nums text-3xs font-semibold opacity-80">
                       ST {tie.matchday}
                     </span>
                   </span>
                 ) : (
-                  <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                  <span className="rounded-lg bg-slate-100 px-2 py-1 text-3xs font-extrabold uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {isCancelled ? 'Abgesagt' : 'Offen'}
                   </span>
                 )}

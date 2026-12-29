@@ -339,7 +339,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
         <div className="bg-slate-950 px-5 py-4 text-white sm:px-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="inline-flex items-center gap-1.5 text-2xs font-bold uppercase tracking-[0.14em] text-slate-400">
                 <MessageSquarePlus
                   className="h-3.5 w-3.5 text-red-500"
                   aria-hidden="true"
@@ -363,7 +363,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
                     .getElementById('dokumentation')
                     ?.scrollIntoView?.({ behavior: 'smooth' })
                 }
-                className="press-scale touch-manipulation inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-semibold text-slate-200 transition-colors hover:border-slate-500 hover:text-white"
+                className="press-scale touch-manipulation inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-2xs font-semibold text-slate-200 transition-colors hover:border-slate-500 hover:text-white"
               >
                 <BookOpen
                   className="h-3.5 w-3.5 text-red-400"
@@ -373,7 +373,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
               </button>
 
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-semibold ${
                   syncSource === 'live'
                     ? 'bg-emerald-500/20 text-emerald-300'
                     : syncSource === 'rules_needed'
@@ -415,7 +415,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
 
           {/* Category Selector */}
           <div className="space-y-1.5">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Kategorie
             </span>
             <div
@@ -453,7 +453,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
             <div>
               <label
                 htmlFor="feedback-author"
-                className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
               >
                 Dein Name *
               </label>
@@ -472,7 +472,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
             <div>
               <label
                 htmlFor="feedback-area"
-                className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
               >
                 Bereich / Team (optional)
               </label>
@@ -495,11 +495,11 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <label
                 htmlFor="feedback-message"
-                className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                className="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
               >
                 Was können wir verbessern? *
               </label>
-              <span className="tabular-nums text-[11px] text-slate-400">
+              <span className="tabular-nums text-2xs text-slate-400">
                 {message.length}/1200
               </span>
             </div>
@@ -516,7 +516,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-2xs text-slate-500 dark:text-slate-400">
               Hinweis: Einträge sind öffentlich für alle sichtbar, die den Link
               nutzen.
             </p>
@@ -692,31 +692,31 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.pillCls}`}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-2xs font-bold ${meta.pillCls}`}
                       >
                         <Icon className="h-3 w-3" aria-hidden="true" />
                         <span>{meta.short}</span>
                       </span>
                       {entry.area && entry.area !== 'Allgemein' && (
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-2xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                           {entry.area}
                         </span>
                       )}
                       {isDone && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
                           <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                           Erledigt
                         </span>
                       )}
                       {isCloudMode && unsyncedIds.has(entry.id) && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-800">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-800">
                           <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                           Nur lokal
                         </span>
                       )}
                     </div>
 
-                    <span className="tabular-nums text-[11px] text-slate-400">
+                    <span className="tabular-nums text-2xs text-slate-400">
                       {formatGermanTimestamp(entry.createdAt)}
                     </span>
                   </div>
@@ -740,7 +740,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
                               isDone ? 'open' : 'done',
                             )
                           }
-                          className="touch-manipulation inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                          className="touch-manipulation inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-2xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                           {isDone ? (
                             <>
@@ -763,7 +763,7 @@ export function FeedbackPage({ visit }: FeedbackPageProps) {
                             void handleStatusToggle(entry, 'archived')
                           }
                           title="Aus der öffentlichen Liste ausblenden"
-                          className="touch-manipulation inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                          className="touch-manipulation inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-2xs font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
                         >
                           <Archive className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Archivieren</span>
