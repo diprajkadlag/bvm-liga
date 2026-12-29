@@ -10,7 +10,7 @@
     "division": "1. Bundesliga",
     "staffelCode": "O19-GW-B1",
     "groupCode": "O19-GW-B1",
-    "scoringFormat": "nrw-8-21",
+    "scoringFormat": "bl-7-11",
     "defaultVenueId": "westenergie",
     "roster": [
       {
@@ -91,7 +91,7 @@
         "rank": 5
       }
     ],
-    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=10"
+    "externalUrl": "https://www.badminton.de/bundesliga/mannschaft/1-bv-muelheim/"
   },
   {
     "id": "bvm-2",
@@ -104,7 +104,7 @@
     "division": "2. Bundesliga Nord",
     "staffelCode": "O19-GW-B2",
     "groupCode": "O19-GW-B2",
-    "scoringFormat": "nrw-8-21",
+    "scoringFormat": "bl-7-11",
     "defaultVenueId": "ludwig-wolker",
     "roster": [
       {
@@ -171,7 +171,7 @@
         "rank": 3
       }
     ],
-    "externalUrl": "https://dbv.turnier.de/sport/team.aspx?id=D6F7A756-39F3-4CB4-8F27-0E30E0421F4A&team=8"
+    "externalUrl": "https://www.badminton.de/bundesliga/mannschaft/1-bv-muelheim-2/"
   },
   {
     "id": "bvm-3",

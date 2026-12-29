@@ -1,4 +1,206 @@
 {
+  "1. BC Beuel": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Moritz Rappen"
+      },
+      {
+        "rangCode": "2",
+        "name": "Ben Gatzsche"
+      },
+      {
+        "rangCode": "3",
+        "name": "Hendrik Stagge"
+      },
+      {
+        "rangCode": "4",
+        "name": "Finn Kuhlmann"
+      },
+      {
+        "rangCode": "5",
+        "name": "Til Gatzsche"
+      },
+      {
+        "rangCode": "6",
+        "name": "Simon Schenk"
+      },
+      {
+        "rangCode": "7",
+        "name": "Daniel Stratenko"
+      },
+      {
+        "rangCode": "8",
+        "name": "Lennart Konder"
+      },
+      {
+        "rangCode": "9",
+        "name": "Kilian Lipinsky"
+      },
+      {
+        "rangCode": "10",
+        "name": "Tom Klein"
+      },
+      {
+        "rangCode": "11",
+        "name": "Philipp Irsen"
+      },
+      {
+        "rangCode": "12",
+        "name": "Marc Zwiebler"
+      },
+      {
+        "rangCode": "13",
+        "name": "Alex Chan Heinze"
+      },
+      {
+        "rangCode": "14",
+        "name": "Luis Aniello La Rocca"
+      },
+      {
+        "rangCode": "15",
+        "name": "Benjamin Klein"
+      },
+      {
+        "rangCode": "16",
+        "name": "Deniz Songör"
+      },
+      {
+        "rangCode": "17",
+        "name": "Hanjo Thiele"
+      },
+      {
+        "rangCode": "18",
+        "name": "Cornelius Wolf"
+      },
+      {
+        "rangCode": "19",
+        "name": "Jari Hannes"
+      },
+      {
+        "rangCode": "20",
+        "name": "Malte Brögger"
+      },
+      {
+        "rangCode": "21",
+        "name": "Fynn Linden"
+      },
+      {
+        "rangCode": "22",
+        "name": "Arne Kurnatowski"
+      },
+      {
+        "rangCode": "23",
+        "name": "Jason Göker"
+      },
+      {
+        "rangCode": "24",
+        "name": "Lutz Raehmel"
+      },
+      {
+        "rangCode": "25",
+        "name": "Mattis Kuhlmann"
+      },
+      {
+        "rangCode": "26",
+        "name": "Johan Gierok"
+      },
+      {
+        "rangCode": "27",
+        "name": "Marc Hannes"
+      },
+      {
+        "rangCode": "28",
+        "name": "Ulric Wörster"
+      },
+      {
+        "rangCode": "29",
+        "name": "Martin Aust"
+      },
+      {
+        "rangCode": "30",
+        "name": "Kai Alexander Mausch"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Hannah Pohl"
+      },
+      {
+        "rangCode": "2",
+        "name": "Vanessa Aslan-Seele"
+      },
+      {
+        "rangCode": "3",
+        "name": "Teresa Rondorf"
+      },
+      {
+        "rangCode": "4",
+        "name": "Lucie Wagner"
+      },
+      {
+        "rangCode": "5",
+        "name": "Annika Kristina Meyer"
+      },
+      {
+        "rangCode": "6",
+        "name": "Hannah Jaenichen"
+      },
+      {
+        "rangCode": "7",
+        "name": "Emilia Boos"
+      },
+      {
+        "rangCode": "8",
+        "name": "Eva Heiden"
+      },
+      {
+        "rangCode": "9",
+        "name": "Birgit Overzier"
+      },
+      {
+        "rangCode": "10",
+        "name": "Carolin Gußmann"
+      },
+      {
+        "rangCode": "11",
+        "name": "Sarah Müller"
+      },
+      {
+        "rangCode": "12",
+        "name": "Morgane Mercelot Nunes"
+      },
+      {
+        "rangCode": "13",
+        "name": "Johanna Kock"
+      },
+      {
+        "rangCode": "14",
+        "name": "Bohdana Hubanova"
+      },
+      {
+        "rangCode": "15",
+        "name": "Anke Fastenau"
+      },
+      {
+        "rangCode": "16",
+        "name": "Aadya Smita Raghu"
+      },
+      {
+        "rangCode": "17",
+        "name": "Lakshitha Ramesh Kumar"
+      },
+      {
+        "rangCode": "18",
+        "name": "Lucienne Segler"
+      },
+      {
+        "rangCode": "19",
+        "name": "Larissa Uessem"
+      }
+    ]
+  },
   "1. BC Herten 3": {
     "men": [
       {
@@ -82,6 +284,196 @@
       {
         "rangCode": "J1-3",
         "name": "Ida Angenendt"
+      }
+    ]
+  },
+  "1. BC Recklinghausen": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Dennis Koppen"
+      },
+      {
+        "rangCode": "2",
+        "name": "Sergej Lukic"
+      },
+      {
+        "rangCode": "3",
+        "name": "Aditya Patil"
+      },
+      {
+        "rangCode": "4",
+        "name": "Jason Ou"
+      },
+      {
+        "rangCode": "5",
+        "name": "Vincent de Vries"
+      },
+      {
+        "rangCode": "6",
+        "name": "Cedric Pascher"
+      },
+      {
+        "rangCode": "7",
+        "name": "Niels Veenstra"
+      },
+      {
+        "rangCode": "8",
+        "name": "Oliver Butler"
+      },
+      {
+        "rangCode": "9",
+        "name": "Felix Schütt"
+      },
+      {
+        "rangCode": "10",
+        "name": "Benjamin Horseman"
+      },
+      {
+        "rangCode": "11",
+        "name": "Dylan Noble"
+      },
+      {
+        "rangCode": "12",
+        "name": "Dion Hoegen"
+      },
+      {
+        "rangCode": "13",
+        "name": "Kalyan Manoj"
+      },
+      {
+        "rangCode": "14",
+        "name": "Vihaan Shah"
+      },
+      {
+        "rangCode": "15",
+        "name": "Louie Lyons"
+      },
+      {
+        "rangCode": "16",
+        "name": "Ilija Pavlovic"
+      },
+      {
+        "rangCode": "17",
+        "name": "Lukas Fabian Märtens"
+      },
+      {
+        "rangCode": "18",
+        "name": "Jan-Niklas Pilz"
+      },
+      {
+        "rangCode": "19",
+        "name": "Luuk Vingerhoed"
+      },
+      {
+        "rangCode": "20",
+        "name": "Max Wegener"
+      },
+      {
+        "rangCode": "21",
+        "name": "Andre Steinke"
+      },
+      {
+        "rangCode": "22",
+        "name": "Fiete Nierhoff"
+      },
+      {
+        "rangCode": "23",
+        "name": "Niklas Märtens"
+      },
+      {
+        "rangCode": "24",
+        "name": "Felix Schneemann"
+      },
+      {
+        "rangCode": "25",
+        "name": "Lennard Fynn Ketterer"
+      },
+      {
+        "rangCode": "26",
+        "name": "Ingo Hetzel"
+      },
+      {
+        "rangCode": "27",
+        "name": "Oliver Märtens"
+      },
+      {
+        "rangCode": "28",
+        "name": "Gregor Lang"
+      },
+      {
+        "rangCode": "29",
+        "name": "Jan Neumann"
+      },
+      {
+        "rangCode": "30",
+        "name": "Frank Rüdel"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Sophia Noble"
+      },
+      {
+        "rangCode": "2",
+        "name": "Esmeralda Van Drunen"
+      },
+      {
+        "rangCode": "3",
+        "name": "Meline Zeisig"
+      },
+      {
+        "rangCode": "4",
+        "name": "Sterre Bang"
+      },
+      {
+        "rangCode": "5",
+        "name": "Julie Marzoch"
+      },
+      {
+        "rangCode": "6",
+        "name": "Mireille van Daal"
+      },
+      {
+        "rangCode": "7",
+        "name": "Martha Ng"
+      },
+      {
+        "rangCode": "8",
+        "name": "Rajvi Parab"
+      },
+      {
+        "rangCode": "9",
+        "name": "Nishka Sharma"
+      },
+      {
+        "rangCode": "10",
+        "name": "Sanja Peric"
+      },
+      {
+        "rangCode": "11",
+        "name": "Chloe Tsai"
+      },
+      {
+        "rangCode": "12",
+        "name": "Nicole Noorman"
+      },
+      {
+        "rangCode": "13",
+        "name": "Greta Siebert"
+      },
+      {
+        "rangCode": "14",
+        "name": "Marloes Spiering"
+      },
+      {
+        "rangCode": "15",
+        "name": "Gergana Poibrenska"
+      },
+      {
+        "rangCode": "16",
+        "name": "Tipyaporn Siebeneck"
       }
     ]
   },
@@ -220,6 +612,378 @@
       {
         "rangCode": "J1-13",
         "name": "Shania Rupreel"
+      }
+    ]
+  },
+  "1. BC Sbr.-Bischmisheim": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Toma Jr. Popov"
+      },
+      {
+        "rangCode": "2",
+        "name": "Aria Dinata"
+      },
+      {
+        "rangCode": "3",
+        "name": "Joakim Oldorff"
+      },
+      {
+        "rangCode": "4",
+        "name": "Mads Christophersen"
+      },
+      {
+        "rangCode": "5",
+        "name": "Giovanni Toti"
+      },
+      {
+        "rangCode": "6",
+        "name": "Sanjeevi Padmanabhan Vasudevan"
+      },
+      {
+        "rangCode": "7",
+        "name": "Mark Caljouw"
+      },
+      {
+        "rangCode": "8",
+        "name": "Daniel Nikolov"
+      },
+      {
+        "rangCode": "9",
+        "name": "Jerome Pauquet"
+      },
+      {
+        "rangCode": "10",
+        "name": "Jonas Scheller"
+      },
+      {
+        "rangCode": "11",
+        "name": "Marvin Seidel"
+      },
+      {
+        "rangCode": "12",
+        "name": "Rasmus Espersen"
+      },
+      {
+        "rangCode": "13",
+        "name": "William Villeger"
+      },
+      {
+        "rangCode": "14",
+        "name": "Julien Maio"
+      },
+      {
+        "rangCode": "15",
+        "name": "Frederik Søgaard"
+      },
+      {
+        "rangCode": "16",
+        "name": "Daniel Hess"
+      },
+      {
+        "rangCode": "17",
+        "name": "Marvin Datko"
+      },
+      {
+        "rangCode": "18",
+        "name": "Robinson Coube"
+      },
+      {
+        "rangCode": "19",
+        "name": "Felix Knödel"
+      },
+      {
+        "rangCode": "20",
+        "name": "Yannick Feltes"
+      },
+      {
+        "rangCode": "21",
+        "name": "Johannes Pistorius"
+      },
+      {
+        "rangCode": "22",
+        "name": "Michael Fuchs"
+      },
+      {
+        "rangCode": "23",
+        "name": "Kristoffer Knudsen"
+      },
+      {
+        "rangCode": "24",
+        "name": "Alen Roj"
+      },
+      {
+        "rangCode": "25",
+        "name": "Marcel Reuter"
+      },
+      {
+        "rangCode": "26",
+        "name": "Matthias Petry"
+      },
+      {
+        "rangCode": "27",
+        "name": "Pablo Senet"
+      },
+      {
+        "rangCode": "28",
+        "name": "Malik Clowes"
+      },
+      {
+        "rangCode": "29",
+        "name": "Anton Druzhchenko"
+      },
+      {
+        "rangCode": "30",
+        "name": "Peter Käsbauer"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Kaloyana Nalbantova"
+      },
+      {
+        "rangCode": "2",
+        "name": "Julie Dawall Jakobsen"
+      },
+      {
+        "rangCode": "3",
+        "name": "Rosy Oktavia Pancasari"
+      },
+      {
+        "rangCode": "4",
+        "name": "Isabel Lohau"
+      },
+      {
+        "rangCode": "5",
+        "name": "Stine Küspert"
+      },
+      {
+        "rangCode": "6",
+        "name": "Sara Thygesen"
+      },
+      {
+        "rangCode": "7",
+        "name": "Abbygael Harris"
+      },
+      {
+        "rangCode": "8",
+        "name": "Léa Palermo"
+      },
+      {
+        "rangCode": "9",
+        "name": "Sara Loncar"
+      },
+      {
+        "rangCode": "10",
+        "name": "Leonie Wronna"
+      },
+      {
+        "rangCode": "11",
+        "name": "Lilou Schaffner"
+      },
+      {
+        "rangCode": "12",
+        "name": "Uliana Golubnycha"
+      },
+      {
+        "rangCode": "13",
+        "name": "Caroline Racloz"
+      },
+      {
+        "rangCode": "14",
+        "name": "Anja Strausak"
+      },
+      {
+        "rangCode": "15",
+        "name": "Cisita Joity Jansen"
+      },
+      {
+        "rangCode": "16",
+        "name": "Lena Rumpold"
+      },
+      {
+        "rangCode": "17",
+        "name": "Alisa Rebmann"
+      },
+      {
+        "rangCode": "18",
+        "name": "Eulalie Serre"
+      },
+      {
+        "rangCode": "19",
+        "name": "Marija Zolotariova"
+      },
+      {
+        "rangCode": "20",
+        "name": "Alicia Schoeser"
+      }
+    ]
+  },
+  "1. BC Wipperfeld": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Nhat Nguyen"
+      },
+      {
+        "rangCode": "2",
+        "name": "Léo van Gysel"
+      },
+      {
+        "rangCode": "3",
+        "name": "Luis Pongratz"
+      },
+      {
+        "rangCode": "4",
+        "name": "Iikka Heino"
+      },
+      {
+        "rangCode": "5",
+        "name": "Samuel Hsiao"
+      },
+      {
+        "rangCode": "6",
+        "name": "Aaron Sonnenschein"
+      },
+      {
+        "rangCode": "7",
+        "name": "Christopher Grimley"
+      },
+      {
+        "rangCode": "8",
+        "name": "Matthew Grimley"
+      },
+      {
+        "rangCode": "9",
+        "name": "Mark Lamsfuß"
+      },
+      {
+        "rangCode": "10",
+        "name": "Jones Ralfy Jansen"
+      },
+      {
+        "rangCode": "11",
+        "name": "Gregory Mairs"
+      },
+      {
+        "rangCode": "12",
+        "name": "Timo Stoffelen"
+      },
+      {
+        "rangCode": "13",
+        "name": "Karim Krehemeier"
+      },
+      {
+        "rangCode": "14",
+        "name": "David Eckerlin"
+      },
+      {
+        "rangCode": "15",
+        "name": "Eric Pang"
+      },
+      {
+        "rangCode": "16",
+        "name": "Dyon van Wijlick"
+      },
+      {
+        "rangCode": "17",
+        "name": "Alex Vlaar"
+      },
+      {
+        "rangCode": "18",
+        "name": "Milosz Bochat"
+      },
+      {
+        "rangCode": "19",
+        "name": "Wojciech Poszelezny"
+      },
+      {
+        "rangCode": "20",
+        "name": "Jens Lamsfuß"
+      },
+      {
+        "rangCode": "21",
+        "name": "Andrzej Gasz"
+      },
+      {
+        "rangCode": "22",
+        "name": "Wojciech Blaut"
+      },
+      {
+        "rangCode": "23",
+        "name": "Felix Höne"
+      },
+      {
+        "rangCode": "24",
+        "name": "Dominik Nöhring"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Kajsa van Dalm"
+      },
+      {
+        "rangCode": "2",
+        "name": "Kristin Kuuba"
+      },
+      {
+        "rangCode": "3",
+        "name": "Thuc Phuong Nguyen"
+      },
+      {
+        "rangCode": "4",
+        "name": "Lucia Rodriguez Garcia"
+      },
+      {
+        "rangCode": "5",
+        "name": "Jenny Mairs"
+      },
+      {
+        "rangCode": "6",
+        "name": "Antonia Schaller"
+      },
+      {
+        "rangCode": "7",
+        "name": "Alida Chen"
+      },
+      {
+        "rangCode": "8",
+        "name": "Diede Odijk"
+      },
+      {
+        "rangCode": "9",
+        "name": "Devi Yunita Indah Sari"
+      },
+      {
+        "rangCode": "10",
+        "name": "Jie Yao"
+      },
+      {
+        "rangCode": "11",
+        "name": "Zuzanna Parysz"
+      },
+      {
+        "rangCode": "12",
+        "name": "Hanna Stachera"
+      },
+      {
+        "rangCode": "13",
+        "name": "Magdalena Kulska"
+      },
+      {
+        "rangCode": "14",
+        "name": "Emilia Jochacy"
+      },
+      {
+        "rangCode": "15",
+        "name": "Yasemin Hafizogullari"
+      },
+      {
+        "rangCode": "16",
+        "name": "Anne Gußmann"
       }
     ]
   },
@@ -655,6 +1419,116 @@
         }
       ]
     }
+  },
+  "BC PreussenPark 09": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Eliel Mellerie"
+      },
+      {
+        "rangCode": "2",
+        "name": "Andrei Schmidt"
+      },
+      {
+        "rangCode": "3",
+        "name": "Oleksandr Shmundiak"
+      },
+      {
+        "rangCode": "4",
+        "name": "Alvar Mellerie"
+      },
+      {
+        "rangCode": "5",
+        "name": "Kristof Toth"
+      },
+      {
+        "rangCode": "6",
+        "name": "Chirag Bhagat"
+      },
+      {
+        "rangCode": "7",
+        "name": "Adam McAllister"
+      },
+      {
+        "rangCode": "8",
+        "name": "Rokas Lesinskas"
+      },
+      {
+        "rangCode": "9",
+        "name": "Marcus Ellis"
+      },
+      {
+        "rangCode": "10",
+        "name": "Robert Franke"
+      },
+      {
+        "rangCode": "11",
+        "name": "Marcel Beck"
+      },
+      {
+        "rangCode": "12",
+        "name": "Niklas Lange"
+      },
+      {
+        "rangCode": "13",
+        "name": "Vincent Körner"
+      },
+      {
+        "rangCode": "14",
+        "name": "Kostia Groenke"
+      },
+      {
+        "rangCode": "15",
+        "name": "Ralf Reinhard"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Lauren Smith"
+      },
+      {
+        "rangCode": "2",
+        "name": "Maria Koryagina"
+      },
+      {
+        "rangCode": "3",
+        "name": "Samanta Golubickaite"
+      },
+      {
+        "rangCode": "4",
+        "name": "Yaroslava Vantsarovska"
+      },
+      {
+        "rangCode": "5",
+        "name": "Helen Roser"
+      },
+      {
+        "rangCode": "6",
+        "name": "Anna Kovalenko"
+      },
+      {
+        "rangCode": "7",
+        "name": "Maria Ulitina"
+      },
+      {
+        "rangCode": "8",
+        "name": "Kim Achterberg"
+      },
+      {
+        "rangCode": "9",
+        "name": "Ramona Hoffmann"
+      },
+      {
+        "rangCode": "10",
+        "name": "Lisa Körner"
+      },
+      {
+        "rangCode": "11",
+        "name": "Laura Sell"
+      }
+    ]
   },
   "BC RW Borbeck 3": {
     "men": [
@@ -1762,6 +2636,204 @@
       }
     ]
   },
+  "Gladbecker FC": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Mateusz Danielak"
+      },
+      {
+        "rangCode": "2",
+        "name": "Louis Ducrot"
+      },
+      {
+        "rangCode": "3",
+        "name": "Alexander Roovers"
+      },
+      {
+        "rangCode": "4",
+        "name": "Nils Wackertapp"
+      },
+      {
+        "rangCode": "5",
+        "name": "Gasper Krivec"
+      },
+      {
+        "rangCode": "6",
+        "name": "Maximilian Große-Kreul"
+      },
+      {
+        "rangCode": "7",
+        "name": "Jonas Schmid"
+      },
+      {
+        "rangCode": "8",
+        "name": "Jonas Kausträter"
+      },
+      {
+        "rangCode": "9",
+        "name": "Steffen Hohenberg"
+      },
+      {
+        "rangCode": "10",
+        "name": "Oscar Ka Hoo Wong"
+      },
+      {
+        "rangCode": "11",
+        "name": "Malte Demond"
+      },
+      {
+        "rangCode": "12",
+        "name": "Niko Schmelzle"
+      },
+      {
+        "rangCode": "13",
+        "name": "Johann Burmester"
+      },
+      {
+        "rangCode": "14",
+        "name": "Florian Volmer"
+      },
+      {
+        "rangCode": "15",
+        "name": "Maik-Oliver Abels"
+      },
+      {
+        "rangCode": "16",
+        "name": "Bastian Schymik"
+      },
+      {
+        "rangCode": "17",
+        "name": "Nico Scheld"
+      },
+      {
+        "rangCode": "18",
+        "name": "Andre Meißner"
+      },
+      {
+        "rangCode": "19",
+        "name": "Mathias Hillbrandt"
+      },
+      {
+        "rangCode": "20",
+        "name": "Timo Nitka"
+      },
+      {
+        "rangCode": "21",
+        "name": "Fabian Meißner"
+      },
+      {
+        "rangCode": "22",
+        "name": "Marc Kiewitter"
+      },
+      {
+        "rangCode": "23",
+        "name": "Holger Brauer"
+      },
+      {
+        "rangCode": "24",
+        "name": "Andreas Pospiech"
+      },
+      {
+        "rangCode": "25",
+        "name": "Maximilian Lusiewicz"
+      },
+      {
+        "rangCode": "26",
+        "name": "Felix Schmidt"
+      },
+      {
+        "rangCode": "27",
+        "name": "Andreas Blank"
+      },
+      {
+        "rangCode": "28",
+        "name": "Philipp Brömel"
+      },
+      {
+        "rangCode": "29",
+        "name": "Fabian Gaisar"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Xenia Kölmel"
+      },
+      {
+        "rangCode": "2",
+        "name": "Marija Sudimac"
+      },
+      {
+        "rangCode": "3",
+        "name": "Sophie Heidebrecht"
+      },
+      {
+        "rangCode": "4",
+        "name": "Isabel Kleban"
+      },
+      {
+        "rangCode": "5",
+        "name": "Yvonne Abels"
+      },
+      {
+        "rangCode": "6",
+        "name": "Lisa Babij"
+      },
+      {
+        "rangCode": "7",
+        "name": "Alina Nix"
+      },
+      {
+        "rangCode": "8",
+        "name": "Lina Pankratz"
+      },
+      {
+        "rangCode": "9",
+        "name": "Viktoria Pogrebniak"
+      },
+      {
+        "rangCode": "10",
+        "name": "Louisa Maciejewski"
+      },
+      {
+        "rangCode": "11",
+        "name": "Jule Gemünd"
+      },
+      {
+        "rangCode": "12",
+        "name": "Sharon Reimann"
+      },
+      {
+        "rangCode": "13",
+        "name": "Vanessa Fitzke"
+      },
+      {
+        "rangCode": "14",
+        "name": "Caroline Theisen"
+      },
+      {
+        "rangCode": "15",
+        "name": "Anna Berka"
+      },
+      {
+        "rangCode": "16",
+        "name": "Emily Hellier"
+      },
+      {
+        "rangCode": "17",
+        "name": "Leann Hellier"
+      },
+      {
+        "rangCode": "18",
+        "name": "Melanie Brosch"
+      },
+      {
+        "rangCode": "19",
+        "name": "Kathy-Karmen Kale"
+      }
+    ]
+  },
   "Gladbecker FC 2": {
     "men": [
       {
@@ -2570,6 +3642,402 @@
       }
     ]
   },
+  "SC Union 08 Lüdinghausen": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Julien Carraggi"
+      },
+      {
+        "rangCode": "2",
+        "name": "Ade Resky Dwicahyo"
+      },
+      {
+        "rangCode": "3",
+        "name": "Aram Mahmoud"
+      },
+      {
+        "rangCode": "4",
+        "name": "Nick Fransman"
+      },
+      {
+        "rangCode": "5",
+        "name": "Brian Wassink"
+      },
+      {
+        "rangCode": "6",
+        "name": "Ties van der Lecq"
+      },
+      {
+        "rangCode": "7",
+        "name": "Adam Pringle"
+      },
+      {
+        "rangCode": "8",
+        "name": "Christopher Klauer"
+      },
+      {
+        "rangCode": "9",
+        "name": "Leon Kaschura"
+      },
+      {
+        "rangCode": "10",
+        "name": "Alexander Becsh"
+      },
+      {
+        "rangCode": "11",
+        "name": "Jan Kemper"
+      },
+      {
+        "rangCode": "12",
+        "name": "Ole Schroth"
+      },
+      {
+        "rangCode": "13",
+        "name": "Marvin Schmidt"
+      },
+      {
+        "rangCode": "14",
+        "name": "Hong Zhang"
+      },
+      {
+        "rangCode": "15",
+        "name": "Raphael Korbel"
+      },
+      {
+        "rangCode": "16",
+        "name": "Josche Zurwonne"
+      },
+      {
+        "rangCode": "17",
+        "name": "Jan Helmchen"
+      },
+      {
+        "rangCode": "18",
+        "name": "Frederik Stegemann"
+      },
+      {
+        "rangCode": "19",
+        "name": "Marcel-Jörg Breitenstein"
+      },
+      {
+        "rangCode": "20",
+        "name": "Florian Kneilmann"
+      },
+      {
+        "rangCode": "21",
+        "name": "Lukas Kneilmann"
+      },
+      {
+        "rangCode": "22",
+        "name": "Gregor Kiehl"
+      },
+      {
+        "rangCode": "23",
+        "name": "Torben Bölke"
+      },
+      {
+        "rangCode": "24",
+        "name": "Konstantin Tonner"
+      },
+      {
+        "rangCode": "25",
+        "name": "Felix Sargin"
+      },
+      {
+        "rangCode": "26",
+        "name": "Joshua Bartsch"
+      },
+      {
+        "rangCode": "27",
+        "name": "Till Evers"
+      },
+      {
+        "rangCode": "28",
+        "name": "Thomas Bölke"
+      },
+      {
+        "rangCode": "29",
+        "name": "Bela Bergmann"
+      },
+      {
+        "rangCode": "30",
+        "name": "Christian Reiners"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Rachel Sugden"
+      },
+      {
+        "rangCode": "2",
+        "name": "Brid Stepper"
+      },
+      {
+        "rangCode": "3",
+        "name": "Linda Efler"
+      },
+      {
+        "rangCode": "4",
+        "name": "Amelie Lehmann"
+      },
+      {
+        "rangCode": "5",
+        "name": "Jaymie Lois Laurens"
+      },
+      {
+        "rangCode": "6",
+        "name": "Meerte Loos"
+      },
+      {
+        "rangCode": "7",
+        "name": "Kelly van Buiten"
+      },
+      {
+        "rangCode": "8",
+        "name": "Chloë Mayer"
+      },
+      {
+        "rangCode": "9",
+        "name": "Karin Schnaase-Beermann"
+      },
+      {
+        "rangCode": "10",
+        "name": "Shreya Hochscheid"
+      },
+      {
+        "rangCode": "11",
+        "name": "Lisa Paula Bonnemann"
+      },
+      {
+        "rangCode": "12",
+        "name": "Stina Vrielmann"
+      },
+      {
+        "rangCode": "13",
+        "name": "Julika Block"
+      },
+      {
+        "rangCode": "14",
+        "name": "Juna Bartsch"
+      },
+      {
+        "rangCode": "15",
+        "name": "Lena Seibert"
+      },
+      {
+        "rangCode": "16",
+        "name": "Paula Jünemann"
+      },
+      {
+        "rangCode": "17",
+        "name": "Annchristin Block"
+      },
+      {
+        "rangCode": "18",
+        "name": "Victoria Südbeck"
+      },
+      {
+        "rangCode": "19",
+        "name": "Fiona Bergen"
+      },
+      {
+        "rangCode": "20",
+        "name": "Clara Stork"
+      }
+    ]
+  },
+  "SC Union 08 Lüdinghausen 2": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Leon Kaschura"
+      },
+      {
+        "rangCode": "2",
+        "name": "Alexander Becsh"
+      },
+      {
+        "rangCode": "3",
+        "name": "Jan Kemper"
+      },
+      {
+        "rangCode": "4",
+        "name": "Ole Schroth"
+      },
+      {
+        "rangCode": "5",
+        "name": "Marvin Schmidt"
+      },
+      {
+        "rangCode": "6",
+        "name": "Hong Zhang"
+      },
+      {
+        "rangCode": "7",
+        "name": "Raphael Korbel"
+      },
+      {
+        "rangCode": "8",
+        "name": "Josche Zurwonne"
+      },
+      {
+        "rangCode": "9",
+        "name": "Jan Helmchen"
+      },
+      {
+        "rangCode": "10",
+        "name": "Frederik Stegemann"
+      },
+      {
+        "rangCode": "11",
+        "name": "Marcel-Jörg Breitenstein"
+      },
+      {
+        "rangCode": "12",
+        "name": "Christoph Schnaase"
+      },
+      {
+        "rangCode": "13",
+        "name": "Stefan Lesch"
+      },
+      {
+        "rangCode": "14",
+        "name": "Florian Kneilmann"
+      },
+      {
+        "rangCode": "15",
+        "name": "Lukas Kneilmann"
+      },
+      {
+        "rangCode": "16",
+        "name": "Gregor Kiehl"
+      },
+      {
+        "rangCode": "17",
+        "name": "Torben Bölke"
+      },
+      {
+        "rangCode": "18",
+        "name": "Konstantin Tonner"
+      },
+      {
+        "rangCode": "19",
+        "name": "Felix Sargin"
+      },
+      {
+        "rangCode": "20",
+        "name": "Joshua Bartsch"
+      },
+      {
+        "rangCode": "21",
+        "name": "Till Evers"
+      },
+      {
+        "rangCode": "22",
+        "name": "Sven Kaschura"
+      },
+      {
+        "rangCode": "23",
+        "name": "Thomas Bölke"
+      },
+      {
+        "rangCode": "24",
+        "name": "Bela Bergmann"
+      },
+      {
+        "rangCode": "25",
+        "name": "Christian Reiners"
+      },
+      {
+        "rangCode": "26",
+        "name": "Max Bichmann"
+      },
+      {
+        "rangCode": "27",
+        "name": "Piet Vorspohl"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Karin Schnaase-Beermann"
+      },
+      {
+        "rangCode": "2",
+        "name": "Shreya Hochscheid"
+      },
+      {
+        "rangCode": "3",
+        "name": "Lisa Paula Bonnemann"
+      },
+      {
+        "rangCode": "4",
+        "name": "Stina Vrielmann"
+      },
+      {
+        "rangCode": "5",
+        "name": "Julika Block"
+      },
+      {
+        "rangCode": "6",
+        "name": "Juna Bartsch"
+      },
+      {
+        "rangCode": "7",
+        "name": "Lena Seibert"
+      },
+      {
+        "rangCode": "8",
+        "name": "Jessica Röthel"
+      },
+      {
+        "rangCode": "9",
+        "name": "Paula Jünemann"
+      },
+      {
+        "rangCode": "10",
+        "name": "Annchristin Block"
+      },
+      {
+        "rangCode": "11",
+        "name": "Victoria Südbeck"
+      },
+      {
+        "rangCode": "12",
+        "name": "Aylia Vogt"
+      },
+      {
+        "rangCode": "13",
+        "name": "Fiona Bergen"
+      },
+      {
+        "rangCode": "14",
+        "name": "Clara Stork"
+      },
+      {
+        "rangCode": "15",
+        "name": "Eva Marie Leiendecker"
+      },
+      {
+        "rangCode": "16",
+        "name": "Anja Kipp"
+      },
+      {
+        "rangCode": "17",
+        "name": "Maren Willenberg"
+      },
+      {
+        "rangCode": "18",
+        "name": "Ineke Block"
+      },
+      {
+        "rangCode": "19",
+        "name": "Amelie Kaschura"
+      }
+    ]
+  },
   "SC Union 08 Lüdinghausen 3": {
     "men": [
       {
@@ -2673,6 +4141,208 @@
       {
         "rangCode": "S1-4",
         "name": "Annelie Tonner"
+      }
+    ]
+  },
+  "Spvgg Sterkrade-Nord": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Wolfgang Gnedt"
+      },
+      {
+        "rangCode": "2",
+        "name": "Kai Niederhuber"
+      },
+      {
+        "rangCode": "3",
+        "name": "Yaro van Delsen"
+      },
+      {
+        "rangCode": "4",
+        "name": "Iljo van Delsen"
+      },
+      {
+        "rangCode": "5",
+        "name": "Niklas Niemczyk"
+      },
+      {
+        "rangCode": "6",
+        "name": "Markus Hennes"
+      },
+      {
+        "rangCode": "7",
+        "name": "Niclas Hammes"
+      },
+      {
+        "rangCode": "8",
+        "name": "Linus Emmerich"
+      },
+      {
+        "rangCode": "9",
+        "name": "Mirco Achzenick"
+      },
+      {
+        "rangCode": "10",
+        "name": "Steffen Becker"
+      },
+      {
+        "rangCode": "11",
+        "name": "Marius Wefers"
+      },
+      {
+        "rangCode": "12",
+        "name": "Dave Eberhard"
+      },
+      {
+        "rangCode": "13",
+        "name": "Maurice Rogall"
+      },
+      {
+        "rangCode": "14",
+        "name": "Benjamin Tzschoppe"
+      },
+      {
+        "rangCode": "15",
+        "name": "Christian Blankenstein"
+      },
+      {
+        "rangCode": "16",
+        "name": "Ralf Schmidt"
+      },
+      {
+        "rangCode": "17",
+        "name": "Jan-Henrik Herrig"
+      },
+      {
+        "rangCode": "18",
+        "name": "Tim Gluschke"
+      },
+      {
+        "rangCode": "19",
+        "name": "Arne Hornig"
+      },
+      {
+        "rangCode": "20",
+        "name": "Nils Bölling"
+      },
+      {
+        "rangCode": "21",
+        "name": "Mark Liffers"
+      },
+      {
+        "rangCode": "22",
+        "name": "Enrico Simonella"
+      },
+      {
+        "rangCode": "23",
+        "name": "Leon Tißler"
+      },
+      {
+        "rangCode": "24",
+        "name": "Johannes Pohl"
+      },
+      {
+        "rangCode": "25",
+        "name": "Paul Linder"
+      },
+      {
+        "rangCode": "26",
+        "name": "Julan Vicente Eberz"
+      },
+      {
+        "rangCode": "27",
+        "name": "Takashi Nikawadori"
+      },
+      {
+        "rangCode": "28",
+        "name": "Tobias Gast"
+      },
+      {
+        "rangCode": "29",
+        "name": "Max Maas"
+      },
+      {
+        "rangCode": "30",
+        "name": "Andre Faberski"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Fabienne Deprez"
+      },
+      {
+        "rangCode": "2",
+        "name": "Alicia Molitor"
+      },
+      {
+        "rangCode": "3",
+        "name": "Ramona Hacks"
+      },
+      {
+        "rangCode": "4",
+        "name": "Marie Sophie Stern"
+      },
+      {
+        "rangCode": "5",
+        "name": "Marie Fein"
+      },
+      {
+        "rangCode": "6",
+        "name": "Jule Alberts"
+      },
+      {
+        "rangCode": "7",
+        "name": "Sabrina Becker"
+      },
+      {
+        "rangCode": "8",
+        "name": "Anna Rogall"
+      },
+      {
+        "rangCode": "9",
+        "name": "Bianca Blankenstein"
+      },
+      {
+        "rangCode": "10",
+        "name": "Christiane Bringenberg"
+      },
+      {
+        "rangCode": "11",
+        "name": "Sarah-Jane Verhülsdonk"
+      },
+      {
+        "rangCode": "12",
+        "name": "Julia Schüttauf"
+      },
+      {
+        "rangCode": "13",
+        "name": "Sandra Krüger"
+      },
+      {
+        "rangCode": "14",
+        "name": "Lena Köhler"
+      },
+      {
+        "rangCode": "15",
+        "name": "Julia Benesch"
+      },
+      {
+        "rangCode": "16",
+        "name": "Janice Schlenski"
+      },
+      {
+        "rangCode": "17",
+        "name": "Carolin Fechner"
+      },
+      {
+        "rangCode": "18",
+        "name": "Sarah Vittinghoff"
+      },
+      {
+        "rangCode": "19",
+        "name": "Fiona Faberski"
       }
     ]
   },
@@ -3086,6 +4756,524 @@
         }
       ]
     }
+  },
+  "STC Blau-Weiss Solingen": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Maksymilian Danielak"
+      },
+      {
+        "rangCode": "2",
+        "name": "Rami Wareeth"
+      },
+      {
+        "rangCode": "3",
+        "name": "Gabin Bertapelle"
+      },
+      {
+        "rangCode": "4",
+        "name": "Yuri Cho"
+      },
+      {
+        "rangCode": "5",
+        "name": "Bruno Steffen-Sánchez"
+      },
+      {
+        "rangCode": "6",
+        "name": "Niels Kock"
+      },
+      {
+        "rangCode": "7",
+        "name": "Justin Dang"
+      },
+      {
+        "rangCode": "8",
+        "name": "Kevin Dang"
+      },
+      {
+        "rangCode": "9",
+        "name": "Taylan Berger"
+      },
+      {
+        "rangCode": "10",
+        "name": "Steffen Maus"
+      },
+      {
+        "rangCode": "11",
+        "name": "Maximilian Hasse"
+      },
+      {
+        "rangCode": "12",
+        "name": "Vincent Hofmeister"
+      },
+      {
+        "rangCode": "13",
+        "name": "Jannis Greiner"
+      },
+      {
+        "rangCode": "14",
+        "name": "Tuomas Saija"
+      },
+      {
+        "rangCode": "15",
+        "name": "Christian Sonnenberg"
+      },
+      {
+        "rangCode": "16",
+        "name": "Alexander Mentzel"
+      },
+      {
+        "rangCode": "17",
+        "name": "Simon Goosmann"
+      },
+      {
+        "rangCode": "18",
+        "name": "Michel Irmscher"
+      },
+      {
+        "rangCode": "19",
+        "name": "Luis Mennecken"
+      },
+      {
+        "rangCode": "20",
+        "name": "Andreas Pott"
+      },
+      {
+        "rangCode": "21",
+        "name": "Ringo Munsch"
+      },
+      {
+        "rangCode": "22",
+        "name": "Pascal Sosna"
+      },
+      {
+        "rangCode": "23",
+        "name": "Malwin Marchlewski"
+      },
+      {
+        "rangCode": "24",
+        "name": "Josse Amtmann"
+      },
+      {
+        "rangCode": "25",
+        "name": "Max Deckers"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Nasim Safaei"
+      },
+      {
+        "rangCode": "2",
+        "name": "Lise Jaques"
+      },
+      {
+        "rangCode": "3",
+        "name": "Kelly Banchonpanith"
+      },
+      {
+        "rangCode": "4",
+        "name": "Elina Sonnenschein"
+      },
+      {
+        "rangCode": "5",
+        "name": "Johanna Wendt"
+      },
+      {
+        "rangCode": "6",
+        "name": "Sarah Molodet"
+      },
+      {
+        "rangCode": "7",
+        "name": "Svea Marie Stempniak"
+      },
+      {
+        "rangCode": "8",
+        "name": "Anna-Lena Fleschenberg"
+      },
+      {
+        "rangCode": "9",
+        "name": "Mareen Sprickmann"
+      },
+      {
+        "rangCode": "10",
+        "name": "Katharina Schiebener"
+      },
+      {
+        "rangCode": "11",
+        "name": "Julia Lüttgen"
+      },
+      {
+        "rangCode": "12",
+        "name": "Ariane Pott"
+      },
+      {
+        "rangCode": "13",
+        "name": "Greta Goosmann"
+      },
+      {
+        "rangCode": "14",
+        "name": "Linda Hartjes"
+      },
+      {
+        "rangCode": "15",
+        "name": "Emilia Klein"
+      },
+      {
+        "rangCode": "16",
+        "name": "Jessica Schäfer"
+      },
+      {
+        "rangCode": "17",
+        "name": "Leana-Luisa Lovison"
+      }
+    ]
+  },
+  "SV Berliner Brauereien": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Cholan Kayan"
+      },
+      {
+        "rangCode": "2",
+        "name": "Sid Palakkal"
+      },
+      {
+        "rangCode": "3",
+        "name": "Szymon Stokfisz"
+      },
+      {
+        "rangCode": "4",
+        "name": "Angus Meldrum"
+      },
+      {
+        "rangCode": "5",
+        "name": "Saruul Shafiq"
+      },
+      {
+        "rangCode": "6",
+        "name": "Milan Gill"
+      },
+      {
+        "rangCode": "7",
+        "name": "Nikolas Diglidis"
+      },
+      {
+        "rangCode": "8",
+        "name": "Ayra Admane"
+      },
+      {
+        "rangCode": "9",
+        "name": "Florian Kaminski"
+      },
+      {
+        "rangCode": "10",
+        "name": "Lin-Yu Oei"
+      },
+      {
+        "rangCode": "11",
+        "name": "Bennet Köhler"
+      },
+      {
+        "rangCode": "12",
+        "name": "Philipp Salow"
+      },
+      {
+        "rangCode": "13",
+        "name": "Abhijeet Patil"
+      },
+      {
+        "rangCode": "14",
+        "name": "Aulia Tinellung"
+      },
+      {
+        "rangCode": "15",
+        "name": "Till Borsdorf"
+      },
+      {
+        "rangCode": "16",
+        "name": "Lasse Rathjens"
+      },
+      {
+        "rangCode": "17",
+        "name": "Sebastian Beil"
+      },
+      {
+        "rangCode": "18",
+        "name": "Duy An Nguyen"
+      },
+      {
+        "rangCode": "19",
+        "name": "Robert Mauer"
+      },
+      {
+        "rangCode": "20",
+        "name": "Temuulen Ayush"
+      },
+      {
+        "rangCode": "21",
+        "name": "Yannick Stommel"
+      },
+      {
+        "rangCode": "22",
+        "name": "Eddy Ndoye"
+      },
+      {
+        "rangCode": "23",
+        "name": "Oskar Kohli"
+      },
+      {
+        "rangCode": "24",
+        "name": "Apurbo Das"
+      },
+      {
+        "rangCode": "25",
+        "name": "Theo Wulf"
+      },
+      {
+        "rangCode": "26",
+        "name": "Vincent Häbich"
+      },
+      {
+        "rangCode": "27",
+        "name": "Thai Duong Nguyen"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Zuzanna Jankowska"
+      },
+      {
+        "rangCode": "2",
+        "name": "Jessica Orzechowicz"
+      },
+      {
+        "rangCode": "3",
+        "name": "Mengmeng Ma"
+      },
+      {
+        "rangCode": "4",
+        "name": "Karina Fiebig"
+      },
+      {
+        "rangCode": "5",
+        "name": "Varsha Venkitesh"
+      },
+      {
+        "rangCode": "6",
+        "name": "Indira Dickhäuser"
+      },
+      {
+        "rangCode": "7",
+        "name": "Laira Röhl"
+      },
+      {
+        "rangCode": "8",
+        "name": "Nour Latif"
+      },
+      {
+        "rangCode": "9",
+        "name": "Pamela Reyes"
+      },
+      {
+        "rangCode": "10",
+        "name": "Daniela Wolf"
+      },
+      {
+        "rangCode": "11",
+        "name": "Sinah Holtschke"
+      },
+      {
+        "rangCode": "12",
+        "name": "Ramona Stommel"
+      },
+      {
+        "rangCode": "13",
+        "name": "Franziska Ottrembka"
+      },
+      {
+        "rangCode": "14",
+        "name": "Luisa Jentsch"
+      },
+      {
+        "rangCode": "15",
+        "name": "Josephine Achilles"
+      },
+      {
+        "rangCode": "16",
+        "name": "Mathilda Gerner"
+      },
+      {
+        "rangCode": "17",
+        "name": "Janet Wiecker"
+      },
+      {
+        "rangCode": "18",
+        "name": "Ann Heimbrodt"
+      },
+      {
+        "rangCode": "19",
+        "name": "Franziska Mauer"
+      }
+    ]
+  },
+  "SV Fun-Ball Dortelweil": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Christo Popov"
+      },
+      {
+        "rangCode": "2",
+        "name": "Matthias Kicklitz"
+      },
+      {
+        "rangCode": "3",
+        "name": "Jakob Houe"
+      },
+      {
+        "rangCode": "4",
+        "name": "Victor Svendsen"
+      },
+      {
+        "rangCode": "5",
+        "name": "Kian-Yu Oei"
+      },
+      {
+        "rangCode": "6",
+        "name": "Phillip Kryger Boe"
+      },
+      {
+        "rangCode": "7",
+        "name": "Christian Faust Kjaer"
+      },
+      {
+        "rangCode": "8",
+        "name": "Mads Vestergaard"
+      },
+      {
+        "rangCode": "9",
+        "name": "Alexander Dunn"
+      },
+      {
+        "rangCode": "10",
+        "name": "William Kryger Boe"
+      },
+      {
+        "rangCode": "11",
+        "name": "Simon Krax"
+      },
+      {
+        "rangCode": "12",
+        "name": "Daniel Lundgaard"
+      },
+      {
+        "rangCode": "13",
+        "name": "Danial Iman Marzuan"
+      },
+      {
+        "rangCode": "14",
+        "name": "Jean Bernard Alexandre Bongout"
+      },
+      {
+        "rangCode": "15",
+        "name": "Kai Schäfer"
+      },
+      {
+        "rangCode": "16",
+        "name": "Lars Rügheimer"
+      },
+      {
+        "rangCode": "17",
+        "name": "Anosch Ali"
+      },
+      {
+        "rangCode": "18",
+        "name": "Sathvik Shankar"
+      },
+      {
+        "rangCode": "19",
+        "name": "Alexander Philipp Zhang"
+      },
+      {
+        "rangCode": "20",
+        "name": "Samuel Maschauer"
+      },
+      {
+        "rangCode": "21",
+        "name": "Muhammad Razy"
+      },
+      {
+        "rangCode": "22",
+        "name": "Fynn Alfsmann"
+      },
+      {
+        "rangCode": "23",
+        "name": "Christian Dumler"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Beiwen Zhang"
+      },
+      {
+        "rangCode": "2",
+        "name": "Yvonne Li"
+      },
+      {
+        "rangCode": "3",
+        "name": "Iris Wang"
+      },
+      {
+        "rangCode": "4",
+        "name": "Ann-Sophie Husher-Ruus"
+      },
+      {
+        "rangCode": "5",
+        "name": "Julie Macpherson"
+      },
+      {
+        "rangCode": "6",
+        "name": "Anne Tran Quang Tu-Anh"
+      },
+      {
+        "rangCode": "7",
+        "name": "Debora Jille"
+      },
+      {
+        "rangCode": "8",
+        "name": "Nicoline Tang"
+      },
+      {
+        "rangCode": "9",
+        "name": "Emma Moszczynski"
+      },
+      {
+        "rangCode": "10",
+        "name": "Sarah Nickel"
+      },
+      {
+        "rangCode": "11",
+        "name": "Eva Stommel"
+      },
+      {
+        "rangCode": "12",
+        "name": "Ailin Zheng"
+      },
+      {
+        "rangCode": "13",
+        "name": "Theresa Wurm"
+      },
+      {
+        "rangCode": "14",
+        "name": "Xuan Giao-Tien Nguyen"
+      }
+    ]
   },
   "SV Rees 1": {
     "men": [
@@ -3687,6 +5875,124 @@
       }
     ]
   },
+  "TSV Trittau": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Nikolaj Persson"
+      },
+      {
+        "rangCode": "2",
+        "name": "Mats Wohlers"
+      },
+      {
+        "rangCode": "3",
+        "name": "Kjell Wagener"
+      },
+      {
+        "rangCode": "4",
+        "name": "Eric Teller"
+      },
+      {
+        "rangCode": "5",
+        "name": "Luca Wiechmann"
+      },
+      {
+        "rangCode": "6",
+        "name": "Daniel Seifert"
+      },
+      {
+        "rangCode": "7",
+        "name": "Alexander Strehse"
+      },
+      {
+        "rangCode": "8",
+        "name": "Niks Podosinoviks"
+      },
+      {
+        "rangCode": "9",
+        "name": "Ben Milewski"
+      },
+      {
+        "rangCode": "10",
+        "name": "Jonathan Persson"
+      },
+      {
+        "rangCode": "11",
+        "name": "York Grimm"
+      },
+      {
+        "rangCode": "12",
+        "name": "Timo Dahlbüdding"
+      },
+      {
+        "rangCode": "13",
+        "name": "Rene Klein"
+      },
+      {
+        "rangCode": "14",
+        "name": "Mattis Gutsche"
+      },
+      {
+        "rangCode": "15",
+        "name": "Bjarne Reese"
+      },
+      {
+        "rangCode": "16",
+        "name": "Tim Hagemeister"
+      },
+      {
+        "rangCode": "17",
+        "name": "Tim Milewski"
+      },
+      {
+        "rangCode": "18",
+        "name": "Thomas Rinas"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Amy Siew Lan Tan"
+      },
+      {
+        "rangCode": "2",
+        "name": "Breana Arem"
+      },
+      {
+        "rangCode": "3",
+        "name": "Constanze Winnefeld"
+      },
+      {
+        "rangCode": "4",
+        "name": "Monique Schütt"
+      },
+      {
+        "rangCode": "5",
+        "name": "Isra Faradilla"
+      },
+      {
+        "rangCode": "6",
+        "name": "Lisa Woidich"
+      },
+      {
+        "rangCode": "7",
+        "name": "Antonia Wittenburg"
+      },
+      {
+        "rangCode": "8",
+        "name": "Bianka Jensen"
+      },
+      {
+        "rangCode": "9",
+        "name": "Amy Kuschel"
+      },
+      {
+        "rangCode": "10",
+        "name": "Phetcharat Rinas-Noiwong"
+      }
+    ]
+  },
   "TSV Viktoria Mülheim J1": {
     "men": [
       {
@@ -3877,6 +6183,508 @@
         }
       ]
     }
+  },
+  "TV Refrath": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Fabian Roth"
+      },
+      {
+        "rangCode": "2",
+        "name": "Adith Karthikeyan Priya"
+      },
+      {
+        "rangCode": "3",
+        "name": "David Kim"
+      },
+      {
+        "rangCode": "4",
+        "name": "Brian Holtschke"
+      },
+      {
+        "rangCode": "5",
+        "name": "Alex Green"
+      },
+      {
+        "rangCode": "6",
+        "name": "Malik Bourakkadi"
+      },
+      {
+        "rangCode": "7",
+        "name": "Jan Colin Völker"
+      },
+      {
+        "rangCode": "8",
+        "name": "Harry Wakefield"
+      },
+      {
+        "rangCode": "9",
+        "name": "Marcello Kausemann"
+      },
+      {
+        "rangCode": "10",
+        "name": "Elias Beckmann"
+      },
+      {
+        "rangCode": "11",
+        "name": "Milan Zeisig"
+      },
+      {
+        "rangCode": "12",
+        "name": "Corvin Schmitz"
+      },
+      {
+        "rangCode": "13",
+        "name": "Kai Waldenberger"
+      },
+      {
+        "rangCode": "14",
+        "name": "Mark Byerly"
+      },
+      {
+        "rangCode": "15",
+        "name": "Bennet Peters"
+      },
+      {
+        "rangCode": "16",
+        "name": "Fynn Ohliger"
+      },
+      {
+        "rangCode": "17",
+        "name": "Philipp Euler"
+      },
+      {
+        "rangCode": "18",
+        "name": "Fritz Leon Binus"
+      },
+      {
+        "rangCode": "19",
+        "name": "Matti-Lukka Bahro"
+      },
+      {
+        "rangCode": "20",
+        "name": "Noah Volkmann"
+      },
+      {
+        "rangCode": "21",
+        "name": "Sören Ommer"
+      },
+      {
+        "rangCode": "22",
+        "name": "Tim Schmitz"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Miranda Wilson"
+      },
+      {
+        "rangCode": "2",
+        "name": "Florentine Schöffski"
+      },
+      {
+        "rangCode": "3",
+        "name": "Leona Michalski"
+      },
+      {
+        "rangCode": "4",
+        "name": "Selin Hübsch"
+      },
+      {
+        "rangCode": "5",
+        "name": "Flora Wang"
+      },
+      {
+        "rangCode": "6",
+        "name": "Kalliope Hermel"
+      },
+      {
+        "rangCode": "7",
+        "name": "Annika Horbach"
+      },
+      {
+        "rangCode": "8",
+        "name": "Maike Iffland"
+      },
+      {
+        "rangCode": "9",
+        "name": "Eva Völker"
+      },
+      {
+        "rangCode": "10",
+        "name": "Jule Marie Giebeler"
+      },
+      {
+        "rangCode": "11",
+        "name": "Lorena Vazquez"
+      },
+      {
+        "rangCode": "12",
+        "name": "Laura Berger"
+      },
+      {
+        "rangCode": "13",
+        "name": "Beau Ritzen"
+      },
+      {
+        "rangCode": "14",
+        "name": "Britta Hogrefe"
+      },
+      {
+        "rangCode": "15",
+        "name": "Nina Steffes"
+      }
+    ]
+  },
+  "TV Refrath 2": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Elias Beckmann"
+      },
+      {
+        "rangCode": "2",
+        "name": "Milan Zeisig"
+      },
+      {
+        "rangCode": "3",
+        "name": "Corvin Schmitz"
+      },
+      {
+        "rangCode": "4",
+        "name": "Kai Waldenberger"
+      },
+      {
+        "rangCode": "5",
+        "name": "Mark Byerly"
+      },
+      {
+        "rangCode": "6",
+        "name": "Bennet Peters"
+      },
+      {
+        "rangCode": "7",
+        "name": "Fynn Ohliger"
+      },
+      {
+        "rangCode": "8",
+        "name": "Philipp Euler"
+      },
+      {
+        "rangCode": "9",
+        "name": "Fritz Leon Binus"
+      },
+      {
+        "rangCode": "10",
+        "name": "Matti-Lukka Bahro"
+      },
+      {
+        "rangCode": "11",
+        "name": "Noah Volkmann"
+      },
+      {
+        "rangCode": "12",
+        "name": "Rik Hermans"
+      },
+      {
+        "rangCode": "13",
+        "name": "Sören Ommer"
+      },
+      {
+        "rangCode": "14",
+        "name": "Kevin Mischke"
+      },
+      {
+        "rangCode": "15",
+        "name": "Erik Rose"
+      },
+      {
+        "rangCode": "16",
+        "name": "Lukas Mühlhaus"
+      },
+      {
+        "rangCode": "17",
+        "name": "Fabian Eppendorf"
+      },
+      {
+        "rangCode": "18",
+        "name": "Christian Rocholl"
+      },
+      {
+        "rangCode": "19",
+        "name": "Mark Euler"
+      },
+      {
+        "rangCode": "20",
+        "name": "Tim Schmitz"
+      },
+      {
+        "rangCode": "21",
+        "name": "Nils Barion"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Flora Wang"
+      },
+      {
+        "rangCode": "2",
+        "name": "Kalliope Hermel"
+      },
+      {
+        "rangCode": "3",
+        "name": "Annika Horbach"
+      },
+      {
+        "rangCode": "4",
+        "name": "Maike Iffland"
+      },
+      {
+        "rangCode": "5",
+        "name": "Eva Völker"
+      },
+      {
+        "rangCode": "6",
+        "name": "Jule Marie Giebeler"
+      },
+      {
+        "rangCode": "7",
+        "name": "Lorena Vazquez"
+      },
+      {
+        "rangCode": "8",
+        "name": "Laura Berger"
+      },
+      {
+        "rangCode": "9",
+        "name": "Beau Ritzen"
+      },
+      {
+        "rangCode": "10",
+        "name": "Britta Hogrefe"
+      },
+      {
+        "rangCode": "11",
+        "name": "Nina Steffes"
+      },
+      {
+        "rangCode": "12",
+        "name": "Marie Schmidt"
+      },
+      {
+        "rangCode": "13",
+        "name": "Pia Rappen"
+      },
+      {
+        "rangCode": "14",
+        "name": "Fanny Gieseke"
+      }
+    ]
+  },
+  "VfB GW Mülheim": {
+    "men": [
+      {
+        "rangCode": "1",
+        "name": "Kareem Ezzat"
+      },
+      {
+        "rangCode": "2",
+        "name": "Dorian Florin Tihi"
+      },
+      {
+        "rangCode": "3",
+        "name": "Fedir Tiurin"
+      },
+      {
+        "rangCode": "4",
+        "name": "Vasily Kuznetsov"
+      },
+      {
+        "rangCode": "5",
+        "name": "David Stremlau"
+      },
+      {
+        "rangCode": "6",
+        "name": "Martin Gauk"
+      },
+      {
+        "rangCode": "7",
+        "name": "Janik Lange"
+      },
+      {
+        "rangCode": "8",
+        "name": "Noah Mosko"
+      },
+      {
+        "rangCode": "9",
+        "name": "Luca Giuliano Cassataro"
+      },
+      {
+        "rangCode": "10",
+        "name": "Florian Hauswirth"
+      },
+      {
+        "rangCode": "11",
+        "name": "Ben Mathias Oberpichler"
+      },
+      {
+        "rangCode": "12",
+        "name": "Aleksandr Kuznetsov"
+      },
+      {
+        "rangCode": "13",
+        "name": "Raji Amin Scoggin"
+      },
+      {
+        "rangCode": "14",
+        "name": "Dominik Pehle"
+      },
+      {
+        "rangCode": "15",
+        "name": "Tim Bonnemann"
+      },
+      {
+        "rangCode": "16",
+        "name": "Michael Gröger"
+      },
+      {
+        "rangCode": "17",
+        "name": "Thomas George"
+      },
+      {
+        "rangCode": "18",
+        "name": "Navid Mohammad Zadeh"
+      },
+      {
+        "rangCode": "19",
+        "name": "Oliver Ventz"
+      },
+      {
+        "rangCode": "20",
+        "name": "Nils Kauter"
+      },
+      {
+        "rangCode": "21",
+        "name": "Tim Jamin"
+      },
+      {
+        "rangCode": "22",
+        "name": "Jan Gauk"
+      },
+      {
+        "rangCode": "23",
+        "name": "Christian Bauer"
+      },
+      {
+        "rangCode": "24",
+        "name": "Carsten Alberts"
+      },
+      {
+        "rangCode": "25",
+        "name": "Rainer Arndt"
+      },
+      {
+        "rangCode": "26",
+        "name": "Michael Ossig"
+      },
+      {
+        "rangCode": "27",
+        "name": "Dirk Nötzel"
+      },
+      {
+        "rangCode": "28",
+        "name": "Sven Anstötz"
+      },
+      {
+        "rangCode": "29",
+        "name": "Manuel Kolodzie"
+      },
+      {
+        "rangCode": "30",
+        "name": "Carsten Krug"
+      }
+    ],
+    "women": [
+      {
+        "rangCode": "1",
+        "name": "Lea-Lyn Stremlau"
+      },
+      {
+        "rangCode": "2",
+        "name": "Maria Kuse"
+      },
+      {
+        "rangCode": "3",
+        "name": "Gloria Poluektov"
+      },
+      {
+        "rangCode": "4",
+        "name": "Svenja Meier"
+      },
+      {
+        "rangCode": "5",
+        "name": "Dana Arnold"
+      },
+      {
+        "rangCode": "6",
+        "name": "Emily Folgmann"
+      },
+      {
+        "rangCode": "7",
+        "name": "Alexandra Ventz"
+      },
+      {
+        "rangCode": "8",
+        "name": "Anna Bonnemann"
+      },
+      {
+        "rangCode": "9",
+        "name": "Anja Pöppinghaus"
+      },
+      {
+        "rangCode": "10",
+        "name": "Charlotte Bucksteegen"
+      },
+      {
+        "rangCode": "11",
+        "name": "Silke Hermens"
+      },
+      {
+        "rangCode": "12",
+        "name": "Hannah Kolodzie"
+      },
+      {
+        "rangCode": "13",
+        "name": "Melinda Buhrke"
+      },
+      {
+        "rangCode": "14",
+        "name": "Finja Rosendahl"
+      },
+      {
+        "rangCode": "15",
+        "name": "Minel Senol"
+      },
+      {
+        "rangCode": "16",
+        "name": "Caja Krug"
+      },
+      {
+        "rangCode": "17",
+        "name": "Lena Ingenhoff"
+      },
+      {
+        "rangCode": "18",
+        "name": "Mathilda Helene Donay"
+      },
+      {
+        "rangCode": "19",
+        "name": "Stefanie Anstötz"
+      }
+    ]
   },
   "VfB GW Mülheim 3": {
     "men": [
