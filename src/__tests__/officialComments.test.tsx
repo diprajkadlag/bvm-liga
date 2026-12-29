@@ -230,21 +230,16 @@ describe('Comments in the app', () => {
     return fetchMock;
   }
 
-  it('the card shows a long remark in full and opens the comments', async () => {
+  it('the card is calm until "Details" shows the remark and all comments in full', async () => {
     const user = userEvent.setup();
     renderWithData(<TieMatchCard tie={tie} />, COMMENTS);
 
-    const remark = screen.getByText(`DE: ${NOTE}`);
-    expect(remark).not.toHaveClass('truncate');
-
-    const toggle = await screen.findByRole('button', {
-      name: '2 Kommentare auf turnier.de',
-    });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText('Verlegung auf 14 Uhr')).not.toBeInTheDocument();
-
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: 'Details' }));
+    expect(
+      await screen.findByText('2 Kommentare auf turnier.de'),
+    ).toBeVisible();
+    expect(screen.getByText('Sätze:')).toBeVisible();
+    expect(screen.getByText(`DE: ${NOTE}`)).not.toHaveClass('truncate');
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(2);
     const [text, source] = within(items[0]!).getAllByText(/./, {
@@ -258,18 +253,12 @@ describe('Comments in the app', () => {
     expect(
       screen.getByRole('link', { name: 'Begegnung auf turnier.de öffnen' }),
     ).toHaveAttribute('href', `${COMMENTS.matchUrl}100`);
-  });
 
-  it('"Details" opens the comments together with the disciplines', async () => {
-    const user = userEvent.setup();
-    renderWithData(<TieMatchCard tie={tie} />, COMMENTS);
-    await screen.findByRole('button', { name: /Kommentare/ });
-
-    await user.click(screen.getByRole('button', { name: 'Details' }));
-    expect(screen.getByText('Verlegung auf 14 Uhr')).toBeVisible();
-
+    // Now the comments are loaded, and the closed card still says nothing about them
     await user.click(screen.getByRole('button', { name: 'Weniger' }));
-    expect(screen.queryByText('Verlegung auf 14 Uhr')).not.toBeInTheDocument();
+    expect(screen.getByRole('article')).not.toHaveTextContent(
+      /Kommentar|Sätze|Bälle|Aufgabe|Verlegung/,
+    );
   });
 
   it('the list counts remarks and comments', async () => {
@@ -290,9 +279,8 @@ describe('Comments in the app', () => {
 
   it('a season without comments shows no empty block', async () => {
     await commentsAreRequested(renderWithData(<TieMatchCard tie={tie} />));
-    expect(
-      screen.queryByRole('button', { name: /Kommentar/ }),
-    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(screen.queryByText(/Kommentar/)).not.toBeInTheDocument();
   });
 
   it('has no link when the match number is unknown', async () => {

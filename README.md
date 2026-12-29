@@ -14,7 +14,7 @@ Mobile-first sports-broadcast Matchcenter, Live-Scoring-App, Multi-Saison-Archiv
 - **8-Disziplinen-Spielbericht (`#/match/:tieId`):** Authentische BLV-NRW-Reihenfolge (`1. HD`, `2. HD`, `DD`, `1. HE`, `2. HE`, `3. HE`, `DE`, `GD`) mit strenger Regelprüfung (21 Punkte, ≥ 2 Punkte Vorsprung, Sudden-Death-Cap **30:28 / 30:29**, `kampflos`, beidseitig `w.o.`, `Aufgabe`).
 - **Kapitän / Live-Eingabe (nur PIN, keine Benutzerkonten):** Einhändiger Court-Side-Zähler (`+1` / `-1`, Direkteingabe, Kader-Schnellauswahl, Sonderwertungen) mit **„Auf diesem Gerät merken“**. Für die Aufstellung stehen die Meldelisten beider Mannschaften zur Auswahl, auch mit „Spieler aus anderen Mannschaften“. Die Demo-PIN **`2026`** gilt nur, bis der Verein eine eigene PIN setzt (siehe [Kapitän-PIN](#kapitän-pin)).
 - **Spielbericht als PDF:** Der A4-Bericht ist aufgebaut wie der offizielle Spielberichtsbogen des Badminton-Landesverbands NRW, für Senioren (8 Spiele) und Mini-Teams (6 Spiele). Sieger, gewonnene Sätze und das Endergebnis stehen fett. Beide Mannschaftsführer unterschreiben im Kapitän-Modus mit dem Finger auf dem Handy. Die Unterschriften bleiben auf diesem Gerät und stehen im PDF.
-- **Kommentare von turnier.de:** Alle Kommentare zu einer Begegnung stehen vollständig im Spielplan und im Spielbericht. Der Abgleich speichert sie in `public/data/<saison>/comments.json`. Telefonnummern und E-Mail-Adressen übernimmt er nicht.
+- **Kommentare von turnier.de:** Alle Kommentare zu einer Begegnung stehen vollständig im Spielbericht und im Spielplan unter „Details“. Der Abgleich speichert sie in `public/data/<saison>/comments.json`. Telefonnummern und E-Mail-Adressen übernimmt er nicht.
 - **Öffentliches Feedback-Board (`#/feedback`):** Vereins-Feedback mit Echtzeit-Firestore-Sync, Auto-Flush lokaler Einträge und Status-Triage für Kapitäne.
 - **PWA (Android & iOS):** Die App lässt sich auf dem Handy installieren. Nach dem ersten Besuch öffnen sich alle Seiten der aktuellen Saison auch ohne Internet, und das PDF lässt sich erstellen. Dafür speichert der Service Worker (`public/sw.js`) die App auf dem Gerät.
 - **Neue Ergebnisse ohne Neustart:** Eine geöffnete App lädt neue Daten im Hintergrund nach. Das passiert, wenn man zur App zurückkehrt, wenn das Handy wieder online ist und sonst alle 10 bis 15 Minuten. Nach einer Veröffentlichung meldet die App „Neue Version verfügbar“.
@@ -122,6 +122,7 @@ Many computers together or a fast graphics card need much less time. So the comm
        }
      }
      ```
+   - Spielt eine Mannschaft in der Bundesliga, den Block `bundesliga` aus der alten Saison übernehmen. Liga und Adressen prüfen: Sie ändern sich nach einem Auf- oder Abstieg.
    - Beide IDs sind jede Saison neu (Vereins-ID 2025/26: 36, 2026/27: 30). Sie stehen in der Adresse der Vereinsseite: auf dbv.turnier.de die Ligen NRW der neuen Saison öffnen, dann den Verein. In `club.aspx?id=…&club=…` ist `id` die Turnier-ID und `club` die Vereins-ID.
 2. `npm run sync:dbv` ausführen. Das Skript legt den Ordner `public/data/2027-28/` mit allen Dateien an.
 3. In `src/services/data/localAdapter.ts` die Saison ändern: `DEFAULT_SEASON_ID` sowie `label` und `shortLabel` in `DEFAULT_SEASON_MANIFEST`. Ohne diesen Schritt öffnet die App zwar die neue Saison, lädt aber bei jedem Start zuerst die Dateien der alten.
@@ -161,6 +162,8 @@ So bleiben richtige Daten erhalten:
 4. **turnier.de ändert eine Tabelle:** Hat eine Tabelle neue oder umbenannte Spalten, stoppt der Lauf und speichert nichts. Die Meldung nennt die neuen Spalten. Dann muss jemand `scripts/sync-schedule.mjs` anpassen.
 5. **Prüfung vor dem Speichern:** Erst wenn die Tests der Daten bestehen (zum Beispiel: gültige Ergebnisse, keine Spieler-IDs, keine Geburtsjahre), kommen die neuen Daten nach `main`.
 6. **Einträge der Kapitäne:** Sie stehen nicht in diesen Dateien, sondern auf dem Handy oder in der Datenbank. Der Abgleich ändert sie nicht. Im Kapitän-Modus gibt es zusätzlich **Export JSON / Import JSON** als Sicherung von Hand.
+
+**Bundesliga (Teams 1 und 2):** turnier.de zeigt dort keine Begegnungen. `scripts/sync-bundesliga.mjs` liest sie deshalb von badminton.de (Tabelle, Spielplan, Ergebnisse, Kader der Gegner), badmintonticker.de (Namen und Sätze) und der Vereinsseite (Hallen der nächsten Heimspiele). Fällt eine Seite aus, bleiben die gespeicherten Daten. Die Adressen stehen in `public/data/seasons.json` unter `bundesliga`. Mit `"gameDetails": false` liest das Skript keine Namen und Sätze mehr.
 
 Telefonnummern, E-Mail-Adressen und Spieler-IDs aus Texten von turnier.de übernimmt das Skript nicht. In der App steht an dieser Stelle zum Beispiel „[Telefon siehe turnier.de]“.
 

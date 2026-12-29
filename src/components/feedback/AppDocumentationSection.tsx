@@ -598,9 +598,8 @@ export function AppDocumentationSection() {
                     In den Begegnungs-Karten siehst du sofort den Unterschied:
                     <ul className="mt-1.5 space-y-1 text-xs">
                       <li>
-                        • <strong>Beendet:</strong> Helle weiße Karte, farbiges
-                        Ergebnis (Sieg / Remis / Niederlage), Sätze, Bälle &amp;
-                        aufklappbare <strong>Details</strong>.
+                        • <strong>Beendet:</strong> Helle weiße Karte mit
+                        farbigem Ergebnis (Sieg / Remis / Niederlage).
                       </li>
                       <li>
                         • <strong>Anstehend / Verlegt:</strong> Dezente graue
@@ -620,10 +619,10 @@ export function AppDocumentationSection() {
                     </ul>
                   </DocStep>
                   <DocStep num="5">
-                    <strong>Kommentare auf turnier.de:</strong> Ein Tipp auf
-                    diese Zeile zeigt alle Kommentare der Vereine und der
-                    Staffelbetreuer in voller Länge. In der Liste zeigt eine
-                    kleine Zahl, wie viele Kommentare und Hinweise es gibt.
+                    <strong>Details:</strong> Ein Tipp darauf zeigt alle
+                    Spiele, Sätze und Bälle. Darunter stehen Hinweise und die
+                    Kommentare von turnier.de in voller Länge. In der Liste
+                    zeigt eine kleine Zahl, wie viele davon es gibt.
                   </DocStep>
                 </ol>
                 <DocTippBox>
@@ -989,7 +988,9 @@ export function AppDocumentationSection() {
                     Datenstand &amp; Abgleich:
                   </strong>{' '}
                   Offizielle Ergebnisse &amp; Tabellen stammen von{' '}
-                  <strong>dbv.turnier.de</strong>. Im Fußbereich steht immer
+                  <strong>dbv.turnier.de</strong>, für die Bundesliga (Teams 1
+                  und 2) von <strong>badminton.de</strong> und{' '}
+                  <strong>badmintonticker.de</strong>. Im Fußbereich steht immer
                   der letzte Aktualisierungsstand (automatischer Abgleich:{' '}
                   <strong>
                     täglich gegen 7:00 und 22:30 Uhr, sonntags auch gegen 20:30
@@ -1063,7 +1064,8 @@ export function AppDocumentationSection() {
                 </li>
                 <li>
                   • Hinweis zur Datenquelle: Bei Abweichungen zählt stets das
-                  offizielle Protokoll auf <strong>dbv.turnier.de</strong>.
+                  offizielle Protokoll auf <strong>dbv.turnier.de</strong>, in
+                  der Bundesliga das auf <strong>badminton.de</strong>.
                 </li>
               </ul>
             </div>

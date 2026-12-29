@@ -18,6 +18,7 @@ for (const { now, day, tieId } of [
         .getByRole('article')
         .filter({ has: page.locator(`a[href="#/match/${tieId}"]`) });
       await expect(card).toHaveAttribute('data-tie-state', 'completed');
+      await card.getByRole('button', { name: 'Details' }).click();
       await expect(card).toContainText('Sätze:');
       await expect(page.getByText(HERO_WITHOUT_MATCH)).toHaveCount(0);
     });

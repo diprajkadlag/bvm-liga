@@ -69,7 +69,14 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   const m3819Card = page
     .locator('article')
     .filter({ has: page.locator('a[href="#/match/2026-27-bvm-7-m3819"]') });
+  // The closed card stays calm: the remark waits behind "Details"
+  await expect(m3819Card).toContainText('Ludwig-Wolker-Str. 35, Mülheim an der Ruhr');
+  await expect(m3819Card).toContainText('1. Spieltag');
+  await expect(m3819Card.getByText('Heim', { exact: true })).toBeVisible();
+  await expect(m3819Card).not.toContainText(/Sätze|Bälle|Aufgabe|Kommentar/);
+  await m3819Card.getByRole('button', { name: 'Details' }).click();
   await expect(m3819Card).toContainText('3. HE: Aufgabe durch Gast');
+  await m3819Card.getByRole('button', { name: 'Weniger' }).click();
 
   // Verify local opponent club logos load cleanly inside circular white badges
   // (off-screen crests use loading="lazy", so assert visible crests load & zero broken images)
@@ -97,9 +104,11 @@ test('renders Spielplan Karten (default), left standings sidebar, club crests, c
   const m3802Card = page
     .locator('article')
     .filter({ has: page.locator('a[href="#/match/2026-27-bvm-7-m3802"]') });
+  await expect(m3802Card).toContainText('Kapellenstr. 84, Oberhausen-Osterfeld');
+  await expect(m3802Card.getByText('Auswärts', { exact: true })).toBeVisible();
+  await m3802Card.getByRole('button', { name: 'Details' }).click();
   await expect(m3802Card).toContainText('Sätze:');
   await expect(m3802Card).toContainText('Bälle:');
-  await m3802Card.getByRole('button', { name: 'Details' }).click();
   await expect(m3802Card).toContainText('1. HD');
   await expect(m3802Card).toContainText('Kadlag D.');
   await m3802Card.getByRole('button', { name: 'Weniger' }).click();

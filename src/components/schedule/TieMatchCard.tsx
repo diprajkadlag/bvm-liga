@@ -20,7 +20,7 @@ import { summarizeTie } from '../../domain/aggregation';
 import { formatPlayerPair } from '../../domain/privacy';
 import { evaluateDiscipline } from '../../domain/scoring';
 import { collectTieNotes } from '../../domain/tieNotes';
-import { isAwaitingResult } from '../../domain/tieStatus';
+import { getNoHallText, isAwaitingResult } from '../../domain/tieStatus';
 import {
   buildGoogleMapsUrl,
   formatGermanShortDate,
@@ -56,7 +56,6 @@ export const TieMatchCard = memo(function TieMatchCard({
   const { clubConfig, seasonId, myTeamId, withSeasonParam } = useLeagueData();
   const { comments } = useOfficialComments();
   const [expanded, setExpanded] = useState(false);
-  const [commentsOpen, setCommentsOpen] = useState(false);
   const isMyTeam = Boolean(myTeamId && tie.teamId === myTeamId);
 
   const summary = summarizeTie(tie);
@@ -151,7 +150,12 @@ export const TieMatchCard = memo(function TieMatchCard({
           ? `Sporthalle ${displayVenue.street}`
           : displayVenue.name
       }${displayVenue.city ? `, ${displayVenue.city}` : ''}`
-    : 'Spielort offen';
+    : getNoHallText(tie);
+  const address = displayVenue
+    ? [displayVenue.street || displayVenue.name, displayVenue.city]
+        .filter(Boolean)
+        .join(', ')
+    : getNoHallText(tie);
 
   const handleDownloadIcs = () => {
     const ics = buildSingleTieIcs({
@@ -369,74 +373,17 @@ export const TieMatchCard = memo(function TieMatchCard({
           </div>
         </div>
 
-        {/* Compact Sets / Balls Summary */}
-        {hasScore && (
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-xl bg-slate-50/90 px-3 py-1.5 text-[11px] text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
-            {!summary.usesHeadlineFallback ? (
-              <>
-                <span className="tabular-nums">
-                  <strong className="font-bold text-slate-900 dark:text-white">
-                    Sätze:
-                  </strong>{' '}
-                  {summary.homeSets}:{summary.awaySets}
-                </span>
-                <span className="tabular-nums">
-                  <strong className="font-bold text-slate-900 dark:text-white">
-                    Bälle:
-                  </strong>{' '}
-                  {summary.homePoints}:{summary.awayPoints}
-                </span>
-              </>
-            ) : (
-              <span>Offizielles Endergebnis</span>
-            )}
-          </div>
-        )}
-
-        {/* Inline Comments / Notes Preview */}
-        {notes.length > 0 && (
-          <div className="flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-100">
-            <MessageSquareText
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 space-y-0.5">
-              {notes.map((line) => (
-                <p key={line} className="break-words font-medium">
-                  {line}
-                </p>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Comments of the clubs and officials on turnier.de */}
-        {commentCount > 0 && (
-          <div className="space-y-2">
-            <button
-              type="button"
-              aria-expanded={commentsOpen}
-              onClick={() => setCommentsOpen((prev) => !prev)}
-              className="touch-manipulation inline-flex min-h-[36px] w-full items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 text-[11px] font-bold text-slate-700 hover:bg-slate-100 sm:min-h-[32px] dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <MessagesSquare
-                className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400"
-                aria-hidden="true"
-              />
-              <span className="flex-1 text-left">
-                {commentCount === 1
-                  ? '1 Kommentar auf turnier.de'
-                  : `${commentCount} Kommentare auf turnier.de`}
-              </span>
-              {commentsOpen ? (
-                <ChevronUp className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="h-3 w-3" aria-hidden="true" />
-              )}
-            </button>
-            {commentsOpen && <OfficialCommentList tieId={tie.id} />}
-          </div>
-        )}
+        {/* The street and the city say at once if the match is at home */}
+        <p
+          className={`flex items-center justify-center gap-1.5 text-center text-[11px] ${
+            isUpcomingUnplayed
+              ? 'text-slate-600 dark:text-slate-400'
+              : 'text-slate-500 dark:text-slate-400'
+          }`}
+        >
+          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 text-balance break-words">{address}</span>
+        </p>
 
         {/* Footer Metadata & Zero-Navigation Quick Actions */}
         <div
@@ -447,8 +394,8 @@ export const TieMatchCard = memo(function TieMatchCard({
           }`}
         >
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-slate-600 dark:text-slate-400">
-            <span className="tabular-nums font-semibold">
-              {tie.matchday}. ST
+            <span className="tabular-nums whitespace-nowrap font-semibold">
+              {tie.matchday}. Spieltag
             </span>
             {team && (
               <Link
@@ -475,20 +422,20 @@ export const TieMatchCard = memo(function TieMatchCard({
                 <span className="truncate">{team.division}</span>
               </Link>
             )}
-            {!tie.isHome && (
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ring-1 ${
-                  isUpcomingUnplayed
-                    ? 'bg-slate-300/75 text-slate-700 ring-slate-400/50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ring-1 ${
+                isUpcomingUnplayed
+                  ? 'bg-slate-300/75 text-slate-700 ring-slate-400/50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
+                  : tie.isHome
+                    ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-900/70'
                     : 'bg-amber-50 text-amber-800 ring-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-900/70'
-                }`}
-              >
-                Auswärts
-              </span>
-            )}
+              }`}
+            >
+              {tie.isHome ? 'Heim' : 'Auswärts'}
+            </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {isUpcoming && (
               <button
                 type="button"
@@ -515,10 +462,7 @@ export const TieMatchCard = memo(function TieMatchCard({
             <button
               type="button"
               aria-expanded={expanded}
-              onClick={() => {
-                setExpanded(!expanded);
-                setCommentsOpen(!expanded);
-              }}
+              onClick={() => setExpanded(!expanded)}
               className="touch-manipulation inline-flex min-h-[36px] items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 sm:min-h-[32px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <span>{expanded ? 'Weniger' : 'Details'}</span>
@@ -542,21 +486,44 @@ export const TieMatchCard = memo(function TieMatchCard({
           </div>
         </div>
 
-        {/* Inline Expanded Details Accordion */}
+        {/* Everything that would make the closed card restless waits here */}
         {expanded && (
           <div className="space-y-2.5 border-t border-slate-200 pt-3 dark:border-slate-800">
+            {hasScore && (
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-xl bg-slate-50/90 px-3 py-1.5 text-[11px] text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
+                {!summary.usesHeadlineFallback ? (
+                  <>
+                    <span className="tabular-nums">
+                      <strong className="font-bold text-slate-900 dark:text-white">
+                        Sätze:
+                      </strong>{' '}
+                      {summary.homeSets}:{summary.awaySets}
+                    </span>
+                    <span className="tabular-nums">
+                      <strong className="font-bold text-slate-900 dark:text-white">
+                        Bälle:
+                      </strong>{' '}
+                      {summary.homePoints}:{summary.awayPoints}
+                    </span>
+                  </>
+                ) : (
+                  <span>Offizielles Endergebnis</span>
+                )}
+              </div>
+            )}
             {hasDisciplineDetails ? (
               <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/60 text-[11px] dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/50">
                 {getDisciplineOrderForTie(tie, team?.scoringFormat).map((code) => {
                   const disc = tie.disciplines.find((d) => d.code === code);
                   if (!disc) return null;
                   const ev = evaluateDiscipline(disc);
-                  const setsText = ev.displaySets.join(' · ') || '–';
+                  // A line can end after a set, but not start with the dot
+                  const setsText = ev.displaySets.join('\u00a0· ') || '–';
                   const emptyText = ev.isDecided ? '–' : 'Offen';
                   return (
                     <div
                       key={code}
-                      className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-2.5 py-1.5"
+                      className="grid grid-cols-[minmax(0,1fr)_fit-content(40%)_minmax(0,1fr)] items-center gap-2 px-2.5 py-1.5"
                     >
                       <span
                         className={`min-w-0 break-words ${
@@ -571,7 +538,7 @@ export const TieMatchCard = memo(function TieMatchCard({
                         <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
                           {DISCIPLINE_META[code].shortLabel}
                         </span>
-                        <span className="tabular-nums text-[10px] font-bold text-slate-800 dark:text-slate-200">
+                        <span className="tabular-nums text-balance text-[10px] font-bold text-slate-800 dark:text-slate-200">
                           {setsText}
                         </span>
                       </div>
@@ -597,7 +564,7 @@ export const TieMatchCard = memo(function TieMatchCard({
                   />
                   <div className="min-w-0">
                     <div className="font-bold text-slate-900 dark:text-white">
-                      {displayVenue?.name ?? 'Spielort offen'}
+                      {displayVenue?.name ?? getNoHallText(tie)}
                     </div>
                     {displayVenue && (
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -618,6 +585,37 @@ export const TieMatchCard = memo(function TieMatchCard({
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 )}
+              </div>
+            )}
+            {notes.length > 0 && (
+              <div className="flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-100">
+                <MessageSquareText
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 space-y-0.5">
+                  {notes.map((line) => (
+                    <p key={line} className="break-words font-medium">
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+            {commentCount > 0 && (
+              <div className="space-y-2">
+                <p className="flex items-center gap-1.5 px-1 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                  <MessagesSquare
+                    className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {commentCount === 1
+                      ? '1 Kommentar auf turnier.de'
+                      : `${commentCount} Kommentare auf turnier.de`}
+                  </span>
+                </p>
+                <OfficialCommentList tieId={tie.id} />
               </div>
             )}
           </div>

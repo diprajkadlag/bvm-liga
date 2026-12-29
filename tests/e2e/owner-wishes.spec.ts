@@ -76,13 +76,14 @@ test('each comment of turnier.de is readable completely', async ({ page }) => {
     await page.goto(address);
     const main = page.getByRole('main');
     const comment = shownText(main, LONG_COMMENT);
-    // The match page shows the comments. A card opens them with one tap.
-    const opener = main
-      .getByRole('button', { name: '2 Kommentare auf turnier.de' })
-      .filter({ visible: true })
-      .first();
-    await expect(comment.or(opener).first()).toBeVisible();
-    if (!(await comment.isVisible())) await opener.click();
+    // The match page shows the comments. A card opens them with "Details".
+    if (address.includes('spielplan')) {
+      await main
+        .getByRole('article')
+        .filter({ has: page.locator('a[href="#/match/2026-27-bvm-7-m3802"]') })
+        .getByRole('button', { name: 'Details' })
+        .click();
+    }
     await expect(comment, address).toBeVisible();
     // Nothing is cut: no "…" and no part outside of the box
     const isCut = await comment.evaluate((el) => {
