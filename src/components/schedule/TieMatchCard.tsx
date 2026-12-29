@@ -379,14 +379,22 @@ export const TieMatchCard = memo(function TieMatchCard({
 
         {/* The street and the city say at once if the match is at home */}
         <p
-          className={`flex items-center justify-center gap-1.5 text-center text-2xs ${
+          className={`text-center text-2xs ${
             isUpcomingUnplayed
               ? 'text-slate-600 dark:text-slate-400'
               : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <StreetAndCity tie={tie} venue={venue} />
+          <StreetAndCity
+            tie={tie}
+            venue={venue}
+            icon={
+              <MapPin
+                className="mr-1.5 inline h-3.5 w-3.5 align-text-bottom"
+                aria-hidden="true"
+              />
+            }
+          />
         </p>
 
         {/* Footer Metadata & Zero-Navigation Quick Actions */}
