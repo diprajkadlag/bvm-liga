@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { jsPDF } from 'jspdf';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { RosterPanel } from '../components/teams/RosterPanel';
 import { computeTeamRecord, formatLeaguePoints, summarizeTie } from '../domain/aggregation';
 import { buildReportContent, listMissingFields } from '../domain/matchReport';
 import { TieArraySchema, TolerantTieSchema } from '../domain/schemas';
@@ -18,6 +19,7 @@ import { renderMatchReport } from '../services/pdf/matchReportPdf';
 import {
   getDisciplineOrderForTie,
   type DisciplineMatch,
+  type RankedRosterEntry,
   type Tie,
 } from '../types/domain';
 import { buildPlayerRecordMap } from '../utils/playerStats';
@@ -228,6 +230,43 @@ describe('Pages with a Bundesliga match', () => {
     expect(screen.queryByRole('button', { name: /Zählen|bearbeiten/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Aufstellung \(alle 7 Spiele\)/ }));
     expect(await screen.findByText(/Schritt 1 von 7/)).toBeInTheDocument();
+  });
+
+  it('says that there are no data when the season has no match of the team', async () => {
+    openPage('#/teams?tab=bilanzen&team=bvm-1', []);
+    expect(await screen.findByText('Daten nicht verfügbar')).toBeInTheDocument();
+    expect(screen.queryByText(/^Noch keine/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['0–0', [PLAYED]],
+    ['—', []],
+  ])('shows %s for a player without a game', (record, ties) => {
+    const player: RankedRosterEntry = {
+      id: 'p1',
+      teamNumber: 1,
+      vrlRank: 1,
+      rangCode: '1-1',
+      teamLocalRank: 1,
+      rank: 1,
+      gender: 'M',
+      name: 'Nils Ersatz',
+      firstName: 'Nils',
+      lastName: 'Ersatz',
+      aktiv: true,
+      bemerkungen: 'neu',
+    };
+    render(
+      <RosterPanel
+        roster={{ teamId: 'bvm-1', season: '2026/27', men: [player], women: [] }}
+        team={TEAM}
+        ties={ties}
+        playerNameMode="full"
+        onOpenStats={() => {}}
+      />,
+    );
+    const row = screen.getByText('Nils Ersatz').closest('tr')!;
+    expect(within(row).getAllByRole('cell').at(-1)).toHaveTextContent(record);
   });
 
   it('has a text and no 8-game planner in the tab "Planer"', async () => {

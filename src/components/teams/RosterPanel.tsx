@@ -34,6 +34,9 @@ export function RosterPanel({
     [ties, team?.id],
   );
 
+  // Without any match of the team, "0–0" would be a wrong result
+  const hasMatches = ties.some((t) => t.teamId === team?.id);
+
   const allMen = roster?.men ?? [];
   const allWomen = roster?.women ?? [];
   const otherMen = roster?.fromOtherTeams?.men ?? [];
@@ -166,7 +169,7 @@ export function RosterPanel({
                           </button>
                         ) : (
                           <span className="tabular-nums text-[11px] font-medium text-slate-400">
-                            0–0
+                            {hasMatches ? '0–0' : '—'}
                           </span>
                         )}
                       </td>

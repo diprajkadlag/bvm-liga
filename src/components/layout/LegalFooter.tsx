@@ -8,7 +8,7 @@ import {
   formatGermanSyncStamp,
   getLatestSyncTimestamp,
 } from '../../domain/timezone';
-import { BUNDESLIGA_FORMAT } from '../../types/domain';
+import { isBundesligaTie } from '../../types/domain';
 
 export function LegalFooter() {
   const {
@@ -17,7 +17,6 @@ export function LegalFooter() {
     currentSeason,
     isArchivedSeason,
     standings,
-    teams,
     ties,
     withSeasonParam,
   } = useLeagueData();
@@ -37,9 +36,13 @@ export function LegalFooter() {
     [standings, ties],
   );
   const syncStamp = latestSyncIso ? formatGermanSyncStamp(latestSyncIso) : null;
-  const sources = teams.some((t) => t.scoringFormat === BUNDESLIGA_FORMAT)
-    ? 'dbv.turnier.de und badminton.de'
-    : 'dbv.turnier.de';
+  const sources = useMemo(
+    () =>
+      ties.some(isBundesligaTie)
+        ? 'dbv.turnier.de und badminton.de'
+        : 'dbv.turnier.de',
+    [ties],
+  );
 
   return (
     <footer className="mt-12 border-t border-slate-200 bg-white/70 py-6 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">

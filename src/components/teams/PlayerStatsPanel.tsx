@@ -45,6 +45,8 @@ export function PlayerStatsPanel({
     () => computePlayerStats(ties, { teamId, category, sortBy }),
     [ties, teamId, category, sortBy],
   );
+  // The archive has no matches of team 1: there is nothing to wait for
+  const hasMatches = teamId === 'all' || ties.some((t) => t.teamId === teamId);
 
   return (
     <div className="space-y-4">
@@ -103,10 +105,14 @@ export function PlayerStatsPanel({
             aria-hidden="true"
           />
           <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
-            Noch keine gewerteten Einsätze in dieser Auswahl
+            {hasMatches
+              ? 'Noch keine gewerteten Einsätze in dieser Auswahl'
+              : 'Daten nicht verfügbar'}
           </p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Bilanzen werden automatisch aus abgeschlossenen Disziplinen berechnet.
+            {hasMatches
+              ? 'Bilanzen werden automatisch aus abgeschlossenen Disziplinen berechnet.'
+              : 'Für diese Mannschaft liegen hier keine Begegnungen vor.'}
           </p>
         </div>
       ) : (
