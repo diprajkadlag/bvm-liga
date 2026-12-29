@@ -167,10 +167,11 @@ const RAW_OPPONENT_CRESTS: Record<string, Omit<ClubCrestSpec, 'slug' | 'clubName
   },
   'OSC BG Essen-Werden': {
     monogram: 'OW',
-    primary: '#14532D',
-    secondary: '#BBF7D0',
+    primary: '#203B82',
+    secondary: '#FEE10C',
     textOnPrimary: '#FFFFFF',
-    pattern: 'stripes',
+    pattern: 'split',
+    localLogoPath: 'logos/osc-bg-essen-werden.webp',
   },
   'OSC Rheinhausen': {
     monogram: 'OR',

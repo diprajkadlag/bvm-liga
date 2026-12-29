@@ -138,7 +138,7 @@ describe('Club crest specifications (clubCrests.ts)', () => {
     const withLocalLogo = known.filter(
       (club) => Boolean(getClubCrestSpec(`${club} 1`).localLogoPath),
     );
-    expect(withLocalLogo.length).toBe(34);
+    expect(withLocalLogo.length).toBe(35);
 
     for (const club of withLocalLogo) {
       const spec = getClubCrestSpec(`${club} 1`);
@@ -153,8 +153,8 @@ describe('Club crest specifications (clubCrests.ts)', () => {
       expect(fs.statSync(filePath).size).toBeGreaterThan(500);
     }
 
-    // Club without a distinct standalone crest stays on the heraldic SVG fallback
-    expect(getClubCrestSpec('OSC BG Essen-Werden 4').localLogoPath).toBeUndefined();
+    // A club without a logo file gets a drawn crest
+    expect(getClubCrestSpec('SC Beispielstadt 1').localLogoPath).toBeUndefined();
   });
 });
 

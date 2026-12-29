@@ -31,7 +31,7 @@ export const CLUB_SOURCES = [
   { slug: 'gladbecker-fc', name: 'Gladbecker FC', urls: ['https://www.gladbecker-fc.de/', 'https://www.gfc-badminton.de/'] },
   { slug: 'homberger-tv', name: 'Homberger TV', urls: ['https://hombergertv.de/sportarten/badminton/', 'https://hombergertv.de/'] },
   { slug: 'mtv-rheinwacht-dinslaken', name: 'MTV Rheinwacht Dinslaken', urls: ['https://www.mtv-rheinwacht-dinslaken.de/'] },
-  { slug: 'osc-bg-essen-werden', name: 'OSC BG Essen-Werden', urls: ['https://badminton-werden.de/'] },
+  { slug: 'osc-bg-essen-werden', name: 'OSC BG Essen-Werden', urls: ['https://osc-blau-gelb.de/'] },
   { slug: 'psv-gelsenkirchen-buer', name: 'PSV Gelsenkirchen-Buer', urls: ['https://badminton-gelsenkirchen.de/'] },
   { slug: 'sc-union-08-luedinghausen', name: 'SC Union 08 Lüdinghausen', urls: ['https://www.union08.de/'] },
   { slug: 'spvgg-sterkrade-nord', name: 'Spvgg Sterkrade-Nord', urls: ['https://www.nordler-badminton.de/'] },
