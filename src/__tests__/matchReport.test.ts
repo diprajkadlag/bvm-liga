@@ -273,9 +273,12 @@ describe.each(['2026-27', '2025-26'])('Every match of season %s', (season) => {
       expect(content.totals.matches, tie.id).not.toBeNull();
       expect(content.winner, tie.id).not.toBeNull();
       expect(content.homeTeam && content.awayTeam, tie.id).toBeTruthy();
-      expect(content.venue, tie.id).not.toBe('');
+      // The pages of the Bundesliga name no hall for most matches
+      if (!content.bundesliga) expect(content.venue, tie.id).not.toBe('');
       expect(content.date, tie.id).toMatch(/^\w{2} \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$/);
-      expect(content.rows, tie.id).toHaveLength(content.mini ? 6 : 8);
+      expect(content.rows, tie.id).toHaveLength(
+        content.mini ? 6 : content.bundesliga ? 7 : 8,
+      );
     }
   });
 

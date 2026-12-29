@@ -458,7 +458,7 @@ describe('Sets', () => {
       const ties = readPublicData(`${season}/ties.json`) as Tie[];
       for (const { id, disciplines } of ties) {
         for (const d of disciplines) {
-          const { errors } = validateDisciplineSets(d.sets, d.outcome);
+          const { errors } = validateDisciplineSets(d.sets, d.outcome, d.format);
           expect(errors, `${id} ${d.code}`).toEqual([]);
         }
       }

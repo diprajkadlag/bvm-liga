@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { formatLeaguePoints } from '../../domain/aggregation';
 import type { Team, TeamStandings } from '../../types/domain';
 import { TeamClubCrest } from '../brand/TeamClubCrest';
 
@@ -38,8 +39,8 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
           {team?.name ?? 'Mannschaft'} · {team?.division ?? 'Tabelle'}
         </h3>
         <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-          Für diese Spielklasse wird auf BLV-NRW / dbv.turnier.de keine
-          verknüpfte Tabelle veröffentlicht (z. B. Bundesliga-Portal).
+          Daten nicht verfügbar: Für diese Spielklasse liegt hier keine Tabelle
+          vor.
         </p>
         {(standings?.sourceUrl || team?.externalUrl) && (
           <a
@@ -59,6 +60,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
   // The official order: turnier.de also ranks teams with equal or without results
   const { rows } = standings;
   const hasZones = rows.some((r) => r.zone !== 'none');
+  const isBundesliga = team?.scoringFormat === 'bl-7-11';
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#111827]">
@@ -142,7 +144,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
                     {row.wins}–{row.draws}–{row.losses}
                   </td>
                   <td className="tabular-nums px-2 py-3 text-center font-black text-slate-950 dark:text-white">
-                    {row.leaguePointsFor}:{row.leaguePointsAgainst}
+                    {formatLeaguePoints(row)}
                   </td>
                   <td className="tabular-nums px-2 py-3 text-center">
                     {row.matchesFor}:{row.matchesAgainst}
@@ -238,7 +240,7 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
                       {row.played}
                     </td>
                     <td className="tabular-nums px-1 py-2.5 text-center font-black text-slate-950 dark:text-white">
-                      {row.leaguePointsFor}:{row.leaguePointsAgainst}
+                      {formatLeaguePoints(row)}
                     </td>
                     <td className="tabular-nums py-2.5 pl-1 pr-2 text-right">
                       {row.matchesFor}:{row.matchesAgainst}
@@ -295,7 +297,9 @@ export function StandingsTable({ standings, team }: StandingsTableProps) {
             <span>Abstieg</span>
           </span>
           <span className="ml-auto hidden text-[10px] text-slate-400 sm:inline">
-            Stand: offizielle BLV-NRW Wertung
+            {isBundesliga
+              ? 'Stand: offizielle Wertung der Bundesliga'
+              : 'Stand: offizielle BLV-NRW Wertung'}
           </span>
         </div>
       )}

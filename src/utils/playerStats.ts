@@ -80,7 +80,7 @@ function resolveBvmOutcome(
   ) {
     homeWon = false;
   } else if (discipline.outcome === 'completed') {
-    const w = getWinnerFromSets(discipline.sets);
+    const w = getWinnerFromSets(discipline.sets, discipline.format);
     if (w === 'home') homeWon = true;
     else if (w === 'away') homeWon = false;
   }

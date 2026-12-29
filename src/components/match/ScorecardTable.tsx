@@ -1,10 +1,15 @@
 import { motion } from 'motion/react';
 import { Pencil } from 'lucide-react';
 import { formatPlayerPair } from '../../domain/privacy';
-import { evaluateDiscipline, getSetWinner } from '../../domain/scoring';
+import {
+  evaluateDiscipline,
+  getSetRules,
+  getSetWinner,
+} from '../../domain/scoring';
 import {
   DISCIPLINE_META,
   getDisciplineOrderForTie,
+  isBundesligaTie,
   type DisciplineCode,
   type DisciplineMatch,
   type PlayerNameMode,
@@ -29,6 +34,13 @@ export function ScorecardTable({
   opponentSlotsFromGuest,
   onEditDiscipline,
 }: ScorecardTableProps) {
+  const { maxSets } = getSetRules(
+    isBundesligaTie(disciplines) ? 'bl-7-11' : undefined,
+  );
+  // Five columns need less room each than three
+  const setColumn = maxSets > 3 ? 'w-14 px-1' : 'w-20 px-2';
+  const setIndexes = Array.from({ length: maxSets }, (_, idx) => idx);
+
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#111827]">
       <table className="w-full border-collapse text-left text-sm">
@@ -37,9 +49,11 @@ export function ScorecardTable({
             <th className="w-20 px-4 py-3">Disz.</th>
             <th className="px-4 py-3">Heim</th>
             <th className="px-4 py-3">Gast</th>
-            <th className="w-20 px-2 py-3 text-center">Satz 1</th>
-            <th className="w-20 px-2 py-3 text-center">Satz 2</th>
-            <th className="w-20 px-2 py-3 text-center">Satz 3</th>
+            {setIndexes.map((idx) => (
+              <th key={idx} className={`${setColumn} py-3 text-center`}>
+                Satz {idx + 1}
+              </th>
+            ))}
             <th className="w-20 px-3 py-3 text-center">Pkt.</th>
             {editable && <th className="w-16 px-3 py-3 text-right">Edit</th>}
           </tr>
@@ -68,7 +82,7 @@ export function ScorecardTable({
               }
               const s = match.sets[idx];
               if (!s) return '–';
-              const w = getSetWinner(s);
+              const w = getSetWinner(s, match.format);
               return (
                 <span
                   aria-label={`${s.home}:${s.away}`}
@@ -176,15 +190,14 @@ export function ScorecardTable({
                   )}
                 </td>
 
-                <td className="px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
-                  {renderSetCell(0)}
-                </td>
-                <td className="px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
-                  {renderSetCell(1)}
-                </td>
-                <td className="px-2 py-3.5 text-center align-middle text-xs sm:text-sm">
-                  {renderSetCell(2)}
-                </td>
+                {setIndexes.map((idx) => (
+                  <td
+                    key={idx}
+                    className={`${setColumn} py-3.5 text-center align-middle text-xs sm:text-sm`}
+                  >
+                    {renderSetCell(idx)}
+                  </td>
+                ))}
 
                 <td className="px-3 py-3.5 text-center align-middle">
                   {ev.isDecided ? (

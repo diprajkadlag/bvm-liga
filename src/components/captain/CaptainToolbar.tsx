@@ -14,7 +14,12 @@ import {
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import { formatIsoDateForFilename } from '../../domain/timezone';
-import { getDisciplineOrderForTie, type Tie, type TieStatus } from '../../types/domain';
+import {
+  getDisciplineOrderForTie,
+  isBundesligaTie,
+  type Tie,
+  type TieStatus,
+} from '../../types/domain';
 import type { ImportResult } from '../../types/sync';
 import { downloadFile } from '../../utils/downloadFile';
 
@@ -68,6 +73,7 @@ export function CaptainToolbar({
 
   const summary = summarizeTie(tie);
   const totalMatches = getDisciplineOrderForTie(tie).length;
+  const source = isBundesligaTie(tie) ? 'badminton.de' : 'turnier.de';
 
   // The app never hides a result or a cancellation of turnier.de
   const isFixedByLeague =
@@ -76,7 +82,7 @@ export function CaptainToolbar({
   const refuseChange = () =>
     setMessage({
       type: 'err',
-      text: 'Status und Wertung kommen von turnier.de. Sie lassen sich hier nicht ändern.',
+      text: `Status und Wertung kommen von ${source}. Sie lassen sich hier nicht ändern.`,
     });
 
   const handleStatusChange = async (nextStatus: TieStatus) => {
@@ -170,13 +176,13 @@ export function CaptainToolbar({
     if (!onResetMatch) return;
     const isOnline = adapterMode === 'firebase';
     const ok = window.confirm(
-      `Alle Eingaben zu dieser Begegnung${isOnline ? ' auf allen Geräten' : ''} löschen? Spielstände, Namen, Gegner-Link und Unterschriften werden entfernt. Danach gilt wieder der Stand von turnier.de.`,
+      `Alle Eingaben zu dieser Begegnung${isOnline ? ' auf allen Geräten' : ''} löschen? Spielstände, Namen, Gegner-Link und Unterschriften werden entfernt. Danach gilt wieder der Stand von ${source}.`,
     );
     if (!ok) return;
     if (await onResetMatch()) {
       setMessage({
         type: 'ok',
-        text: 'Eingaben gelöscht. Es gilt wieder der Stand von turnier.de.',
+        text: `Eingaben gelöscht. Es gilt wieder der Stand von ${source}.`,
       });
     } else {
       setMessage({

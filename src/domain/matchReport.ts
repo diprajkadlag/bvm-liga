@@ -1,6 +1,7 @@
 import {
   DISCIPLINE_META,
   getDisciplineOrderForTie,
+  isBundesligaTie,
   type DisciplineCode,
   type DisciplineMatch,
   type PlayerNameMode,
@@ -46,6 +47,11 @@ export interface ReportRow {
 
 export interface ReportContent {
   mini: boolean;
+  /**
+   * 7 games with up to 5 sets. Only set for the Bundesliga: the code of a
+   * signed report of the other leagues must not change.
+   */
+  bundesliga?: true;
   groupCode: string;
   groupNumber: string;
   division: string;
@@ -189,11 +195,11 @@ const ONLY_RETIREMENT =
   /^(?:spiel)?aufgabe(?: durch)?(?: heim| gast)?(?: bei| beim (?:spiel)?stand von)?(?: (\d+) ?[:-] ?(\d+))?\.?$/i;
 
 /** Score at the retirement. Empty when turnier.de has filled up the sets. */
-function describeRetirementScore({ sets }: DisciplineMatch): string {
+function describeRetirementScore({ sets, format }: DisciplineMatch): string {
   const lastSet = sets.at(-1);
-  if (!lastSet || getWinnerFromSets(sets)) return '';
+  if (!lastSet || getWinnerFromSets(sets, format)) return '';
   const toText = (set: SetScore) => `${set.home}:${set.away}`;
-  return getSetWinner(lastSet)
+  return getSetWinner(lastSet, format)
     ? ` nach dem ${sets.length}. Satz (${sets.map(toText).join(', ')})`
     : ` beim Stand von ${toText(lastSet)} im ${sets.length}. Satz`;
 }
@@ -377,6 +383,7 @@ export function buildReportContent({
   const place = tie.venueOverride ?? venue;
   return {
     mini: order.length === 6,
+    ...(isBundesligaTie(tie) && { bundesliga: true as const }),
     groupCode: team?.groupCode ?? '',
     groupNumber: team?.groupNumber ?? '',
     division: team?.division ?? '',
@@ -414,7 +421,8 @@ export function listMissingFields(content: ReportContent): string[] {
   });
   const fields: Array<[label: string, isMissing: boolean]> = [
     ['Gruppenbezeichnung', !content.groupCode],
-    ['Staffel-Nr.', !content.groupNumber],
+    // The Bundesliga has no such number
+    ['Staffel-Nr.', !content.groupNumber && !content.bundesliga],
     ['Austragungsstätte', !content.venue],
     [
       `Namen (${withoutNames.map((row) => row.label).join(', ')})`,

@@ -1,4 +1,4 @@
-import type { Tie } from '../types/domain';
+import { isBundesligaTie, type Tie } from '../types/domain';
 
 const HOUR_MS = 3_600_000;
 
@@ -26,3 +26,10 @@ export function isAwaitingResult(tie: Tie, nowMs: number = Date.now()): boolean 
       RESULT_EXPECTED_AFTER_HOURS * HOUR_MS
   );
 }
+
+/**
+ * Stands in the place of a hall that is not known. For most matches of the
+ * Bundesliga no page names the hall, also after the match.
+ */
+export const getNoHallText = (tie: Tie): string =>
+  isBundesligaTie(tie) ? 'Spielort nicht verfügbar' : 'Spielort offen';

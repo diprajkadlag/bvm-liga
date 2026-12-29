@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
+import { formatLeaguePoints } from '../../domain/aggregation';
 import { formatPlayerName } from '../../domain/privacy';
 import type {
   PlayerNameMode,
@@ -160,7 +161,7 @@ export function TeamBannerRow({
           )}
           {record.played > 0 && (
             <span className="tabular-nums hidden rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-extrabold text-slate-800 sm:inline dark:bg-slate-800 dark:text-slate-100">
-              {record.leaguePointsFor}:{record.leaguePointsAgainst}
+              {formatLeaguePoints(record)}
             </span>
           )}
           <ChevronDown
@@ -190,7 +191,7 @@ export function TeamBannerRow({
                 Punkte
               </div>
               <div className="tabular-nums mt-0.5 text-xs font-black text-slate-950 sm:text-sm dark:text-white">
-                {record.leaguePointsFor}:{record.leaguePointsAgainst}
+                {formatLeaguePoints(record)}
               </div>
             </div>
             <div>
@@ -237,7 +238,8 @@ export function TeamBannerRow({
               <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Meldeliste</span>
             </button>
-            {!isMini && (
+            {/* The planner knows the 8 games of BLV-NRW only */}
+            {team.scoringFormat === 'nrw-8-21' && (
               <button
                 type="button"
                 onClick={() => onOpenTab('planer', team.id)}

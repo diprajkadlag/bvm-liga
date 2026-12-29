@@ -1,7 +1,11 @@
 import { motion } from 'motion/react';
 import { Pencil } from 'lucide-react';
 import { formatPlayerPair } from '../../domain/privacy';
-import { evaluateDiscipline, getSetWinner } from '../../domain/scoring';
+import {
+  evaluateDiscipline,
+  getSetRules,
+  getSetWinner,
+} from '../../domain/scoring';
 import {
   DISCIPLINE_META,
   getDisciplineOrderForTie,
@@ -183,8 +187,8 @@ export function ScorecardCardList({
                       </span>
                     ))
                   ) : (
-                    match.sets.slice(0, 3).map((s, idx) => {
-                      const w = getSetWinner(s);
+                    match.sets.slice(0, getSetRules(match.format).maxSets).map((s, idx) => {
+                      const w = getSetWinner(s, match.format);
                       return (
                         <span
                           key={idx}

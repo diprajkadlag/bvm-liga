@@ -5,7 +5,8 @@ import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
 import { buildPublicLiveMatchUrl } from '../../domain/guestLineup';
 import { formatPlayerPair } from '../../domain/privacy';
-import { evaluateDiscipline } from '../../domain/scoring';
+import { evaluateDiscipline, getSetRules } from '../../domain/scoring';
+import { getNoHallText } from '../../domain/tieStatus';
 import { formatGermanTime } from '../../domain/timezone';
 import {
   DISCIPLINE_META,
@@ -166,7 +167,7 @@ export function LiveTieHeroCard({
                     {formatPlayerPair(d.awayPlayers, playerNameMode)}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {d.sets.slice(0, 3).map((s, idx) => (
+                    {d.sets.slice(0, getSetRules(d.format).maxSets).map((s, idx) => (
                       <span
                         key={idx}
                         className="inline-flex items-center gap-0.5 rounded-md bg-white px-2 py-0.5 text-xs font-bold text-slate-950 shadow-2xs dark:bg-slate-900 dark:text-white"
@@ -190,7 +191,7 @@ export function LiveTieHeroCard({
             <span>
               {displayVenue
                 ? `${displayVenue.name}, ${displayVenue.city}`
-                : 'Spielort offen'}
+                : getNoHallText(tie)}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">

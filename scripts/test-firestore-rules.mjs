@@ -132,6 +132,31 @@ const tie = (more = {}) => ({
   ...more,
 });
 
+/** All 7 games with names and the most sets that are possible */
+const BUNDESLIGA_GAMES = ['1HD', '2HD', 'DD', '1HE', '2HE', 'DE', 'GD'];
+const BUNDESLIGA = {
+  disciplines: Object.fromEntries(
+    BUNDESLIGA_GAMES.map((code) => [
+      code,
+      {
+        code,
+        format: 'bl-7-11',
+        homePlayers: ['A', 'B'],
+        awayPlayers: ['C', 'D'],
+        sets: Array.from({ length: 5 }, () => ({ home: 15, away: 14 })),
+        outcome: 'pending',
+        note: 'Text',
+        court: 1,
+      },
+    ]),
+  ),
+  changedAt: Object.fromEntries(
+    BUNDESLIGA_GAMES.flatMap((code) =>
+      ['homePlayers', 'awayPlayers', 'result', 'court', 'note'].map((part) => [`${code}.${part}`, NOW]),
+    ),
+  ),
+};
+
 /** A write of a captain: the proof and the document in one step. */
 const asCaptain = (
   path,
@@ -191,6 +216,8 @@ const cases = [
     await seed(tiePath, tie());
     return commit(asCaptain(tiePath, tie({ revision: 2, disciplines: { DD: { code: 'DD' } } })));
   }],
+  ['A captain saves the line-up of a Bundesliga match with 7 games', 'allowed', () =>
+    commit(asCaptain(tiePath, tie(BUNDESLIGA)))],
   ['A captain replaces an old document with extra fields', 'allowed', async () => {
     await seed(tiePath, tie({ pinToken: 'old', guestLineupToken: 'old' }));
     return commit(asCaptain(tiePath, tie({ revision: 3 })));

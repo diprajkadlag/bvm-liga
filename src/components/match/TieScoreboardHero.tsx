@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, ExternalLink, Info, MapPin } from 'lucide-react';
 import { summarizeTie } from '../../domain/aggregation';
+import { getNoHallText } from '../../domain/tieStatus';
 import {
   buildGoogleMapsUrl,
   formatGermanDate,
@@ -8,6 +9,7 @@ import {
 } from '../../domain/timezone';
 import {
   getDisciplineOrderForTie,
+  isBundesligaTie,
   type Hall,
   type Team,
   type Tie,
@@ -32,6 +34,11 @@ export function TieScoreboardHero({
   const [copiedAddr, setCopiedAddr] = useState(false);
   const summary = summarizeTie(tie);
   const totalMatches = getDisciplineOrderForTie(tie, team?.scoringFormat).length;
+  const isBundesliga = isBundesligaTie(tie);
+  const walkoverScore =
+    tie.tieWalkover === 'home_walkover_win'
+      ? `${totalMatches}:0 / ${summary.homeSets}:0 / ${summary.homePoints}:0`
+      : `0:${totalMatches} / 0:${summary.awaySets} / 0:${summary.awayPoints}`;
   const displayVenue: Hall | undefined = tie.venueOverride ?? venue;
 
   const handleCopyAddress = async () => {
@@ -183,16 +190,18 @@ export function TieScoreboardHero({
         {tie.tieWalkover && (
           <div className="mt-4 rounded-lg bg-amber-500/15 px-3.5 py-2 text-center text-xs font-semibold text-amber-200 ring-1 ring-amber-500/40">
             {tie.tieWalkover === 'home_walkover_win'
-              ? `Gesamtbegegnung kampflos für Heim gewertet (${totalMatches}:0 / ${totalMatches * 2}:0 / ${totalMatches * 42}:0).`
-              : `Gesamtbegegnung kampflos für Gast gewertet (0:${totalMatches} / 0:${totalMatches * 2} / 0:${totalMatches * 42}).`}
+              ? `Gesamtbegegnung kampflos für Heim gewertet (${walkoverScore}).`
+              : `Gesamtbegegnung kampflos für Gast gewertet (${walkoverScore}).`}
           </div>
         )}
 
         {summary.usesHeadlineFallback && (
           <div className="mt-4 rounded-lg bg-sky-500/10 px-3.5 py-2 text-center text-xs text-sky-200 ring-1 ring-sky-500/30">
             {summary.decidedDisciplines === 0
-              ? 'Offizielles Endergebnis übernommen – Einzelergebnisse noch nicht eingetragen.'
-              : 'Offizielles Endergebnis von turnier.de. Die Einzelergebnisse sind nicht vollständig oder ergeben eine andere Summe.'}
+              ? isBundesliga
+                ? 'Offizielles Endergebnis übernommen – Einzelergebnisse nicht verfügbar.'
+                : 'Offizielles Endergebnis übernommen – Einzelergebnisse noch nicht eingetragen.'
+              : `Offizielles Endergebnis von ${isBundesliga ? 'badminton.de' : 'turnier.de'}. Die Einzelergebnisse sind nicht vollständig oder ergeben eine andere Summe.`}
           </div>
         )}
 
@@ -202,6 +211,12 @@ export function TieScoreboardHero({
             {formatGermanDate(tie.scheduledAt)} ·{' '}
             {formatGermanTime(tie.scheduledAt)}
           </div>
+          {!displayVenue && isBundesliga && (
+            <div className="inline-flex items-center gap-1.5 px-2 py-1">
+              <MapPin className="h-3.5 w-3.5 text-red-400" aria-hidden="true" />
+              <span>{getNoHallText(tie)}</span>
+            </div>
+          )}
           {displayVenue && (
             <div className="flex flex-wrap items-center gap-2.5">
               <button

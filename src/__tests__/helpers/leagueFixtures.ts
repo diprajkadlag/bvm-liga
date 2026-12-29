@@ -4,8 +4,7 @@ import { vi } from 'vitest';
 import { DEFAULT_SEASON_ID } from '../../services/data/localAdapter';
 import {
   DISCIPLINE_META,
-  DISCIPLINE_ORDER,
-  MINI_DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type ClubConfig,
   type DisciplineCode,
   type DisciplineMatch,
@@ -36,12 +35,12 @@ export function sets(...scores: string[]): SetScore[] {
 export function emptyDisciplines(
   format: ScoringFormat = 'nrw-8-21',
 ): DisciplineMatch[] {
-  const order: readonly DisciplineCode[] =
-    format === 'nrw-6-21' ? MINI_DISCIPLINE_ORDER : DISCIPLINE_ORDER;
+  const order = getDisciplineOrderForTie([], format);
   return order.map((code) => {
     const slots = DISCIPLINE_META[code].playerSlots;
     return {
       code,
+      ...(format === 'bl-7-11' && { format }),
       homePlayers: Array<string>(slots).fill(''),
       awayPlayers: Array<string>(slots).fill(''),
       sets: [],

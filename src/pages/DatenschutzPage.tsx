@@ -81,9 +81,11 @@ export function DatenschutzPage() {
             und -spielern) werden von dieser App weder gespeichert noch
             angezeigt. Von den Meldelisten der Gegner speichert die App nur
             Ranglistennummer und Name, und nur solange noch ein Spiel gegen die
-            Mannschaft ansteht. Kommentare zu Begegnungen übernimmt die App von
-            dbv.turnier.de. Telefonnummern und E-Mail-Adressen lässt sie dabei
-            weg.
+            Mannschaft ansteht. Namen und Ergebnisse übernimmt die App von
+            dbv.turnier.de, bei den Bundesliga-Teams von badminton.de und
+            badmintonticker.de. Kommentare zu Begegnungen kommen von
+            dbv.turnier.de. Telefonnummern und E-Mail-Adressen lässt die App
+            dabei weg.
           </p>
         </div>
 

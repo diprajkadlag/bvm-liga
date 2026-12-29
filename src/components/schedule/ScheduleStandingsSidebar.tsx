@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronUp, Trophy } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
-import { computeTeamRecord } from '../../domain/aggregation';
+import { computeTeamRecord, formatLeaguePoints } from '../../domain/aggregation';
 import { getTeamStandingRank } from '../../domain/standings';
 import {
   sortTeamsCanonical,
@@ -127,7 +127,7 @@ export function ScheduleStandingsSidebar({
                     {row.played}
                   </td>
                   <td className="tabular-nums px-1 py-1.5 text-right font-extrabold text-slate-900 dark:text-slate-100">
-                    {row.leaguePointsFor}:{row.leaguePointsAgainst}
+                    {formatLeaguePoints(row)}
                   </td>
                   <td className="tabular-nums py-1.5 pl-1 pr-3 text-right text-slate-600 dark:text-slate-300">
                     {row.matchesFor}:{row.matchesAgainst}
@@ -236,7 +236,7 @@ export function ScheduleStandingsSidebar({
                   ) : (
                     <>
                       <div className="tabular-nums text-[11px] font-extrabold text-slate-900 dark:text-slate-100">
-                        {rec.leaguePointsFor}:{rec.leaguePointsAgainst}
+                        {formatLeaguePoints(rec)}
                       </div>
                       <div className="tabular-nums text-[9px] font-semibold text-slate-400">
                         {rec.wins}-{rec.draws}-{rec.losses}

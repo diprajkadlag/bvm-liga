@@ -48,7 +48,9 @@ import { useOpponentPlayers } from '../hooks/useOpponentPlayers';
 import { createReportFile } from '../services/report/createReportFile';
 import { getReportState, loadReport } from '../services/report/reportStorage';
 import {
+  BUNDESLIGA_FORMAT,
   getDisciplineOrderForTie,
+  isBundesligaTie,
   type DisciplineCode,
   type DisciplineMatch,
   type GuestLineup,
@@ -133,7 +135,12 @@ export function MatchDetailPage() {
   );
   const scoringFormat =
     team?.scoringFormat ??
-    (disciplineOrder.length === 6 ? 'nrw-6-21' : 'nrw-8-21');
+    (disciplineOrder.length === 6
+      ? 'nrw-6-21'
+      : tie && isBundesligaTie(tie)
+        ? BUNDESLIGA_FORMAT
+        : 'nrw-8-21');
+  const isBundesliga = scoringFormat === BUNDESLIGA_FORMAT;
 
   const normalizedDisciplines = useMemo<DisciplineMatch[]>(() => {
     if (!tie) return [];
@@ -168,9 +175,12 @@ export function MatchDetailPage() {
   }, [tie, mergedDisciplines]);
 
   // Not after the end of a match: the ranks of today say nothing about it, and
-  // nobody can change its lineup any more.
+  // nobody can change its lineup any more. The rules of BLV-NRW do not count in
+  // the Bundesliga.
   const isLineupChecked =
-    tie?.status !== 'completed' && tie?.status !== 'cancelled';
+    !isBundesliga &&
+    tie?.status !== 'completed' &&
+    tie?.status !== 'cancelled';
   const liveLineupValidation = useMemo(() => {
     if (!tie || !team || !isLineupChecked) return null;
     return validateDisciplineLineupFromNames(
@@ -206,6 +216,10 @@ export function MatchDetailPage() {
   const canEditScores =
     isUnlocked && !isArchivedSeason && !guestTokenParam;
   const opponentPlayers = useOpponentPlayers(tie?.opponentName, canEditScores);
+
+  // The app counts sets to 21 only. In the Bundesliga the results come from the
+  // official pages alone.
+  const canCount = canEditScores && !isBundesliga;
 
   // Halls often have no network. Loading the PDF library early puts it into
   // the offline storage before the captain needs it.
@@ -282,6 +296,11 @@ export function MatchDetailPage() {
     syncStatus !== 'synced_live';
 
   const { decidedDisciplines } = summarizeTie(mergedTie);
+  const isWithoutDetails =
+    isBundesliga &&
+    tie.status === 'completed' &&
+    !tie.tieWalkover &&
+    decidedDisciplines === 0;
   const isReportReady =
     canEditScores && decidedDisciplines === disciplineOrder.length;
 
@@ -766,17 +785,42 @@ export function MatchDetailPage() {
           </h2>
           {canEditScores && (
             <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              Auf „Zählen“ tippen
+              {canCount
+                ? 'Auf „Zählen“ tippen'
+                : 'Ergebnisse kommen automatisch'}
             </span>
           )}
         </div>
+
+        {isWithoutDetails && (
+          <p
+            role="status"
+            className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300"
+          >
+            <strong>Einzelergebnisse nicht verfügbar.</strong> Bisher liegt nur
+            das Gesamtergebnis vor.
+            {team?.externalUrl && (
+              <>
+                {' '}
+                <a
+                  href={team.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-bvm-crimson hover:underline dark:text-bvm-crimson-accent"
+                >
+                  Zur offiziellen Seite
+                </a>
+              </>
+            )}
+          </p>
+        )}
 
         {/* Desktop Table */}
         <div className="hidden md:block">
           <ScorecardTable
             disciplines={mergedDisciplines}
             playerNameMode={playerNameMode}
-            editable={canEditScores}
+            editable={canCount}
             isHomeBvm={tie.isHome}
             opponentSlotsFromGuest={opponentSlotsFromGuest}
             onEditDiscipline={(code) => setEditingCode(code)}
@@ -788,7 +832,7 @@ export function MatchDetailPage() {
           <ScorecardCardList
             disciplines={mergedDisciplines}
             playerNameMode={playerNameMode}
-            editable={canEditScores}
+            editable={canCount}
             isHomeBvm={tie.isHome}
             opponentSlotsFromGuest={opponentSlotsFromGuest}
             onEditDiscipline={(code) => setEditingCode(code)}
@@ -809,7 +853,7 @@ export function MatchDetailPage() {
 
       {/* One-Handed Captain Live Scorer Bottom Sheet */}
       <AnimatePresence>
-        {editingDiscipline && canEditScores && (
+        {editingDiscipline && canCount && (
           <CourtScorerDrawer
             key={editingDiscipline.code}
             discipline={editingDiscipline}
@@ -858,7 +902,7 @@ export function MatchDetailPage() {
                 isOfficialResult &&
                 nextDisciplines.some((d) => !mergedDisciplines.includes(d)) &&
                 !window.confirm(
-                  'Diese Aufstellung kommt von turnier.de. Trotzdem hier ändern?',
+                  `Diese Aufstellung kommt von ${isBundesliga ? 'badmintonticker.de' : 'turnier.de'}. Trotzdem hier ändern?`,
                 )
               ) {
                 return false;

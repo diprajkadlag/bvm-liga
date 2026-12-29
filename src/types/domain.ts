@@ -2,7 +2,14 @@ export type TeamCategory = 'senioren' | 'jugend';
 
 export type CategoryFilter = 'all' | 'senioren' | 'jugend';
 
-export type ScoringFormat = 'nrw-8-21' | 'nrw-6-21';
+/**
+ * - 'nrw-8-21': 8 games, best of 3 sets to 21 (BLV-NRW, adults and youth)
+ * - 'nrw-6-21': 6 games, best of 3 sets to 21 (Mini teams)
+ * - 'bl-7-11':  7 games, best of 5 sets to 11 (1. and 2. Bundesliga)
+ */
+export type ScoringFormat = 'nrw-8-21' | 'nrw-6-21' | 'bl-7-11';
+
+export const BUNDESLIGA_FORMAT = 'bl-7-11';
 
 export type StandardDisciplineCode =
   | '1HD'
@@ -25,6 +32,17 @@ export const DISCIPLINE_ORDER: readonly StandardDisciplineCode[] = [
   '1HE',
   '2HE',
   '3HE',
+  'DE',
+  'GD',
+] as const;
+
+/** The Bundesliga plays two men's singles, not three. */
+export const BUNDESLIGA_DISCIPLINE_ORDER: readonly StandardDisciplineCode[] = [
+  '1HD',
+  '2HD',
+  'DD',
+  '1HE',
+  '2HE',
   'DE',
   'GD',
 ] as const;
@@ -169,13 +187,25 @@ export function getDisciplineOrderForTie(
   format?: ScoringFormat,
 ): readonly DisciplineCode[] {
   if (format === 'nrw-6-21') return MINI_DISCIPLINE_ORDER;
+  if (format === BUNDESLIGA_FORMAT) return BUNDESLIGA_DISCIPLINE_ORDER;
   const list = Array.isArray(tieOrDisciplines)
     ? tieOrDisciplines
     : tieOrDisciplines.disciplines;
   if (list.some((d) => MINI_CODE_SET.has(d.code))) {
     return MINI_DISCIPLINE_ORDER;
   }
+  if (isBundesligaTie(list)) return BUNDESLIGA_DISCIPLINE_ORDER;
   return DISCIPLINE_ORDER;
+}
+
+/** True for a match with the rules of the Bundesliga: 7 games, sets to 11. */
+export function isBundesligaTie(
+  tieOrDisciplines: Pick<Tie, 'disciplines'> | DisciplineMatch[],
+): boolean {
+  const list = Array.isArray(tieOrDisciplines)
+    ? tieOrDisciplines
+    : tieOrDisciplines.disciplines;
+  return list.some((d) => d.format === BUNDESLIGA_FORMAT);
 }
 
 export function sortTeamsCanonical(teams: Team[]): Team[] {
@@ -226,7 +256,8 @@ export interface StandingsRow {
   draws: number;
   losses: number;
   leaguePointsFor: number;
-  leaguePointsAgainst: number;
+  /** Missing in the Bundesliga: its table has no minus points. */
+  leaguePointsAgainst?: number;
   matchesFor: number;
   matchesAgainst: number;
   setsFor: number;
@@ -338,6 +369,8 @@ export type DisciplineOutcome =
 
 export interface DisciplineMatch {
   code: DisciplineCode;
+  /** Only set when the game does not follow the rules of BLV-NRW (3 sets to 21). */
+  format?: typeof BUNDESLIGA_FORMAT;
   court?: number;
   homePlayers: string[];
   awayPlayers: string[];
@@ -424,7 +457,8 @@ export interface TeamRecord {
   draws: number;
   losses: number;
   leaguePointsFor: number;
-  leaguePointsAgainst: number;
+  /** Missing in the Bundesliga: it has no minus points. */
+  leaguePointsAgainst?: number;
   matchesFor: number;
   matchesAgainst: number;
   setsFor: number;

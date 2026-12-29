@@ -1,10 +1,39 @@
 import {
   getDisciplineOrderForTie,
+  isBundesligaTie,
   type TeamRecord,
   type Tie,
   type TieSummary,
 } from '../types/domain';
-import { evaluateDiscipline } from './scoring';
+import { evaluateDiscipline, getSetRules } from './scoring';
+
+/**
+ * Points for the table. BLV-NRW gives 2 for a win and 1 for a draw. The
+ * Bundesliga gives 3 for a 7:0 or 6:1, 2 for a closer win and 1 for a 3:4.
+ */
+function getLeaguePoints(
+  homeMatches: number,
+  awayMatches: number,
+  isBundesliga: boolean,
+): { home: number; away: number } {
+  if (homeMatches === awayMatches) return { home: 1, away: 1 };
+  const difference = Math.abs(homeMatches - awayMatches);
+  const winner = isBundesliga && difference >= 5 ? 3 : 2;
+  const loser = isBundesliga && difference === 1 ? 1 : 0;
+  return homeMatches > awayMatches
+    ? { home: winner, away: loser }
+    : { home: loser, away: winner };
+}
+
+/** "9:5" for BLV-NRW, "16" for the Bundesliga, which has no minus points. */
+export function formatLeaguePoints(points: {
+  leaguePointsFor: number;
+  leaguePointsAgainst?: number;
+}): string {
+  return points.leaguePointsAgainst === undefined
+    ? String(points.leaguePointsFor)
+    : `${points.leaguePointsFor}:${points.leaguePointsAgainst}`;
+}
 
 /**
  * Purely aggregates a tie's disciplines (8-match standard or 6-match Mini,
@@ -14,6 +43,9 @@ import { evaluateDiscipline } from './scoring';
 export function summarizeTie(tie: Tie): TieSummary {
   const order = getDisciplineOrderForTie(tie);
   const totalMatches = order.length;
+  const isBundesliga = isBundesligaTie(tie);
+  const { setsToWin, setTo } = getSetRules(isBundesliga ? 'bl-7-11' : undefined);
+  const walkoverSets = totalMatches * setsToWin;
 
   // A cancelled match has no result and never counts, even when somebody
   // entered players or sets before the cancellation.
@@ -34,20 +66,21 @@ export function summarizeTie(tie: Tie): TieSummary {
     };
   }
 
-  // Whole-tie walkover (Nichtantritt -> official 8:0/16:0/336:0 or 6:0/12:0/252:0)
+  // Whole-tie walkover (Nichtantritt -> official 8:0/16:0/336:0 or 6:0/12:0/252:0,
+  // in the Bundesliga 7:0/21:0/231:0)
   if (tie.tieWalkover === 'home_walkover_win') {
     return {
       homeMatches: totalMatches,
       awayMatches: 0,
-      homeSets: totalMatches * 2,
+      homeSets: walkoverSets,
       awaySets: 0,
-      homePoints: totalMatches * 42,
+      homePoints: walkoverSets * setTo,
       awayPoints: 0,
       decidedDisciplines: totalMatches,
       liveDisciplines: 0,
       winner: 'home',
       bvmOutcome: tie.isHome ? 'win' : 'loss',
-      leaguePoints: { home: 2, away: 0 },
+      leaguePoints: getLeaguePoints(totalMatches, 0, isBundesliga),
       usesHeadlineFallback: false,
     };
   }
@@ -57,14 +90,14 @@ export function summarizeTie(tie: Tie): TieSummary {
       homeMatches: 0,
       awayMatches: totalMatches,
       homeSets: 0,
-      awaySets: totalMatches * 2,
+      awaySets: walkoverSets,
       homePoints: 0,
-      awayPoints: totalMatches * 42,
+      awayPoints: walkoverSets * setTo,
       decidedDisciplines: totalMatches,
       liveDisciplines: 0,
       winner: 'away',
       bvmOutcome: tie.isHome ? 'loss' : 'win',
-      leaguePoints: { home: 0, away: 2 },
+      leaguePoints: getLeaguePoints(0, totalMatches, isBundesliga),
       usesHeadlineFallback: false,
     };
   }
@@ -146,12 +179,7 @@ export function summarizeTie(tie: Tie): TieSummary {
         ? 'win'
         : 'loss';
 
-  const leaguePoints =
-    winner === 'home'
-      ? { home: 2, away: 0 }
-      : winner === 'away'
-        ? { home: 0, away: 2 }
-        : { home: 1, away: 1 };
+  const leaguePoints = getLeaguePoints(homeMatches, awayMatches, isBundesliga);
 
   return {
     homeMatches,
@@ -181,7 +209,6 @@ export function computeTeamRecord(teamId: string, ties: Tie[]): TeamRecord {
     draws: 0,
     losses: 0,
     leaguePointsFor: 0,
-    leaguePointsAgainst: 0,
     matchesFor: 0,
     matchesAgainst: 0,
     setsFor: 0,
@@ -190,8 +217,12 @@ export function computeTeamRecord(teamId: string, ties: Tie[]): TeamRecord {
     pointsAgainst: 0,
   };
 
+  let leaguePointsAgainst = 0;
+  let isBundesliga = false;
+
   for (const tie of ties) {
     if (tie.teamId !== teamId) continue;
+    isBundesliga ||= isBundesligaTie(tie);
     const summary = summarizeTie(tie);
     if (summary.bvmOutcome === 'pending') continue;
 
@@ -202,7 +233,7 @@ export function computeTeamRecord(teamId: string, ties: Tie[]): TeamRecord {
 
     if (tie.isHome) {
       record.leaguePointsFor += summary.leaguePoints.home;
-      record.leaguePointsAgainst += summary.leaguePoints.away;
+      leaguePointsAgainst += summary.leaguePoints.away;
       record.matchesFor += summary.homeMatches;
       record.matchesAgainst += summary.awayMatches;
       record.setsFor += summary.homeSets;
@@ -211,7 +242,7 @@ export function computeTeamRecord(teamId: string, ties: Tie[]): TeamRecord {
       record.pointsAgainst += summary.awayPoints;
     } else {
       record.leaguePointsFor += summary.leaguePoints.away;
-      record.leaguePointsAgainst += summary.leaguePoints.home;
+      leaguePointsAgainst += summary.leaguePoints.home;
       record.matchesFor += summary.awayMatches;
       record.matchesAgainst += summary.homeMatches;
       record.setsFor += summary.awaySets;
@@ -221,7 +252,7 @@ export function computeTeamRecord(teamId: string, ties: Tie[]): TeamRecord {
     }
   }
 
-  return record;
+  return isBundesliga ? record : { ...record, leaguePointsAgainst };
 }
 
 /**

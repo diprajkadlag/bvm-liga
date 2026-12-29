@@ -13,6 +13,7 @@ import {
 } from '../domain/schemas';
 import { DEFAULT_SEASON_ID } from '../services/data/localAdapter';
 import {
+  BUNDESLIGA_DISCIPLINE_ORDER,
   DISCIPLINE_META,
   DISCIPLINE_ORDER,
   MINI_DISCIPLINE_ORDER,
@@ -42,16 +43,22 @@ function idsWhere(ties: Tie[], isWrong: (tie: Tie) => boolean): string[] {
   return ties.filter(isWrong).map((tie) => tie.id);
 }
 
-/** Winner of a finished set by the rules of the game: 21 points, two ahead after 20:20, end at 30. */
-function setWinner({ home, away }: SetScore): 'home' | 'away' | null {
+/**
+ * Winner of a finished set by the rules of the game: 21 points, two ahead after 20:20,
+ * end at 30. In the Bundesliga 11 points and the end at 15.
+ */
+function setWinner(
+  { home, away }: SetScore,
+  [target, end] = [21, 30],
+): 'home' | 'away' | null {
   const high = Math.max(home, away);
   const low = Math.min(home, away);
   const finished =
-    high === 21
-      ? low < 20
-      : high > 21 && high < 30
+    high === target
+      ? low < target - 1
+      : high > target && high < end
         ? high - low === 2
-        : high === 30 && (low === 28 || low === 29);
+        : high === end && (low === end - 2 || low === end - 1);
   if (!finished) return null;
   return home > away ? 'home' : 'away';
 }
@@ -180,14 +187,20 @@ describe.each(seasons)('Season $id: rules that hold after each sync', (season) =
     expect(wrong).toEqual([]);
   });
 
-  it('has the disciplines of the format: 8 in the standard, 6 for the Minis', () => {
+  it('has the disciplines of the format: 8 in the standard, 6 for the Minis, 7 in the Bundesliga', () => {
     const teamsById = new Map(data.teams.map((t) => [t.id, t]));
     const wrong = idsWhere(data.ties, (tie) => {
+      const format = teamsById.get(tie.teamId)?.scoringFormat;
       const order =
-        teamsById.get(tie.teamId)?.scoringFormat === 'nrw-6-21'
+        format === 'nrw-6-21'
           ? MINI_DISCIPLINE_ORDER
-          : DISCIPLINE_ORDER;
+          : format === 'bl-7-11'
+            ? BUNDESLIGA_DISCIPLINE_ORDER
+            : DISCIPLINE_ORDER;
       return (
+        tie.disciplines.some(
+          (d) => d.format !== (format === 'bl-7-11' ? format : undefined),
+        ) ||
         tie.disciplines.map((d) => d.code).join() !== order.join() ||
         tie.disciplines.some(
           (d) =>
@@ -241,13 +254,17 @@ describe.each(seasons)('Season $id: rules that hold after each sync', (season) =
       return tie.disciplines
         .filter((d) => d.outcome === 'completed')
         .some((d) => {
-          const winners = d.sets.map(setWinner);
+          const isBundesliga = d.format === 'bl-7-11';
+          const setsToWin = isBundesliga ? 3 : 2;
+          const winners = d.sets.map((s) =>
+            setWinner(s, isBundesliga ? [11, 15] : [21, 30]),
+          );
           const last = winners.at(-1);
-          // The winner of the last set has two sets, and no set is played after that
+          // The winner of the last set has all sets, and no set is played after that
           return (
             winners.includes(null) ||
-            winners.filter((w) => w === last).length !== 2 ||
-            winners.length > 3
+            winners.filter((w) => w === last).length !== setsToWin ||
+            winners.length > 2 * setsToWin - 1
           );
         });
     });
@@ -256,7 +273,7 @@ describe.each(seasons)('Season $id: rules that hold after each sync', (season) =
 
   it('has tables with ranks without gaps and with sums that fit', () => {
     const namesById = new Map(data.teams.map((t) => [t.id, t.name]));
-    // A table can be empty: before the season, and for the Bundesliga
+    // A table can be empty: before the season, and for the Bundesliga in the archive
     for (const { teamId, rows } of data.standings.filter((s) => s.rows.length)) {
       const sum = (key: keyof StandingsRow) =>
         rows.reduce((total, row) => total + Number(row[key]), 0);

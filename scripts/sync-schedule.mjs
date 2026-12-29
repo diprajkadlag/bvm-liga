@@ -11,6 +11,9 @@
  * - `csv`         : Published Google Sheet CSV
  * - `turnier`     : Legacy opt-in simple HTML parser (fail-soft)
  *
+ * With `bundesliga` in seasons.json, `dbv-turnier` also reads the Bundesliga teams from
+ * other pages. See sync-bundesliga.mjs.
+ *
  * Non-destructive merge guarantee:
  * - Updates schedule times, venues, team names, and officialHeadlineScore.
  * - NEVER overwrites ties marked `lockedByCaptain: true`.
@@ -181,7 +184,7 @@ export function validateSyncPayload({
 }
 
 /** In a run on GitHub, "::warning::" shows the text on the page of the run. */
-function warn(text) {
+export function warn(text) {
   console.warn(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}[sync:dbv] ${text}`);
 }
 
@@ -637,7 +640,7 @@ function slugify(input) {
 /**
  * Computes ISO 8601 string with exact `Europe/Berlin` offset (+01:00 or +02:00).
  */
-function parseGermanDateTimeToIso(raw) {
+export function parseGermanDateTimeToIso(raw) {
   const m = String(raw || '').match(/(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}):(\d{2})/);
   if (!m) return null;
   const [, dd, mm, yyyy, hh, min] = m;
@@ -655,7 +658,7 @@ function parseGermanDateTimeToIso(raw) {
   return `${yyyy}-${mm}-${dd}T${hh}:${min}:00${sign}${offH}:${offM}`;
 }
 
-const cleanText = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+export const cleanText = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 
 /** name@web.de, also with umlauts, and name (at) web.de */
 const EMAIL =
@@ -747,7 +750,7 @@ export function parseIncidentNote($) {
  *   "46119 Oberhausen-Osterfeld, TH Friesenhügel, Kapellenstr. 84"
  * into structured Venue fields.
  */
-function parseVenueString(raw) {
+export function parseVenueString(raw) {
   const cleaned = withoutContactData(cleanText(raw));
   if (!cleaned) return null;
 
@@ -992,7 +995,7 @@ function parseCsvFixtures(csvText) {
 }
 
 /** The time limit counts until the complete page is here, not only its first byte. */
-async function fetchWithTimeout(url, options = {}, timeoutMs = 15_000) {
+export async function fetchWithTimeout(url, options = {}, timeoutMs = 15_000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -1004,12 +1007,12 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 15_000) {
   }
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const RETRY_WAITS_MS = [2_000, 10_000];
 
 /** The next run comes hours later, so a page that fails gets two more tries. */
-async function withRetry(task) {
+export async function withRetry(task) {
   for (const wait of RETRY_WAITS_MS) {
     try {
       return await task();
@@ -1070,13 +1073,15 @@ async function mapWithConcurrency(items, limit, fn) {
   return results;
 }
 
-function isValidFinishedSet(home, away) {
+/** A set to 21, at most 30. In the Bundesliga (`bl-7-11`) to 11, at most 15. */
+function isValidFinishedSet(home, away, format) {
+  const [setTo, cap] = format === 'bl-7-11' ? [11, 15] : [21, 30];
   const hi = Math.max(home, away);
   const lo = Math.min(home, away);
   return (
-    (hi === 21 && lo <= 19) ||
-    (hi >= 22 && hi <= 29 && hi - lo === 2) ||
-    (hi === 30 && (lo === 28 || lo === 29))
+    (hi === setTo && lo <= setTo - 2) ||
+    (hi > setTo && hi < cap && hi - lo === 2) ||
+    (hi === cap && (lo === cap - 2 || lo === cap - 1))
   );
 }
 
@@ -1090,11 +1095,11 @@ function isPossibleSet({ home, away }) {
   );
 }
 
-function countSetsWon(sets) {
+export function countSetsWon(sets, format) {
   let home = 0;
   let away = 0;
   for (const s of sets) {
-    if (!isValidFinishedSet(s.home, s.away)) continue;
+    if (!isValidFinishedSet(s.home, s.away, format)) continue;
     if (s.home > s.away) home++;
     else away++;
   }
@@ -1247,9 +1252,10 @@ function summarizeParsedDisciplines(disciplines) {
     } else if (d.outcome === 'double_walkover') {
       decided++;
     } else if (d.outcome === 'completed') {
-      const w = countSetsWon(d.sets);
-      if (w.home === 2) home++;
-      else if (w.away === 2) away++;
+      const w = countSetsWon(d.sets, d.format);
+      const setsToWin = d.format === 'bl-7-11' ? 3 : 2;
+      if (w.home === setsToWin) home++;
+      else if (w.away === setsToWin) away++;
       decided++;
     }
   }
@@ -2194,6 +2200,16 @@ async function runCli() {
       throw new Error(
         'Keine Begegnung auf turnier.de gelesen (keine Dateien überschrieben).',
       );
+    }
+
+    if (activeSeason.bundesliga) {
+      const { addBundesliga } = await import('./sync-bundesliga.mjs');
+      await addBundesliga(synced, {
+        config: activeSeason.bundesliga,
+        season: { id: activeSeason.id, shortLabel: seasonLabel },
+        stored: existingTies,
+        openVenueId: OPEN_VENUE_ID,
+      });
     }
 
     const teams = keepPreviousWhenEmpty(

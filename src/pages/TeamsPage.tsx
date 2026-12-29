@@ -442,14 +442,16 @@ export function TeamsPage() {
           onOpenStats={() =>
             updateParams({ tab: 'bilanzen', team: resolvedTeamId })
           }
-          onOpenPlanner={() =>
-            updateParams({ tab: 'planer', team: resolvedTeamId })
+          onOpenPlanner={
+            activeTeam?.scoringFormat === 'nrw-8-21'
+              ? () => updateParams({ tab: 'planer', team: resolvedTeamId })
+              : undefined
           }
         />
       )}
 
       {activeTab === 'planer' &&
-        (activeTeam?.scoringFormat === 'nrw-6-21' ? (
+        (activeTeam && activeTeam.scoringFormat !== 'nrw-8-21' ? (
           <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-5 text-sm text-sky-950 dark:border-sky-900/70 dark:bg-sky-950/35 dark:text-sky-100">
             <div className="flex items-start gap-3">
               <Info
@@ -458,12 +460,26 @@ export function TeamsPage() {
               />
               <div className="space-y-2">
                 <h2 className="font-black">
-                  6er Mini-Mannschaft ({activeTeam.name})
+                  {activeTeam.scoringFormat === 'nrw-6-21'
+                    ? '6er Mini-Mannschaft'
+                    : 'Bundesliga'}{' '}
+                  ({activeTeam.name})
                 </h2>
                 <p className="text-xs leading-relaxed text-sky-900/90 dark:text-sky-200">
-                  Mini-Mannschaften spielen 6 geschlechtsneutrale Disziplinen
-                  (<strong>1. D, 2. D, 1. E, 2. E, 3. E, 4. E</strong>). Dafür
-                  gibt es hier keinen Planer. Nutze die Meldeliste oder trage
+                  {activeTeam.scoringFormat === 'nrw-6-21' ? (
+                    <>
+                      Mini-Mannschaften spielen 6 geschlechtsneutrale
+                      Disziplinen (
+                      <strong>1. D, 2. D, 1. E, 2. E, 3. E, 4. E</strong>).
+                    </>
+                  ) : (
+                    <>
+                      In der Bundesliga gibt es 7 Spiele (
+                      <strong>1. HD, 2. HD, DD, 1. HE, 2. HE, DE, GD</strong>)
+                      und eigene Regeln für die Aufstellung.
+                    </>
+                  )}{' '}
+                  Dafür gibt es hier keinen Planer. Nutze die Meldeliste oder trage
                   die Aufstellung direkt in der Begegnung ein.
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -508,8 +524,8 @@ export function TeamsPage() {
       {activeTab === 'spielplan' &&
         (teamTies.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-400">
-            Für {activeTeam?.name ?? 'diese Auswahl'} liegen in{' '}
-            {currentSeason.label} keine Begegnungen auf dbv.turnier.de vor.
+            Für {activeTeam?.name ?? 'diese Auswahl'} sind in{' '}
+            {currentSeason.label} keine Begegnungen verfügbar.
           </div>
         ) : (
           <div className="space-y-2.5">

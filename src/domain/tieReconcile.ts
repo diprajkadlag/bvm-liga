@@ -54,6 +54,7 @@ function onOfficialSides(official: Tie, entered: Tie): Tie {
 
 const emptied = (d: DisciplineMatch): DisciplineMatch => ({
   code: d.code,
+  ...(d.format && { format: d.format }),
   homePlayers: d.homePlayers.map(() => ''),
   awayPlayers: d.awayPlayers.map(() => ''),
   sets: [],

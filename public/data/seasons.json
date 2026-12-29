@@ -8,6 +8,26 @@
       "sourceType": "dbv-turnier",
       "tournamentId": "D6F7A756-39F3-4CB4-8F27-0E30E0421F4A",
       "clubId": "30"
+    },
+    "bundesliga": {
+      "gameDetails": true,
+      "homeHallsUrl": "https://1-bv-muelheim.de/",
+      "teams": [
+        {
+          "teamId": "bvm-1",
+          "league": 1,
+          "tablePage": "1-bundesliga",
+          "slug": "1-bv-muelheim",
+          "ticker": "https://bvmuelheim.badmintonticker.de/"
+        },
+        {
+          "teamId": "bvm-2",
+          "league": 2,
+          "tablePage": "2-bundesliga-nord",
+          "slug": "1-bv-muelheim-2",
+          "ticker": "https://bvmuelheim2.badmintonticker.de/"
+        }
+      ]
     }
   },
   {

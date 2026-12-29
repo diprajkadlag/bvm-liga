@@ -2,13 +2,18 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Archive, ArrowRight, Star, Trophy } from 'lucide-react';
 import { useLeagueData } from '../../context/LeagueDataContext';
-import { computeTeamRecord, summarizeTie } from '../../domain/aggregation';
+import {
+  computeTeamRecord,
+  formatLeaguePoints,
+  summarizeTie,
+} from '../../domain/aggregation';
 import { formatGermanDate } from '../../domain/timezone';
 import {
   getTeamChipLabel,
   sortTeamsCanonical,
   type SeasonManifestEntry,
   type Team,
+  type TeamRecord,
   type Tie,
 } from '../../types/domain';
 import { ClubLogo } from '../brand/ClubLogo';
@@ -56,31 +61,27 @@ export function SeasonArchiveRecap({
       effectiveTeamId === 'all'
         ? orderedTeams
         : orderedTeams.filter((t) => t.id === effectiveTeamId);
-    return scopeTeams.reduce(
-      (acc, t) => {
-        const r = computeTeamRecord(t.id, ties);
-        return {
-          played: acc.played + r.played,
-          wins: acc.wins + r.wins,
-          draws: acc.draws + r.draws,
-          losses: acc.losses + r.losses,
-          leaguePointsFor: acc.leaguePointsFor + r.leaguePointsFor,
-          leaguePointsAgainst: acc.leaguePointsAgainst + r.leaguePointsAgainst,
-          matchesFor: acc.matchesFor + r.matchesFor,
-          matchesAgainst: acc.matchesAgainst + r.matchesAgainst,
-        };
-      },
-      {
-        played: 0,
-        wins: 0,
-        draws: 0,
-        losses: 0,
-        leaguePointsFor: 0,
-        leaguePointsAgainst: 0,
-        matchesFor: 0,
-        matchesAgainst: 0,
-      },
-    );
+    const records = scopeTeams.map((t) => computeTeamRecord(t.id, ties));
+    const sum = (key: Exclude<keyof TeamRecord, 'teamId'>, list = records) =>
+      list.reduce((total, r) => total + (r[key] ?? 0), 0);
+    // The Bundesliga gives points by other rules: they do not count in a sum
+    const inPairs = records.filter((r) => r.leaguePointsAgainst !== undefined);
+    return {
+      played: sum('played'),
+      wins: sum('wins'),
+      draws: sum('draws'),
+      losses: sum('losses'),
+      matchesFor: sum('matchesFor'),
+      matchesAgainst: sum('matchesAgainst'),
+      points: formatLeaguePoints(
+        records.length === 1
+          ? records[0]!
+          : {
+              leaguePointsFor: sum('leaguePointsFor', inPairs),
+              leaguePointsAgainst: sum('leaguePointsAgainst', inPairs),
+            },
+      ),
+    };
   }, [orderedTeams, effectiveTeamId, ties]);
 
   const lastMatches = useMemo(() => {
@@ -177,7 +178,7 @@ export function SeasonArchiveRecap({
                 Tabellenpunkte
               </div>
               <div className="tabular-nums mt-1 text-xl font-black text-slate-950 dark:text-white">
-                {totals.leaguePointsFor}:{totals.leaguePointsAgainst}
+                {totals.points}
               </div>
             </div>
             <div className="p-3.5 text-center">

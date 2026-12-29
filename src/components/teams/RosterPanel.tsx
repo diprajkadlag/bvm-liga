@@ -57,7 +57,7 @@ export function RosterPanel({
           aria-hidden="true"
         />
         <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
-          Keine Meldeliste hinterlegt
+          Meldeliste nicht verfügbar
         </p>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
           {team?.name ?? 'Dieses Team'} führt die Meldeliste extern (z. B.

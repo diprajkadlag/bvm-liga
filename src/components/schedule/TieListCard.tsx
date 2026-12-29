@@ -4,7 +4,7 @@ import { ChevronRight, Clock, MapPin, Star } from 'lucide-react';
 import { getTeamColor, type TeamColorMode } from '../../config/teamColors';
 import { useLeagueData } from '../../context/LeagueDataContext';
 import { summarizeTie } from '../../domain/aggregation';
-import { isAwaitingResult } from '../../domain/tieStatus';
+import { getNoHallText, isAwaitingResult } from '../../domain/tieStatus';
 import {
   formatGermanShortDate,
   formatGermanTime,
@@ -248,7 +248,7 @@ export const TieListCard = memo(function TieListCard({
                     ? `Sporthalle ${displayVenue.street}`
                     : displayVenue.name
                 }, ${displayVenue.city}`
-              : 'Spielort offen'}
+              : getNoHallText(tie)}
           </span>
         </div>
       </div>

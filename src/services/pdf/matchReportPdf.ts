@@ -41,10 +41,6 @@ const COLUMN = {
   playOrder: 14,
   discipline: 25,
   home: 39,
-  away: 113,
-  set1: 187,
-  set2: 201,
-  set3: 215,
   pointsHome: 229,
   pointsAway: 239,
   setsHome: 249,
@@ -59,8 +55,28 @@ const COLUMN = {
  */
 const MEASURE_TOLERANCE = 0.98;
 
-const SET_COLUMNS = [COLUMN.set1, COLUMN.set2, COLUMN.set3] as const;
-const SET_WIDTH = 14;
+interface TableLayout {
+  /** Left edge of the names of the away team */
+  away: number;
+  nameWidth: number;
+  setColumns: readonly number[];
+  setWidth: number;
+}
+
+const STANDARD_LAYOUT: TableLayout = {
+  away: 113,
+  nameWidth: 71,
+  setColumns: [187, 201, 215],
+  setWidth: 14,
+};
+
+/** Five sets: the names give some of their room */
+const BUNDESLIGA_LAYOUT: TableLayout = {
+  away: 106,
+  nameWidth: 64,
+  setColumns: [173, 184.2, 195.4, 206.6, 217.8],
+  setWidth: 11.2,
+};
 
 const NUMBER_COLUMNS = [
   { title: 'Punkte', key: 'points', home: [229, 239], away: [239, 249] },
@@ -307,7 +323,7 @@ function drawHeader(page: ReportPage, content: ReportContent): void {
   });
 }
 
-function drawTableHead(page: ReportPage): void {
+function drawTableHead(page: ReportPage, layout: TableLayout): void {
   const head: TextStyle = { size: 7.5, style: 'bold' };
   const secondLine = 39.8 + 3.04;
   page.text('Spiel-', 19.5, 39.8, { ...head, align: 'center' });
@@ -316,10 +332,10 @@ function drawTableHead(page: ReportPage): void {
   page.text('plin', 32, secondLine, { ...head, align: 'center' });
   page.text('Heimverein', COLUMN.home + 1.2, 39.8, head);
   page.text('Name, Vorname', COLUMN.home + 1.2, secondLine, head);
-  page.text('Gastverein', COLUMN.away + 1.2, 39.8, head);
-  page.text('Name, Vorname', COLUMN.away + 1.2, secondLine, head);
-  SET_COLUMNS.forEach((x, i) =>
-    page.text(`${i + 1}. Satz`, x + SET_WIDTH / 2, 44.6, {
+  page.text('Gastverein', layout.away + 1.2, 39.8, head);
+  page.text('Name, Vorname', layout.away + 1.2, secondLine, head);
+  layout.setColumns.forEach((x, i) =>
+    page.text(`${i + 1}. Satz`, x + layout.setWidth / 2, 44.6, {
       ...head,
       align: 'center',
     }),
@@ -349,7 +365,12 @@ function drawPairFields(
   }
 }
 
-function drawRow(page: ReportPage, row: ReportRow, index: number): void {
+function drawRow(
+  page: ReportPage,
+  row: ReportRow,
+  index: number,
+  { away, nameWidth, setColumns, setWidth }: TableLayout,
+): void {
   const top = ROWS_TOP + index * ROW_HEIGHT;
   const baseline = top + 6.2;
   page.line(LEFT, top, TABLE_RIGHT, top);
@@ -365,20 +386,20 @@ function drawRow(page: ReportPage, row: ReportRow, index: number): void {
 
   for (const side of ['home', 'away'] as const) {
     const names = row[side];
-    const x = (side === 'home' ? COLUMN.home : COLUMN.away) + 1.2;
+    const x = (side === 'home' ? COLUMN.home : away) + 1.2;
     names.forEach((name, i) => {
       const y = names.length === 1 ? top + 6.1 : top + 4 + i * 4.2;
       page.text(name, x, y, {
         size: 9.5,
         style: row.winner === side ? 'bold' : 'normal',
-        maxWidth: 71,
+        maxWidth: nameWidth,
       });
       if (!name && row.winner === null) {
         page.field(
           `${row.label} ${side === 'home' ? 'Heim' : 'Gast'} ${i + 1}`,
           x - 0.6,
           y + 1.1,
-          72,
+          nameWidth + 1,
           { height: 4.4 },
         );
       }
@@ -386,24 +407,24 @@ function drawRow(page: ReportPage, row: ReportRow, index: number): void {
   }
 
   row.sets.forEach((set, i) => {
-    page.setScore(set, SET_COLUMNS[i]! + SET_WIDTH / 2, baseline);
+    page.setScore(set, setColumns[i]! + setWidth / 2, baseline);
   });
   if (row.matches === null) {
-    SET_COLUMNS.slice(row.sets.length).forEach((x, i) =>
+    setColumns.slice(row.sets.length).forEach((x, i) =>
       page.field(
         `${row.label} Satz ${row.sets.length + i + 1}`,
         x + 0.6,
         top + 8,
-        SET_WIDTH - 1.2,
+        setWidth - 1.2,
         { align: 'center' },
       ),
     );
   }
 
-  for (const { title, key, home, away } of NUMBER_COLUMNS) {
+  for (const { title, key, home, away: guest } of NUMBER_COLUMNS) {
     const pair = row[key];
     if (!pair) {
-      drawPairFields(page, `${row.label} ${title}`, home, away, top + 8);
+      drawPairFields(page, `${row.label} ${title}`, home, guest, top + 8);
       continue;
     }
     const [homeStyle, awayStyle] = sideStyles(row.winner, 'normal');
@@ -412,7 +433,7 @@ function drawRow(page: ReportPage, row: ReportRow, index: number): void {
       style: homeStyle,
       align: 'center',
     });
-    page.text(String(pair[1]), middle(away), baseline, {
+    page.text(String(pair[1]), middle(guest), baseline, {
       size: 9.5,
       style: awayStyle,
       align: 'center',
@@ -424,8 +445,11 @@ function drawTotals(
   page: ReportPage,
   content: ReportContent,
   top: number,
+  { setColumns }: TableLayout,
 ): void {
   const baseline = top + 5.5;
+  const labelEnd = setColumns[0]! - 2;
+  const winnerWidth = labelEnd - 55;
   page.line(LEFT, top, TABLE_RIGHT, top, 0.4);
   page.text('Sieger:', 16, baseline, { size: 10, style: 'bold' });
   const winner =
@@ -436,9 +460,9 @@ function drawTotals(
         : content.winner === 'draw'
           ? 'unentschieden'
           : '';
-  page.text(winner, 32, baseline, { size: 10, style: 'bold', maxWidth: 130 });
-  if (!winner) page.field('Sieger', 31.5, top + 7, 130, { size: 10 });
-  page.text('Ergebnis:', 185, baseline, {
+  page.text(winner, 32, baseline, { size: 10, style: 'bold', maxWidth: winnerWidth });
+  if (!winner) page.field('Sieger', 31.5, top + 7, winnerWidth, { size: 10 });
+  page.text('Ergebnis:', labelEnd, baseline, {
     size: 10,
     style: 'bold',
     align: 'right',
@@ -469,14 +493,19 @@ function drawTotals(
   });
 }
 
-function drawTableLines(page: ReportPage, rowsBottom: number): void {
+function drawTableLines(
+  page: ReportPage,
+  rowsBottom: number,
+  { away, setColumns }: TableLayout,
+): void {
   const bottom = rowsBottom + TOTAL_HEIGHT;
-  const names = [COLUMN.discipline, COLUMN.home, COLUMN.away];
+  const names = [COLUMN.discipline, COLUMN.home, away];
+  const [firstSet, ...otherSets] = setColumns;
   for (const x of names) page.line(x, TABLE_TOP, x, rowsBottom);
-  for (const x of [COLUMN.set1, COLUMN.pointsHome, COLUMN.setsHome, COLUMN.matchesHome]) {
+  for (const x of [firstSet!, COLUMN.pointsHome, COLUMN.setsHome, COLUMN.matchesHome]) {
     page.line(x, TABLE_TOP, x, bottom, 0.4);
   }
-  for (const x of [COLUMN.set2, COLUMN.set3]) page.line(x, TABLE_TOP, x, bottom);
+  for (const x of otherSets) page.line(x, TABLE_TOP, x, bottom);
   for (const x of [COLUMN.pointsAway, COLUMN.setsAway, COLUMN.matchesAway]) {
     page.line(x, HEAD_MIDDLE, x, bottom);
   }
@@ -596,13 +625,14 @@ export function renderMatchReport(
     TABLE_RIGHT - LEFT,
     rowsBottom + TOTAL_HEIGHT - TABLE_TOP,
   );
-  drawTableHead(page);
+  const layout = content.bundesliga ? BUNDESLIGA_LAYOUT : STANDARD_LAYOUT;
+  drawTableHead(page, layout);
   page.line(LEFT, ROWS_TOP, TABLE_RIGHT, ROWS_TOP);
-  content.rows.forEach((row, i) => drawRow(page, row, i));
-  drawTableLines(page, rowsBottom);
-  drawTotals(page, content, rowsBottom);
+  content.rows.forEach((row, i) => drawRow(page, row, i, layout));
+  drawTableLines(page, rowsBottom, layout);
+  drawTotals(page, content, rowsBottom, layout);
 
-  // A Mini team plays 6 matches: everything below the table moves up
+  // A Mini team plays 6 matches, the Bundesliga 7: everything below the table moves up
   const up = (STANDARD_ROWS - content.rows.length) * ROW_HEIGHT;
   page.text(
     'Die Richtigkeit wird bescheinigt. Das Spiel hat unter Beachtung der zuständigen Spielordnung stattgefunden. Die Spielberechtigungsliste hat vorgelegen.',
@@ -626,7 +656,14 @@ export function renderMatchReport(
   drawSignatureLine(page, 'home', 167.5 - up, signatures.home, 15);
   drawSignatureLine(page, 'away', 167.5 - up, signatures.away, 15);
 
-  page.text('Protestvorbehalt gem. SpO BLV-NRW:', LEFT, 176.5 - up, { size: 9 });
+  page.text(
+    content.bundesliga
+      ? 'Protestvorbehalt gem. Spielordnung der DBLV:'
+      : 'Protestvorbehalt gem. SpO BLV-NRW:',
+    LEFT,
+    176.5 - up,
+    { size: 9 },
+  );
   const protestReason = drawRemark(
     page,
     'Protestgrund:',
@@ -646,7 +683,14 @@ export function renderMatchReport(
   drawSignatureLine(page, 'away', 192.5 - up, signatures.protestAway, 9.5);
 
   doc.setTextColor(120);
-  page.text('Anlage 3 der SpO', LEFT, 207, { size: 7 });
+  page.text(
+    content.bundesliga
+      ? 'Erstellt in der BVM-Liga-App, kein amtlicher Bogen der Bundesliga'
+      : 'Anlage 3 der SpO',
+    LEFT,
+    207,
+    { size: 7 },
+  );
   page.text(footer, RIGHT, 207, { size: 7, align: 'right' });
   doc.setTextColor(0);
 

@@ -13,7 +13,7 @@ const HttpUrlSchema = z
 
 export const TeamCategorySchema = z.enum(['senioren', 'jugend']);
 
-export const ScoringFormatSchema = z.enum(['nrw-8-21', 'nrw-6-21']);
+export const ScoringFormatSchema = z.enum(['nrw-8-21', 'nrw-6-21', 'bl-7-11']);
 
 export const DisciplineCodeSchema = z.enum([
   '1HD',
@@ -58,7 +58,7 @@ export const StandingsRowSchema = z.object({
   draws: z.number().int().min(0),
   losses: z.number().int().min(0),
   leaguePointsFor: z.number().int().min(0),
-  leaguePointsAgainst: z.number().int().min(0),
+  leaguePointsAgainst: z.number().int().min(0).optional(),
   matchesFor: z.number().int().min(0),
   matchesAgainst: z.number().int().min(0),
   setsFor: z.number().int().min(0),
@@ -173,10 +173,11 @@ export const MAX_NOTE_LENGTH = 300;
 
 export const DisciplineMatchSchema = z.object({
   code: DisciplineCodeSchema,
+  format: z.literal('bl-7-11').optional(),
   court: z.number().int().min(1).max(16).optional(),
   homePlayers: z.array(z.string()).max(2),
   awayPlayers: z.array(z.string()).max(2),
-  sets: z.array(SetScoreSchema).max(3),
+  sets: z.array(SetScoreSchema).max(5),
   outcome: DisciplineOutcomeSchema,
   note: z.string().max(MAX_NOTE_LENGTH).optional(),
   updatedAt: z.string().optional(),
@@ -251,10 +252,11 @@ export const TolerantTieSchema = TieSchema.extend({
   tieWalkover: tieShape.tieWalkover.catch(null),
   disciplines: listOfValid(
     DisciplineMatchSchema.extend({
+      format: disciplineShape.format.catch(undefined),
       court: disciplineShape.court.catch(undefined),
       homePlayers: listOfValid(z.string(), 2),
       awayPlayers: listOfValid(z.string(), 2),
-      sets: listOfValid(SetScoreSchema, 3),
+      sets: listOfValid(SetScoreSchema, 5),
       outcome: disciplineShape.outcome.catch('pending'),
       note: z
         .string()

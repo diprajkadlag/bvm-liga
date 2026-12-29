@@ -1,7 +1,7 @@
 import {
+  BUNDESLIGA_FORMAT,
   DISCIPLINE_META,
-  DISCIPLINE_ORDER,
-  MINI_DISCIPLINE_ORDER,
+  getDisciplineOrderForTie,
   type DisciplineMatch,
   type DisciplineOutcome,
   type ScoringFormat,
@@ -40,6 +40,28 @@ export interface DisciplineEvaluation {
   officialCompletionNote?: string;
 }
 
+interface SetRules {
+  setsToWin: number;
+  maxSets: number;
+  setTo: number;
+  /** The set ends here at the latest, also with one point ahead */
+  cap: number;
+}
+
+const NRW_SET_RULES: SetRules = { setsToWin: 2, maxSets: 3, setTo: 21, cap: 30 };
+
+/** §15 of the Spielordnung of the DBLV: best of 5 sets to 11, 15:14 at the latest */
+const BUNDESLIGA_SET_RULES: SetRules = {
+  setsToWin: 3,
+  maxSets: 5,
+  setTo: 11,
+  cap: 15,
+};
+
+export function getSetRules(format?: ScoringFormat): SetRules {
+  return format === BUNDESLIGA_FORMAT ? BUNDESLIGA_SET_RULES : NRW_SET_RULES;
+}
+
 function isIntInRange(value: number, min: number, max: number): boolean {
   return Number.isInteger(value) && value >= min && value <= max;
 }
@@ -52,18 +74,24 @@ function isIntInRange(value: number, min: number, max: number): boolean {
  * - Standard: 21 with opponent <= 19 (e.g. 21:0 .. 21:19)
  * - Deuce / overtime: 22..29 with exact 2-point lead (e.g. 22:20 .. 29:27)
  * - Sudden-death cap: 30:28 OR 30:29 (30:28 occurs after 28:28 -> 29:28 -> 30:28)
+ *
+ * The Bundesliga plays the same way to 11, with the cap at 15.
  */
-export function getSetWinner(set: SetScore): 'home' | 'away' | null {
+export function getSetWinner(
+  set: SetScore,
+  format?: ScoringFormat,
+): 'home' | 'away' | null {
   const { home, away } = set;
-  if (!isIntInRange(home, 0, 30) || !isIntInRange(away, 0, 30)) {
+  const { setTo, cap } = getSetRules(format);
+  if (!isIntInRange(home, 0, cap) || !isIntInRange(away, 0, cap)) {
     return null;
   }
   const hi = Math.max(home, away);
   const lo = Math.min(home, away);
 
-  const isStandardWin = hi === 21 && lo <= 19;
-  const isOvertimeWin = hi >= 22 && hi <= 29 && hi - lo === 2;
-  const isCapWin = hi === 30 && (lo === 28 || lo === 29);
+  const isStandardWin = hi === setTo && lo <= setTo - 2;
+  const isOvertimeWin = hi > setTo && hi < cap && hi - lo === 2;
+  const isCapWin = hi === cap && (lo === cap - 2 || lo === cap - 1);
 
   if (!isStandardWin && !isOvertimeWin && !isCapWin) {
     return null;
@@ -78,8 +106,10 @@ export function getSetWinner(set: SetScore): 'home' | 'away' | null {
 export function validateSetScore(
   set: SetScore,
   mode: 'live' | 'final',
+  format?: ScoringFormat,
 ): SetValidationResult {
   const { home, away } = set;
+  const { setTo, cap } = getSetRules(format);
 
   if (!Number.isInteger(home) || !Number.isInteger(away)) {
     return {
@@ -99,55 +129,55 @@ export function validateSetScore(
     };
   }
 
-  if (home > 30 || away > 30) {
+  if (home > cap || away > cap) {
     return {
       valid: false,
       isFinished: false,
       winner: null,
-      error: 'Maximal 30 Punkte pro Satz (Sudden Death bei 29:29).',
+      error: `Maximal ${cap} Punkte pro Satz (Sudden Death bei ${cap - 1}:${cap - 1}).`,
     };
   }
 
   const hi = Math.max(home, away);
   const lo = Math.min(home, away);
 
-  if (hi > 21 && hi < 30 && hi - lo > 2) {
+  if (hi > setTo && hi < cap && hi - lo > 2) {
     return {
       valid: false,
       isFinished: false,
       winner: null,
-      error: 'Nach 20:20 sind höchstens 2 Punkte Vorsprung möglich.',
+      error: `Nach ${setTo - 1}:${setTo - 1} sind höchstens 2 Punkte Vorsprung möglich.`,
     };
   }
 
-  if (hi === 30 && (lo < 28 || lo === 30)) {
+  if (hi === cap && (lo < cap - 2 || lo === cap)) {
     return {
       valid: false,
       isFinished: false,
       winner: null,
-      error: 'Bei 30 Punkten hat der Gegner 28 oder 29 Punkte (30:28 oder 30:29).',
+      error: `Bei ${cap} Punkten hat der Gegner ${cap - 2} oder ${cap - 1} Punkte (${cap}:${cap - 2} oder ${cap}:${cap - 1}).`,
     };
   }
 
-  const winner = getSetWinner(set);
+  const winner = getSetWinner(set, format);
   if (winner !== null) {
     return { valid: true, isFinished: true, winner };
   }
 
   if (mode === 'final') {
-    if (hi < 21) {
+    if (hi < setTo) {
       return {
         valid: false,
         isFinished: false,
         winner: null,
-        error: 'Ein Satz endet frühestens bei 21 Punkten.',
+        error: `Ein Satz endet frühestens bei ${setTo} Punkten.`,
       };
     }
     return {
       valid: false,
       isFinished: false,
       winner: null,
-      error: 'Es fehlen 2 Punkte Vorsprung (oder 30:29 / 30:28).',
+      error: `Es fehlen 2 Punkte Vorsprung (oder ${cap}:${cap - 1} / ${cap}:${cap - 2}).`,
     };
   }
 
@@ -188,19 +218,24 @@ export function isThirdSetAllowed(sets: SetScore[]): boolean {
 }
 
 /**
- * Infers whether a discipline's recorded sets already decide the match (best of 3).
+ * Infers whether a discipline's recorded sets already decide the match
+ * (best of 3, in the Bundesliga best of 5).
  */
-export function getWinnerFromSets(sets: SetScore[]): 'home' | 'away' | null {
+export function getWinnerFromSets(
+  sets: SetScore[],
+  format?: ScoringFormat,
+): 'home' | 'away' | null {
+  const { setsToWin, maxSets } = getSetRules(format);
   let homeWins = 0;
   let awayWins = 0;
-  for (let i = 0; i < Math.min(sets.length, 3); i++) {
+  for (let i = 0; i < Math.min(sets.length, maxSets); i++) {
     const s = sets[i];
     if (!s) continue;
-    const w = getSetWinner(s);
+    const w = getSetWinner(s, format);
     if (w === 'home') homeWins++;
     if (w === 'away') awayWins++;
-    if (homeWins === 2) return 'home';
-    if (awayWins === 2) return 'away';
+    if (homeWins === setsToWin) return 'home';
+    if (awayWins === setsToWin) return 'away';
   }
   return null;
 }
@@ -211,7 +246,9 @@ export function getWinnerFromSets(sets: SetScore[]): 'home' | 'away' | null {
 export function validateDisciplineSets(
   sets: SetScore[],
   outcome: DisciplineOutcome,
+  format?: ScoringFormat,
 ): DisciplineValidationResult {
+  const { setsToWin, maxSets } = getSetRules(format);
   const errors: string[] = [];
 
   if (
@@ -227,11 +264,11 @@ export function validateDisciplineSets(
     };
   }
 
-  if (sets.length > 3) {
-    errors.push('Es sind maximal 3 Sätze erlaubt.');
+  if (sets.length > maxSets) {
+    errors.push(`Es sind maximal ${maxSets} Sätze erlaubt.`);
   }
 
-  const bounded = sets.slice(0, 3);
+  const bounded = sets.slice(0, maxSets);
   const canPlayThirdSet = isThirdSetAllowed(bounded);
   const setResults: SetValidationResult[] = [];
   let homeWins = 0;
@@ -239,11 +276,13 @@ export function validateDisciplineSets(
 
   for (let i = 0; i < bounded.length; i++) {
     const current = bounded[i]!;
-    if (i === 2 && (homeWins === 2 || awayWins === 2)) {
+    if (homeWins === setsToWin || awayWins === setsToWin) {
       const hasPoints = current.home > 0 || current.away > 0;
       if (hasPoints) {
         const msg =
-          'Ein 3. Satz ist nach einer 2:0-Entscheidung nicht zulässig.';
+          format === BUNDESLIGA_FORMAT
+            ? `Ein ${i + 1}. Satz ist nach 3 Gewinnsätzen nicht zulässig.`
+            : 'Ein 3. Satz ist nach einer 2:0-Entscheidung nicht zulässig.';
         errors.push(msg);
         setResults.push({
           valid: false,
@@ -269,7 +308,7 @@ export function validateDisciplineSets(
             ? 'live'
             : 'final';
 
-    const res = validateSetScore(current, mode);
+    const res = validateSetScore(current, mode, format);
     setResults.push(res);
     if (!res.valid && res.error) {
       errors.push(`Satz ${i + 1}: ${res.error}`);
@@ -279,18 +318,22 @@ export function validateDisciplineSets(
   }
 
   if (outcome === 'completed') {
-    if (bounded.length < 2) {
-      errors.push('Für ein beendetes Spiel sind mindestens 2 Sätze nötig.');
-    } else if (homeWins !== 2 && awayWins !== 2) {
-      errors.push('Ein beendetes Spiel benötigt genau 2 Gewinnsätze.');
+    if (bounded.length < setsToWin) {
+      errors.push(
+        `Für ein beendetes Spiel sind mindestens ${setsToWin} Sätze nötig.`,
+      );
+    } else if (homeWins !== setsToWin && awayWins !== setsToWin) {
+      errors.push(
+        `Ein beendetes Spiel benötigt genau ${setsToWin} Gewinnsätze.`,
+      );
     }
   } else if (
-    // The other side can have two sets: turnier.de fills them up after a retirement
-    (outcome === 'home_retired' && homeWins >= 2) ||
-    (outcome === 'away_retired' && awayWins >= 2)
+    // The other side can have all its sets: turnier.de fills them up after a retirement
+    (outcome === 'home_retired' && homeWins >= setsToWin) ||
+    (outcome === 'away_retired' && awayWins >= setsToWin)
   ) {
     errors.push(
-      'Spiel war bereits nach 2 Sätzen entschieden — Aufgabe nicht zulässig.',
+      `Spiel war bereits nach ${setsToWin} Sätzen entschieden — Aufgabe nicht zulässig.`,
     );
   }
 
@@ -315,37 +358,34 @@ export function validateDisciplineSets(
 export function evaluateDiscipline(
   match: DisciplineMatch,
 ): DisciplineEvaluation {
-  if (match.outcome === 'home_walkover_win') {
-    return {
-      matchPoints: [1, 0],
-      setsWon: [2, 0],
-      points: [42, 0],
-      isDecided: true,
-      isLive: false,
-      winner: 'home',
-      displaySets: ['21:0', '21:0'],
-      officialSets: [
-        { home: 21, away: 0, credited: true },
-        { home: 21, away: 0, credited: true },
-      ],
-      officialCompletionNote: 'kampflos (Gast nicht angetreten)',
-    };
-  }
+  const rules = getSetRules(match.format);
+  const { setsToWin, setTo } = rules;
 
-  if (match.outcome === 'away_walkover_win') {
+  if (
+    match.outcome === 'home_walkover_win' ||
+    match.outcome === 'away_walkover_win'
+  ) {
+    const homeWins = match.outcome === 'home_walkover_win';
+    const set = homeWins ? { home: setTo, away: 0 } : { home: 0, away: setTo };
+    const total = setsToWin * setTo;
     return {
-      matchPoints: [0, 1],
-      setsWon: [0, 2],
-      points: [0, 42],
+      matchPoints: homeWins ? [1, 0] : [0, 1],
+      setsWon: homeWins ? [setsToWin, 0] : [0, setsToWin],
+      points: homeWins ? [total, 0] : [0, total],
       isDecided: true,
       isLive: false,
-      winner: 'away',
-      displaySets: ['0:21', '0:21'],
-      officialSets: [
-        { home: 0, away: 21, credited: true },
-        { home: 0, away: 21, credited: true },
-      ],
-      officialCompletionNote: 'kampflos (Heim nicht angetreten)',
+      winner: homeWins ? 'home' : 'away',
+      displaySets: Array.from(
+        { length: setsToWin },
+        () => `${set.home}:${set.away}`,
+      ),
+      officialSets: Array.from({ length: setsToWin }, () => ({
+        ...set,
+        credited: true,
+      })),
+      officialCompletionNote: homeWins
+        ? 'kampflos (Gast nicht angetreten)'
+        : 'kampflos (Heim nicht angetreten)',
     };
   }
 
@@ -376,12 +416,12 @@ export function evaluateDiscipline(
     const displaySets: string[] = [];
     const officialSets: OfficialSet[] = [];
 
-    for (let i = 0; i < Math.min(match.sets.length, 3); i++) {
+    for (let i = 0; i < Math.min(match.sets.length, rules.maxSets); i++) {
       const s = match.sets[i];
       if (!s) continue;
-      if (homeSets === 2 || awaySets === 2) break;
+      if (homeSets === setsToWin || awaySets === setsToWin) break;
 
-      const setWinner = getSetWinner(s);
+      const setWinner = getSetWinner(s, match.format);
       if (setWinner) {
         homePoints += s.home;
         awayPoints += s.away;
@@ -392,7 +432,7 @@ export function evaluateDiscipline(
         // Without a second won set the player gave up after this set.
         const isFilledUp =
           i === match.sets.length - 1 &&
-          (winner === 'home' ? homeSets : awaySets) === 2;
+          (winner === 'home' ? homeSets : awaySets) === setsToWin;
         officialSets.push({
           home: s.home,
           away: s.away,
@@ -403,7 +443,10 @@ export function evaluateDiscipline(
       } else if (s.home > 0 || s.away > 0 || i === match.sets.length - 1) {
         // Incomplete set at time of retirement: preserve retiring side's points
         const loserPts = winner === 'home' ? s.away : s.home;
-        const completedWinnerPts = Math.min(30, Math.max(21, loserPts + 2));
+        const completedWinnerPts = Math.min(
+          rules.cap,
+          Math.max(setTo, loserPts + 2),
+        );
         if (winner === 'home') {
           homePoints += completedWinnerPts;
           awayPoints += loserPts;
@@ -423,10 +466,10 @@ export function evaluateDiscipline(
       }
     }
 
-    // Reject impossible retirement where the retiring side already won 2 valid sets
+    // Reject impossible retirement where the retiring side already won the match
     if (
-      (winner === 'away' && homeSets >= 2) ||
-      (winner === 'home' && awaySets >= 2)
+      (winner === 'away' && homeSets >= setsToWin) ||
+      (winner === 'home' && awaySets >= setsToWin)
     ) {
       return {
         matchPoints: [0, 0],
@@ -440,18 +483,18 @@ export function evaluateDiscipline(
       };
     }
 
-    // Add remaining unplayed sets (21:0 / 0:21) so winner holds 2 official sets
-    while ((winner === 'home' ? homeSets : awaySets) < 2) {
+    // Add remaining unplayed sets (21:0 / 0:21) until the winner has all sets
+    while ((winner === 'home' ? homeSets : awaySets) < setsToWin) {
       if (winner === 'home') {
         homeSets++;
-        homePoints += 21;
-        displaySets.push('21:0');
-        officialSets.push({ home: 21, away: 0, credited: true });
+        homePoints += setTo;
+        displaySets.push(`${setTo}:0`);
+        officialSets.push({ home: setTo, away: 0, credited: true });
       } else {
         awaySets++;
-        awayPoints += 21;
-        displaySets.push('0:21');
-        officialSets.push({ home: 0, away: 21, credited: true });
+        awayPoints += setTo;
+        displaySets.push(`0:${setTo}`);
+        officialSets.push({ home: 0, away: setTo, credited: true });
       }
     }
 
@@ -477,14 +520,14 @@ export function evaluateDiscipline(
   const displaySets: string[] = [];
   const officialSets: OfficialSet[] = [];
 
-  for (let i = 0; i < Math.min(match.sets.length, 3); i++) {
+  for (let i = 0; i < Math.min(match.sets.length, rules.maxSets); i++) {
     const s = match.sets[i];
     if (!s) continue;
-    // Ignore illegal Set 3 pollution after a 2:0 decision
-    if (homeSets === 2 || awaySets === 2) break;
+    // Ignore illegal sets after the decision
+    if (homeSets === setsToWin || awaySets === setsToWin) break;
 
     if (match.outcome === 'completed') {
-      const check = validateSetScore(s, 'final');
+      const check = validateSetScore(s, 'final', match.format);
       if (!check.valid || !check.winner) {
         return {
           matchPoints: [0, 0],
@@ -506,7 +549,7 @@ export function evaluateDiscipline(
       continue;
     }
 
-    const validation = validateSetScore(s, 'live');
+    const validation = validateSetScore(s, 'live', match.format);
     if (!validation.valid) continue;
 
     homePoints += s.home;
@@ -519,7 +562,11 @@ export function evaluateDiscipline(
   }
 
   const winner: 'home' | 'away' | null =
-    homeSets === 2 ? 'home' : awaySets === 2 ? 'away' : null;
+    homeSets === setsToWin
+      ? 'home'
+      : awaySets === setsToWin
+        ? 'away'
+        : null;
   const isDecided =
     winner !== null || (match.outcome === 'completed' && winner !== null);
   const isLive = match.outcome === 'live' && !isDecided;
@@ -538,16 +585,17 @@ export function evaluateDiscipline(
 
 /**
  * Generates empty disciplines in official BLV-NRW order (8-match standard or
- * 6-match Mini-Mannschaft format).
+ * 6-match Mini-Mannschaft format) or the 7 games of the Bundesliga.
  */
 export function createEmptyDisciplines(
   format: ScoringFormat = 'nrw-8-21',
 ): DisciplineMatch[] {
-  const order = format === 'nrw-6-21' ? MINI_DISCIPLINE_ORDER : DISCIPLINE_ORDER;
+  const order = getDisciplineOrderForTie([], format);
   return order.map((code) => {
     const slots = DISCIPLINE_META[code].playerSlots;
     return {
       code,
+      ...(format === BUNDESLIGA_FORMAT && { format }),
       homePlayers: Array.from({ length: slots }, () => ''),
       awayPlayers: Array.from({ length: slots }, () => ''),
       sets: [],
