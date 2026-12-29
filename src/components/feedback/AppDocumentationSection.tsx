@@ -283,7 +283,7 @@ export function AppDocumentationSection() {
           aria-label="Inhaltsverzeichnis"
           className="doc-print-hide hidden lg:sticky lg:top-24 lg:block"
         >
-          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-[#111827]">
+          <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs [scrollbar-width:thin] dark:border-slate-800 dark:bg-[#111827]">
             <div className="px-2 pb-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
               Anleitung
             </div>

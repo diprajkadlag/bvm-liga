@@ -77,3 +77,26 @@ test('the opponent finds the sent lineup again after a reload', async ({ page })
   await page.reload();
   await expect(page.getByLabel('1. HD Gegner Spieler 1')).toHaveValue('Guest Persisted');
 });
+
+test('on a laptop both side columns scroll, so the last entry can be opened', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone has no side column');
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await page.goto('#/spielplan');
+  await page
+    .getByRole('complementary', { name: 'Ligatabelle und Mannschaftsübersicht' })
+    .getByRole('button', { name: /^BVM M5/ })
+    // A longer time would let the test scroll to the end of the season, where the button appears
+    .click({ timeout: 5_000 });
+  await expect(page).toHaveURL(/team=bvm-m5/);
+
+  await page.goto('#/feedback?section=dokumentation');
+  const lastChapter = page
+    .getByRole('navigation', { name: 'Inhaltsverzeichnis' })
+    .getByRole('button')
+    .last();
+  await lastChapter.click();
+  await expect(lastChapter).toBeInViewport({ ratio: 1 });
+});

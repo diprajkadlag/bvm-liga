@@ -297,8 +297,9 @@ export function ScheduleStandingsSidebar({
         )}
       </div>
 
-      {/* Desktop persistent left sidebar */}
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs lg:block dark:border-slate-800 dark:bg-[#111827]">
+      {/* Desktop persistent left sidebar. 15 teams are higher than most windows,
+          so the list scrolls on its own. */}
+      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs [scrollbar-width:thin] lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto dark:border-slate-800 dark:bg-[#111827]">
         {panelBody}
       </div>
     </aside>
