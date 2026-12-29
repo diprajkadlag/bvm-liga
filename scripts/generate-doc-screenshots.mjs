@@ -145,7 +145,13 @@ async function captureAnnotatedShot(
 ) {
   await waitReady(page);
   const clipTop = clip ? clip.y + 4 : 4;
-  const clipBottom = clip ? clip.y + clip.height - 4 : VIEWPORT.height - 4;
+  // A mark must not lie over the menu at the bottom of the phone
+  const menu = await resolveBox(
+    page.getByRole('navigation', { name: 'Mobile Navigation' }),
+  );
+  const clipBottom = clip
+    ? clip.y + clip.height - 4
+    : (menu?.y ?? VIEWPORT.height) - 4;
 
   const rects = [];
   for (const anno of annotations) {
@@ -165,7 +171,7 @@ async function captureAnnotatedShot(
     });
   }
 
-  await page.evaluate((items) => {
+  await page.evaluate(({ items, maxBottom }) => {
     const existing = document.getElementById('bvm-doc-anno-overlay');
     if (existing) existing.remove();
     const overlay = document.createElement('div');
@@ -208,7 +214,7 @@ async function captureAnnotatedShot(
         by = item.y + item.height / 2 - badgeSize / 2;
       }
       bx = Math.max(4, Math.min(window.innerWidth - badgeSize - 4, bx + item.offsetX));
-      by = Math.max(4, Math.min(window.innerHeight - badgeSize - 4, by + item.offsetY));
+      by = Math.max(4, Math.min(maxBottom - badgeSize, by + item.offsetY));
 
       const badge = document.createElement('div');
       badge.textContent = String(item.num);
@@ -234,7 +240,7 @@ async function captureAnnotatedShot(
       overlay.appendChild(badge);
     }
     document.body.appendChild(overlay);
-  }, rects);
+  }, { items: rects, maxBottom: clipBottom });
 
   const pngBuf = await page.screenshot({ type: 'png', clip });
   await page.evaluate(() => {
